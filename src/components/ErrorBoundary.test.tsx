@@ -3,6 +3,9 @@ import { render, screen } from '@testing-library/react';
 import { Theme } from '@radix-ui/themes';
 import ErrorBoundary, { registerErrorReporter, reportClientError } from './ErrorBoundary';
 
+const reportError = vi.fn();
+vi.mock('../lib/errorTracking', () => ({ reportError: (...args: unknown[]) => reportError(...args) }));
+
 function ExplodingChild(): never {
   throw new Error('boom');
 }
@@ -13,6 +16,7 @@ describe('ErrorBoundary & client error telemetry', () => {
   beforeEach(() => {
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     registerErrorReporter(null);
+    reportError.mockReset();
   });
 
   afterEach(() => {
@@ -20,7 +24,7 @@ describe('ErrorBoundary & client error telemetry', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it('logs caught errors via console.error and forwards to registered reporter', () => {
+  it('logs caught errors via console.error and forwards to registered reporter and error tracking', () => {
     const reporter = vi.fn();
     registerErrorReporter(reporter);
 
@@ -43,6 +47,10 @@ describe('ErrorBoundary & client error telemetry', () => {
     expect(reporter).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'boom' }),
       expect.objectContaining({ componentStack: expect.any(String) }),
+    );
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'boom' }),
+      expect.any(String),
     );
   });
 

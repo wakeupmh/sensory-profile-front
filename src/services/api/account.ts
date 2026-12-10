@@ -137,7 +137,20 @@ export const searchApi = {
     requestData<SearchResults>('get', token, '/api/search', undefined, { params: { q: query }, signal }),
 };
 
+/** LGPD Art. 11/14: a versão do termo em vigor e a que esta conta aceitou. */
+export interface ConsentStatus {
+  currentVersion: string;
+  acceptedVersion: string | null;
+  acceptedAt: string | null;
+}
+
 export const accountApi = {
+  getConsent: (token: string | null): Promise<ConsentStatus> =>
+    requestData<ConsentStatus>('get', token, '/api/account/consent'),
+
+  acceptConsent: (token: string | null, version: string): Promise<ConsentStatus> =>
+    requestData<ConsentStatus>('post', token, '/api/account/consent', { version }),
+
   exportAll: (token: string | null): Promise<DataExportResponse> =>
     requestData<DataExportResponse>('get', token, '/api/account/export'),
 

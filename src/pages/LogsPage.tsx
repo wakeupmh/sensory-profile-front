@@ -13,6 +13,7 @@ import { formatDateTime } from '../utils/date';
 import { logSummary } from '../utils/logSummary';
 import { useToast } from '../context/ToastContext';
 import { ChildSelector } from '../components/domain/ChildSelector';
+import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { FilterPill } from '../components/domain/FilterPill';
 import { ErrorState } from '../components/domain/ErrorState';
 import { colors, spacing, shadows } from '../theme/tokens';
@@ -131,6 +132,10 @@ export default function LogsPage() {
     }
   };
 
+
+  if (childrenLoaded && !childrenError && children.length === 0) {
+    return <NoChildrenPage title={t('p1Logs.title')} subtitle={t('p1Logs.subtitle')} />;
+  }
   return (
     <Box>
       <Flex

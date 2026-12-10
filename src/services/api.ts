@@ -76,4 +76,4 @@ export {
   searchApi,
   accountApi,
 } from './api/account';
-export type { RawUpcomingReminderItem } from './api/account';
+export type { ConsentStatus, RawUpcomingReminderItem } from './api/account';
