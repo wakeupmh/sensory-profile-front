@@ -61,7 +61,11 @@ describe('useOfflineLogQueue', () => {
     await act(async () => { await b.result.current.flush(); });
 
     expect(createLog).toHaveBeenCalledTimes(1);
-    expect(createLog).toHaveBeenCalledWith('token', expect.objectContaining({ childId: 'child-of-b' }));
+    expect(createLog).toHaveBeenCalledWith(
+      'token',
+      expect.objectContaining({ childId: 'child-of-b' }),
+      expect.objectContaining({ idempotencyKey: expect.any(String) }),
+    );
     // O de A espera A voltar.
     expect(getQueuedLogs().map((e) => e.payload.childId)).toEqual(['child-of-a']);
   });
@@ -125,7 +129,25 @@ describe('useOfflineLogQueue', () => {
     });
 
     expect(createLog).toHaveBeenCalledTimes(1);
-    expect(createLog).toHaveBeenCalledWith('token', expect.objectContaining({ childId: 'owned' }));
+    expect(createLog).toHaveBeenCalledWith(
+      'token',
+      expect.objectContaining({ childId: 'owned' }),
+      expect.objectContaining({ idempotencyKey: expect.any(String) }),
+    );
     expect(getQueuedLogs()).toHaveLength(0);
+  });
+
+  it('envia o idempotencyKey da entrada enfileirada para createLog', async () => {
+    const entry = queueLog(payload('c-idem'), { userId: 'user-a', delegateChildId: null });
+    createLog.mockResolvedValue(undefined);
+
+    const h = renderHook(() => useOfflineLogQueue());
+    await act(async () => { await h.result.current.flush(); });
+
+    expect(createLog).toHaveBeenCalledWith(
+      'token',
+      expect.objectContaining({ childId: 'c-idem' }),
+      { idempotencyKey: entry.idempotencyKey },
+    );
   });
 });

@@ -20,9 +20,10 @@ export default function SignIn() {
   const navigate = useNavigate();
   const location = useLocation();
   const fromLoc = (location.state as { from?: Location })?.from;
-  const from = fromLoc
-    ? `${fromLoc.pathname}${fromLoc.search ?? ''}${fromLoc.hash ?? ''}`
-    : '/dashboard';
+  const from =
+    fromLoc?.pathname && fromLoc.pathname.startsWith('/') && !fromLoc.pathname.startsWith('//')
+      ? `${fromLoc.pathname}${fromLoc.search ?? ''}${fromLoc.hash ?? ''}`
+      : '/dashboard';
   const [supabase, setSupabase] = useState<SupabaseClient | null>(null);
 
   useEffect(() => {

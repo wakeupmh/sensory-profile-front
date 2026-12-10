@@ -53,4 +53,29 @@ describe('SignIn redirect', () => {
 
     expect(navigateMock).toHaveBeenCalledWith('/care-team/accept?token=invite-123#section', { replace: true });
   });
+
+  it('falls back to /dashboard when location.state.from.pathname starts with //', () => {
+    render(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/sign-in',
+            state: {
+              from: {
+                pathname: '//evil.example.com/phish',
+                search: '?a=1',
+                hash: '#x',
+              },
+            },
+          },
+        ]}
+      >
+        <Routes>
+          <Route path="/sign-in" element={<SignIn />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(navigateMock).toHaveBeenCalledWith('/dashboard', { replace: true });
+  });
 });

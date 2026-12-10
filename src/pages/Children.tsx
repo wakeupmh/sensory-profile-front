@@ -160,7 +160,7 @@ const Children = () => {
           nationalIdentity: (current.value.nationalIdentity ?? '').trim() || null,
           otherInfo: (current.value.otherInfo ?? '').trim() || null,
         };
-        await childApi.update(current.childId, payload as Parameters<typeof childApi.update>[1], token);
+        await childApi.update(current.childId, payload, token);
         await fetchChildren();
         setModal({ mode: 'closed' });
         toast.success(t('p1Children.toastSaved'));

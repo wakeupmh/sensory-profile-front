@@ -58,6 +58,7 @@ export function useVoiceDictation(onText: (text: string) => void): UseVoiceDicta
   }, []);
 
   const start = useCallback(async () => {
+    abandoned.current = false;
     setError(null);
     const started = await recorder.start();
     if (started) setState('recording');

@@ -165,7 +165,7 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({ document, o
             <iframe
               src={downloadUrl}
               title={document.title}
-              sandbox="allow-same-origin"
+              sandbox="allow-same-origin allow-scripts"
               style={{ width: '100%', height: '70vh', border: `2px solid ${colors.ink}`, borderRadius: radii.md }}
             />
           ) : kind === 'video' ? (

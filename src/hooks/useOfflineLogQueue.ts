@@ -70,7 +70,11 @@ export function useOfflineLogQueue({ onRejected }: { onRejected?: (count: number
         let rejected = 0;
         for (const entry of freshPending) {
           try {
-            await logApi.createLog(token, entry.payload);
+            await logApi.createLog(
+              token,
+              entry.payload,
+              entry.idempotencyKey ? { idempotencyKey: entry.idempotencyKey } : undefined,
+            );
             removeQueuedLog(entry.id);
           } catch (err) {
             if (!isPermanentRejection(err)) break;

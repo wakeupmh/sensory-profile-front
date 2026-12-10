@@ -147,4 +147,23 @@ describe('useVoiceDictation', () => {
 
     expect(result.current.state).toBe('idle');
   });
+
+  it('transitions cleanly back to idle on start() -> stop() after cancel()', async () => {
+    get.mockResolvedValue({ id: 'v1', status: 'ready', transcript: 'nova fala', error: null });
+    const onText = vi.fn();
+    const { result } = renderHook(() => useVoiceDictation(onText));
+
+    await act(async () => { await result.current.start(); });
+    expect(result.current.state).toBe('recording');
+
+    act(() => { result.current.cancel(); });
+    expect(result.current.state).toBe('idle');
+
+    await act(async () => { await result.current.start(); });
+    expect(result.current.state).toBe('recording');
+
+    await act(async () => { await result.current.stop(); });
+    await waitFor(() => expect(onText).toHaveBeenCalledWith('nova fala'));
+    await waitFor(() => expect(result.current.state).toBe('idle'));
+  });
 });

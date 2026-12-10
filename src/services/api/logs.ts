@@ -45,7 +45,18 @@ const logResource = createPagedResourceApi<DailyLog, CreateLogPayload, Partial<C
 export const logApi = {
   getLogs: logResource.list,
   getLog: logResource.get,
-  createLog: logResource.create,
+  createLog: (
+    token: string | null,
+    payload: CreateLogPayload,
+    options?: { idempotencyKey?: string },
+  ): Promise<DailyLog> =>
+    requestData<DailyLog>(
+      'post',
+      token,
+      '/api/logs',
+      payload,
+      options?.idempotencyKey ? { headers: { 'Idempotency-Key': options.idempotencyKey } } : undefined,
+    ),
   updateLog: logResource.update,
 
   requestAttachmentUpload: (

@@ -20,6 +20,8 @@ describe('signOut', () => {
     localStorage.setItem('draft:sensory_assessment:u1', '{"payload":{}}');
     localStorage.setItem('draft:anamnese:u1', '{"payload":{}}');
     localStorage.setItem(selectedChildStorageKey('u1'), 'c1');
+    localStorage.setItem('delegateChild', '{"id":"c2","name":"Ana"}');
+    localStorage.setItem('caregiverChildren', '[{"id":"c2","name":"Ana"}]');
     localStorage.setItem('sensory-profile-theme', 'dark');
 
     let signOut: () => Promise<void> = async () => {};
@@ -35,6 +37,8 @@ describe('signOut', () => {
     expect(localStorage.getItem('draft:sensory_assessment:u1')).toBeNull();
     expect(localStorage.getItem('draft:anamnese:u1')).toBeNull();
     expect(localStorage.getItem(selectedChildStorageKey('u1'))).toBeNull();
+    expect(localStorage.getItem('delegateChild')).toBeNull();
+    expect(localStorage.getItem('caregiverChildren')).toBeNull();
     expect(localStorage.getItem('sensory-profile-theme')).toBe('dark');
   });
 });

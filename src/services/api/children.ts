@@ -17,7 +17,11 @@ export interface ChildData {
 }
 
 export type ChildPayload = Omit<ChildData, 'id' | 'userId' | 'createdAt' | 'updatedAt'>;
-export type ChildUpdatePayload = Partial<ChildPayload>;
+export type ChildUpdatePayload = Omit<Partial<ChildPayload>, 'gender' | 'nationalIdentity' | 'otherInfo'> & {
+  gender?: 'male' | 'female' | 'other' | null;
+  nationalIdentity?: string | null;
+  otherInfo?: string | null;
+};
 
 // Token por último aqui, preservando a ordem que as telas de criança já usam.
 export const childApi = {

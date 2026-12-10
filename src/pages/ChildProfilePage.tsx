@@ -151,7 +151,7 @@ const ChildProfilePage = () => {
         nationalIdentity: (editFormValue.nationalIdentity ?? '').trim() || null,
         otherInfo: (editFormValue.otherInfo ?? '').trim() || null,
       };
-      await childApi.update(childId, payload as Parameters<typeof childApi.update>[1], token);
+      await childApi.update(childId, payload, token);
       setIsEditing(false);
       setEditBaseline(null);
       await fetchProfile(periodDays);

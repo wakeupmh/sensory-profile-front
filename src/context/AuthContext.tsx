@@ -18,7 +18,13 @@ export function purgeSensitiveLocalStorage(storage: Storage = localStorage): voi
     for (let i = 0; i < storage.length; i++) {
       const key = storage.key(i);
       if (!key) continue;
-      if (key === 'offline-log-queue' || key.startsWith('draft:') || key.startsWith('selectedChild:')) {
+      if (
+        key === 'offline-log-queue' ||
+        key === 'delegateChild' ||
+        key === 'caregiverChildren' ||
+        key.startsWith('draft:') ||
+        key.startsWith('selectedChild:')
+      ) {
         keysToRemove.push(key);
       }
     }

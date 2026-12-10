@@ -9,8 +9,9 @@ export function apiErrorDetail(err: unknown): string | null {
   if (!axios.isAxiosError(err)) return null;
   const status = err.response?.status;
   if (status !== 400 && status !== 409) return null;
-  const errorObj = (err.response?.data as { error?: { details?: Array<{ message?: string }>; message?: string } })?.error;
-  const messages = [...new Set((errorObj?.details ?? []).map((d) => d.message).filter((m): m is string => !!m))];
+  const errorObj = (err.response?.data as { error?: { details?: unknown; message?: string } })?.error;
+  const details = Array.isArray(errorObj?.details) ? (errorObj.details as Array<{ message?: string }>) : [];
+  const messages = [...new Set(details.map((d) => d?.message).filter((m): m is string => typeof m === 'string' && !!m))];
   if (messages.length > 0) return messages.join('; ');
   const fallback = typeof errorObj?.message === 'string' ? errorObj.message.trim() : '';
   return fallback || null;
