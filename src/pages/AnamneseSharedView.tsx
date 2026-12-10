@@ -1,35 +1,27 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, Card, Container, Flex, Heading, Separator, Text } from '@radix-ui/themes';
+import { Box, Flex, Separator } from '@radix-ui/themes';
 import { ExclamationTriangleIcon, FileTextIcon } from '@radix-ui/react-icons';
-
 import { anamneseApi } from '../services/api';
-import ChildSection from '../components/anamnese/ChildSection';
-import CaregiverSection from '../components/anamnese/CaregiverSection';
-import ClinicalHistorySection from '../components/anamnese/ClinicalHistorySection';
-import { emptyClinicalHistory } from '../components/anamnese/types';
-import type { AnamneseFormData } from '../components/anamnese/types';
+import { formatShortDate } from '../utils/date';
+import { AnamneseReadOnlyContent, emptyAnamneseFormData } from '../components/anamnese/AnamneseReadOnlyContent';
+import { emptyClinicalHistory, type AnamneseFormData } from '../components/anamnese/types';
+import GumroadCard from '../components/design-system/GumroadCard';
+import GumroadButton from '../components/design-system/GumroadButton';
+import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
-
-const emptyFormData: AnamneseFormData = {
-  child: { name: '', birthDate: '', gender: 'male', nationalIdentity: '', otherInfo: '', age: 0 },
-  caregiver: { name: '', relationship: '', contact: '' },
-  clinicalHistory: emptyClinicalHistory(),
-};
+import { colors, spacing } from '../theme/tokens';
 
 const AnamneseSharedView: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { token } = useParams();
   const [loading, setLoading] = useState(true);
   const [invalid, setInvalid] = useState(false);
-  const [data, setData] = useState<AnamneseFormData>(emptyFormData);
+  const [data, setData] = useState<AnamneseFormData>(emptyAnamneseFormData);
   const [createdAt, setCreatedAt] = useState<string | null>(null);
-  const fetchedRef = useRef(false);
 
   useEffect(() => {
-    fetchedRef.current = false;
     setInvalid(false);
     setLoading(true);
 
@@ -43,14 +35,14 @@ const AnamneseSharedView: React.FC = () => {
       try {
         const response = await anamneseApi.getBySharedToken(token);
         const payload = response.data ?? response;
+        const empty = emptyAnamneseFormData();
         setData({
-          child: payload.child ?? emptyFormData.child,
-          caregiver: payload.caregiver ?? emptyFormData.caregiver,
+          child: payload.child ?? empty.child,
+          caregiver: payload.caregiver ?? empty.caregiver,
           clinicalHistory: payload.clinicalHistory ?? emptyClinicalHistory(),
         });
         setCreatedAt(payload.createdAt ?? null);
-        fetchedRef.current = true;
-      } catch (err: any) {
+      } catch (err) {
         console.error(err);
         setInvalid(true);
       } finally {
@@ -63,55 +55,48 @@ const AnamneseSharedView: React.FC = () => {
 
   if (loading) {
     return (
-      <Container size="3" p="6">
-        <Card>
+      <Box style={{ maxWidth: 960, margin: '0 auto' }}>
+        <GumroadCard color="cream" shadow="md" padding="xl">
           <Flex align="center" justify="center" direction="column" gap="3" py="9">
             <LoadingSpinner size="large" text={t('p1AnamneseShared.loading')} />
           </Flex>
-        </Card>
-      </Container>
+        </GumroadCard>
+      </Box>
     );
   }
 
   if (invalid) {
     return (
-      <Container size="2" p="6">
-        <Card>
-          <Flex direction="column" align="center" gap="3" py="9">
-            <ExclamationTriangleIcon width={32} height={32} color="var(--crimson-9)" />
-            <Heading size="5">{t('p1AnamneseShared.invalidTitle')}</Heading>
-            <Text color="gray" align="center">
+      <Box style={{ maxWidth: 540, margin: '0 auto' }}>
+        <GumroadCard role="alert" color="salmon" shadow="md" padding="xl">
+          <Flex direction="column" align="center" gap="3" py="6">
+            <ExclamationTriangleIcon width={32} height={32} aria-hidden="true" />
+            <GumroadHeading level="title-lg" as="h1">{t('p1AnamneseShared.invalidTitle')}</GumroadHeading>
+            <GumroadText level="body-md" as="p" style={{ textAlign: 'center' }}>
               {t('p1AnamneseShared.invalidBody')}
-            </Text>
-            <Link to="/">{t('p1AnamneseShared.goHome')}</Link>
+            </GumroadText>
+            <GumroadButton variant="secondary" size="sm" asChild>
+              <Link to="/" style={{ textDecoration: 'none' }}>{t('p1AnamneseShared.goHome')}</Link>
+            </GumroadButton>
           </Flex>
-        </Card>
-      </Container>
+        </GumroadCard>
+      </Box>
     );
   }
 
-  // Proxy to update handler that does nothing — view is read-only.
-  const noop = () => {};
-
   return (
-    <Container size="3" p={{ initial: '4', sm: '6' }}>
+    <Box style={{ maxWidth: 960, margin: '0 auto' }}>
       <Flex align="center" gap="2" mb="2">
-        <FileTextIcon width={24} height={24} color="var(--violet-9)" />
-        <Heading size="6" color="violet">{t('p1AnamneseShared.title')}</Heading>
+        <FileTextIcon width={24} height={24} aria-hidden="true" />
+        <GumroadHeading level="display-sm" as="h1">{t('p1AnamneseShared.title')}</GumroadHeading>
       </Flex>
-      <Text size="2" color="gray" as="p" mb="4">
-        {t('p1AnamneseShared.readOnly')} {createdAt && t('p1AnamneseShared.createdAt', { date: new Date(createdAt).toLocaleDateString(i18n.language) })}
-      </Text>
+      <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7, marginBottom: spacing.md }}>
+        {t('p1AnamneseShared.readOnly')} {createdAt && t('p1AnamneseShared.createdAt', { date: formatShortDate(createdAt, i18n.language) })}
+      </GumroadText>
       <Separator size="4" mb="4" />
 
-      <Card>
-        <Box p={{ initial: '2', sm: '4' }}>
-          <ChildSection formData={data} updateFormData={noop} disabled />
-          <CaregiverSection formData={data} updateFormData={noop} disabled />
-          <ClinicalHistorySection formData={data} updateFormData={noop} disabled />
-        </Box>
-      </Card>
-    </Container>
+      <AnamneseReadOnlyContent data={data} />
+    </Box>
   );
 };
 

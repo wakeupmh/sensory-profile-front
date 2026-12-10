@@ -4,6 +4,7 @@ import { Theme, Flex } from '@radix-ui/themes';
 import { Cross2Icon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
 import { colors, shadows, radii, spacing, zIndex, applyTypography } from '../../theme/tokens';
+import { useOptionalTheme } from '../../context/ThemeContext';
 
 export interface GumroadModalProps {
   open: boolean;
@@ -21,6 +22,7 @@ export interface GumroadModalProps {
 
 const closeButtonStyle: React.CSSProperties = {
   background: 'none',
+  color: colors.ink,
   border: `2px solid ${colors.ink}`,
   borderRadius: radii.md,
   width: '36px',
@@ -51,6 +53,8 @@ const GumroadModal: React.FC<GumroadModalProps> = ({
   style,
 }) => {
   const { t } = useTranslation();
+  const themeCtx = useOptionalTheme();
+  const resolvedTheme = themeCtx?.resolvedTheme ?? 'light';
   const overlayStyle: React.CSSProperties = {
     position: 'fixed',
     inset: 0,
@@ -100,7 +104,7 @@ const GumroadModal: React.FC<GumroadModalProps> = ({
       <Dialog.Portal>
         {/* O portal renderiza fora do escopo .radix-themes do app — o Theme
             aninhado garante que componentes Radix internos mantenham o estilo */}
-        <Theme accentColor="teal" grayColor="sand" radius="large">
+        <Theme accentColor="teal" grayColor="sand" radius="large" appearance={resolvedTheme}>
           <Dialog.Overlay className="modal-overlay" style={overlayStyle}>
             <Dialog.Content
               className="modal-sheet"

@@ -41,7 +41,7 @@ const inputStyle: React.CSSProperties = {
 
 const selectStyle: React.CSSProperties = {
   ...inputStyle,
-  appearance: 'none',
+  backgroundColor: colors.surface,
   cursor: 'pointer',
 };
 

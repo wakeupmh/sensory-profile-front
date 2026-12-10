@@ -19,6 +19,7 @@ vi.mock('../context/AuthContext', () => ({
   useAuthContext: () => ({ getToken: async () => 'token' }),
 }));
 
+const recorderStart = vi.fn();
 const recorderStop = vi.fn();
 const recorderCancel = vi.fn();
 vi.mock('./useAudioRecorder', async () => {
@@ -30,7 +31,7 @@ vi.mock('./useAudioRecorder', async () => {
       isRecording: false,
       seconds: 3,
       error: null,
-      start: vi.fn().mockResolvedValue(undefined),
+      start: recorderStart,
       stop: recorderStop,
       cancel: recorderCancel,
     }),
@@ -46,6 +47,7 @@ beforeEach(() => {
   create.mockResolvedValue({ note: { id: 'v1' }, uploadUrl: 'https://s3.example/put' });
   uploadAudio.mockResolvedValue(undefined);
   startTranscription.mockResolvedValue({ id: 'v1', status: 'transcribing' });
+  recorderStart.mockResolvedValue(true);
   recorderStop.mockResolvedValue(RECORDING);
 });
 
@@ -134,5 +136,15 @@ describe('useVoiceDictation', () => {
 
     expect(create).not.toHaveBeenCalled();
     expect(result.current.error).toMatch(/Nada foi gravado/);
+  });
+
+  it('stays idle when microphone permission or recorder start fails', async () => {
+    recorderStart.mockResolvedValue(false);
+    const onText = vi.fn();
+    const { result } = renderHook(() => useVoiceDictation(onText));
+
+    await act(async () => { await result.current.start(); });
+
+    expect(result.current.state).toBe('idle');
   });
 });

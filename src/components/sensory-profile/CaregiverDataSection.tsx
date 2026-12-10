@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useTranslation } from 'react-i18next';
 import { FormData } from './types';
 import { memo } from 'react';
@@ -9,13 +8,13 @@ import GumroadHeading from '../design-system/GumroadHeading';
 
 interface CaregiverDataSectionProps {
   formData: FormData;
-  updateFormData: (path: string, value: any) => void;
+  updateFormData: (path: string, value: unknown) => void;
   disabled?: boolean;
 }
 
 const CaregiverDataSection: React.FC<CaregiverDataSectionProps> = memo(({ formData, updateFormData, disabled }) => {
   const { t } = useTranslation();
-  const handleValueChange = (path: string, value: any) => {
+  const handleValueChange = (path: string, value: unknown) => {
     updateFormData(`caregiver.${path}`, value);
   };
 

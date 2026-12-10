@@ -1,4 +1,4 @@
-import { parseLocalDate } from '../../utils/date';
+import { formatDateTime, formatLocalDate } from '../../utils/date';
 import React, { useState } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
@@ -20,23 +20,8 @@ interface SchoolCommCardProps {
   onDelete: (id: string) => void;
 }
 
-function formatDateTime(iso: string, lang: string): string {
-  return new Date(iso).toLocaleString(lang, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
-function formatDate(isoDate: string, lang: string): string {
-  return parseLocalDate(isoDate).toLocaleDateString(lang, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
-}
+const formatDate = (isoDate: string, lang: string) =>
+  formatLocalDate(isoDate, lang, { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 const iconBtnStyle: React.CSSProperties = {
   width: '32px',

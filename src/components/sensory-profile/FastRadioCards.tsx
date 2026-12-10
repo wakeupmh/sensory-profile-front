@@ -106,11 +106,11 @@ const FastRadioCards = memo(({
           const textColor = (colorEntry as { bg: string; text?: string } | undefined)?.text ?? colors.ink;
 
           const style: CSSProperties = {
-            backgroundColor: isSelected ? bg : '#FFFFFF',
+            backgroundColor: isSelected ? bg : colors.surface,
             color: isSelected ? textColor : colors.ink,
             border: `2px solid ${colors.ink}`,
             borderRadius: radii.md,
-            boxShadow: isSelected ? '4px 4px 0px #0A0A1A' : shadows.input,
+            boxShadow: isSelected ? shadows['card-sm'] : shadows.input,
             padding: '12px',
             fontFamily: typography['body-md'].font,
             fontSize: '14px',

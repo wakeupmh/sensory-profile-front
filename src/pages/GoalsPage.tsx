@@ -85,7 +85,7 @@ export default function GoalsPage() {
         </GumroadButton>
       </Flex>
 
-      <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} />
+      <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} loading={!childrenLoaded} />
 
       <Flex align="center" gap="2" mb="3" wrap="wrap">
         <GumroadText level="body-sm" as="span" style={{ opacity: 0.7, whiteSpace: 'nowrap' }}>{t('p1Goals.domain')}</GumroadText>

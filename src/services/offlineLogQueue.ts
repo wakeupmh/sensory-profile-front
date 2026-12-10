@@ -12,12 +12,20 @@ export interface QueueOwner {
 
 export interface QueuedLog extends Partial<QueueOwner> {
   id: string;
+  idempotencyKey?: string;
   payload: CreateLogPayload;
   queuedAt: string;
 }
 
 const STORAGE_KEY = 'offline-log-queue';
 const listeners = new Set<() => void>();
+
+function generateIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+}
 
 function notify(): void {
   listeners.forEach((cb) => cb());
@@ -44,6 +52,7 @@ export function getQueuedLogs(): QueuedLog[] {
 export function queueLog(payload: CreateLogPayload, owner?: QueueOwner): QueuedLog {
   const entry: QueuedLog = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    idempotencyKey: generateIdempotencyKey(),
     payload,
     queuedAt: new Date().toISOString(),
     ...owner,
@@ -54,6 +63,14 @@ export function queueLog(payload: CreateLogPayload, owner?: QueueOwner): QueuedL
 
 export function removeQueuedLog(id: string): void {
   write(read().filter((entry) => entry.id !== id));
+}
+
+export function pruneOwnerlessLogs(): void {
+  const entries = read();
+  const owned = entries.filter((entry) => Boolean(entry.userId));
+  if (owned.length !== entries.length) {
+    write(owned);
+  }
 }
 
 /** Notifica quando a fila muda (criação, remoção) para a UI reagir. */
@@ -74,9 +91,10 @@ export function isNetworkError(err: unknown): boolean {
   return !!e.request && !e.response;
 }
 
-/** Registros gravados antes de existir o dono valem para quem estiver logado. */
+/** Entradas sem dono (legadas) não são adotadas por nenhuma conta. */
 export function belongsTo(entry: QueuedLog, owner: QueueOwner): boolean {
-  return (entry.userId ?? owner.userId) === owner.userId
+  if (!entry.userId) return false;
+  return entry.userId === owner.userId
     && (entry.delegateChildId ?? null) === owner.delegateChildId;
 }
 

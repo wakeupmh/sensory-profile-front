@@ -65,6 +65,7 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ open, onClose }
             border: `2px solid ${colors.ink}`,
             borderRadius: radii.md,
             backgroundColor: colors['brand-salmon'],
+            color: colors['ink-on-brand'],
           }}
         >
           <ExclamationTriangleIcon width={20} height={20} style={{ flexShrink: 0, marginTop: '2px' }} />
@@ -96,7 +97,7 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ open, onClose }
             size="md"
             onClick={handleDelete}
             disabled={!isConfirmed || deleting}
-            style={!isConfirmed ? undefined : { backgroundColor: colors['brand-salmon'] }}
+            style={!isConfirmed ? undefined : { backgroundColor: colors['brand-salmon'], color: colors['ink-on-brand'] }}
           >
             {deleting ? t('p2Settings.delete.deleting') : t('p2Settings.delete.confirm')}
           </GumroadButton>

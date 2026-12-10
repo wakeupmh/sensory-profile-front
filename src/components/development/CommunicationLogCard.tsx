@@ -7,21 +7,12 @@ import GumroadCard from '../design-system/GumroadCard';
 import { GumroadText } from '../design-system/GumroadHeading';
 import type { CommunicationLogSummary } from '../../types/development';
 import { COMMUNICATION_ENTRY_TYPE_LABELS } from '../../types/development';
+import { formatDateTime } from '../../utils/date';
 
 interface CommunicationLogCardProps {
   log: CommunicationLogSummary;
   onEdit: (l: CommunicationLogSummary) => void;
   onDelete: (id: string) => void;
-}
-
-function formatDateTime(iso: string, lang: string): string {
-  return new Date(iso).toLocaleString(lang, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 }
 
 const iconBtnStyle: React.CSSProperties = {

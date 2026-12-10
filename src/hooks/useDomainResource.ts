@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import axios from 'axios';
 import i18n from 'i18next';
 import { useAuthContext } from '../context/AuthContext';
 
@@ -46,8 +47,17 @@ export interface DomainResourceOptions {
   enabled?: boolean;
 }
 
+function isAbortError(err: unknown, signal: AbortSignal): boolean {
+  if (signal.aborted) return true;
+  if (axios.isCancel(err)) return true;
+  if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
+    return true;
+  }
+  return false;
+}
+
 export function useDomainResource<T>(
-  load: (token: string | null) => Promise<T>,
+  load: (token: string | null, signal: AbortSignal) => Promise<T>,
   deps: unknown[],
   options: DomainResourceOptions = {},
 ): DomainResource<T> {
@@ -80,14 +90,22 @@ export function useDomainResource<T>(
   const fetchSequence = useRef(0);
   const localWrites = useRef(0);
   const mounted = useRef(true);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
     };
   }, []);
 
   const run = useCallback(async () => {
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     const mine = ++fetchSequence.current;
     const localWritesAtStart = localWrites.current;
 
@@ -99,12 +117,13 @@ export function useDomainResource<T>(
     setLoading(true);
     try {
       const token = await getTokenRef.current();
-      const result = await loadRef.current(token);
+      const result = await loadRef.current(token, controller.signal);
       if (mayWriteData()) {
         setData(result);
         setError(null);
       }
-    } catch {
+    } catch (err) {
+      if (isAbortError(err, controller.signal)) return;
       if (mayWriteData()) setError(errorMessage);
     } finally {
       // Repare que aqui é `ownsLoading`, não `mayWriteData`: uma escrita
@@ -118,6 +137,8 @@ export function useDomainResource<T>(
     if (!isLoaded || !userId || !enabled) {
       // Descarta qualquer busca em voo: o que chegar agora é de um estado
       // que a página já não está mostrando.
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
       fetchSequence.current++;
       setLoading(false);
       // E limpa o que ficou. Sem isto, uma tela desabilitada (por exemplo,

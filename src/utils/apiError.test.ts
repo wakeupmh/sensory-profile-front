@@ -10,6 +10,10 @@ describe('apiErrorDetail', () => {
     const err = axiosError(400, { error: { details: [{ field: 'a', message: 'Parentesco inválido' }, { field: 'b', message: 'Parentesco inválido' }, { field: 'c', message: 'Data inválida' }] } });
     expect(apiErrorDetail(err)).toBe('Parentesco inválido; Data inválida');
   });
+  it('faz fallback para error.message quando details está ausente (400 e 409)', () => {
+    expect(apiErrorDetail(axiosError(400, { error: { message: 'Campo obrigatório' } }))).toBe('Campo obrigatório');
+    expect(apiErrorDetail(axiosError(409, { error: { message: 'Registro duplicado' } }))).toBe('Registro duplicado');
+  });
   it('outro erro não tem detalhe', () => {
     expect(apiErrorDetail(axiosError(500, {}))).toBeNull();
     expect(apiErrorDetail(new Error('rede'))).toBeNull();

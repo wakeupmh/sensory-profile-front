@@ -23,6 +23,7 @@ import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import { DashboardSkeleton } from '../components/skeletons/PageSkeletons';
 import { NoChildrenPrompt } from '../components/domain/NoChildrenPrompt';
+import { formatDateTime, formatShortDate } from '../utils/date';
 
 interface Assessment {
   id: string;
@@ -243,7 +244,7 @@ const Home = () => {
                     {t('dashboard.draft.assessmentInProgress')}
                   </GumroadText>
                   <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginTop: spacing.xxs }}>
-                    {t('dashboard.draft.lastEdited', { date: new Date(assessmentDraft.updatedAt).toLocaleString(i18n.language) })}
+                    {t('dashboard.draft.lastEdited', { date: formatDateTime(assessmentDraft.updatedAt, i18n.language) })}
                   </GumroadText>
                 </Box>
                 <Flex gap="2">
@@ -273,7 +274,7 @@ const Home = () => {
                     {t('dashboard.draft.anamneseInProgress')}
                   </GumroadText>
                   <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginTop: spacing.xxs }}>
-                    {t('dashboard.draft.lastEdited', { date: new Date(anamneseDraft.updatedAt).toLocaleString(i18n.language) })}
+                    {t('dashboard.draft.lastEdited', { date: formatDateTime(anamneseDraft.updatedAt, i18n.language) })}
                   </GumroadText>
                 </Box>
                 <Flex gap="2">
@@ -446,7 +447,7 @@ const Home = () => {
                     </GumroadText>
                     <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
                       <strong>{t('dashboard.card.date')}</strong>{' '}
-                      {new Date(assessment.createdAt).toLocaleDateString(i18n.language)}
+                      {formatShortDate(assessment.createdAt, i18n.language)}
                     </GumroadText>
                   </Flex>
 

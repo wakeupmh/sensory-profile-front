@@ -67,7 +67,10 @@
       "toggleLabel": "Receive push notifications",
       "enabledToast": "Push notifications enabled",
       "disabledToast": "Push notifications disabled",
-      "errorToast": "Couldn't update push notifications."
+      "errorToast": "Couldn't update push notifications.",
+      "invalidSubscription": "Invalid push subscription: encryption keys missing",
+      "unsupportedError": "Push notifications are not supported in this browser",
+      "permissionDenied": "Notification permission denied"
     }
   },
   "landing": {
@@ -363,5 +366,16 @@
   },
   "common": {
     "select": "Select"
+  },
+  "audio": {
+    "unsupported": "This browser does not support audio recording.",
+    "permissionDenied": "Microphone permission denied. Allow access in your browser settings.",
+    "micUnavailable": "Could not access the microphone."
+  },
+  "dictation": {
+    "nothingRecorded": "Nothing was recorded.",
+    "transcriptionFailed": "Could not transcribe audio.",
+    "transcriptionTimeout": "Transcription took too long. Please try again.",
+    "transcriptionNetworkError": "Could not transcribe audio. Check your connection."
   }
 }

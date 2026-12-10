@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useCallback } from 'react';
 import { AnamneseFormData, emptyClinicalHistory } from './types';
 
@@ -19,24 +18,26 @@ const initialState = (): AnamneseFormData => ({
   clinicalHistory: emptyClinicalHistory(),
 });
 
+function setAtPath<T extends object>(obj: T, path: string, value: unknown): T {
+  const keys = path.split('.');
+  const root: Record<string, unknown> = { ...(obj as Record<string, unknown>) };
+  let current: Record<string, unknown> = root;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const key = keys[i];
+    const next = current[key];
+    const clone = next && typeof next === 'object' ? { ...(next as Record<string, unknown>) } : {};
+    current[key] = clone;
+    current = clone;
+  }
+  current[keys[keys.length - 1]] = value;
+  return root as T;
+}
+
 const useAnamneseForm = () => {
   const [formData, setFormData] = useState<AnamneseFormData>(initialState);
 
-  const updateFormData = useCallback((path: string, value: any) => {
-    setFormData((prevData) => {
-      const newData: any = { ...prevData };
-      const keys = path.split('.');
-      let current: any = newData;
-
-      for (let i = 0; i < keys.length - 1; i++) {
-        const key = keys[i];
-        current[key] = { ...current[key] };
-        current = current[key];
-      }
-
-      current[keys[keys.length - 1]] = value;
-      return newData;
-    });
+  const updateFormData = useCallback((path: string, value: unknown) => {
+    setFormData((prevData) => setAtPath(prevData, path, value));
   }, []);
 
   return { formData, setFormData, updateFormData };

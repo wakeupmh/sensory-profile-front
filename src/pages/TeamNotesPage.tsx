@@ -11,10 +11,7 @@ import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
-
-function formatDate(iso: string, lang: string): string {
-  return new Date(iso).toLocaleString(lang, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
+import { formatDateTime as formatDate } from '../utils/date';
 
 export default function TeamNotesPage() {
   const { t, i18n } = useTranslation();

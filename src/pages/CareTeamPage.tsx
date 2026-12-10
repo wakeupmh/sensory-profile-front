@@ -34,9 +34,11 @@ const STATUS_BADGE_COLOR: Record<CareTeamDisplayStatus, 'mint' | 'yellow' | 'pea
   revoked: 'cream',
 };
 
+import { formatShortDate } from '../utils/date';
+
 function formatDate(iso: string, locale: string): string {
   try {
-    return new Date(iso).toLocaleDateString(locale);
+    return formatShortDate(iso, locale);
   } catch {
     return iso;
   }

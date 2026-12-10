@@ -12,6 +12,7 @@ import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import LoadingSpinner from '../LoadingSpinner';
 import { ErrorState } from '../domain/ErrorState';
+import { formatShortDate } from '../../utils/date';
 
 interface Props {
   childId: string;
@@ -19,9 +20,8 @@ interface Props {
 
 const PERIOD_OPTIONS = [30, 90, 180];
 
-function formatDate(iso: string, lang: string): string {
-  return new Date(iso).toLocaleDateString(lang, { day: '2-digit', month: 'long', year: 'numeric' });
-}
+const formatDate = (iso: string, lang: string) =>
+  formatShortDate(iso, lang, { day: '2-digit', month: 'long', year: 'numeric' });
 
 function useCountdown(retryAt: number | null) {
   const [now, setNow] = useState(Date.now());

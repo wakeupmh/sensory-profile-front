@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import i18n from '../i18n';
 
 /**
  * Formatos na ordem de preferência. `audio/webm;codecs=opus` é o que
@@ -35,7 +36,7 @@ export interface UseAudioRecorder {
   isRecording: boolean;
   seconds: number;
   error: string | null;
-  start: () => Promise<void>;
+  start: () => Promise<boolean>;
   /** Encerra e devolve a gravação, ou null se nada foi capturado. */
   stop: () => Promise<AudioRecording | null>;
   cancel: () => void;
@@ -69,11 +70,11 @@ export function useAudioRecorder(): UseAudioRecorder {
 
   useEffect(() => releaseStream, [releaseStream]);
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (): Promise<boolean> => {
     setError(null);
     if (!isAudioRecordingSupported()) {
-      setError('Este navegador não permite gravar áudio.');
-      return;
+      setError(i18n.t('audio.unsupported'));
+      return false;
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -120,13 +121,15 @@ export function useAudioRecorder(): UseAudioRecorder {
           recorder.stop();
         }
       }, 1000);
+      return true;
     } catch (e) {
       releaseStream();
       setError(
         e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'SecurityError')
-          ? 'Permissão de microfone negada. Libere o acesso nas configurações do navegador.'
-          : 'Não foi possível acessar o microfone.',
+          ? i18n.t('audio.permissionDenied')
+          : i18n.t('audio.micUnavailable'),
       );
+      return false;
     }
   }, [releaseStream]);
 

@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
 import { InfoCircledIcon, PlusIcon, UpdateIcon } from '@radix-ui/react-icons';
@@ -10,6 +9,7 @@ import { useDomainPage } from '../hooks/useDomainPage';
 import { useDomainResource } from '../hooks/useDomainResource';
 import { useOfflineLogQueue } from '../hooks/useOfflineLogQueue';
 import { isNetworkError } from '../services/offlineLogQueue';
+import { formatDateTime } from '../utils/date';
 import { logSummary } from '../utils/logSummary';
 import { useToast } from '../context/ToastContext';
 import { ChildSelector } from '../components/domain/ChildSelector';
@@ -38,16 +38,6 @@ type FilterType = 'all' | LogType;
 // Derivado da tabela canônica: um tipo novo em LOG_TYPES aparece no filtro
 // sozinho, em vez de compilar limpo e sumir da tela.
 const FILTER_VALUES: FilterType[] = ['all', ...LOG_TYPES];
-
-function formatOccurredAt(iso: string, locale: string): string {
-  return new Date(iso).toLocaleString(locale, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 export default function LogsPage() {
   const { t, i18n } = useTranslation();
@@ -105,6 +95,7 @@ export default function LogsPage() {
         }
       }
       await fetchLogs();
+      return true;
     } catch (err) {
       // Sem conexão: guarda localmente em vez de perder o registro. Não
       // relança o erro — para o usuário, o registro "foi salvo" (fica
@@ -118,7 +109,7 @@ export default function LogsPage() {
             ? t('p1Logs.offlinePhoto')
             : t('p1Logs.offline'),
         );
-        return;
+        return false;
       }
       throw err;
     }
@@ -177,6 +168,7 @@ export default function LogsPage() {
         children={children}
         selectedChildId={selectedChildId}
         onChange={setSelectedChildId}
+        loading={!childrenLoaded}
       />
 
       <Flex align="center" gap="2" mb="5" wrap="wrap">
@@ -196,24 +188,7 @@ export default function LogsPage() {
         <ErrorState message={error} onRetry={fetchLogs} retryLabel={t('p1Common.retry')} />
       ) : childrenError ? (
         <ErrorState message={childrenError} onRetry={reloadChildren} />
-      ) : !childrenLoaded ? null : children.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
-          <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={40} height={40} aria-hidden="true" />
-            <Box>
-              <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
-                {t('p1Logs.noChildTitle')}
-              </GumroadHeading>
-              <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
-                {t('p1Logs.noChildBody')}
-              </GumroadText>
-            </Box>
-            <GumroadButton variant="primary" size="md" asChild>
-              <Link to="/children" style={{ textDecoration: 'none' }}>{t('p1Common.toChildren')}</Link>
-            </GumroadButton>
-          </Flex>
-        </GumroadCard>
-      ) : logs.length === 0 ? (
+      ) : !childrenLoaded || children.length === 0 ? null : logs.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
             <InfoCircledIcon width={40} height={40} aria-hidden="true" />
@@ -243,7 +218,7 @@ export default function LogsPage() {
                     style={{ opacity: 0.6, fontSize: '12px' }}
                   >
                     {!selectedChildId && childNames.get(log.childId) ? `${childNames.get(log.childId)} · ` : ''}
-                    {formatOccurredAt(log.occurredAt, i18n.language)}
+                    {formatDateTime(log.occurredAt, i18n.language)}
                   </GumroadText>
                   {logSummary(log, t) && (
                     <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>

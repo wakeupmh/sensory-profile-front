@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateAgeYears, parseLocalDate, formatUtcDay, todayLocal } from './date';
+import { calculateAgeYears, parseLocalDate, formatUtcDay, todayLocal, formatLocalDate, formatDateTime, formatShortDate } from './date';
 
 describe('parseLocalDate', () => {
   it('reads a civil date as local midnight, not UTC midnight', () => {
@@ -43,5 +43,27 @@ describe('todayLocal', () => {
     // 22h em São Paulo já é dia seguinte em UTC.
     const lateEvening = new Date(2026, 10, 21, 22, 0);
     expect(todayLocal(lateEvening)).toBe('2026-11-21');
+  });
+});
+
+describe('formatLocalDate', () => {
+  it('formats civil YYYY-MM-DD in local time', () => {
+    expect(formatLocalDate('2026-11-21', 'pt-BR')).toBe('21/11/2026');
+  });
+});
+
+describe('formatShortDate', () => {
+  it('formats an ISO timestamp with default dd/mm/yyyy options', () => {
+    const localNoon = new Date(2026, 10, 21, 12, 0).toISOString();
+    expect(formatShortDate(localNoon, 'pt-BR')).toBe('21/11/2026');
+  });
+});
+
+describe('formatDateTime', () => {
+  it('includes date and time', () => {
+    const localTime = new Date(2026, 10, 21, 14, 35).toISOString();
+    const formatted = formatDateTime(localTime, 'pt-BR');
+    expect(formatted).toContain('21/11/2026');
+    expect(formatted).toContain('14:35');
   });
 });

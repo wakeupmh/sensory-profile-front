@@ -20,6 +20,7 @@ import { colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
+import GumroadModal from '../components/design-system/GumroadModal';
 import { ErrorState } from '../components/domain/ErrorState';
 import DomainStatsCard from '../components/child-profile/DomainStatsCard';
 import UnifiedTimeline from '../components/child-profile/UnifiedTimeline';
@@ -28,15 +29,11 @@ import RemindersWidget from '../components/reminders/RemindersWidget';
 import ConsultationBriefModal from '../components/consolidated-report/ConsultationBriefModal';
 import ChildForm, { ChildFormValue } from '../components/sensory-profile/ChildForm';
 import { ChildProfileSkeleton } from '../components/skeletons/PageSkeletons';
+import { formatLocalDate } from '../utils/date';
+import { apiErrorDetail } from '../utils/apiError';
 import type { ChildProfile } from '../types/child';
 
 const PERIOD_OPTIONS = [30, 60, 90];
-
-function formatDOB(dob: string | null, locale: string): string | null {
-  if (!dob) return null;
-  const d = new Date(dob + 'T12:00:00');
-  return d.toLocaleDateString(locale);
-}
 
 function childProfileToFormValue(profile: ChildProfile): ChildFormValue {
   return {
@@ -83,6 +80,8 @@ const ChildProfilePage = () => {
   const [editFormValue, setEditFormValue] = useState<ChildFormValue>({ name: '', birthDate: '', gender: '', nationalIdentity: '', otherInfo: '' });
   const [editBaseline, setEditBaseline] = useState<ChildFormValue | null>(null);
   const [editSaving, setEditSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [discardModalOpen, setDiscardModalOpen] = useState(false);
 
   // Só a resposta do pedido mais recente vale: trocar o período rápido não
   // deixa a resposta antiga, que chega depois, sobrescrever a nova.
@@ -116,37 +115,47 @@ const ChildProfilePage = () => {
     const initial = childProfileToFormValue(profile);
     setEditFormValue(initial);
     setEditBaseline(initial);
+    setSaveError(null);
     setIsEditing(true);
+  };
+
+  const confirmDiscardEdit = () => {
+    setDiscardModalOpen(false);
+    setIsEditing(false);
+    setEditBaseline(null);
+    setSaveError(null);
   };
 
   const handleCancelEdit = () => {
     const isDirty =
       editBaseline !== null &&
       JSON.stringify(editFormValue) !== JSON.stringify(editBaseline);
-    if (isDirty && !window.confirm(t('p1Profile.discard'))) {
+    if (isDirty) {
+      setDiscardModalOpen(true);
       return;
     }
-    setIsEditing(false);
-    setEditBaseline(null);
+    confirmDiscardEdit();
   };
 
   const handleSaveEdit = async () => {
     if (!childId) return;
-    setError(null);
+    setSaveError(null);
     setEditSaving(true);
     try {
       const token = await getTokenRef.current();
       const payload = {
-        name: editFormValue.name,
+        name: editFormValue.name.trim(),
         ...(editFormValue.birthDate ? { birthDate: editFormValue.birthDate } : {}),
-        ...(editFormValue.otherInfo ? { otherInfo: editFormValue.otherInfo } : {}),
+        gender: editFormValue.gender ? (editFormValue.gender as 'male' | 'female' | 'other') : null,
+        nationalIdentity: (editFormValue.nationalIdentity ?? '').trim() || null,
+        otherInfo: (editFormValue.otherInfo ?? '').trim() || null,
       };
       await childApi.update(childId, payload as Parameters<typeof childApi.update>[1], token);
       setIsEditing(false);
       setEditBaseline(null);
       await fetchProfile(periodDays);
-    } catch {
-      setError(t('p1Profile.errSave'));
+    } catch (err) {
+      setSaveError(apiErrorDetail(err) ?? t('p1Profile.errSave'));
     } finally {
       setEditSaving(false);
     }
@@ -185,7 +194,7 @@ const ChildProfilePage = () => {
                 </GumroadHeading>
                 {child.dateOfBirth && (
                   <GumroadText level="body-sm" as="p" style={{ opacity: 0.75 }}>
-                    {t('p1Profile.birth', { date: formatDOB(child.dateOfBirth, i18n.language) })}
+                    {t('p1Profile.birth', { date: formatLocalDate(child.dateOfBirth, i18n.language) })}
                   </GumroadText>
                 )}
               </Box>
@@ -257,6 +266,22 @@ const ChildProfilePage = () => {
                   onChange={(field, value) => setEditFormValue((prev) => ({ ...prev, [field]: value }))}
                   disabled={editSaving}
                 />
+                {saveError && (
+                  <Box
+                    role="alert"
+                    mt="3"
+                    style={{
+                      padding: `${spacing.sm} ${spacing.md}`,
+                      backgroundColor: colors['brand-salmon'],
+                      border: `2px solid ${colors.ink}`,
+                      borderRadius: '8px',
+                    }}
+                  >
+                    <GumroadText level="body-sm" as="p" color={colors['ink-on-brand'] ?? colors.ink}>
+                      {saveError}
+                    </GumroadText>
+                  </Box>
+                )}
                 <Flex gap="3" style={{ marginTop: spacing.md }}>
                   <GumroadButton
                     variant="primary"
@@ -273,6 +298,24 @@ const ChildProfilePage = () => {
               </Box>
             )}
           </GumroadCard>
+
+          <GumroadModal
+            open={discardModalOpen}
+            onClose={() => setDiscardModalOpen(false)}
+            title={t('p1Profile.cancel')}
+          >
+            <GumroadText level="body-md" as="p" style={{ marginBottom: spacing.md }}>
+              {t('p1Profile.discard')}
+            </GumroadText>
+            <Flex gap="3" justify="end">
+              <GumroadButton variant="secondary" size="sm" onClick={() => setDiscardModalOpen(false)}>
+                {t('p1Profile.cancel')}
+              </GumroadButton>
+              <GumroadButton variant="danger" size="sm" onClick={confirmDiscardEdit}>
+                {t('p1Profile.discardConfirm', { defaultValue: 'Descartar' })}
+              </GumroadButton>
+            </Flex>
+          </GumroadModal>
 
           {/* Reminders */}
           {childId && (

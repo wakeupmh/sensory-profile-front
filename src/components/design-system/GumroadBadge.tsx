@@ -12,12 +12,12 @@ interface GumroadBadgeProps {
 }
 
 const colorMap: Record<BadgeColor, { bg: string; text: string }> = {
-  yellow: { bg: colors['brand-yellow'], text: colors.ink },
-  cyan: { bg: colors['brand-cyan'], text: colors.ink },
-  salmon: { bg: colors['brand-salmon'], text: colors.ink },
-  mint: { bg: colors['brand-mint'], text: colors.ink },
-  lavender: { bg: colors['brand-lavender'], text: colors.ink },
-  peach: { bg: colors['brand-peach'], text: colors.ink },
+  yellow: { bg: colors['brand-yellow'], text: colors['ink-on-brand'] },
+  cyan: { bg: colors['brand-cyan'], text: colors['ink-on-brand'] },
+  salmon: { bg: colors['brand-salmon'], text: colors['ink-on-brand'] },
+  mint: { bg: colors['brand-mint'], text: colors['ink-on-brand'] },
+  lavender: { bg: colors['brand-lavender'], text: colors['ink-on-brand'] },
+  peach: { bg: colors['brand-peach'], text: colors['ink-on-brand'] },
   cream: { bg: colors['surface-cream'], text: colors.ink },
   ink: { bg: colors.ink, text: colors.surface },
 };

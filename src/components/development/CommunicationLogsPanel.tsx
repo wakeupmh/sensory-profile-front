@@ -20,6 +20,7 @@ import type {
 import { COMMUNICATION_ENTRY_TYPE_LABELS } from '../../types/development';
 import { usePanelCrud } from '../../hooks/usePanelCrud';
 import { useToast } from '../../context/ToastContext';
+import { formatDateTime } from '../../utils/date';
 
 interface CommunicationLogsPanelProps {
   isOpen: boolean;
@@ -27,16 +28,6 @@ interface CommunicationLogsPanelProps {
   childId: string;
   onMutate?: () => void;
   getToken: () => Promise<string | null>;
-}
-
-function formatDateTime(iso: string, lang: string): string {
-  return new Date(iso).toLocaleString(lang, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 }
 
 const CommunicationLogsPanel: React.FC<CommunicationLogsPanelProps> = ({

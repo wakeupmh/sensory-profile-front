@@ -5,16 +5,22 @@ import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from '../lib/supabase';
 import { useAuthContext } from '../context/AuthContext';
+import { useOptionalTheme } from '../context/ThemeContext';
 import { Box, Flex } from '@radix-ui/themes';
-import { colors, radii, typography } from '../theme/tokens';
+import { colors, radii, shadows, typography } from '../theme/tokens';
 import GumroadHeading from '../components/design-system/GumroadHeading';
 
 export default function SignIn() {
   const { t } = useTranslation();
   const { session } = useAuthContext();
+  const resolvedTheme = useOptionalTheme()?.resolvedTheme ?? 'light';
+  const isDark = resolvedTheme === 'dark';
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: Location })?.from?.pathname ?? '/dashboard';
+  const fromLoc = (location.state as { from?: Location })?.from;
+  const from = fromLoc
+    ? `${fromLoc.pathname}${fromLoc.search ?? ''}${fromLoc.hash ?? ''}`
+    : '/dashboard';
 
   useEffect(() => {
     if (session) navigate(from, { replace: true });
@@ -24,7 +30,7 @@ export default function SignIn() {
     <Flex
       justify="center"
       align="center"
-      style={{ minHeight: '100vh', background: colors.ink }}
+      style={{ minHeight: '100vh', background: isDark ? '#0A0A1A' : colors.ink }}
     >
       <Box
         style={{
@@ -34,7 +40,7 @@ export default function SignIn() {
           padding: 'clamp(24px, 6vw, 48px)',
           width: '420px',
           maxWidth: '90vw',
-          boxShadow: '8px 8px 0px #FFFFFF',
+          boxShadow: isDark ? `8px 8px 0px ${colors.ink}` : '8px 8px 0px #FFFFFF',
         }}
       >
         <div style={{ marginBottom: '32px', textAlign: 'center' }}>
@@ -45,7 +51,7 @@ export default function SignIn() {
           >
             {t('p2SignIn.appName')}
           </GumroadHeading>
-          <div style={{ fontSize: '14px', color: colors.ink, opacity: 0.6, fontFamily: typography['body-sm'].font }}>
+          <div style={{ fontSize: '14px', color: colors['ink-muted'], fontFamily: typography['body-sm'].font }}>
             {t('auth.tagline')}
           </div>
         </div>
@@ -57,12 +63,18 @@ export default function SignIn() {
               default: {
                 colors: {
                   brand: colors.ink,
-                  brandAccent: '#1A1A2E',
+                  brandAccent: isDark ? '#D6D4C8' : '#1A1A2E',
                   inputBackground: colors.canvas,
+                  inputText: colors.ink,
                   inputBorder: colors.ink,
                   inputBorderFocus: colors['brand-cyan'],
+                  inputLabelText: colors.ink,
+                  inputPlaceholder: colors['ink-muted'],
+                  messageText: colors.ink,
+                  anchorTextColor: colors.ink,
+                  anchorTextHoverColor: colors['ink-muted'],
                   defaultButtonBackground: colors.ink,
-                  defaultButtonBackgroundHover: '#1A1A2E',
+                  defaultButtonBackgroundHover: isDark ? '#D6D4C8' : '#1A1A2E',
                   defaultButtonText: colors.surface,
                 },
                 radii: {
@@ -80,14 +92,14 @@ export default function SignIn() {
             style: {
               button: {
                 border: `2px solid ${colors.ink}`,
-                boxShadow: '3px 3px 0px #0A0A1A',
+                boxShadow: shadows.button,
                 fontFamily: typography.button.font,
                 fontWeight: typography.button.weight,
                 height: '44px',
               },
               input: {
                 border: `2px solid ${colors.ink}`,
-                boxShadow: '2px 2px 0px #0A0A1A',
+                boxShadow: shadows.input,
                 fontFamily: typography['body-md'].font,
                 height: '48px',
               },

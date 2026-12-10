@@ -23,19 +23,12 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import MedicationsPanel from '../components/medical/MedicationsPanel';
 import ComorbiditiesPanel from '../components/medical/ComorbiditiesPanel';
 import AppointmentsPanel from '../components/medical/AppointmentsPanel';
+import { formatShortDate } from '../utils/date';
 import { DomainListSkeleton } from '../components/skeletons/PageSkeletons';
-
-function formatDate(iso: string, lang: string): string {
-  return new Date(iso).toLocaleDateString(lang, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
-}
 
 export default function MedicalPage() {
   const { t, i18n } = useTranslation();
-  const { children, selectedChildId, setSelectedChildId, effectiveChildId, getTokenRef } = useDomainPage();
+  const { children, childrenLoaded, selectedChildId, setSelectedChildId, effectiveChildId, getTokenRef } = useDomainPage();
 
   const [medsPanelOpen, setMedsPanelOpen] = useState(false);
   const [comorbidityPanelOpen, setComorbidityPanelOpen] = useState(false);
@@ -189,6 +182,7 @@ export default function MedicalPage() {
         selectedChildId={selectedChildId}
         onChange={setSelectedChildId}
         emptyLabel={t('p2Common.allChildren')}
+        loading={!childrenLoaded}
       />
 
       {/* Loading state */}
@@ -282,7 +276,7 @@ export default function MedicalPage() {
             ) : (
               appointments.slice(0, 3).map((appt) => (
                 <div key={appt.id} style={previewItemStyle}>
-                  {appt.occurredAt ? formatDate(appt.occurredAt, i18n.language) : '—'}
+                  {appt.occurredAt ? formatShortDate(appt.occurredAt, i18n.language) : '—'}
                   {appt.doctorName ? ` — ${appt.doctorName}` : ''}
                 </div>
               ))

@@ -11,6 +11,22 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+export function purgeSensitiveLocalStorage(storage: Storage = localStorage): void {
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (!key) continue;
+      if (key === 'offline-log-queue' || key.startsWith('draft:') || key.startsWith('selectedChild:')) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach((key) => storage.removeItem(key));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -27,7 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (isMounted) setIsLoaded(true);
       });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') purgeSensitiveLocalStorage();
       if (isMounted) setSession(session);
     });
 
@@ -43,7 +60,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.session?.access_token ?? null;
   }, []);
 
-  const signOut = useCallback(() => supabase.auth.signOut().then(() => undefined), []);
+  const signOut = useCallback(async () => {
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      purgeSensitiveLocalStorage();
+    }
+  }, []);
 
   const value = useMemo(() => ({ session, isLoaded, getToken, signOut }), [session, isLoaded, getToken, signOut]);
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useCallback } from 'react';
 import {
   FormData,
@@ -45,24 +44,26 @@ const buildInitialFormData = (instrumentId: string): FormData => ({
   sections: buildSectionsForInstrument(instrumentId),
 });
 
+function setAtPath<T extends object>(obj: T, path: string, value: unknown): T {
+  const keys = path.split('.');
+  const root: Record<string, unknown> = { ...(obj as Record<string, unknown>) };
+  let current: Record<string, unknown> = root;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const key = keys[i];
+    const next = current[key];
+    const clone = next && typeof next === 'object' ? { ...(next as Record<string, unknown>) } : {};
+    current[key] = clone;
+    current = clone;
+  }
+  current[keys[keys.length - 1]] = value;
+  return root as T;
+}
+
 const useFormData = (initialInstrumentId: string = DEFAULT_INSTRUMENT_ID) => {
   const [formData, setFormData] = useState<FormData>(() => buildInitialFormData(initialInstrumentId));
 
-  const updateFormData = useCallback((path: string, value: any) => {
-    setFormData((prevData) => {
-      const newData: any = { ...prevData };
-      const keys = path.split('.');
-      let current: any = newData;
-
-      for (let i = 0; i < keys.length - 1; i++) {
-        const key = keys[i];
-        current[key] = { ...current[key] };
-        current = current[key];
-      }
-
-      current[keys[keys.length - 1]] = value;
-      return newData;
-    });
+  const updateFormData = useCallback((path: string, value: unknown) => {
+    setFormData((prevData) => setAtPath(prevData, path, value));
   }, []);
 
   const updateItemResponse = useCallback(
@@ -102,25 +103,15 @@ const useFormData = (initialInstrumentId: string = DEFAULT_INSTRUMENT_ID) => {
   };
 };
 
-const legacyResponseValues: Record<string, number> = {
-  'quase sempre': 5,
-  'frequentemente': 4,
-  'metade do tempo': 3,
-  'ocasionalmente': 2,
-  'quase nunca': 1,
-  'não se aplica': 0,
-};
+const defaultScale = getInstrument(DEFAULT_INSTRUMENT_ID).scale;
 
 export const calculateRawScore = (items: SensoryItem[], instrumentId?: string): number => {
-  const scale = instrumentId ? getInstrument(instrumentId)?.scale : undefined;
+  const scale = (instrumentId ? getInstrument(instrumentId)?.scale : undefined) ?? defaultScale;
   return items.reduce((total, item) => {
     const response = item.response as string;
     if (!response) return total;
-    if (scale) {
-      const option = scale.options.find((o) => o.value === response);
-      return total + (option?.numeric ?? 0);
-    }
-    return total + (legacyResponseValues[response] ?? 0);
+    const option = scale?.options.find((o) => o.value === response);
+    return total + (option?.numeric ?? 0);
   }, 0);
 };
 

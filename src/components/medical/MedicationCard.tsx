@@ -1,4 +1,4 @@
-import { parseLocalDate } from '../../utils/date';
+import { formatLocalDate as formatDate } from '../../utils/date';
 import React from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
@@ -14,10 +14,6 @@ interface MedicationCardProps {
   medication: Medication;
   onEdit: (med: Medication) => void;
   onDelete: (id: string) => void;
-}
-
-function formatDate(isoDate: string, lang: string): string {
-  return parseLocalDate(isoDate).toLocaleDateString(lang);
 }
 
 const iconBtnStyle: React.CSSProperties = {

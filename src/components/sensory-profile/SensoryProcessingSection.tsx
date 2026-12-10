@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { memo } from 'react';
 import SensoryItemsTable from './SensoryItemsTable';
 import { FormData, FrequencyResponse, SensoryItem } from './types';
@@ -14,7 +13,7 @@ interface SensoryProcessingSectionProps {
   /** Seções efetivas (instrumentos com seções dinâmicas); padrão: as do instrumento. */
   sections?: InstrumentSection[];
   updateItemResponse: (section: string, itemId: number, response: FrequencyResponse) => void;
-  updateFormData: (path: string, value: any) => void;
+  updateFormData: (path: string, value: unknown) => void;
   disabled?: boolean;
 }
 

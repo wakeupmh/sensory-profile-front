@@ -34,24 +34,32 @@ const HeroEmoji = memo(() => {
   const [idx, setIdx] = useState(0);
   const [visible, setVisible] = useState(true);
   useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let swapTimeout: ReturnType<typeof setTimeout> | undefined;
     const cycle = setInterval(() => {
       setVisible(false);
-      setTimeout(() => {
+      swapTimeout = setTimeout(() => {
         setIdx(i => (i + 1) % SENSES.length);
         setVisible(true);
       }, 300);
     }, 1400);
-    return () => clearInterval(cycle);
+    return () => {
+      clearInterval(cycle);
+      if (swapTimeout) clearTimeout(swapTimeout);
+    };
   }, []);
   return (
-    <span style={{
-      fontSize: '56px',
-      lineHeight: 1,
-      display: 'block',
-      opacity: visible ? 1 : 0,
-      transform: visible ? 'scale(1)' : 'scale(0.7)',
-      transition: 'opacity 0.3s ease, transform 0.3s ease',
-    }}>
+    <span
+      aria-hidden="true"
+      style={{
+        fontSize: '56px',
+        lineHeight: 1,
+        display: 'block',
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'scale(1)' : 'scale(0.7)',
+        transition: 'opacity 0.3s ease, transform 0.3s ease',
+      }}
+    >
       {SENSES[idx]}
     </span>
   );
@@ -165,6 +173,7 @@ const LandingPage = () => {
                 fontFamily: typography['display-sm'].font,
                 fontSize: typography['display-sm'].size,
                 fontWeight: 700,
+                color: colors['ink-on-brand'],
               }}
             >
               <Flex direction="column" align="center" gap="2">

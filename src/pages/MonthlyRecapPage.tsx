@@ -27,7 +27,7 @@ const NO_LOGS: DailyLog[] = [];
 
 export default function MonthlyRecapPage() {
   const { t, i18n } = useTranslation();
-  const { children, selectedChildId, setSelectedChildId, effectiveChildId } = useDomainPage();
+  const { children, childrenLoaded, selectedChildId, setSelectedChildId, effectiveChildId } = useDomainPage();
 
   const [monthOffset, setMonthOffset] = useState(0);
 
@@ -99,7 +99,7 @@ export default function MonthlyRecapPage() {
         </GumroadText>
       </Box>
 
-      <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} emptyLabel={t('p2Common.allChildren')} />
+      <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} emptyLabel={t('p2Common.allChildren')} loading={!childrenLoaded} />
 
       <Flex align="center" justify="center" gap="3" mb="5">
         <button

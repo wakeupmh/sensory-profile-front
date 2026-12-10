@@ -33,3 +33,32 @@ export function todayLocal(now: Date = new Date()): string {
 export function formatUtcDay(iso: string, lang: string): string {
   return new Date(iso).toLocaleDateString(lang, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 }
+
+/** Formata uma data civil `YYYY-MM-DD` no fuso local (sem deslocar um dia a oeste de UTC). */
+export function formatLocalDate(isoDate: string, lang: string, options?: Intl.DateTimeFormatOptions): string {
+  return parseLocalDate(isoDate).toLocaleDateString(lang, options);
+}
+
+/** Formata um timestamp ISO com data e hora locais. */
+export function formatDateTime(
+  iso: string,
+  lang: string,
+  options: Intl.DateTimeFormatOptions = {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  },
+): string {
+  return new Date(iso).toLocaleString(lang, options);
+}
+
+/** Formata um timestamp ISO apenas com a data local. */
+export function formatShortDate(
+  iso: string,
+  lang: string,
+  options: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' },
+): string {
+  return new Date(iso).toLocaleDateString(lang, options);
+}

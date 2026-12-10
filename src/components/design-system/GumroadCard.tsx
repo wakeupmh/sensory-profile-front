@@ -44,8 +44,10 @@ const paddingMap: Record<string, string> = {
 
 const GumroadCard = React.forwardRef<HTMLDivElement, GumroadCardProps>(
   ({ children, color = 'white', shadow = 'md', padding = 'lg', className, style, onClick, role }, ref) => {
+    const isBrandColor = color !== 'cream' && color !== 'white';
     const baseStyle: React.CSSProperties = {
       backgroundColor: colorMap[color],
+      color: isBrandColor ? colors['ink-on-brand'] : colors.ink,
       border: `2px solid ${colors.ink}`,
       borderRadius: radii.xl,
       boxShadow: shadowMap[shadow],
@@ -56,7 +58,7 @@ const GumroadCard = React.forwardRef<HTMLDivElement, GumroadCardProps>(
 
     // Hover/focus lift via CSS (.gumroad-card-interactive) — responde
     // também ao foco de teclado, ao contrário do antigo onMouseEnter
-    const interactiveClass = shadow !== 'none' ? 'gumroad-card-interactive' : '';
+    const interactiveClass = onClick && shadow !== 'none' ? 'gumroad-card-interactive' : '';
     const mergedClassName = [interactiveClass, className].filter(Boolean).join(' ') || undefined;
 
     return (

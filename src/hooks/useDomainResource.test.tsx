@@ -31,7 +31,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function Probe({ childId, load }: { childId: string; load: (t: string | null) => Promise<string> }) {
+function Probe({ childId, load }: { childId: string; load: (t: string | null, signal: AbortSignal) => Promise<string> }) {
   const { data, loading, error, setData } = useDomainResource(load, [childId]);
   return (
     <div>
@@ -174,3 +174,60 @@ describe('useDomainResource — escrita otimista durante uma busca em voo', () =
     expect(screen.getByTestId('loading')).toHaveTextContent('false');
   });
 });
+
+describe('useDomainResource — cancelamento com AbortController', () => {
+  it('passa AbortSignal para load e aborta a requisição anterior quando deps mudam', async () => {
+    const signals: AbortSignal[] = [];
+    const first = deferred<string>();
+    const second = deferred<string>();
+    const load = vi.fn((_token: string | null, signal: AbortSignal) => {
+      signals.push(signal);
+      return signals.length === 1 ? first.promise : second.promise;
+    });
+
+    const view = render(<Probe childId="crianca-A" load={load} />);
+    await act(async () => {});
+    expect(signals).toHaveLength(1);
+    expect(signals[0].aborted).toBe(false);
+
+    view.rerender(<Probe childId="crianca-B" load={load} />);
+    await act(async () => {});
+    expect(signals).toHaveLength(2);
+    expect(signals[0].aborted).toBe(true);
+    expect(signals[1].aborted).toBe(false);
+
+    await act(async () => {
+      second.resolve('ok');
+    });
+    expect(screen.getByTestId('data')).toHaveTextContent('ok');
+  });
+
+  it('aborta a requisição em voo ao desmontar o componente', async () => {
+    const signals: AbortSignal[] = [];
+    const inFlight = deferred<string>();
+    const load = vi.fn((_token: string | null, signal: AbortSignal) => {
+      signals.push(signal);
+      return inFlight.promise;
+    });
+
+    const view = render(<Probe childId="crianca-A" load={load} />);
+    await act(async () => {});
+    expect(signals[0].aborted).toBe(false);
+
+    view.unmount();
+    expect(signals[0].aborted).toBe(true);
+  });
+
+  it('ignora AbortError / CanceledError no catch sem exibir mensagem de erro', async () => {
+    const abortErr = new Error('canceled');
+    abortErr.name = 'CanceledError';
+    const load = vi.fn().mockRejectedValue(abortErr);
+
+    render(<Probe childId="crianca-A" load={load} />);
+    await act(async () => {});
+
+    expect(screen.getByTestId('error')).toHaveTextContent('-');
+    expect(screen.getByTestId('loading')).toHaveTextContent('false');
+  });
+});
+

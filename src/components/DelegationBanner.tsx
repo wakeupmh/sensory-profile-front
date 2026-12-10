@@ -20,6 +20,7 @@ const DelegationBanner: React.FC = () => {
       wrap="wrap"
       style={{
         backgroundColor: colors['brand-peach'],
+        color: colors['ink-on-brand'],
         borderBottom: `2px solid ${colors.ink}`,
         padding: '8px 16px',
       }}
@@ -39,6 +40,7 @@ const DelegationBanner: React.FC = () => {
           borderRadius: '9999px',
           padding: '2px 10px',
           background: colors.canvas,
+          color: colors.ink,
           fontSize: '12px',
           fontWeight: 700,
           cursor: 'pointer',

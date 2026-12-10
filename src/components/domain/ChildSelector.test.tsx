@@ -53,4 +53,11 @@ describe('ChildSelector — nome acessível', () => {
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Selecionar criança' }), 'bruno');
     expect(onChange).toHaveBeenCalledWith('bruno');
   });
+
+  it('não exibe NoChildrenPrompt enquanto loading é true', () => {
+    const { container } = render(
+      <ChildSelector children={[]} selectedChildId="" onChange={vi.fn()} loading />,
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
 });

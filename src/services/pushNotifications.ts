@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { notificationApi } from './api';
 import { arrayBufferToBase64Url, isPushSupported, urlBase64ToUint8Array } from '../utils/pushNotifications';
 import type { PushSubscriptionPayload } from '../types/notifications';
@@ -20,7 +21,7 @@ export async function getCurrentPushSubscription(): Promise<PushSubscription | n
 function toPayload(subscription: PushSubscription): PushSubscriptionPayload {
   const p256dh = subscription.getKey('p256dh');
   const auth = subscription.getKey('auth');
-  if (!p256dh || !auth) throw new Error('Assinatura push inválida: chaves de criptografia ausentes');
+  if (!p256dh || !auth) throw new Error(i18n.t('settings.push.invalidSubscription'));
   return {
     endpoint: subscription.endpoint,
     keys: {
@@ -33,12 +34,12 @@ function toPayload(subscription: PushSubscription): PushSubscriptionPayload {
 /** Requests notification permission, subscribes via PushManager, and registers the subscription with the backend. Throws if permission is denied or the platform doesn't support push. */
 export async function subscribeToPush(token: string | null): Promise<void> {
   if (!isPushSupported()) {
-    throw new Error('Notificações push não são suportadas neste navegador');
+    throw new Error(i18n.t('settings.push.unsupportedError'));
   }
 
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') {
-    throw new Error('Permissão de notificação negada');
+    throw new Error(i18n.t('settings.push.permissionDenied'));
   }
 
   const registration = await navigator.serviceWorker.ready;

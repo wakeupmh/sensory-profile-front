@@ -14,10 +14,11 @@ import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { ErrorState } from '../components/domain/ErrorState';
+import { formatShortDate } from '../utils/date';
 
 function formatDate(iso: string, locale: string): string {
   try {
-    return new Date(iso).toLocaleDateString(locale);
+    return formatShortDate(iso, locale);
   } catch {
     return iso;
   }
