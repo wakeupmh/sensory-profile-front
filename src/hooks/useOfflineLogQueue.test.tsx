@@ -3,9 +3,12 @@ import { renderHook, act } from '@testing-library/react';
 
 const createLog = vi.fn();
 vi.mock('../services/api', () => ({ logApi: { createLog: (...a: unknown[]) => createLog(...a) } }));
-let userId = 'user-a';
+let userId: string | null = 'user-a';
 vi.mock('../context/AuthContext', () => ({
-  useAuthContext: () => ({ getToken: async () => 'token', session: { user: { id: userId } } }),
+  useAuthContext: () => ({
+    getToken: async () => 'token',
+    session: userId ? { user: { id: userId } } : null,
+  }),
 }));
 
 import { useOfflineLogQueue } from './useOfflineLogQueue';
@@ -25,7 +28,10 @@ const httpError = (status: number) => Object.assign(new Error(String(status)), {
 
 describe('useOfflineLogQueue', () => {
   it('dois disparos simultâneos (montagem + evento online) não duplicam o registro', async () => {
-    queueLog({ childId: 'c1', logType: 'mood', occurredAt: new Date().toISOString(), data: {} } as never);
+    queueLog(
+      { childId: 'c1', logType: 'mood', occurredAt: new Date().toISOString(), data: {} } as never,
+      { userId: 'user-a', delegateChildId: null },
+    );
     let release!: () => void;
     createLog.mockImplementation(() => new Promise<void>((r) => { release = r; }));
 
@@ -55,7 +61,11 @@ describe('useOfflineLogQueue', () => {
     await act(async () => { await b.result.current.flush(); });
 
     expect(createLog).toHaveBeenCalledTimes(1);
-    expect(createLog).toHaveBeenCalledWith('token', expect.objectContaining({ childId: 'child-of-b' }));
+    expect(createLog).toHaveBeenCalledWith(
+      'token',
+      expect.objectContaining({ childId: 'child-of-b' }),
+      expect.objectContaining({ idempotencyKey: expect.any(String) }),
+    );
     // O de A espera A voltar.
     expect(getQueuedLogs().map((e) => e.payload.childId)).toEqual(['child-of-a']);
   });
@@ -101,5 +111,43 @@ describe('useOfflineLogQueue', () => {
     await act(async () => { await h.result.current.flush(); });
     expect(createLog).toHaveBeenCalledTimes(1);
     expect(getQueuedLogs()).toHaveLength(2);
+  });
+
+  it('descarta entradas legadas sem dono e sincroniza quando userId resolve', async () => {
+    queueLog(payload('legacy-no-owner'));
+    queueLog(payload('owned'), { userId: 'user-a', delegateChildId: null });
+    createLog.mockResolvedValue(undefined);
+
+    userId = null;
+    const { rerender } = renderHook(() => useOfflineLogQueue());
+    expect(createLog).not.toHaveBeenCalled();
+
+    userId = 'user-a';
+    await act(async () => {
+      rerender();
+      await Promise.resolve();
+    });
+
+    expect(createLog).toHaveBeenCalledTimes(1);
+    expect(createLog).toHaveBeenCalledWith(
+      'token',
+      expect.objectContaining({ childId: 'owned' }),
+      expect.objectContaining({ idempotencyKey: expect.any(String) }),
+    );
+    expect(getQueuedLogs()).toHaveLength(0);
+  });
+
+  it('envia o idempotencyKey da entrada enfileirada para createLog', async () => {
+    const entry = queueLog(payload('c-idem'), { userId: 'user-a', delegateChildId: null });
+    createLog.mockResolvedValue(undefined);
+
+    const h = renderHook(() => useOfflineLogQueue());
+    await act(async () => { await h.result.current.flush(); });
+
+    expect(createLog).toHaveBeenCalledWith(
+      'token',
+      expect.objectContaining({ childId: 'c-idem' }),
+      { idempotencyKey: entry.idempotencyKey },
+    );
   });
 });

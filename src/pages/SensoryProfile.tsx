@@ -1,7 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as React from 'react';
 import { useState, FormEvent, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import axios from 'axios';
 import { assessmentApi, ChildData } from '../services/api';
 import { Box, Flex, Badge } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,7 @@ import SensoryProcessingSection, { SensorySection } from '../components/sensory-
 import InstrumentPicker from '../components/sensory-profile/InstrumentPicker';
 import { apiErrorDetail } from '../utils/apiError';
 import useFormData from '../components/sensory-profile/useFormData';
-import type { ChildData as FormChild } from '../components/sensory-profile/types';
+import type { ChildData as FormChild, FormData as SensoryFormData } from '../components/sensory-profile/types';
 import AnamneseSelector from '../components/anamnese/AnamneseSelector';
 import ProfessionalSharePanel from '../components/sharing/ProfessionalSharePanel';
 import type { Anamnese } from '../components/anamnese/types';
@@ -28,11 +28,12 @@ import {
   getSectionsForItemIds,
 } from '../instruments';
 import { toSensoryItems } from '../instruments/types';
-import { buildAssessmentSections } from '../components/sensory-profile/buildSections';
+import { assessmentToFormData } from '../components/sensory-profile/buildSections';
 import { colors, spacing, typography } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
+import GumroadModal from '../components/design-system/GumroadModal';
 import GumroadStepper from '../components/design-system/GumroadStepper';
 import { useDraftPersistence } from '../hooks/useDraftPersistence';
 
@@ -74,16 +75,16 @@ const SensoryProfileForm: React.FC = () => {
   const { formData, updateFormData, updateItemResponse, setFormData, switchInstrument } =
     useFormData(initialInstrumentId);
 
+  const [pendingInstrumentId, setPendingInstrumentId] = useState<string | null>(null);
+
   const handleInstrumentChange = (newId: string) => {
     if (newId === formData.instrumentId) return;
     const hasAnyResponse = Object.values(formData.sections || {}).some((s) =>
       s.items.some((i) => !!i.response),
     );
     if (hasAnyResponse) {
-      const confirmed = typeof window === 'undefined'
-        ? true
-        : window.confirm(t('assessmentForm.confirmSwitchInstrument'));
-      if (!confirmed) return;
+      setPendingInstrumentId(newId);
+      return;
     }
     switchInstrument(newId);
   };
@@ -95,6 +96,7 @@ const SensoryProfileForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const { id } = useParams();
@@ -162,7 +164,7 @@ const SensoryProfileForm: React.FC = () => {
     const checkDraft = async () => {
       const draft = await loadDraft();
       if (!draft) return;
-      setFormData(draft.payload as any);
+      setFormData(draft.payload as unknown as SensoryFormData);
       const step = draft.currentStep ?? 0;
       setRestoredStep(step);
       setCurrentStep(step);
@@ -298,40 +300,23 @@ const SensoryProfileForm: React.FC = () => {
         setNotFound(false);
         const token = await getToken();
         const { assessment, responses } = await assessmentApi.getAssessmentById(id, token);
-        const loadedInstrumentId: string = assessment.instrumentId || DEFAULT_INSTRUMENT_ID;
+        const loaded = assessmentToFormData(assessment, responses);
         setFormData({
-          instrumentId: loadedInstrumentId,
+          ...loaded,
           child: {
+            ...loaded.child,
             // Editar e salvar mantém a avaliação na mesma criança.
             selectedChildId: assessment.childId,
-            name: assessment.childName ?? '',
             birthDate: assessment.childBirthDate
               ? new Date(assessment.childBirthDate).toISOString().split('T')[0]
               : '',
-            gender: assessment.childGender,
-            nationalIdentity: assessment.childNationalIdentity || '',
-            otherInfo: assessment.childOtherInfo || '',
-            age: assessment.childAge,
           },
-          examiner: {
-            name: assessment.examinerName ?? '',
-            profession: assessment.examinerProfession ?? '',
-            contact: assessment.examinerContact ?? '',
-          },
-          caregiver: {
-            name: assessment.caregiverName ?? '',
-            relationship: assessment.caregiverRelationship ?? '',
-            contact: assessment.caregiverContact ?? '',
-          },
-          sections: buildAssessmentSections(getInstrument(loadedInstrumentId), assessment, responses),
-          scoresJson: assessment.scores_json ?? assessment.scoresJson ?? undefined,
-          createdAt: assessment.createdAt,
         });
 
         setError(null);
         fetchedAssessmentRef.current = true;
-      } catch (err: any) {
-        if (err.response && err.response.status === 404) {
+      } catch (err) {
+        if (axios.isAxiosError(err) && err.response?.status === 404) {
           setNotFound(true);
         } else {
           setError(tRef.current('assessmentForm.errors.load'));
@@ -412,6 +397,7 @@ const SensoryProfileForm: React.FC = () => {
 
     try {
       setSubmitting(true);
+      setSaveError(null);
       const token = await getToken();
       const payload = buildAssessmentPayload();
 
@@ -425,7 +411,7 @@ const SensoryProfileForm: React.FC = () => {
       navigate('/dashboard');
     } catch (err) {
       const detail = apiErrorDetail(err);
-      setError(detail ? t('assessmentForm.errors.invalid', { detail }) : t('assessmentForm.errors.save'));
+      setSaveError(detail ? t('assessmentForm.errors.invalid', { detail }) : t('assessmentForm.errors.save'));
       console.error(err);
     } finally {
       setSubmitting(false);
@@ -622,13 +608,38 @@ const SensoryProfileForm: React.FC = () => {
             </Flex>
           </Flex>
 
-          {validationError && (
+          {(validationError || saveError) && (
             <GumroadCard role="alert" color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
               <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
-                {t('assessmentForm.validationPrefix')} {validationError}
+                {validationError ? `${t('assessmentForm.validationPrefix')} ${validationError}` : saveError}
               </GumroadText>
             </GumroadCard>
           )}
+
+          <GumroadModal
+            open={pendingInstrumentId !== null}
+            onClose={() => setPendingInstrumentId(null)}
+            title={t('assessmentForm.instrumentLabel', { defaultValue: 'Instrumento' })}
+          >
+            <GumroadText level="body-md" as="p" style={{ marginBottom: spacing.md }}>
+              {t('assessmentForm.confirmSwitchInstrument')}
+            </GumroadText>
+            <Flex gap="3" justify="end">
+              <GumroadButton variant="secondary" size="sm" onClick={() => setPendingInstrumentId(null)}>
+                {t('assessmentForm.buttons.cancel')}
+              </GumroadButton>
+              <GumroadButton
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  if (pendingInstrumentId) switchInstrument(pendingInstrumentId);
+                  setPendingInstrumentId(null);
+                }}
+              >
+                {t('assessmentForm.buttons.confirm', { defaultValue: 'Confirmar' })}
+              </GumroadButton>
+            </Flex>
+          </GumroadModal>
 
           {isViewMode && id && (
             <ProfessionalSharePanel resourceType="assessment" resourceId={id} />

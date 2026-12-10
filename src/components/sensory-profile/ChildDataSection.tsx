@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useTranslation } from 'react-i18next';
 import { FormData } from './types';
 import { calculateAgeYears } from '../../utils/date';
@@ -10,7 +9,7 @@ import ChildForm, { ChildFormValue } from './ChildForm';
 
 interface ChildDataSectionProps {
   formData: FormData;
-  updateFormData: (path: string, value: any) => void;
+  updateFormData: (path: string, value: unknown) => void;
   disabled?: boolean;
 }
 

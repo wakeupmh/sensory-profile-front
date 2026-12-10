@@ -16,7 +16,7 @@ import type { LogType, LogData, CreateLogPayload } from '../../types/logs';
 interface QuickLogSheetProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (payload: CreateLogPayload, photo?: File | null) => Promise<void>;
+  onSubmit: (payload: CreateLogPayload, photo?: File | null) => Promise<boolean | void>;
   childId: string;
   defaultLogType?: LogType;
 }
@@ -107,14 +107,16 @@ export default function QuickLogSheet({
     setIsLoading(true);
     setError(null);
     try {
-      await onSubmit({
+      const saved = await onSubmit({
         childId,
         logType: selectedType,
         occurredAt: when.toISOString(),
         data,
         notes: notes.trim() || null,
       }, photoFile);
-      toast.success(t('p2Logs.quick.saved'));
+      if (saved !== false) {
+        toast.success(t('p2Logs.quick.saved'));
+      }
       onClose();
     } catch {
       setError(t('p2Logs.quick.saveError'));
@@ -127,6 +129,7 @@ export default function QuickLogSheet({
     <GumroadModal
       open={isOpen}
       onClose={onClose}
+      closeDisabled={isLoading}
       title={step === 'form' && selectedType ? t(`p2Logs.types.${selectedType}`) : t('p2Logs.quick.title')}
     >
         <Box mb="4">

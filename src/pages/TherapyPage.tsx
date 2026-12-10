@@ -39,17 +39,9 @@ const THERAPY_TYPE_COLORS: Record<TherapyType, BadgeColor> = {
 
 type FilterType = 'all' | TherapyType;
 
-const FILTER_VALUES: FilterType[] = ['all', 'aba', 'ot', 'fonoaudiologia', 'psicologia', 'fisioterapia'];
+import { formatDateTime } from '../utils/date';
 
-function formatOccurredAt(iso: string, lang: string): string {
-  return new Date(iso).toLocaleString(lang, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
+const FILTER_VALUES: FilterType[] = ['all', 'aba', 'ot', 'fonoaudiologia', 'psicologia', 'fisioterapia'];
 
 export default function TherapyPage() {
   const { t, i18n } = useTranslation();
@@ -149,6 +141,7 @@ export default function TherapyPage() {
         selectedChildId={selectedChildId}
         onChange={setSelectedChildId}
         emptyLabel={t('p2Common.allChildren')}
+        loading={!childrenLoaded}
       />
 
       <Flex align="center" gap="2" mb="5" wrap="wrap">
@@ -197,7 +190,7 @@ export default function TherapyPage() {
                       as="p"
                       style={{ opacity: 0.6, fontSize: '12px' }}
                     >
-                      {formatOccurredAt(session.occurredAt, i18n.language)}
+                      {formatDateTime(session.occurredAt, i18n.language)}
                     </GumroadText>
                     <GumroadText
                       level="body-md"

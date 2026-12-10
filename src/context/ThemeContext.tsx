@@ -34,6 +34,11 @@ export function useTheme(): ThemeApi {
   return api;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
+export function useOptionalTheme(): ThemeApi | null {
+  return useContext(ThemeContext);
+}
+
 /**
  * Fonte única de verdade para claro/escuro/sistema: grava data-theme no
  * <html> (consumido pelos tokens em src/index.css) e sincroniza o

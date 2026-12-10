@@ -10,6 +10,7 @@
 export const colors = {
   canvas: 'var(--color-canvas)',
   ink: 'var(--color-ink)',
+  'ink-on-brand': 'var(--color-ink-on-brand)',
   // Texto secundário com contraste AA garantido (substitui ink + opacity baixa)
   'ink-muted': 'var(--color-ink-muted)',
   surface: 'var(--color-card-surface)',

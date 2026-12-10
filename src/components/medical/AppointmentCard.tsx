@@ -1,4 +1,4 @@
-import { parseLocalDate } from '../../utils/date';
+import { formatLocalDate as formatDate, formatDateTime } from '../../utils/date';
 import React from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
@@ -14,20 +14,6 @@ interface AppointmentCardProps {
   appointment: MedicalAppointmentSummary;
   onEdit: (a: MedicalAppointmentSummary) => void;
   onDelete: (id: string) => void;
-}
-
-function formatDate(isoDate: string, lang: string): string {
-  return parseLocalDate(isoDate).toLocaleDateString(lang);
-}
-
-function formatDateTime(iso: string, lang: string): string {
-  return new Date(iso).toLocaleString(lang, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 }
 
 const iconBtnStyle: React.CSSProperties = {

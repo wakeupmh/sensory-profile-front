@@ -309,7 +309,7 @@ export default function SettingsPage() {
         color="white"
         shadow="md"
         padding="lg"
-        style={{ marginTop: spacing.lg, border: `2px solid ${colors['brand-salmon']}` }}
+        style={{ marginTop: spacing.lg, border: `2px solid ${colors.error}` }}
       >
         <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
           {t('p2Settings.danger.title')}
@@ -321,7 +321,7 @@ export default function SettingsPage() {
           variant="secondary"
           size="md"
           onClick={() => setDeleteModalOpen(true)}
-          style={{ borderColor: colors['brand-salmon'], color: colors['brand-salmon'] }}
+          style={{ borderColor: colors.error, color: colors.error }}
         >
           {t('p2Settings.danger.button')}
         </GumroadButton>

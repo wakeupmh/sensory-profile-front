@@ -162,7 +162,12 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({ document, o
           kind === 'image' ? (
             <img src={downloadUrl} alt={document.title} style={{ maxWidth: '100%', maxHeight: '70vh', display: 'block', margin: '0 auto', borderRadius: radii.md, border: `2px solid ${colors.ink}` }} />
           ) : kind === 'pdf' ? (
-            <iframe src={downloadUrl} title={document.title} style={{ width: '100%', height: '70vh', border: `2px solid ${colors.ink}`, borderRadius: radii.md }} />
+            <iframe
+              src={downloadUrl}
+              title={document.title}
+              sandbox="allow-same-origin allow-scripts"
+              style={{ width: '100%', height: '70vh', border: `2px solid ${colors.ink}`, borderRadius: radii.md }}
+            />
           ) : kind === 'video' ? (
             <video src={downloadUrl} controls style={{ width: '100%', maxHeight: '70vh', borderRadius: radii.md, border: `2px solid ${colors.ink}` }} />
           ) : (

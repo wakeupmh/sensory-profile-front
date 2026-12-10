@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { parseLocalDate } from '../../utils/date';
 import { FormData, SensoryItem } from "./types";
 import NormalCurveChart from "./NormalCurveChart";
-import { getInstrument, getSectionsForItemIds } from "../../instruments";
+import { DEFAULT_INSTRUMENT_ID, getInstrument, getSectionsForItemIds } from "../../instruments";
 import type { ClassificationBand, InstrumentSection } from "../../instruments/types";
 
 interface ReportContentProps {
@@ -18,23 +18,16 @@ const quadrants = {
   registration:{ title: "Registro Sensorial",     color: "#d62828" },
 };
 
-const SP2_FALLBACK_VALUE_MAP: Record<string, number> = {
-  "não se aplica": 0,
-  "quase nunca": 1,
-  "ocasionalmente": 2,
-  "metade do tempo": 3,
-  "frequentemente": 4,
-  "quase sempre": 5,
-};
+const defaultScaleOptions = getInstrument(DEFAULT_INSTRUMENT_ID).scale?.options ?? [];
 
-const SP2_FALLBACK_SCALE_OPTIONS = [
-  { value: "não se aplica", label: "Não se aplica" },
-  { value: "quase nunca", label: "Quase Nunca" },
-  { value: "ocasionalmente", label: "Ocasionalmente" },
-  { value: "metade do tempo", label: "Metade do Tempo" },
-  { value: "frequentemente", label: "Frequentemente" },
-  { value: "quase sempre", label: "Quase Sempre" },
-];
+const SP2_FALLBACK_VALUE_MAP: Record<string, number> = Object.fromEntries(
+  defaultScaleOptions.map((o) => [o.value, o.numeric]),
+);
+
+const SP2_FALLBACK_SCALE_OPTIONS = defaultScaleOptions.map(({ value, label }) => ({
+  value,
+  label,
+}));
 
 const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId }) => {
   const { t, i18n } = useTranslation();

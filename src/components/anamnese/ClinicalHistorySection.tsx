@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { memo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
 import FastTextField from '../sensory-profile/FastTextField';
@@ -11,7 +10,7 @@ import GumroadHeading from '../design-system/GumroadHeading';
 
 interface ClinicalHistorySectionProps {
   formData: AnamneseFormData;
-  updateFormData: (path: string, value: any) => void;
+  updateFormData: (path: string, value: unknown) => void;
   disabled?: boolean;
 }
 
@@ -30,26 +29,37 @@ const numAsString = (v: number | null | undefined): string =>
 const ClinicalHistorySection: React.FC<ClinicalHistorySectionProps> = memo(({ formData, updateFormData, disabled }) => {
   const { t } = useTranslation();
   const ch = formData.clinicalHistory;
-  const opt = (values: string[]) => values.map((value) => ({ value, label: t(`cAnamnese.opt.${value}`) }));
-  const yesNoOptions = opt(['yes', 'no']);
-  const deliveryOptions = opt(['vaginal', 'cesarean', 'forceps', 'other']);
-  const shiftOptions = opt(['morning', 'afternoon', 'full']);
+  const yesNoOptions = useMemo(() => ['yes', 'no'].map((value) => ({ value, label: t(`cAnamnese.opt.${value}`) })), [t]);
+  const deliveryOptions = useMemo(() => ['vaginal', 'cesarean', 'forceps', 'other'].map((value) => ({ value, label: t(`cAnamnese.opt.${value}`) })), [t]);
+  const shiftOptions = useMemo(() => ['morning', 'afternoon', 'full'].map((value) => ({ value, label: t(`cAnamnese.opt.${value}`) })), [t]);
 
-  const handleText = (path: string) => (_name: string, value: string) => {
-    updateFormData(`clinicalHistory.${path}`, value);
-  };
+  const handleText = useCallback(
+    (path: string) => (_name: string, value: string) => {
+      updateFormData(`clinicalHistory.${path}`, value);
+    },
+    [updateFormData],
+  );
 
-  const handleNumber = (path: string) => (_name: string, value: string) => {
-    updateFormData(`clinicalHistory.${path}`, parseNumberOrNull(value));
-  };
+  const handleNumber = useCallback(
+    (path: string) => (_name: string, value: string) => {
+      updateFormData(`clinicalHistory.${path}`, parseNumberOrNull(value));
+    },
+    [updateFormData],
+  );
 
-  const handleBool = (path: string) => (_name: string, value: string) => {
-    updateFormData(`clinicalHistory.${path}`, selectToBool(value));
-  };
+  const handleBool = useCallback(
+    (path: string) => (_name: string, value: string) => {
+      updateFormData(`clinicalHistory.${path}`, selectToBool(value));
+    },
+    [updateFormData],
+  );
 
-  const handleSelect = (path: string) => (_name: string, value: string) => {
-    updateFormData(`clinicalHistory.${path}`, value);
-  };
+  const handleSelect = useCallback(
+    (path: string) => (_name: string, value: string) => {
+      updateFormData(`clinicalHistory.${path}`, value);
+    },
+    [updateFormData],
+  );
 
   const sectionTitle = (text: string) => (
     <GumroadHeading level="title-lg" as="h3" style={{ marginBottom: '8px', marginTop: '8px' }}>

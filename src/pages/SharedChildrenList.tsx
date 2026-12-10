@@ -12,10 +12,11 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
+import { formatShortDate } from '../utils/date';
 
 function formatDate(iso: string, lang: string): string {
   try {
-    return new Date(iso).toLocaleDateString(lang);
+    return formatShortDate(iso, lang);
   } catch {
     return iso;
   }

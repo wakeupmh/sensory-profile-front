@@ -69,7 +69,10 @@
       "toggleLabel": "Receber notificações push",
       "enabledToast": "Notificações push ativadas",
       "disabledToast": "Notificações push desativadas",
-      "errorToast": "Não foi possível atualizar as notificações push."
+      "errorToast": "Não foi possível atualizar as notificações push.",
+      "invalidSubscription": "Assinatura push inválida: chaves de criptografia ausentes",
+      "unsupportedError": "Notificações push não são suportadas neste navegador",
+      "permissionDenied": "Permissão de notificação negada"
     }
   },
   "landing": {
@@ -365,6 +368,17 @@
   },
   "common": {
     "select": "Selecione"
+  },
+  "audio": {
+    "unsupported": "Este navegador não permite gravar áudio.",
+    "permissionDenied": "Permissão de microfone negada. Libere o acesso nas configurações do navegador.",
+    "micUnavailable": "Não foi possível acessar o microfone."
+  },
+  "dictation": {
+    "nothingRecorded": "Nada foi gravado.",
+    "transcriptionFailed": "Não foi possível transcrever o áudio.",
+    "transcriptionTimeout": "A transcrição demorou demais. Tente novamente.",
+    "transcriptionNetworkError": "Não foi possível transcrever o áudio. Verifique a conexão."
   },
   "consent": {
     "title": "Antes de começar",

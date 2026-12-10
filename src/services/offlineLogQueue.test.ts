@@ -5,6 +5,8 @@ import {
   removeQueuedLog,
   subscribeToLogQueue,
   isNetworkError,
+  belongsTo,
+  pruneOwnerlessLogs,
 } from './offlineLogQueue';
 import type { CreateLogPayload } from '../types/logs';
 
@@ -25,10 +27,11 @@ describe('offlineLogQueue', () => {
     expect(getQueuedLogs()).toEqual([]);
   });
 
-  it('queueLog appends an entry with a generated id and timestamp', () => {
+  it('queueLog appends an entry with a generated id, idempotencyKey, and timestamp', () => {
     const entry = queueLog(PAYLOAD);
     expect(entry.payload).toEqual(PAYLOAD);
     expect(entry.id).toBeTruthy();
+    expect(entry.idempotencyKey).toBeTruthy();
     expect(entry.queuedAt).toBeTruthy();
 
     const stored = getQueuedLogs();
@@ -97,6 +100,17 @@ describe('offlineLogQueue', () => {
     queueLog(PAYLOAD);
     expect(a).toHaveBeenCalledTimes(2);
     expect(b).toHaveBeenCalledTimes(1);
+  });
+
+  it('belongsTo rejects ownerless legacy entries and pruneOwnerlessLogs drops them', () => {
+    const legacy = queueLog(PAYLOAD);
+    const owned = queueLog(PAYLOAD, { userId: 'user-1', delegateChildId: null });
+
+    expect(belongsTo(legacy, { userId: 'user-1', delegateChildId: null })).toBe(false);
+    expect(belongsTo(owned, { userId: 'user-1', delegateChildId: null })).toBe(true);
+
+    pruneOwnerlessLogs();
+    expect(getQueuedLogs().map((e) => e.id)).toEqual([owned.id]);
   });
 });
 

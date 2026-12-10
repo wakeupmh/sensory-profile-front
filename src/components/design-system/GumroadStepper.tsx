@@ -34,7 +34,7 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
           fontFamily: fonts.display,
           fontSize: '14px',
           fontWeight: 600,
-          color: colors.ink,
+          color: colors['ink-on-brand'],
           padding: '8px 16px',
           background: colors['brand-cyan'],
           border: borders.default,
@@ -105,14 +105,14 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
               circleStyle = {
                 ...circleStyle,
                 background: colors['brand-cyan'],
-                color: colors.surface,
+                color: colors['ink-on-brand'],
                 boxShadow: `0 0 0 4px ${colors.surface}, 0 0 0 6px ${colors.ink}`,
               };
             } else if (isCompleted) {
               circleStyle = {
                 ...circleStyle,
                 background: colors['brand-cyan'],
-                color: colors.surface,
+                color: colors['ink-on-brand'],
                 boxShadow: shadows['card-sm'],
               };
             } else {
@@ -146,7 +146,7 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                       <path
                         d="M2.5 7L5.5 10L11.5 4"
-                        stroke="white"
+                        stroke="var(--color-ink-on-brand)"
                         strokeWidth="2.2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -161,7 +161,7 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
                     fontFamily: fonts.display,
                     fontSize: '12px',
                     fontWeight: isCurrent ? 700 : 500,
-                    color: isCurrent ? colors['brand-cyan'] : isCompleted ? colors.ink : '#888',
+                    color: isCurrent || isCompleted ? colors.ink : colors['ink-muted'],
                     textAlign: 'center',
                     lineHeight: 1.3,
                     maxWidth: '80px',
@@ -237,17 +237,16 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
                   borderRadius: '50%',
                   border: borders.default,
                   flexShrink: 0,
-                  cursor: isClickable ? 'pointer' : 'default',
                   transition: 'transform 0.1s',
                   boxSizing: 'border-box',
                 };
 
                 if (isCurrent) {
-                  // Cyan fill + 2px white inner ring effect via box-shadow
+                  // Cyan fill + 2px surface inner ring effect via box-shadow
                   dotStyle = {
                     ...dotStyle,
                     background: colors['brand-cyan'],
-                    boxShadow: `0 0 0 2px ${colors['brand-cyan']}, 0 0 0 4px #FFFFFF, 0 0 0 6px ${colors.ink}`,
+                    boxShadow: `0 0 0 2px ${colors['brand-cyan']}, 0 0 0 4px ${colors.surface}, 0 0 0 6px ${colors.ink}`,
                     border: `2px solid ${colors.ink}`,
                   };
                 } else if (isCompleted) {
@@ -267,20 +266,42 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
                     <button
                       key={step.key}
                       type="button"
-                      style={{ ...dotStyle, padding: 0 }}
+                      style={{
+                        width: '28px',
+                        height: '28px',
+                        padding: 0,
+                        border: 'none',
+                        background: 'transparent',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
                       onClick={() => onStepClick!(i)}
                       aria-current={isCurrent ? 'step' : undefined}
                       aria-label={t('cDesignSystem.goToStep', { number: i + 1, label: step.label })}
                       title={`${i + 1}. ${step.label}`}
-                    />
+                    >
+                      <span style={dotStyle} aria-hidden="true" />
+                    </button>
                   ) : (
                     <div
                       key={step.key}
-                      style={dotStyle}
+                      style={{
+                        width: '28px',
+                        height: '28px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
                       role="img"
                       aria-label={`${i + 1}. ${step.label}`}
                       title={`${i + 1}. ${step.label}`}
-                    />
+                    >
+                      <span style={dotStyle} aria-hidden="true" />
+                    </div>
                   )
                 );
               })}
@@ -289,10 +310,10 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
 
           {/* Current step label */}
           <div style={{ textAlign: 'center', fontFamily: fonts.display }}>
-            <div style={{ fontSize: '11px', fontWeight: 500, color: '#888', marginBottom: '2px' }}>
+            <div style={{ fontSize: '11px', fontWeight: 500, color: colors['ink-muted'], marginBottom: '2px' }}>
               {t('cDesignSystem.stepOf', { current: current + 1, total: steps.length })}
             </div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: colors['brand-cyan'] }}>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: colors.ink }}>
               {steps[current]?.label}
             </div>
           </div>

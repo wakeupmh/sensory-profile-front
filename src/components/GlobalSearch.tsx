@@ -108,12 +108,15 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ open, onClose }) => {
   const hasQuery = trimmedQuery.length >= MIN_QUERY_LENGTH;
   const hasResults = results.children.length > 0 || results.logs.length > 0 || results.documents.length > 0;
 
+  const totalResults = results.children.length + results.logs.length + results.documents.length;
+
   return (
     <GumroadModal open={open} onClose={onClose} title={t('navExtra.search')} variant="center" maxWidth="520px">
       <div style={{ marginBottom: '16px' }}>
         <Flex
           align="center"
           gap="2"
+          className="search-input-box"
           style={{
             border: `2px solid ${colors.ink}`,
             borderRadius: radii.md,
@@ -131,6 +134,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ open, onClose }) => {
             aria-label={t('search.inputLabel')}
             style={{
               flex: 1,
+              minWidth: 0,
               border: 'none',
               outline: 'none',
               background: 'transparent',
@@ -141,28 +145,34 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ open, onClose }) => {
         </Flex>
       </div>
 
-      <div role="status" aria-live="polite" style={{ minHeight: '80px' }}>
-        {!hasQuery && (
-          <Text as="p" style={{ ...applyTypography('body-sm'), color: colors['ink-muted'], padding: '8px 12px' }}>
-            {t('search.minChars', { count: MIN_QUERY_LENGTH })}
-          </Text>
-        )}
+      <div style={{ minHeight: '80px' }}>
+        <div role="status" aria-live="polite">
+          {!hasQuery && (
+            <Text as="p" style={{ ...applyTypography('body-sm'), color: colors['ink-muted'], padding: '8px 12px' }}>
+              {t('search.minChars', { count: MIN_QUERY_LENGTH })}
+            </Text>
+          )}
 
-        {hasQuery && loading && (
-          <Text as="p" style={{ ...applyTypography('body-sm'), color: colors['ink-muted'], padding: '8px 12px' }}>
-            {t('search.loading')}
-          </Text>
-        )}
+          {hasQuery && loading && (
+            <Text as="p" style={{ ...applyTypography('body-sm'), color: colors['ink-muted'], padding: '8px 12px' }}>
+              {t('search.loading')}
+            </Text>
+          )}
+
+          {hasQuery && !loading && !error && !hasResults && (
+            <Text as="p" style={{ ...applyTypography('body-sm'), color: colors['ink-muted'], padding: '8px 12px' }}>
+              {t('search.noResults', { query: trimmedQuery })}
+            </Text>
+          )}
+
+          {hasQuery && !loading && !error && hasResults && (
+            <span className="sr-only">{totalResults}</span>
+          )}
+        </div>
 
         {hasQuery && !loading && error && (
           <Text as="p" role="alert" style={{ ...applyTypography('body-sm'), color: colors.error, padding: '8px 12px' }}>
             {t('search.error')}
-          </Text>
-        )}
-
-        {hasQuery && !loading && !error && !hasResults && (
-          <Text as="p" style={{ ...applyTypography('body-sm'), color: colors['ink-muted'], padding: '8px 12px' }}>
-            {t('search.noResults', { query: trimmedQuery })}
           </Text>
         )}
 
@@ -179,7 +189,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ open, onClose }) => {
                     className="press-in search-result-row"
                     onClick={() => goTo(`/children/${child.id}`)}
                   >
-                    <PersonIcon width={18} height={18} color={colors['ink-muted']} />
+                    <PersonIcon width={18} height={18} color={colors['ink-muted']} style={{ flexShrink: 0 }} />
                     <Text style={applyTypography('body-md')}>{child.name}</Text>
                   </button>
                 ))}
@@ -197,8 +207,8 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ open, onClose }) => {
                     className="press-in search-result-row"
                     onClick={() => goTo(`/logs?childId=${log.childId}`)}
                   >
-                    <ActivityLogIcon width={18} height={18} color={colors['ink-muted']} />
-                    <Flex direction="column" align="start" style={{ minWidth: 0 }}>
+                    <ActivityLogIcon width={18} height={18} color={colors['ink-muted']} style={{ flexShrink: 0 }} />
+                    <Flex direction="column" align="start" style={{ minWidth: 0, flex: 1 }}>
                       <Text style={applyTypography('body-md')}>
                         {log.childName} · {new Date(log.occurredAt).toLocaleDateString(i18n.language)}
                       </Text>
@@ -209,7 +219,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ open, onClose }) => {
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
-                          maxWidth: '380px',
+                          maxWidth: '100%',
                         }}
                       >
                         {log.notesSnippet}
@@ -231,8 +241,8 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ open, onClose }) => {
                     className="press-in search-result-row"
                     onClick={() => goTo(`/documents?childId=${doc.childId}`)}
                   >
-                    <ArchiveIcon width={18} height={18} color={colors['ink-muted']} />
-                    <Flex direction="column" align="start">
+                    <ArchiveIcon width={18} height={18} color={colors['ink-muted']} style={{ flexShrink: 0 }} />
+                    <Flex direction="column" align="start" style={{ minWidth: 0, flex: 1 }}>
                       <Text style={applyTypography('body-md')}>{doc.title}</Text>
                       <Text style={{ ...applyTypography('body-sm'), color: colors['ink-muted'] }}>{doc.childName}</Text>
                     </Flex>

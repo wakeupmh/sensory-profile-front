@@ -12,6 +12,28 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+export function purgeSensitiveLocalStorage(storage: Storage = localStorage): void {
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (!key) continue;
+      if (
+        key === 'offline-log-queue' ||
+        key === 'delegateChild' ||
+        key === 'caregiverChildren' ||
+        key.startsWith('draft:') ||
+        key.startsWith('selectedChild:')
+      ) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach((key) => storage.removeItem(key));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -32,7 +54,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
         // Sessão encerrada por outra aba ou por expiração também limpa o aparelho.
-        if (event === 'SIGNED_OUT') clearHealthDataFromDevice();
+        if (event === 'SIGNED_OUT') {
+          clearHealthDataFromDevice();
+          purgeSensitiveLocalStorage();
+        }
         if (isMounted) setSession(session);
       });
       unsubscribe = () => subscription.unsubscribe();
@@ -63,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await (await loadSupabase()).auth.signOut();
     } finally {
       clearHealthDataFromDevice();
+      purgeSensitiveLocalStorage();
     }
   }, []);
 

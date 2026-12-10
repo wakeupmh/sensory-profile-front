@@ -21,6 +21,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { ErrorState } from '../components/domain/ErrorState';
+import { formatDateTime } from '../utils/date';
 
 const LIMIT = 20;
 
@@ -30,7 +31,7 @@ function formatDate(iso: string | null | undefined, locale: string): string {
   // Um campo ausente virava "Invalid Date" em toda linha da tabela. Numa
   // trilha de auditoria, "—" é honesto; "Invalid Date" é só ruído.
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return formatDateTime(iso, locale);
 }
 
 // Os valores gravados pelo backend são o nome da coleção da rota

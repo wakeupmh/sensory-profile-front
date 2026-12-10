@@ -35,7 +35,7 @@ const BottomNav: React.FC = () => {
     justifyContent: 'center',
     gap: '2px',
     textDecoration: 'none',
-    color: colors.ink,
+    color: active ? colors['ink-on-brand'] : colors.ink,
     padding: '8px 8px',
     borderRadius: '12px',
     background: active ? colors['brand-cyan'] : 'transparent',
@@ -101,13 +101,13 @@ const BottomNav: React.FC = () => {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 12px 8px' }}>
               <Dialog.Title asChild>
-                <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>{t('nav.moreOptions')}</span>
+                <span style={{ fontWeight: 700, fontSize: '0.9rem', color: colors.ink }}>{t('nav.moreOptions')}</span>
               </Dialog.Title>
               <Dialog.Close asChild>
                 <button
                   type="button"
                   aria-label={t('nav.close')}
-                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: '4px' }}
+                  style={{ border: 'none', background: 'transparent', color: colors.ink, cursor: 'pointer', padding: '4px' }}
                 >
                   <Cross2Icon width={18} height={18} />
                 </button>
@@ -147,7 +147,11 @@ const BottomNav: React.FC = () => {
                     <Link
                       key={item.path}
                       to={item.path}
-                      style={{ ...moreItemStyle, background: active ? colors['brand-cyan'] : 'transparent' }}
+                      style={{
+                        ...moreItemStyle,
+                        background: active ? colors['brand-cyan'] : 'transparent',
+                        color: active ? colors['ink-on-brand'] : colors.ink,
+                      }}
                       aria-current={active ? 'page' : undefined}
                       onClick={() => setMoreOpen(false)}
                     >
@@ -162,7 +166,7 @@ const BottomNav: React.FC = () => {
               <button
                 type="button"
                 onClick={() => { setMoreOpen(false); handleSignOut(); }}
-                style={{ ...moreItemStyle, color: colors['brand-salmon'] }}
+                style={{ ...moreItemStyle, color: colors.error }}
               >
                 <ExitIcon width={20} height={20} />
                 <span>{t('nav.signOut')}</span>
@@ -192,7 +196,7 @@ const BottomNav: React.FC = () => {
               display: 'flex',
               justifyContent: 'space-around',
               alignItems: 'center',
-              height: '64px',
+              minHeight: 'calc(64px + env(safe-area-inset-bottom, 0px))',
               paddingBottom: 'env(safe-area-inset-bottom, 0px)',
               paddingLeft: '16px',
               paddingRight: '16px',

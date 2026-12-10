@@ -11,6 +11,7 @@ import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import LoadingSpinner from '../LoadingSpinner';
+import { formatDateTime as formatDate, formatShortDate } from '../../utils/date';
 
 interface MyNotesPanelProps {
   childId: string;
@@ -31,10 +32,6 @@ const textareaStyle: React.CSSProperties = {
   resize: 'vertical',
   boxSizing: 'border-box',
 };
-
-function formatDate(iso: string, lang: string): string {
-  return new Date(iso).toLocaleString(lang, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
 
 const MyNotesPanel: React.FC<MyNotesPanelProps> = ({ childId, therapySessions = [] }) => {
   const { t, i18n } = useTranslation();
@@ -160,7 +157,7 @@ const MyNotesPanel: React.FC<MyNotesPanelProps> = ({ childId, therapySessions = 
                 <option value="">{t('p2Notes.linkSession')}</option>
                 {therapySessions.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {new Date(s.occurredAt).toLocaleDateString(i18n.language)} — {i18n.exists(`p2Therapy.types.${s.therapyType}.label`) ? t(`p2Therapy.types.${s.therapyType}.label`) : s.therapyType}
+                    {formatShortDate(s.occurredAt, i18n.language)} — {i18n.exists(`p2Therapy.types.${s.therapyType}.label`) ? t(`p2Therapy.types.${s.therapyType}.label`) : s.therapyType}
                   </option>
                 ))}
               </select>

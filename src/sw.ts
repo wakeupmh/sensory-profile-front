@@ -57,7 +57,15 @@ self.addEventListener('notificationclick', (event: NotificationEvent) => {
 
   event.waitUntil(
     (async () => {
-      const target = new URL(url, self.location.origin).href;
+      let target: string;
+      try {
+        const parsed = new URL(url, self.location.origin);
+        target = parsed.origin === self.location.origin
+          ? parsed.href
+          : new URL('/dashboard', self.location.origin).href;
+      } catch {
+        target = new URL('/dashboard', self.location.origin).href;
+      }
       const allClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
 
       const exactMatch = allClients.find((client) => client.url === target);

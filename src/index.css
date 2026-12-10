@@ -6,6 +6,7 @@
   /* Colors */
   --color-canvas: #FFFEF5;
   --color-ink: #0A0A1A;
+  --color-ink-on-brand: #0A0A1A;
   --color-ink-muted: #55556A;
   --color-card-surface: #FFFFFF;
   --color-surface-cream: #FFF8E1;
@@ -240,7 +241,7 @@ a {
 
 .rt-RadioCardsItem[data-state="checked"] {
   background-color: var(--color-brand-lavender) !important;
-  color: var(--color-ink) !important;
+  color: var(--color-ink-on-brand) !important;
   border-color: var(--color-ink) !important;
   box-shadow: 3px 3px 0px var(--color-ink) !important;
 }
@@ -285,10 +286,16 @@ a {
   box-shadow: 1px 1px 0px var(--color-ink) !important;
 }
 
-/* GlobalSearch — result row hover/focus */
+/* GlobalSearch — result row hover/focus & input focus-within ring */
+.search-input-box:focus-within {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
 .search-result-row:hover,
 .search-result-row:focus-visible {
   background-color: var(--color-brand-cyan) !important;
+  color: var(--color-ink-on-brand) !important;
 }
 
 /* GumroadCard — hover/focus lift (também por teclado) */
@@ -496,8 +503,13 @@ a {
   font-family: var(--font-display);
 }
 
-.toast-root[data-kind="success"] { background: var(--color-brand-mint); }
-.toast-root[data-kind="error"]   { background: var(--color-brand-salmon); }
+.toast-root[data-kind="success"] { background: var(--color-brand-mint); color: var(--color-ink-on-brand); }
+.toast-root[data-kind="error"]   { background: var(--color-brand-salmon); color: var(--color-ink-on-brand); }
+.toast-root[data-kind="success"] .toast-close,
+.toast-root[data-kind="error"] .toast-close {
+  color: var(--color-ink-on-brand);
+  border-color: var(--color-ink-on-brand);
+}
 
 .toast-root[data-state="open"]   { animation: toast-in var(--duration-base) var(--ease-spring); }
 .toast-root[data-state="closed"] { animation: toast-out var(--duration-base) var(--ease-out) forwards; }

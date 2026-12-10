@@ -18,10 +18,7 @@ import GoalProgressBar from '../components/goals/GoalProgressBar';
 import GoalProgressChart from '../components/goals/GoalProgressChart';
 import GoalProgressForm from '../components/goals/GoalProgressForm';
 import GoalFormPanel from '../components/goals/GoalFormPanel';
-
-function formatDate(iso: string, locale: string): string {
-  return new Date(iso).toLocaleDateString(locale);
-}
+import { formatShortDate as formatDate } from '../utils/date';
 
 export default function GoalDetailPage() {
   const { t, i18n } = useTranslation();

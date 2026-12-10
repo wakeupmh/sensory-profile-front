@@ -119,7 +119,7 @@ const AIQuestionChat: React.FC<Props> = ({ childId, periodDays = 90 }) => {
                   whiteSpace: 'pre-wrap',
                 }}
               >
-                {m.loading ? t('cConsolidated.chat.thinking') : m.error ? <span style={{ color: colors['brand-salmon'] }}>{m.error}</span> : m.answer}
+                {m.loading ? t('cConsolidated.chat.thinking') : m.error ? <span style={{ color: colors.error }}>{m.error}</span> : m.answer}
               </Box>
             </Flex>
           ))}
@@ -143,6 +143,8 @@ const AIQuestionChat: React.FC<Props> = ({ childId, periodDays = 90 }) => {
               padding: '0 14px',
               border: `2px solid ${colors.ink}`,
               borderRadius: radii.pill,
+              backgroundColor: colors.surface,
+              color: colors.ink,
               fontFamily: fonts.body,
               fontSize: '14px',
               boxShadow: shadows.input,
@@ -159,6 +161,7 @@ const AIQuestionChat: React.FC<Props> = ({ childId, periodDays = 90 }) => {
               borderRadius: radii.full,
               border: `2px solid ${colors.ink}`,
               backgroundColor: colors['brand-cyan'],
+              color: colors['ink-on-brand'],
               cursor: sending || retrySeconds > 0 ? 'not-allowed' : 'pointer',
               opacity: sending || retrySeconds > 0 || !question.trim() ? 0.5 : 1,
               display: 'flex',

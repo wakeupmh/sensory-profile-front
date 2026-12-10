@@ -104,7 +104,7 @@ export default function MonthlyRecapPage() {
         </GumroadText>
       </Box>
 
-      <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} emptyLabel={t('p2Common.allChildren')} />
+      <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} emptyLabel={t('p2Common.allChildren')} loading={!childrenLoaded} />
 
       <Flex align="center" justify="center" gap="3" mb="5">
         <button

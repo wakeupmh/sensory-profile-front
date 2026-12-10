@@ -10,11 +10,13 @@ interface ChildSelectorProps {
   selectedChildId: string;
   onChange: (childId: string) => void;
   emptyLabel?: string;
+  loading?: boolean;
 }
 
-export function ChildSelector({ children, selectedChildId, onChange, emptyLabel }: ChildSelectorProps) {
+export function ChildSelector({ children, selectedChildId, onChange, emptyLabel, loading }: ChildSelectorProps) {
   const { t } = useTranslation();
   const selectId = useId();
+  if (loading) return null;
   if (children.length === 0) return <NoChildrenPrompt />;
   return (
     <Box mb="4">

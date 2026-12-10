@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import i18n from '../i18n';
 import { voiceNoteApi } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
 import { isAudioRecordingSupported, useAudioRecorder } from './useAudioRecorder';
@@ -57,9 +58,10 @@ export function useVoiceDictation(onText: (text: string) => void): UseVoiceDicta
   }, []);
 
   const start = useCallback(async () => {
+    abandoned.current = false;
     setError(null);
-    await recorder.start();
-    setState('recording');
+    const started = await recorder.start();
+    if (started) setState('recording');
   }, [recorder]);
 
   const cancel = useCallback(() => {
@@ -72,7 +74,7 @@ export function useVoiceDictation(onText: (text: string) => void): UseVoiceDicta
     const recording = await recorder.stop();
     if (!recording) {
       setState('idle');
-      setError('Nada foi gravado.');
+      setError(i18n.t('dictation.nothingRecorded'));
       return;
     }
 
@@ -98,18 +100,18 @@ export function useVoiceDictation(onText: (text: string) => void): UseVoiceDicta
         }
         if (current.status === 'failed') {
           setState('idle');
-          setError(current.error ?? 'Não foi possível transcrever o áudio.');
+          setError(current.error ?? i18n.t('dictation.transcriptionFailed'));
           return;
         }
         if (Date.now() > deadline) {
           setState('idle');
-          setError('A transcrição demorou demais. Tente novamente.');
+          setError(i18n.t('dictation.transcriptionTimeout'));
           return;
         }
       }
     } catch {
       setState('idle');
-      setError('Não foi possível transcrever o áudio. Verifique a conexão.');
+      setError(i18n.t('dictation.transcriptionNetworkError'));
     }
   }, [recorder]);
 

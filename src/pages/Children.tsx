@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { parseLocalDate } from '../utils/date';
+import { calculateAgeYears } from '../utils/date';
+import { apiErrorDetail } from '../utils/apiError';
 import { Box, Flex, AlertDialog } from '@radix-ui/themes';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { PlusIcon, Pencil1Icon, TrashIcon, InfoCircledIcon } from '@radix-ui/react-icons';
 import { childApi, ChildData } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
@@ -18,17 +18,6 @@ import ChildForm, { ChildFormValue } from '../components/sensory-profile/ChildFo
 import { ChildrenListSkeleton } from '../components/skeletons/PageSkeletons';
 import { ErrorState } from '../components/domain/ErrorState';
 import axios from 'axios';
-
-function calculateAge(birthDate: string, t: TFunction): string {
-  const birth = parseLocalDate(birthDate);
-  const today = new Date();
-  let age = today.getFullYear() - birth.getFullYear();
-  const m = today.getMonth() - birth.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-    age--;
-  }
-  return t('p1Children.years', { count: Math.max(age, 0) });
-}
 
 const GENDER_KEYS = ['male', 'female', 'other'];
 
@@ -58,14 +47,31 @@ interface ChildFormModalProps {
   onSave: () => void;
   onCancel: () => void;
   saving: boolean;
+  error?: string | null;
 }
 
 // Bottom-sheet modal compartilhado por adicionar/editar criança
-const ChildFormModal = ({ open, title, value, onChange, onSave, onCancel, saving }: ChildFormModalProps) => {
+const ChildFormModal = ({ open, title, value, onChange, onSave, onCancel, saving, error }: ChildFormModalProps) => {
   const { t } = useTranslation();
   return (
   <GumroadModal open={open} onClose={onCancel} title={title} closeDisabled={saving}>
     <ChildForm value={value} onChange={onChange} disabled={saving} />
+    {error && (
+      <Box
+        role="alert"
+        mt="3"
+        style={{
+          padding: `${spacing.sm} ${spacing.md}`,
+          backgroundColor: colors['brand-salmon'],
+          border: `2px solid ${colors.ink}`,
+          borderRadius: '8px',
+        }}
+      >
+        <GumroadText level="body-sm" as="p" color={colors['ink-on-brand'] ?? colors.ink}>
+          {error}
+        </GumroadText>
+      </Box>
+    )}
     <Flex gap="3" mt="4">
       <GumroadButton
         variant="primary"
@@ -83,22 +89,17 @@ const ChildFormModal = ({ open, title, value, onChange, onSave, onCancel, saving
   );
 };
 
+type ChildModalState =
+  | { mode: 'closed' }
+  | { mode: 'add'; value: ChildFormValue; saving: boolean; error: string | null }
+  | { mode: 'edit'; childId: string; value: ChildFormValue; saving: boolean; error: string | null };
+
 const Children = () => {
   const { t } = useTranslation();
   const [children, setChildren] = useState<ChildData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Editing state: childId → current form value (null means not editing)
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editFormValue, setEditFormValue] = useState<ChildFormValue>(emptyFormValue());
-  const [editSaving, setEditSaving] = useState(false);
-
-  // Adding state
-  const [adding, setAdding] = useState(false);
-  const [addFormValue, setAddFormValue] = useState<ChildFormValue>(emptyFormValue());
-  const [addSaving, setAddSaving] = useState(false);
-
+  const [modal, setModal] = useState<ChildModalState>({ mode: 'closed' });
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
 
   const { getToken, isLoaded, session } = useAuthContext();
@@ -130,71 +131,58 @@ const Children = () => {
   }, [fetchChildren, isLoaded, userId]);
 
   const handleStartEdit = (child: ChildData) => {
-    setEditingId(child.id);
-    setEditFormValue(childDataToFormValue(child));
-    setAdding(false);
-  };
-
-  const handleCancelEdit = () => {
-    setEditingId(null);
-    setEditFormValue(emptyFormValue());
-  };
-
-  const handleSaveEdit = async () => {
-    if (!editingId) return;
-    setEditSaving(true);
-    try {
-      const token = await getTokenRef.current();
-      const payload = {
-        name: editFormValue.name,
-        birthDate: editFormValue.birthDate,
-        ...(editFormValue.gender ? { gender: editFormValue.gender as 'male' | 'female' | 'other' } : {}),
-        ...(editFormValue.nationalIdentity ? { nationalIdentity: editFormValue.nationalIdentity } : {}),
-        ...(editFormValue.otherInfo ? { otherInfo: editFormValue.otherInfo } : {}),
-      };
-      await childApi.update(editingId, payload, token);
-      await fetchChildren();
-      setEditingId(null);
-      setEditFormValue(emptyFormValue());
-      toast.success(t('p1Children.toastSaved'));
-    } catch {
-      setError(t('p1Children.errSave'));
-    } finally {
-      setEditSaving(false);
-    }
+    setModal({ mode: 'edit', childId: child.id, value: childDataToFormValue(child), saving: false, error: null });
   };
 
   const handleStartAdd = () => {
-    setAdding(true);
-    setAddFormValue(emptyFormValue());
-    setEditingId(null);
+    setModal({ mode: 'add', value: emptyFormValue(), saving: false, error: null });
   };
 
-  const handleCancelAdd = () => {
-    setAdding(false);
-    setAddFormValue(emptyFormValue());
+  const handleCloseModal = () => {
+    setModal({ mode: 'closed' });
   };
 
-  const handleSaveAdd = async () => {
-    setAddSaving(true);
+  const handleModalFieldChange = (field: keyof ChildFormValue, value: string) => {
+    setModal((prev) => (prev.mode === 'closed' ? prev : { ...prev, value: { ...prev.value, [field]: value } }));
+  };
+
+  const handleSaveModal = async () => {
+    if (modal.mode === 'closed') return;
+    const current = modal;
+    setModal((prev) => (prev.mode === 'closed' ? prev : { ...prev, saving: true, error: null }));
     try {
       const token = await getTokenRef.current();
-      const payload = {
-        name: addFormValue.name,
-        birthDate: addFormValue.birthDate,
-        ...(addFormValue.gender ? { gender: addFormValue.gender as 'male' | 'female' | 'other' } : {}),
-        ...(addFormValue.nationalIdentity ? { nationalIdentity: addFormValue.nationalIdentity } : {}),
-        ...(addFormValue.otherInfo ? { otherInfo: addFormValue.otherInfo } : {}),
-      };
-      await childApi.create(payload, token);
-      await fetchChildren();
-      setAdding(false);
-      setAddFormValue(emptyFormValue());
-      toast.success(t('p1Children.toastAdded'));
-    } catch {
-      setError(t('p1Children.errCreate'));
-    } finally {
-      setAddSaving(false);
+      if (current.mode === 'edit') {
+        const payload = {
+          name: current.value.name.trim(),
+          birthDate: current.value.birthDate,
+          gender: current.value.gender ? (current.value.gender as 'male' | 'female' | 'other') : null,
+          nationalIdentity: (current.value.nationalIdentity ?? '').trim() || null,
+          otherInfo: (current.value.otherInfo ?? '').trim() || null,
+        };
+        await childApi.update(current.childId, payload, token);
+        await fetchChildren();
+        setModal({ mode: 'closed' });
+        toast.success(t('p1Children.toastSaved'));
+      } else {
+        const nationalIdentity = (current.value.nationalIdentity ?? '').trim();
+        const otherInfo = (current.value.otherInfo ?? '').trim();
+        const payload = {
+          name: current.value.name.trim(),
+          birthDate: current.value.birthDate,
+          ...(current.value.gender ? { gender: current.value.gender as 'male' | 'female' | 'other' } : {}),
+          ...(nationalIdentity ? { nationalIdentity } : {}),
+          ...(otherInfo ? { otherInfo } : {}),
+        };
+        await childApi.create(payload, token);
+        await fetchChildren();
+        setModal({ mode: 'closed' });
+        toast.success(t('p1Children.toastAdded'));
+      }
+    } catch (err) {
+      const fallback = current.mode === 'edit' ? t('p1Children.errSave') : t('p1Children.errCreate');
+      const message = apiErrorDetail(err) ?? fallback;
+      setModal((prev) => (prev.mode === 'closed' ? prev : { ...prev, saving: false, error: message }));
     }
   };
 
@@ -238,7 +226,7 @@ const Children = () => {
           variant="primary"
           size="md"
           onClick={handleStartAdd}
-          disabled={adding}
+          disabled={modal.mode === 'add'}
         >
           <PlusIcon aria-hidden="true" />
           {t('p1Children.add')}
@@ -252,32 +240,22 @@ const Children = () => {
         </Box>
       )}
 
-      {/* Add form — bottom-sheet modal */}
+      {/* Add / Edit form — bottom-sheet modal */}
       <ChildFormModal
-        open={adding}
-        title={t('p1Children.newTitle')}
-        value={addFormValue}
-        onChange={(field, value) => setAddFormValue((prev) => ({ ...prev, [field]: value }))}
-        onSave={handleSaveAdd}
-        onCancel={handleCancelAdd}
-        saving={addSaving}
-      />
-
-      {/* Edit form — bottom-sheet modal */}
-      <ChildFormModal
-        open={editingId !== null}
-        title={t('p1Children.editTitle')}
-        value={editFormValue}
-        onChange={(field, value) => setEditFormValue((prev) => ({ ...prev, [field]: value }))}
-        onSave={handleSaveEdit}
-        onCancel={handleCancelEdit}
-        saving={editSaving}
+        open={modal.mode !== 'closed'}
+        title={modal.mode === 'edit' ? t('p1Children.editTitle') : t('p1Children.newTitle')}
+        value={modal.mode !== 'closed' ? modal.value : emptyFormValue()}
+        onChange={handleModalFieldChange}
+        onSave={handleSaveModal}
+        onCancel={handleCloseModal}
+        saving={modal.mode !== 'closed' ? modal.saving : false}
+        error={modal.mode !== 'closed' ? modal.error : null}
       />
 
       {/* Content */}
       {loading ? (
         <ChildrenListSkeleton />
-      ) : !error && children.length === 0 && !adding ? (
+      ) : !error && children.length === 0 && modal.mode !== 'add' ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
             <InfoCircledIcon width={40} height={40} />
@@ -336,7 +314,7 @@ const Children = () => {
                       <Flex direction="column" gap="1">
                         {child.birthDate && (
                           <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
-                            <strong>{t('p1Children.age')}</strong> {calculateAge(child.birthDate, t)}
+                            <strong>{t('p1Children.age')}</strong> {t('p1Children.years', { count: Math.max(calculateAgeYears(child.birthDate), 0) })}
                           </GumroadText>
                         )}
                         {child.nationalIdentity && (

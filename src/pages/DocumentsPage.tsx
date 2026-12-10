@@ -105,7 +105,7 @@ export default function DocumentsPage() {
         </Box>
       </Flex>
 
-      <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} />
+      <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} loading={!childrenLoaded} />
 
       {expiringCount > 0 && (
         <GumroadCard role="alert" color="yellow" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>

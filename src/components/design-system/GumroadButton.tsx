@@ -47,7 +47,7 @@ const variantMap: Record<ButtonVariant, React.CSSProperties> = {
   },
   danger: {
     backgroundColor: colors['brand-salmon'],
-    color: colors.ink,
+    color: colors['ink-on-brand'],
     border: `2px solid ${colors.ink}`,
   },
   ghost: {

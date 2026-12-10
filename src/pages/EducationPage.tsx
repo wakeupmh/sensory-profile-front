@@ -16,17 +16,8 @@ import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import EducationPlansPanel from '../components/education/EducationPlansPanel';
 import SchoolCommsPanel from '../components/education/SchoolCommsPanel';
+import { formatDateTime } from '../utils/date';
 import { DomainListSkeleton } from '../components/skeletons/PageSkeletons';
-
-function formatDateTime(iso: string, locale: string): string {
-  return new Date(iso).toLocaleString(locale, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 export default function EducationPage() {
   const { t, i18n } = useTranslation();
@@ -84,6 +75,7 @@ export default function EducationPage() {
         children={children}
         selectedChildId={selectedChildId}
         onChange={setSelectedChildId}
+        loading={!childrenLoaded}
       />
 
       {/* No child selected prompt */}

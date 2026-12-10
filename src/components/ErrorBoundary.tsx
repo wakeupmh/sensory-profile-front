@@ -7,6 +7,23 @@ import GumroadCard from './design-system/GumroadCard';
 import GumroadButton from './design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from './design-system/GumroadHeading';
 
+export type ClientErrorReporter = (error: Error, errorInfo?: React.ErrorInfo) => void;
+
+let customErrorReporter: ClientErrorReporter | null = null;
+
+export function registerErrorReporter(reporter: ClientErrorReporter | null): void {
+  customErrorReporter = reporter;
+}
+
+export function reportClientError(error: Error, errorInfo?: React.ErrorInfo): void {
+  console.error('ErrorBoundary caught an error:', error, errorInfo);
+  try {
+    customErrorReporter?.(error, errorInfo);
+  } catch (reporterErr) {
+    console.error('Client error reporter failed:', reporterErr);
+  }
+}
+
 interface ErrorBoundaryState {
   hasError: boolean;
   error: Error | null;
@@ -26,7 +43,7 @@ class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('ErrorBoundary caught an error:', error, errorInfo);
+    reportClientError(error, errorInfo);
     reportError(error, errorInfo.componentStack);
   }
 
