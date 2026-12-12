@@ -1,12 +1,13 @@
 /**
- * Gumroad-Style Design Tokens for Perfil Sensorial
- * Playful, card-based, thick-shadow neubrutalism aesthetic
+ * Design Tokens for the Neurodivergent Care Hub
+ * Supports Light/Dark modes, Calm (Soft) & Playful (Bold) visual styles,
+ * and customizable accent palettes via CSS custom properties (src/index.css).
  */
 
 // ─── Colors ───────────────────────────────────────────────
-// Valores indiretos via CSS custom properties (ver src/index.css) — o
-// mesmo token continua funcionando em style inline em toda a base, mas
-// passa a responder ao tema claro/escuro definido em :root[data-theme].
+// Valores indiretos via CSS custom properties (ver src/index.css) — os
+// tokens funcionam em style inline em toda a base e respondem ao tema,
+// estilo visual e paleta de destaque definidos em :root[data-*].
 export const colors = {
   canvas: 'var(--color-canvas)',
   ink: 'var(--color-ink)',
@@ -15,13 +16,21 @@ export const colors = {
   'ink-muted': 'var(--color-ink-muted)',
   surface: 'var(--color-card-surface)',
   'surface-cream': 'var(--color-surface-cream)',
+  'surface-elevated': 'var(--color-surface-elevated)',
 
-  'brand-cyan': '#4ECDC4',
-  'brand-yellow': '#FFD93D',
-  'brand-salmon': '#FF6B6B',
-  'brand-mint': '#A8E6CF',
-  'brand-lavender': '#C7B8FF',
-  'brand-peach': '#FFC09F',
+  border: 'var(--color-border)',
+  'border-subtle': 'var(--color-border-subtle)',
+
+  accent: 'var(--color-accent)',
+  'accent-soft': 'var(--color-accent-soft)',
+  'accent-ink': 'var(--color-accent-ink)',
+
+  'brand-cyan': 'var(--color-brand-cyan)',
+  'brand-yellow': 'var(--color-brand-yellow)',
+  'brand-salmon': 'var(--color-brand-salmon)',
+  'brand-mint': 'var(--color-brand-mint)',
+  'brand-lavender': 'var(--color-brand-lavender)',
+  'brand-peach': 'var(--color-brand-peach)',
 
   success: 'var(--color-success)',
   warning: 'var(--color-warning)',
@@ -30,12 +39,12 @@ export const colors = {
 
 // ─── Shadows ──────────────────────────────────────────────
 export const shadows = {
-  card: '6px 6px 0px var(--color-ink)',
-  'card-hover': '8px 8px 0px var(--color-ink)',
-  'card-sm': '4px 4px 0px var(--color-ink)',
-  button: '3px 3px 0px var(--color-ink)',
-  'button-active': '1px 1px 0px var(--color-ink)',
-  input: '2px 2px 0px var(--color-ink)',
+  card: 'var(--shadow-card)',
+  'card-hover': 'var(--shadow-card-hover)',
+  'card-sm': 'var(--shadow-card-sm)',
+  button: 'var(--shadow-button)',
+  'button-active': 'var(--shadow-button-active)',
+  input: 'var(--shadow-input)',
   none: 'none',
 } as const;
 
@@ -87,15 +96,15 @@ export const typography = {
 
 // ─── Borders ──────────────────────────────────────────────
 export const borders = {
-  default: '2px solid var(--color-ink)',
-  hairline: '1px solid var(--color-ink)',
-  thick: '3px solid var(--color-ink)',
+  default: 'var(--border-width, 2px) solid var(--color-border)',
+  hairline: '1px solid var(--color-border-subtle)',
+  thick: 'var(--border-width-thick, 3px) solid var(--color-border)',
 } as const;
 
 // ─── Shared Styles ───────────────────────────────────────
 export const itemCardStyle: React.CSSProperties = {
-  background: 'var(--color-canvas)',
-  border: '2px solid var(--color-ink)',
+  background: 'var(--color-card-surface)',
+  border: 'var(--border-width, 2px) solid var(--color-border)',
   borderRadius: '10px',
   padding: '6px 12px',
 };

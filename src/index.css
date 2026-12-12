@@ -1,16 +1,27 @@
 /**
- * Global Styles — Gumroad-Style Playful Design System
+ * Global Styles — Neurodivergent Care Hub Design System
+ * Supports Light/Dark modes, Calm (Soft) vs Playful (Bold) visual styles,
+ * customizable accent palettes, text scaling, and reduced motion.
  */
 
 :root {
-  /* Colors */
+  /* Surfaces & Ink (Light) */
   --color-canvas: #FFFEF5;
   --color-ink: #0A0A1A;
   --color-ink-on-brand: #0A0A1A;
-  --color-ink-muted: #55556A;
+  --color-ink-muted: #525268;
   --color-card-surface: #FFFFFF;
   --color-surface-cream: #FFF8E1;
+  --color-surface-elevated: #FFFFFF;
 
+  /* Borders & Shadow color (Playful light defaults) */
+  --color-border: #0A0A1A;
+  --color-border-subtle: rgba(10, 10, 26, 0.16);
+  --color-shadow: #0A0A1A;
+  --border-width: 2px;
+  --border-width-thick: 3px;
+
+  /* Brand Palette (Light) */
   --color-brand-cyan: #4ECDC4;
   --color-brand-yellow: #FFD93D;
   --color-brand-salmon: #FF6B6B;
@@ -18,17 +29,28 @@
   --color-brand-lavender: #C7B8FF;
   --color-brand-peach: #FFC09F;
 
+  /* Accent Palette (Default: Teal) */
+  --color-accent: #4ECDC4;
+  --color-accent-soft: #E0F7F5;
+  --color-accent-ink: #0A0A1A;
+
+  /* Semantic Status */
   --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-error: #dc2626;
 
-  /* Shadows */
-  --shadow-card: 6px 6px 0px var(--color-ink);
-  --shadow-card-hover: 8px 8px 0px var(--color-ink);
-  --shadow-card-sm: 4px 4px 0px var(--color-ink);
-  --shadow-button: 3px 3px 0px var(--color-ink);
-  --shadow-button-active: 1px 1px 0px var(--color-ink);
-  --shadow-input: 2px 2px 0px var(--color-ink);
+  /* Shadows (Playful defaults) */
+  --shadow-card: 6px 6px 0px var(--color-shadow);
+  --shadow-card-hover: 8px 8px 0px var(--color-shadow);
+  --shadow-card-sm: 4px 4px 0px var(--color-shadow);
+  --shadow-button: 3px 3px 0px var(--color-shadow);
+  --shadow-button-active: 1px 1px 0px var(--color-shadow);
+  --shadow-input: 2px 2px 0px var(--color-shadow);
+
+  /* Interactive offsets */
+  --hover-lift-card: translate(-2px, -2px);
+  --hover-lift-btn: translate(-1px, -1px);
+  --press-offset: translate(2px, 2px);
 
   /* Radii */
   --radius-xs: 6px;
@@ -61,23 +83,151 @@
   color-scheme: light;
 }
 
-/* Tema escuro — ativado via ThemeContext, que grava data-theme no <html>
-   (resolve 'system' com matchMedia em JS para manter uma única fonte de
-   verdade compartilhada com o appearance do Radix Theme). Os tokens de
-   marca (cyan/yellow/salmon/mint/lavender/peach) já são pastéis vívidos
-   e mantêm contraste em ambos os fundos, por isso não mudam aqui. */
+/* ─── Visual Style: Calm / Soft (Light) ──────────────────────
+   Sensory-friendly subtle borders, soft ambient shadows, gentle lift. */
+:root[data-style="calm"] {
+  --color-border: #D9D6C9;
+  --color-border-subtle: #EAE7DC;
+  --border-width: 1px;
+  --border-width-thick: 2px;
+
+  --shadow-card: 0 2px 10px rgba(10, 10, 26, 0.06), 0 1px 2px rgba(10, 10, 26, 0.04);
+  --shadow-card-hover: 0 8px 24px rgba(10, 10, 26, 0.10), 0 2px 6px rgba(10, 10, 26, 0.05);
+  --shadow-card-sm: 0 1px 4px rgba(10, 10, 26, 0.05);
+  --shadow-button: 0 1px 3px rgba(10, 10, 26, 0.08);
+  --shadow-button-active: 0 0 0 rgba(10, 10, 26, 0);
+  --shadow-input: 0 1px 2px rgba(10, 10, 26, 0.04);
+
+  --hover-lift-card: translateY(-2px);
+  --hover-lift-btn: translateY(-1px);
+  --press-offset: translateY(1px);
+}
+
+/* ─── Dark Mode (Low-Glare Elevated Charcoal/Slate) ──────────
+   Elevation by lightness (Linear/Radix pattern), soft slate borders
+   and dark shadows — never stark white borders or hard white drop shadows. */
 :root[data-theme="dark"] {
-  --color-canvas: #121218;
-  --color-ink: #F1F0E9;
-  --color-ink-muted: #9999B3;
-  --color-card-surface: #1C1C26;
-  --color-surface-cream: #2B2419;
+  --color-canvas: #0E1015;
+  --color-ink: #EAECEF;
+  --color-ink-on-brand: #0E1015;
+  --color-ink-muted: #9BA3B4;
+  --color-card-surface: #171A21;
+  --color-surface-cream: #1F232C;
+  --color-surface-elevated: #232834;
+
+  --color-border: #2E3440;
+  --color-border-subtle: #232732;
+  --color-shadow: #050608;
+
+  /* Gently desaturated pastels in dark mode to reduce visual glare */
+  --color-brand-cyan: #58B8B2;
+  --color-brand-yellow: #E5C158;
+  --color-brand-salmon: #E27D7D;
+  --color-brand-mint: #7EC8AE;
+  --color-brand-lavender: #ABA0E8;
+  --color-brand-peach: #E2A88B;
 
   --color-success: #4ade80;
   --color-warning: #fbbf24;
   --color-error: #f87171;
 
+  /* Playful dark shadows: deep charcoal offset, never white */
+  --shadow-card: 5px 5px 0px var(--color-shadow);
+  --shadow-card-hover: 7px 7px 0px var(--color-shadow);
+  --shadow-card-sm: 3px 3px 0px var(--color-shadow);
+  --shadow-button: 2px 2px 0px var(--color-shadow);
+  --shadow-button-active: 1px 1px 0px var(--color-shadow);
+  --shadow-input: 2px 2px 0px var(--color-shadow);
+
   color-scheme: dark;
+}
+
+/* Dark Mode + Calm Style: ultra-calm ambient elevation */
+:root[data-theme="dark"][data-style="calm"] {
+  --color-border: #2A303C;
+  --color-border-subtle: #202530;
+  --border-width: 1px;
+  --border-width-thick: 2px;
+
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.22);
+  --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --shadow-card-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-button: 0 1px 4px rgba(0, 0, 0, 0.30);
+  --shadow-button-active: 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-input: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* ─── Customizable Accent Palettes ───────────────────────── */
+:root[data-accent="teal"] {
+  --color-accent: #4ECDC4;
+  --color-accent-soft: #E0F7F5;
+  --color-accent-ink: #0A0A1A;
+}
+:root[data-theme="dark"][data-accent="teal"] {
+  --color-accent: #58B8B2;
+  --color-accent-soft: #182B2D;
+  --color-accent-ink: #0E1015;
+}
+
+:root[data-accent="lavender"] {
+  --color-accent: #A78BFA;
+  --color-accent-soft: #EFEAFE;
+  --color-accent-ink: #0A0A1A;
+}
+:root[data-theme="dark"][data-accent="lavender"] {
+  --color-accent: #ABA0E8;
+  --color-accent-soft: #231F36;
+  --color-accent-ink: #0E1015;
+}
+
+:root[data-accent="ocean"] {
+  --color-accent: #38BDF8;
+  --color-accent-soft: #E0F4FE;
+  --color-accent-ink: #0A0A1A;
+}
+:root[data-theme="dark"][data-accent="ocean"] {
+  --color-accent: #56B4E9;
+  --color-accent-soft: #162836;
+  --color-accent-ink: #0E1015;
+}
+
+:root[data-accent="sage"] {
+  --color-accent: #6EE7B7;
+  --color-accent-soft: #E1F9EF;
+  --color-accent-ink: #0A0A1A;
+}
+:root[data-theme="dark"][data-accent="sage"] {
+  --color-accent: #6EC4A3;
+  --color-accent-soft: #172B24;
+  --color-accent-ink: #0E1015;
+}
+
+:root[data-accent="amber"] {
+  --color-accent: #FBBF24;
+  --color-accent-soft: #FEF5DA;
+  --color-accent-ink: #0A0A1A;
+}
+:root[data-theme="dark"][data-accent="amber"] {
+  --color-accent: #E5B54D;
+  --color-accent-soft: #2E2616;
+  --color-accent-ink: #0E1015;
+}
+
+/* ─── Text Comfort Scaling ───────────────────────────────── */
+html[data-text-scale="large"] {
+  font-size: 112.5%;
+}
+
+/* ─── Soften legacy inline ink borders in Dark & Calm modes ─
+   Shared design-system primitives (GumroadCard, GumroadButton,
+   GumroadInput, GumroadBadge, GumroadModal) set inline
+   `border: 2px solid var(--color-ink)`. Softening them here keeps
+   dark mode & calm style cohesive across every screen without
+   altering .paper-surface print previews. */
+:root[data-theme="dark"] [style*="border: 2px solid var(--color-ink)"]:not(.paper-surface):not(.paper-surface *),
+:root[data-style="calm"] [style*="border: 2px solid var(--color-ink)"]:not(.paper-surface):not(.paper-surface *) {
+  border-width: var(--border-width) !important;
+  border-color: var(--color-border) !important;
 }
 
 /* "Ilha de papel" — conteúdo estilo documento/impresso (relatórios,
@@ -88,9 +238,17 @@
 .paper-surface {
   --color-canvas: #FFFEF5;
   --color-ink: #0A0A1A;
-  --color-ink-muted: #55556A;
+  --color-ink-on-brand: #0A0A1A;
+  --color-ink-muted: #525268;
   --color-card-surface: #FFFFFF;
   --color-surface-cream: #FFF8E1;
+  --color-surface-elevated: #FFFFFF;
+  --color-border: #0A0A1A;
+  --color-border-subtle: rgba(10, 10, 26, 0.16);
+  --color-shadow: #0A0A1A;
+  --border-width: 2px;
+  --shadow-card: 6px 6px 0px #0A0A1A;
+  --shadow-card-sm: 4px 4px 0px #0A0A1A;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-error: #dc2626;
@@ -107,9 +265,17 @@
   :root {
     --color-canvas: #FFFEF5 !important;
     --color-ink: #0A0A1A !important;
-    --color-ink-muted: #55556A !important;
+    --color-ink-on-brand: #0A0A1A !important;
+    --color-ink-muted: #525268 !important;
     --color-card-surface: #FFFFFF !important;
     --color-surface-cream: #FFF8E1 !important;
+    --color-surface-elevated: #FFFFFF !important;
+    --color-border: #0A0A1A !important;
+    --color-border-subtle: rgba(10, 10, 26, 0.16) !important;
+    --color-shadow: #0A0A1A !important;
+    --border-width: 1px !important;
+    --shadow-card: none !important;
+    --shadow-card-sm: none !important;
     --color-success: #22c55e !important;
     --color-warning: #f59e0b !important;
     --color-error: #dc2626 !important;
@@ -121,7 +287,7 @@
 
 /* Anel de foco global — visível sobre qualquer fundo graças ao offset */
 :focus-visible {
-  outline: 3px solid var(--color-ink);
+  outline: 2.5px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -130,8 +296,8 @@
 }
 
 .search-input-box:focus-within {
-  border-color: var(--color-brand-cyan) !important;
-  box-shadow: 3px 3px 0px var(--color-brand-cyan);
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
   outline: none;
 }
 
@@ -192,9 +358,11 @@ body {
   margin: 0;
   padding: 0;
   font-family: var(--font-body);
+  font-size: 1rem;
   background-color: var(--color-canvas);
   color: var(--color-ink);
   line-height: 1.6;
+  transition: background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
 }
 
 /* Headlines */
@@ -245,15 +413,15 @@ a {
   border: none !important;
 }
 
-/* RadioCards — Gumroad thick-border style */
+/* RadioCards — adapts cleanly to Calm & Playful styles */
 .rt-RadioCardsRoot {
   gap: 8px !important;
 }
 
 .rt-RadioCardsItem {
-  border: 2px solid var(--color-ink) !important;
+  border: var(--border-width) solid var(--color-border) !important;
   border-radius: 12px !important;
-  box-shadow: 2px 2px 0px var(--color-ink) !important;
+  box-shadow: var(--shadow-input) !important;
   padding: 12px 16px !important;
   font-family: var(--font-display) !important;
   font-weight: 500 !important;
@@ -261,10 +429,10 @@ a {
 }
 
 .rt-RadioCardsItem[data-state="checked"] {
-  background-color: var(--color-brand-lavender) !important;
-  color: var(--color-ink-on-brand) !important;
-  border-color: var(--color-ink) !important;
-  box-shadow: 3px 3px 0px var(--color-ink) !important;
+  background-color: var(--color-accent) !important;
+  color: var(--color-accent-ink) !important;
+  border-color: var(--color-border) !important;
+  box-shadow: var(--shadow-button) !important;
 }
 
 .rt-RadioCardsItem:hover {
@@ -273,13 +441,13 @@ a {
 
 /* Table styling for sensory items */
 .rt-TableRoot {
-  border: 2px solid var(--color-ink) !important;
+  border: var(--border-width) solid var(--color-border) !important;
   border-radius: 12px !important;
   overflow: hidden !important;
 }
 
 .rt-TableRow {
-  border-bottom: 1px solid var(--color-ink) !important;
+  border-bottom: 1px solid var(--color-border-subtle) !important;
 }
 
 .rt-TableHeader {
@@ -288,12 +456,12 @@ a {
 
 /* GumroadButton — hover lift + CSS :active press state */
 .gumroad-btn:hover:not(:disabled) {
-  transform: translate(-1px, -1px) !important;
-  box-shadow: 4px 4px 0px var(--color-ink) !important;
+  transform: var(--hover-lift-btn) !important;
+  box-shadow: var(--shadow-card-sm) !important;
 }
 .gumroad-btn:active:not(:disabled) {
-  transform: translate(2px, 2px) !important;
-  box-shadow: 1px 1px 0px var(--color-ink) !important;
+  transform: var(--press-offset) !important;
+  box-shadow: var(--shadow-button-active) !important;
 }
 
 /* Padrão "press-in" compartilhado — substitui as cópias inline */
@@ -303,30 +471,26 @@ a {
     background-color var(--duration-fast) var(--ease-standard);
 }
 .press-in:active {
-  transform: translate(2px, 2px) !important;
-  box-shadow: 1px 1px 0px var(--color-ink) !important;
+  transform: var(--press-offset) !important;
+  box-shadow: var(--shadow-button-active) !important;
 }
 
-/* GlobalSearch — result row hover/focus & input focus-within ring */
-.search-input-box:focus-within {
-  outline: 3px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
+/* GlobalSearch — result row hover/focus */
 .search-result-row:hover,
 .search-result-row:focus-visible {
-  background-color: var(--color-brand-cyan) !important;
-  color: var(--color-ink-on-brand) !important;
+  background-color: var(--color-accent) !important;
+  color: var(--color-accent-ink) !important;
 }
 
 /* GumroadCard — hover/focus lift (também por teclado) */
 .gumroad-card-interactive {
   transition: transform var(--duration-base) var(--ease-standard),
-    box-shadow var(--duration-base) var(--ease-standard);
+    box-shadow var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
 }
 .gumroad-card-interactive:hover,
 .gumroad-card-interactive:focus-visible {
-  transform: translate(-2px, -2px);
+  transform: var(--hover-lift-card);
   box-shadow: var(--shadow-card-hover) !important;
 }
 
@@ -343,8 +507,8 @@ a {
 }
 .domain-stats-card:hover,
 .domain-stats-card:focus-visible {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0px var(--color-ink) !important;
+  transform: var(--hover-lift-card);
+  box-shadow: var(--shadow-card-hover) !important;
 }
 
 /* FastRadioCards — responsive grid */
@@ -396,15 +560,18 @@ a {
 
 .modal-overlay {
   animation: modal-overlay-in var(--duration-base) var(--ease-out);
-  /* accent: lavender-tinted scrim instead of flat navy */
-  background-color: rgba(46, 28, 84, 0.45) !important;
-  backdrop-filter: blur(2px);
+  background-color: rgba(14, 16, 21, 0.52) !important;
+  backdrop-filter: blur(4px);
+}
+
+:root[data-theme="dark"] .modal-overlay {
+  background-color: rgba(5, 6, 8, 0.72) !important;
 }
 
 .modal-sheet {
   animation: modal-sheet-in var(--duration-slow) var(--ease-spring);
   /* accent stripe at the top edge */
-  border-top: 6px solid var(--color-brand-lavender) !important;
+  border-top: 5px solid var(--color-accent) !important;
 }
 
 /* Radix Dialog exit — o unmount espera a animação terminar */
@@ -434,12 +601,12 @@ a {
   transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
 .modal-row:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0px var(--color-ink);
+  transform: var(--hover-lift-btn);
+  box-shadow: var(--shadow-card-sm);
 }
 .modal-row:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px var(--color-ink);
+  transform: var(--press-offset);
+  box-shadow: var(--shadow-button-active);
 }
 
 /* --- Dropdown --- */
@@ -466,7 +633,7 @@ a {
 }
 
 :root[data-theme="dark"] .skeleton-shimmer {
-  background: linear-gradient(100deg, #24242F 40%, #2E2E3B 50%, #24242F 60%);
+  background: linear-gradient(100deg, #1D212B 40%, #272C38 50%, #1D212B 60%);
   background-size: 200% 100%;
 }
 
@@ -517,7 +684,7 @@ a {
   gap: 10px;
   padding: 12px 14px;
   background: var(--color-card-surface);
-  border: 2px solid var(--color-ink);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card-sm);
   color: var(--color-ink);
@@ -563,13 +730,13 @@ a {
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 1.5px solid var(--color-ink);
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-xs);
   cursor: pointer;
   color: var(--color-ink);
 }
 
-/* --- Reduced motion: guarda global --- */
+/* --- Reduced motion: OS preference OR explicit user toggle --- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -579,4 +746,13 @@ a {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+:root[data-reduced-motion="true"] *,
+:root[data-reduced-motion="true"] *::before,
+:root[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

@@ -2,7 +2,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useState, useEffect, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
-import { colors, shadows, spacing, typography } from '../theme/tokens';
+import { borders, colors, shadows, spacing, typography } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -24,20 +24,24 @@ const footerLinkStyle: React.CSSProperties = {
   margin: '-8px -4px',
 };
 
-const SENSES = ['👁️', '👂', '🤲', '👃', '🧠'];
+const HUB_EMOJIS = ['🌱', '🎙️', '🧠', '🤝', '📊'];
 const HeroEmoji = memo(() => {
   const [idx, setIdx] = useState(0);
   const [visible, setVisible] = useState(true);
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const prefersReduced =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.dataset.reducedMotion === 'true';
+    if (prefersReduced) return;
     let swapTimeout: ReturnType<typeof setTimeout> | undefined;
     const cycle = setInterval(() => {
+      if (document.documentElement.dataset.reducedMotion === 'true') return;
       setVisible(false);
       swapTimeout = setTimeout(() => {
-        setIdx(i => (i + 1) % SENSES.length);
+        setIdx(i => (i + 1) % HUB_EMOJIS.length);
         setVisible(true);
       }, 300);
-    }, 1400);
+    }, 1600);
     return () => {
       clearInterval(cycle);
       if (swapTimeout) clearTimeout(swapTimeout);
@@ -55,7 +59,7 @@ const HeroEmoji = memo(() => {
         transition: 'opacity 0.3s ease, transform 0.3s ease',
       }}
     >
-      {SENSES[idx]}
+      {HUB_EMOJIS[idx]}
     </span>
   );
 });
@@ -70,8 +74,58 @@ const LandingPage = () => {
     else navigate('/sign-in');
   };
 
+  const highlightKeys = [
+    'dailyLogs',
+    'voiceReports',
+    'learnings',
+    'assessments',
+    'goals',
+    'healthAndEducation',
+    'careTeam',
+    'consolidatedReports',
+  ] as const;
+
+  const cardBorder = borders.default;
+
   return (
     <Box style={{ backgroundColor: colors.canvas, minHeight: '100vh' }}>
+      {/* Top Bar */}
+      <Box
+        asChild
+        px={{ initial: '4', sm: '6', md: '8' }}
+        py="4"
+        style={{
+          borderBottom: cardBorder,
+          backgroundColor: colors.canvas,
+        }}
+      >
+        <header>
+          <Flex
+            justify="between"
+            align="center"
+            gap="4"
+            style={{ maxWidth: '1200px', margin: '0 auto' }}
+          >
+            <Link
+              to="/"
+              style={{
+                textDecoration: 'none',
+                fontFamily: typography['display-sm'].font,
+                fontSize: '20px',
+                fontWeight: 700,
+                color: colors.ink,
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {t('brand.name')}
+            </Link>
+            <GumroadButton variant="secondary" size="sm" onClick={handleStart}>
+              {session ? t('nav.dashboard') : t('nav.signIn')}
+            </GumroadButton>
+          </Flex>
+        </header>
+      </Box>
+
       {/* Hero */}
       <Box
         px={{ initial: '4', sm: '6', md: '8' }}
@@ -84,14 +138,32 @@ const LandingPage = () => {
           align="center"
           justify="between"
         >
-          <Box style={{ flex: 1, maxWidth: '600px' }}>
+          <Box style={{ flex: 1, maxWidth: '620px' }}>
+            <span
+              style={{
+                display: 'inline-block',
+                padding: '6px 14px',
+                borderRadius: '9999px',
+                backgroundColor: colors['surface-cream'],
+                border: cardBorder,
+                fontFamily: typography['caption-uppercase'].font,
+                fontSize: '12px',
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                color: colors.ink,
+                marginBottom: spacing.md,
+              }}
+            >
+              {t('brand.tagline')}
+            </span>
             <GumroadHeading level="display-lg" as="h1" style={{ marginBottom: spacing.md }}>
               {t('landing.hero.title')}
             </GumroadHeading>
             <GumroadText
               level="body-lg"
               as="p"
-              style={{ marginBottom: spacing.xl, color: colors.ink, opacity: 0.8 }}
+              color={colors['ink-muted']}
+              style={{ marginBottom: spacing.xl }}
             >
               {t('landing.hero.description')}
             </GumroadText>
@@ -99,13 +171,15 @@ const LandingPage = () => {
               <GumroadButton variant="primary" size="lg" onClick={handleStart}>
                 {t('landing.hero.startCta')}
               </GumroadButton>
-              <GumroadButton
-                variant="secondary"
-                size="lg"
-                onClick={() => navigate('/sign-in')}
-              >
-                {t('nav.signIn')}
-              </GumroadButton>
+              {!session && (
+                <GumroadButton
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => navigate('/sign-in')}
+                >
+                  {t('nav.signIn')}
+                </GumroadButton>
+              )}
             </Flex>
           </Box>
 
@@ -127,7 +201,7 @@ const LandingPage = () => {
                 width: '280px',
                 height: '200px',
                 background: colors['brand-yellow'],
-                border: `2px solid ${colors.ink}`,
+                border: cardBorder,
                 borderRadius: '20px',
                 boxShadow: shadows.card,
                 transform: 'rotate(-6deg)',
@@ -142,7 +216,7 @@ const LandingPage = () => {
                 width: '280px',
                 height: '200px',
                 background: colors['brand-lavender'],
-                border: `2px solid ${colors.ink}`,
+                border: cardBorder,
                 borderRadius: '20px',
                 boxShadow: shadows.card,
                 transform: 'rotate(3deg)',
@@ -156,8 +230,8 @@ const LandingPage = () => {
                 left: '40px',
                 width: '280px',
                 height: '200px',
-                background: colors['brand-cyan'],
-                border: `2px solid ${colors.ink}`,
+                background: colors.accent,
+                border: cardBorder,
                 borderRadius: '20px',
                 boxShadow: shadows.card,
                 transform: 'rotate(-2deg)',
@@ -168,17 +242,38 @@ const LandingPage = () => {
                 fontFamily: typography['display-sm'].font,
                 fontSize: typography['display-sm'].size,
                 fontWeight: 700,
-                color: colors['ink-on-brand'],
+                color: colors['accent-ink'],
               }}
             >
               <Flex direction="column" align="center" gap="2">
                 <HeroEmoji />
-                <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', opacity: 0.7 }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', opacity: 0.8 }}>
                   {t('landing.hero.badge')}
                 </span>
               </Flex>
             </div>
           </Box>
+        </Flex>
+
+        {/* Capability Highlights Strip */}
+        <Flex gap="2" wrap="wrap" mt="7">
+          {highlightKeys.map((key) => (
+            <span
+              key={key}
+              style={{
+                padding: '6px 14px',
+                borderRadius: '9999px',
+                backgroundColor: colors.surface,
+                border: cardBorder,
+                fontFamily: typography.caption.font,
+                fontSize: '13px',
+                fontWeight: 600,
+                color: colors.ink,
+              }}
+            >
+              {t(`landing.highlights.${key}`)}
+            </span>
+          ))}
         </Flex>
       </Box>
 
@@ -212,7 +307,7 @@ const LandingPage = () => {
                   height: '48px',
                   background: colors.canvas,
                   color: colors.ink,
-                  border: `2px solid ${colors.ink}`,
+                  border: cardBorder,
                   borderRadius: '12px',
                   display: 'flex',
                   alignItems: 'center',
@@ -238,7 +333,7 @@ const LandingPage = () => {
                   height: '48px',
                   background: colors.canvas,
                   color: colors.ink,
-                  border: `2px solid ${colors.ink}`,
+                  border: cardBorder,
                   borderRadius: '12px',
                   display: 'flex',
                   alignItems: 'center',
@@ -264,7 +359,7 @@ const LandingPage = () => {
                   height: '48px',
                   background: colors.canvas,
                   color: colors.ink,
-                  border: `2px solid ${colors.ink}`,
+                  border: cardBorder,
                   borderRadius: '12px',
                   display: 'flex',
                   alignItems: 'center',
@@ -311,7 +406,7 @@ const LandingPage = () => {
         px={{ initial: '4', sm: '6', md: '8' }}
         py="6"
         style={{
-          borderTop: `2px solid ${colors.ink}`,
+          borderTop: cardBorder,
           backgroundColor: colors.canvas,
           marginTop: spacing.xxl,
         }}
@@ -323,8 +418,8 @@ const LandingPage = () => {
           gap="4"
           style={{ maxWidth: '1200px', margin: '0 auto' }}
         >
-          <GumroadText level="caption" as="p">
-            {t('landing.footer.copyright', { year: new Date().getFullYear() })}
+          <GumroadText level="caption" as="p" color={colors['ink-muted']}>
+            {t('landing.footer.copyright', { year: new Date().getFullYear(), brand: t('brand.name') })}
           </GumroadText>
           <Flex gap="4">
             <Link to="/termos" style={footerLinkStyle}>

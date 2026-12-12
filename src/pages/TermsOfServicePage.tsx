@@ -55,7 +55,7 @@ export default function TermsOfServicePage() {
             }}
           >
             <ArrowLeftIcon />
-            Perfil Sensorial
+            Vela
           </Link>
         </Flex>
       </Box>
@@ -70,7 +70,7 @@ export default function TermsOfServicePage() {
 
         <Section title="1. Sobre o serviço">
           <P>
-            O Perfil Sensorial é uma ferramenta de acompanhamento para cuidadores e responsáveis
+            Vela é uma ferramenta de acompanhamento para cuidadores e responsáveis
             registrarem e organizarem informações sobre o desenvolvimento sensorial, comportamental,
             terapêutico, educacional e de saúde de uma criança. Ao criar uma conta e usar o app, você
             concorda com estes termos.
@@ -79,7 +79,7 @@ export default function TermsOfServicePage() {
 
         <Section title="2. Não é um serviço médico">
           <P>
-            O Perfil Sensorial não presta diagnóstico, tratamento ou aconselhamento médico, e não
+            Vela não presta diagnóstico, tratamento ou aconselhamento médico, e não
             substitui a avaliação de profissionais de saúde qualificados. As avaliações, resumos e
             pautas de consulta gerados pelo app — inclusive os gerados por inteligência artificial —
             são ferramentas de organização e apoio, não recomendações clínicas. Decisões sobre saúde,

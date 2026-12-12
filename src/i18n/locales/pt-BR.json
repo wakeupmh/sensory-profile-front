@@ -1,4 +1,8 @@
 {
+  "brand": {
+    "name": "Vela",
+    "tagline": "Direção tranquila para a jornada de cuidado."
+  },
   "nav": {
     "dashboard": "Início",
     "assessments": "Avaliações",
@@ -39,11 +43,36 @@
     "error": "Erro ao carregar preferências. Por favor, tente novamente.",
     "appearance": {
       "title": "Aparência",
-      "description": "Escolha entre tema claro, escuro ou seguir o sistema do dispositivo",
+      "description": "Personalize o tema, o estilo visual, a cor de destaque e o conforto sensorial",
       "groupLabel": "Tema do aplicativo",
+      "modeLabel": "Modo de cor",
       "light": "Claro",
       "dark": "Escuro",
-      "system": "Sistema"
+      "system": "Sistema",
+      "styleLabel": "Estilo visual",
+      "styleGroupLabel": "Estilo visual",
+      "styleCalm": "Calmo (Suave)",
+      "styleCalmDesc": "Bordas sutis e sombras suaves para maior conforto visual.",
+      "stylePlayful": "Vibrante (Marcante)",
+      "stylePlayfulDesc": "Contornos marcantes e sombras sólidas destacadas.",
+      "accentLabel": "Cor de destaque",
+      "accentGroupLabel": "Paleta de cor de destaque",
+      "accents": {
+        "teal": "Turquesa",
+        "lavender": "Lavanda",
+        "ocean": "Oceano",
+        "sage": "Sálvia",
+        "amber": "Âmbar"
+      },
+      "textScaleLabel": "Tamanho do texto",
+      "textScaleGroupLabel": "Conforto do tamanho do texto",
+      "textNormal": "Normal",
+      "textLarge": "Grande",
+      "reducedMotionLabel": "Reduzir animações",
+      "reducedMotionDesc": "Minimiza animações e transições para maior conforto sensorial.",
+      "reset": "Restaurar padrão",
+      "previewLabel": "Pré-visualização",
+      "previewBadge": "Tema ativo"
     },
     "language": {
       "title": "Idioma",
@@ -78,33 +107,43 @@
   },
   "landing": {
     "hero": {
-      "title": "Avalie o Perfil Sensorial da Criança",
-      "description": "Sistema completo para avaliação sensorial baseado no Perfil Sensorial 2. Crie avaliações, gere relatórios e compartilhe anamneses com a equipe.",
-      "startCta": "Começar Avaliação",
-      "badge": "SENSORIAL"
+      "title": "Tudo sobre o cuidado do seu filho, em um só lugar",
+      "description": "Reúna registros diários, relatos por voz, aprendizados, avaliações, metas, terapias, saúde, escola e equipe de cuidado em uma central acolhedora e compartilhável.",
+      "startCta": "Acessar Central",
+      "badge": "CENTRAL DE CUIDADO"
+    },
+    "highlights": {
+      "dailyLogs": "Registros diários",
+      "voiceReports": "Relato por voz",
+      "learnings": "Aprendizados",
+      "assessments": "Avaliações clínicas",
+      "goals": "Metas e marcos",
+      "healthAndEducation": "Saúde, terapia e escola",
+      "careTeam": "Equipe de cuidado",
+      "consolidatedReports": "Relatório consolidado"
     },
     "features": {
-      "title": "O que você pode fazer",
+      "title": "Pensado para famílias e equipes de cuidado",
       "assessments": {
-        "title": "Avaliações Sensoriais",
-        "description": "Aplique o Perfil Sensorial 2 com questionários de 86 itens para crianças de 3 a 14 anos. Classificação automática por quadrantes."
+        "title": "Registro diário e relato por voz",
+        "description": "Registre o dia a dia em segundos por texto ou áudio e transforme observações em aprendizados práticos sobre o que funciona."
       },
       "anamneses": {
-        "title": "Anamneses Digitais",
-        "description": "Cadastre anamneses completas e compartilhe com links públicos. Reutilize dados em múltiplas avaliações."
+        "title": "Avaliações, metas e acompanhamento",
+        "description": "Aplique Perfil Sensorial 2, ATEC e M-CHAT-R, organize anamneses, terapias, saúde, educação e metas em uma linha do tempo clara."
       },
       "reports": {
-        "title": "Relatórios Automáticos",
-        "description": "Gere relatórios completos com gráficos de curva normal, classificações e observações por seção."
+        "title": "Equipe conectada e relatório consolidado",
+        "description": "Convide terapeutas, médicos e escolas com controle total de acesso e gere relatórios consolidados prontos para consulta."
       }
     },
     "cta": {
-      "title": "Comece sua primeira avaliação hoje",
-      "description": "Cadastre-se gratuitamente e comece a avaliar o perfil sensorial das crianças com um sistema profissional e completo.",
+      "title": "Organize o cuidado com mais calma e clareza",
+      "description": "Crie sua conta gratuitamente e centralize registros, avaliações, aprendizados e relatórios para acompanhar cada avanço.",
       "button": "Começar Agora"
     },
     "footer": {
-      "copyright": "© {{year}} Perfil Sensorial. Todos os direitos reservados.",
+      "copyright": "© {{year}} {{brand}}. Todos os direitos reservados.",
       "terms": "Termos",
       "privacy": "Privacidade"
     }
@@ -137,6 +176,30 @@
   "dashboard": {
     "title": "Avaliações",
     "subtitle": "Gerencie todas as avaliações de perfil sensorial",
+    "hub": {
+      "title": "Central de Cuidado",
+      "subtitle": "Capture o dia em um toque e acompanhe cada criança em um só lugar",
+      "quickActionsTitle": "Ações rápidas",
+      "quickActions": {
+        "dailyLog": "Registro diário",
+        "dailyLogHint": "Anotar rotina, humor ou evento",
+        "voiceReport": "Relato do dia",
+        "voiceReportHint": "Falar o resumo do dia por voz",
+        "newLearning": "Novo aprendizado",
+        "newLearningHint": "Salvar estratégia que funcionou",
+        "newAssessment": "Nova avaliação",
+        "newAssessmentHint": "Perfil Sensorial, ATEC ou M-CHAT"
+      },
+      "childrenTitle": "Suas crianças",
+      "manageChildren": "Gerenciar crianças",
+      "childAge_one": "{{count}} ano",
+      "childAge_other": "{{count}} anos",
+      "shortcuts": {
+        "consolidated": "Relatório consolidado",
+        "learnings": "Aprendizados",
+        "goals": "Metas"
+      }
+    },
     "consolidatedReport": {
       "title": "Relatório Consolidado",
       "viewProfile": "Ver perfil"
@@ -412,7 +475,7 @@
     }
   },
   "p2SignIn": {
-    "appName": "Perfil Sensorial",
+    "appName": "Vela",
     "signInLoading": "Entrando...",
     "signUpLoading": "Criando conta...",
     "signUpConfirmation": "Verifique seu e-mail para o link de confirmação",

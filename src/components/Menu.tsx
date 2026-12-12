@@ -5,7 +5,7 @@ import { useAuthContext } from '../context/AuthContext';
 import { useSignOut } from '../hooks/useSignOut';
 import { Box, Flex } from '@radix-ui/themes';
 import { ExitIcon, ChevronDownIcon, MagnifyingGlassIcon } from '@radix-ui/react-icons';
-import { colors, typography, zIndex, shadows } from '../theme/tokens';
+import { borders, colors, typography, zIndex, shadows } from '../theme/tokens';
 import GumroadButton from './design-system/GumroadButton';
 import DelegationSwitcher from './DelegationSwitcher';
 import GlobalSearch from './GlobalSearch';
@@ -62,14 +62,14 @@ const Menu: React.FC = () => {
   const navLinkStyle = (active: boolean): React.CSSProperties => ({
     fontFamily: typography['nav-link'].font,
     fontSize: typography['nav-link'].size,
-    fontWeight: typography['nav-link'].weight,
+    fontWeight: active ? 600 : typography['nav-link'].weight,
     lineHeight: typography['nav-link'].lh,
-    color: active ? colors['ink-on-brand'] : colors.ink,
+    color: active ? colors['accent-ink'] : colors.ink,
     textDecoration: 'none',
     padding: '8px 12px',
-    borderRadius: '8px',
-    transition: 'background 0.15s ease',
-    background: active ? colors['brand-cyan'] : 'transparent',
+    borderRadius: '10px',
+    transition: 'background 0.15s ease, color 0.15s ease',
+    background: active ? colors.accent : 'transparent',
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
@@ -84,14 +84,14 @@ const Menu: React.FC = () => {
     gap: '10px',
     padding: '10px 14px',
     textDecoration: 'none',
-    color: active ? colors['ink-on-brand'] : colors.ink,
+    color: active ? colors['accent-ink'] : colors.ink,
     fontFamily: typography['nav-link'].font,
     fontSize: typography['nav-link'].size,
-    fontWeight: typography['nav-link'].weight,
+    fontWeight: active ? 600 : typography['nav-link'].weight,
     borderRadius: '10px',
     whiteSpace: 'nowrap',
-    background: active ? colors['brand-cyan'] : 'transparent',
-    transition: 'background 0.12s ease',
+    background: active ? colors.accent : 'transparent',
+    transition: 'background 0.12s ease, color 0.12s ease',
   });
 
   const isSecondaryActive = moreGroups.some((g) => g.items.some(isActive));
@@ -104,7 +104,7 @@ const Menu: React.FC = () => {
       style={{
         zIndex: zIndex.menu,
         backgroundColor: colors.canvas,
-        borderBottom: `2px solid ${colors.ink}`,
+        borderBottom: borders.default,
       }}
     >
       <header>
@@ -127,7 +127,7 @@ const Menu: React.FC = () => {
                   whiteSpace: 'nowrap',
                 }}
               >
-                Perfil Sensorial
+                {t('brand.name')}
               </span>
             </Link>
 
@@ -184,7 +184,7 @@ const Menu: React.FC = () => {
                         maxHeight: 'calc(100vh - 96px)',
                         overflowY: 'auto',
                         background: colors.surface,
-                        border: `2px solid ${colors.ink}`,
+                        border: borders.default,
                         borderRadius: '14px',
                         boxShadow: shadows.card,
                         padding: '10px',

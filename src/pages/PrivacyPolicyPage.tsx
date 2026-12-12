@@ -55,7 +55,7 @@ export default function PrivacyPolicyPage() {
             }}
           >
             <ArrowLeftIcon />
-            Perfil Sensorial
+            Vela
           </Link>
         </Flex>
       </Box>
@@ -70,7 +70,7 @@ export default function PrivacyPolicyPage() {
 
         <Section title="1. Quem somos e o que este documento cobre">
           <P>
-            O Perfil Sensorial é um aplicativo para cuidadores e responsáveis acompanharem o
+            Vela é um aplicativo para cuidadores e responsáveis acompanharem o
             desenvolvimento sensorial, comportamental, terapêutico, educacional e de saúde de uma
             criança sob seus cuidados. Esta política descreve quais dados coletamos, para quê os
             usamos, com quem eles podem ser compartilhados e quais direitos você tem sobre eles, em
