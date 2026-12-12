@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Flex } from '@radix-ui/themes';
-import { ArrowLeftIcon, CheckIcon, EyeOpenIcon, QuestionMarkCircledIcon } from '@radix-ui/react-icons';
+import {
+  ArrowLeftIcon,
+  CheckIcon,
+  EyeOpenIcon,
+  QuestionMarkCircledIcon,
+  SpeakerLoudIcon,
+  SpeakerOffIcon,
+  StopIcon,
+} from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
 import { borders, colors, fonts, radii, spacing, typography } from '../../theme/tokens';
 import type {
@@ -19,12 +27,15 @@ import SignaturePadInput from './SignaturePadInput';
 import {
   buildSimpleFlow,
   choiceOptions,
+  crossedMilestone,
   firstPendingStepIndex,
   hasStarted,
   isAnswered,
   personalize,
   questionText,
+  spokenQuestion,
 } from './simpleFlow';
+import { useReadAloud } from './useReadAloud';
 
 interface SimpleFillFlowProps {
   schema: SmartFormSchema;
@@ -76,8 +87,15 @@ const inputBaseStyle: React.CSSProperties = {
   boxSizing: 'border-box',
 };
 
+// OS preference or Vela's own "Reduzir movimento" setting.
 const reducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  typeof window !== 'undefined' &&
+  (Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) ||
+    document.documentElement.dataset.reducedMotion === 'true');
+
+const READ_ALOUD_KEY = 'vela.smartForms.readAloud';
+const UNDO_VISIBLE_MS = 4000;
+const MILESTONE_VISIBLE_MS = 3200;
 
 const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
   schema,
@@ -91,8 +109,21 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
   onComplete,
   onSwitchToClassic,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const fallbackName = t('smartForms.simple.theChild');
+  const voice = useReadAloud(i18n.language || 'pt-BR');
+  const [autoRead, setAutoRead] = useState(() => {
+    try {
+      return localStorage.getItem(READ_ALOUD_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [direction, setDirection] = useState<'fwd' | 'back'>('fwd');
+  const [milestone, setMilestone] = useState<number | null>(null);
+  const [lastPick, setLastPick] = useState<{ stepIndex: number; label: string } | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const milestoneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The flow's step list is fixed for the session; answers only change stats.
   const flow = useMemo(() => buildSimpleFlow(schema, answers, prefillMeta), [schema, answers, prefillMeta]);
   const [index, setIndex] = useState(() => firstPendingStepIndex(buildSimpleFlow(schema, answers, prefillMeta), answers, prefillMeta));
@@ -106,7 +137,7 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
   const questionSteps = flow.stats.questionCount;
 
   useEffect(() => () => {
-    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    [advanceTimer, undoTimer, milestoneTimer].forEach((tm) => tm.current && clearTimeout(tm.current));
   }, []);
 
   useEffect(() => {
@@ -118,15 +149,19 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
   const goTo = useCallback(
     (next: number) => {
       if (advanceTimer.current) clearTimeout(advanceTimer.current);
-      setIndex(Math.max(0, Math.min(flow.steps.length - 1, next)));
+      voice.stop();
+      const clamped = Math.max(0, Math.min(flow.steps.length - 1, next));
+      setDirection(clamped >= index ? 'fwd' : 'back');
+      setIndex(clamped);
       window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
     },
-    [flow.steps.length],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [flow.steps.length, index],
   );
   const next = useCallback(() => goTo(index + 1), [goTo, index]);
   const back = useCallback(() => goTo(index - 1), [goTo, index]);
 
-  const setAnswer = (field: SmartFormField, value: SmartFormAnswerValue, autoAdvance = false) => {
+  const setAnswer = (field: SmartFormField, value: SmartFormAnswerValue, autoAdvance = false, pickedLabel?: string) => {
     const meta = prefillMeta[field.id];
     const nextMeta = meta && !meta.verified ? { ...prefillMeta, [field.id]: { ...meta, verified: true } } : undefined;
     onChangeAnswers({ ...answers, [field.id]: value }, nextMeta);
@@ -140,6 +175,12 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
       }
       if (advanceTimer.current) clearTimeout(advanceTimer.current);
       advanceTimer.current = setTimeout(() => goTo(index + 1), reducedMotion() ? 0 : AUTO_ADVANCE_MS);
+      if (pickedLabel) {
+        // "Marcado: … · Mudar" lets a mistaken tap be fixed without hunting for it.
+        setLastPick({ stepIndex: index, label: pickedLabel });
+        if (undoTimer.current) clearTimeout(undoTimer.current);
+        undoTimer.current = setTimeout(() => setLastPick(null), UNDO_VISIBLE_MS);
+      }
     }
   };
 
@@ -165,10 +206,11 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
       if (!Number.isInteger(n) || n < 1) return;
       if (field.type === 'single_choice') {
         const opt = choiceOptions(field, schema)[n - 1];
-        if (opt) setAnswer(field, opt.value, true);
+        if (opt) setAnswer(field, opt.value, true, opt.label);
       } else if (field.type === 'boolean') {
         const vals: SmartFormAnswerValue[] = [true, false, 'na'];
-        if (vals[n - 1] !== undefined) setAnswer(field, vals[n - 1], true);
+        const labels = [t('smartForms.wizard.yes'), t('smartForms.wizard.no'), t('smartForms.wizard.na')];
+        if (vals[n - 1] !== undefined) setAnswer(field, vals[n - 1], true, labels[n - 1]);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -178,6 +220,57 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
 
   const answeredQuestions = flow.stats.questionCount - flow.stats.remainingCount;
   const progressPct = questionSteps > 0 ? Math.round((answeredQuestions / questionSteps) * 100) : 0;
+
+  // Gentle cheer when crossing 25/50/75% (long questionnaires feel endless otherwise).
+  const prevAnswered = useRef(answeredQuestions);
+  useEffect(() => {
+    const hit = crossedMilestone(prevAnswered.current, answeredQuestions, questionSteps);
+    prevAnswered.current = answeredQuestions;
+    if (hit == null) return;
+    setMilestone(hit);
+    if (milestoneTimer.current) clearTimeout(milestoneTimer.current);
+    milestoneTimer.current = setTimeout(() => setMilestone(null), MILESTONE_VISIBLE_MS);
+  }, [answeredQuestions, questionSteps]);
+
+  const spokenFor = (st: typeof step): string => {
+    if (!st) return '';
+    if (st.kind === 'intro') return `${t('smartForms.simple.introTitle')}. ${t('smartForms.simple.introReassure')}`;
+    if (st.kind === 'scaleIntro') {
+      const intro = st.group.intro ? personalize(st.group.intro, childName, fallbackName) : t('smartForms.simple.scaleIntroFallback');
+      return `${intro} ${st.group.options.map((o) => o.plainLabel).join('; ')}.`;
+    }
+    if (st.kind === 'review') return t('smartForms.simple.reviewSummary', { answered: answeredQuestions, total: questionSteps });
+    const f = st.field;
+    const opts =
+      f.type === 'single_choice' || f.type === 'multi_choice'
+        ? choiceOptions(f, schema).map((o) => o.label)
+        : f.type === 'boolean'
+          ? [t('smartForms.wizard.yes'), t('smartForms.wizard.no'), t('smartForms.wizard.na')]
+          : [];
+    return spokenQuestion(
+      questionText(f, childName, fallbackName),
+      f.example ? personalize(f.example, childName, fallbackName) : null,
+      opts,
+      t('smartForms.simple.optionsAre'),
+    );
+  };
+
+  // Auto read-aloud: each new screen is read once when the caregiver turned it on.
+  useEffect(() => {
+    if (autoRead && voice.supported) voice.speak(spokenFor(step));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, autoRead]);
+
+  const toggleAutoRead = () => {
+    const nextOn = !autoRead;
+    setAutoRead(nextOn);
+    if (!nextOn) voice.stop();
+    try {
+      localStorage.setItem(READ_ALOUD_KEY, nextOn ? '1' : '0');
+    } catch {
+      /* storage is optional */
+    }
+  };
 
   const saveLabel =
     saveStatus === 'saving'
@@ -190,22 +283,17 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
 
   const header = (
     <Box mb="4">
-      <Flex justify="between" align="center" gap="2" wrap="wrap" mb="2">
+      <Flex justify="between" align="center" gap="2" mb="2">
         <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
           {t('smartForms.simple.progress', { answered: answeredQuestions, total: questionSteps })}
           {flow.stats.remainingCount > 0 &&
             ` · ${t('smartForms.simple.minutesLeft', { count: flow.stats.estimatedMinutes })}`}
         </GumroadText>
-        <Flex align="center" gap="3">
-          {saveLabel && (
-            <GumroadText level="caption" as="span" color={colors['ink-muted']} aria-live="polite">
-              {saveLabel}
-            </GumroadText>
-          )}
-          <button type="button" onClick={onSwitchToClassic} style={linkButtonStyle}>
-            {t('smartForms.simple.switchToClassic')}
-          </button>
-        </Flex>
+        {saveLabel && (
+          <GumroadText level="caption" as="span" color={colors['ink-muted']} aria-live="polite" style={{ whiteSpace: 'nowrap' }}>
+            {saveLabel}
+          </GumroadText>
+        )}
       </Flex>
       <div
         role="progressbar"
@@ -224,10 +312,81 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
           }}
         />
       </div>
+      <Flex justify="between" align="center" gap="2" wrap="wrap" mt="2">
+        {voice.supported ? (
+          <button
+            type="button"
+            onClick={toggleAutoRead}
+            aria-pressed={autoRead}
+            style={{
+              ...linkButtonStyle,
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+              padding: '8px 14px',
+              borderRadius: radii.pill,
+              border: autoRead ? `2px solid ${colors.accent}` : borders.hairline,
+              backgroundColor: autoRead ? colors['accent-soft'] : 'transparent',
+            }}
+          >
+            {autoRead ? <SpeakerLoudIcon aria-hidden="true" /> : <SpeakerOffIcon aria-hidden="true" />}
+            {autoRead ? t('smartForms.simple.readAloudOn') : t('smartForms.simple.readAloudOff')}
+          </button>
+        ) : (
+          <span />
+        )}
+        <button type="button" onClick={onSwitchToClassic} style={{ ...linkButtonStyle, fontSize: '14px', whiteSpace: 'nowrap' }}>
+          {t('smartForms.simple.switchToClassic')}
+        </button>
+      </Flex>
     </Box>
   );
 
   if (!step) return null;
+
+  const frame = (body: React.ReactNode) => (
+    <Box style={{ maxWidth: '640px', margin: '0 auto' }}>
+      {header}
+      {/* One reserved status line: a milestone cheer, else the last answer with "Mudar". No layout jump, nothing covers the options. */}
+      <div style={{ minHeight: '48px', marginBottom: spacing.xs }}>
+        {milestone != null && step.kind !== 'review' ? (
+          <div key={`m${milestone}`} className="sf-banner" role="status" style={bannerStyle}>
+            {t(`smartForms.simple.milestone${milestone}`)}
+          </div>
+        ) : lastPick ? (
+          <div key={`u${lastPick.stepIndex}`} className="sf-banner" role="status" style={undoStyle}>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {t('smartForms.simple.markedAs', { label: lastPick.label })}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setLastPick(null);
+                goTo(lastPick.stepIndex);
+              }}
+              style={{ ...linkButtonStyle, color: 'inherit', padding: '6px 4px', minHeight: '36px' }}
+            >
+              {t('smartForms.simple.change')}
+            </button>
+          </div>
+        ) : null}
+      </div>
+      <div key={index} className={direction === 'fwd' ? 'sf-enter-fwd' : 'sf-enter-back'}>
+        {body}
+      </div>
+    </Box>
+  );
+
+  const listenButton = voice.supported ? (
+    <button
+      type="button"
+      onClick={() => (voice.speaking ? voice.stop() : voice.speak(spokenFor(step)))}
+      aria-label={voice.speaking ? t('smartForms.simple.stopListening') : t('smartForms.simple.listen')}
+      style={{ ...linkButtonStyle, textDecoration: 'none', border: borders.hairline, borderRadius: radii.pill, padding: '8px 14px' }}
+    >
+      {voice.speaking ? <StopIcon aria-hidden="true" /> : <SpeakerLoudIcon aria-hidden="true" />}
+      {voice.speaking ? t('smartForms.simple.stopListening') : t('smartForms.simple.listen')}
+    </button>
+  ) : null;
 
   // ── Intro ────────────────────────────────────────────────────────────────
   if (step.kind === 'intro') {
@@ -241,11 +400,14 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
         time: t('smartForms.simple.minutesLeft', { count: s.estimatedMinutes }),
       }),
     ].filter(Boolean) as string[];
-    return (
-      <Box style={{ maxWidth: '640px', margin: '0 auto' }}>
-        {header}
+    return frame(
         <GumroadCard color="cream" shadow="md" padding="lg">
           <FocusTitle ref={headingRef} size="24px">{t('smartForms.simple.introTitle')}</FocusTitle>
+          {voice.supported && (
+            <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginTop: spacing.xs }}>
+              {t('smartForms.simple.audioTip')}
+            </GumroadText>
+          )}
           {schema.knownInstrument && (
             <GumroadText level="body-sm" as="p" style={{ marginTop: spacing.xs, fontWeight: 700 }}>
               {t('smartForms.simple.recognized', {
@@ -266,16 +428,13 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
           <GumroadButton variant="primary" onClick={next} style={{ width: '100%', minHeight: '52px' }}>
             {hasStarted(flow, answers, prefillMeta) ? t('smartForms.simple.continue') : t('smartForms.simple.start')}
           </GumroadButton>
-        </GumroadCard>
-      </Box>
+        </GumroadCard>,
     );
   }
 
   // ── Scale explainer ──────────────────────────────────────────────────────
   if (step.kind === 'scaleIntro') {
-    return (
-      <Box style={{ maxWidth: '640px', margin: '0 auto' }}>
-        {header}
+    return frame(
         <GumroadCard color="white" shadow="md" padding="lg">
           <GumroadText level="caption" as="p" color={colors['ink-muted']}>
             {t('smartForms.simple.scaleIntroKicker')}
@@ -283,13 +442,17 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
           <FocusTitle ref={headingRef} size="20px">
             {step.group.intro ? personalize(step.group.intro, childName, fallbackName) : t('smartForms.simple.scaleIntroFallback')}
           </FocusTitle>
+          {listenButton && <Box mt="3">{listenButton}</Box>}
           <Flex direction="column" gap="2" mt="4">
             {step.group.options.map((o) => (
               <Box
                 key={o.value}
                 style={{ padding: '10px 14px', borderRadius: radii.md, border: borders.hairline, backgroundColor: colors['surface-cream'] }}
               >
-                <GumroadText level="body-md" as="p" style={{ fontWeight: 700 }}>{o.plainLabel}</GumroadText>
+                <Flex justify="between" align="center" gap="3">
+                  <GumroadText level="body-md" as="p" style={{ fontWeight: 700 }}>{o.plainLabel}</GumroadText>
+                  <LevelDots level={o.level} />
+                </Flex>
                 {o.hint && <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>{o.hint}</GumroadText>}
               </Box>
             ))}
@@ -302,8 +465,7 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
               <ArrowLeftIcon aria-hidden="true" /> {t('smartForms.simple.back')}
             </button>
           </Flex>
-        </GumroadCard>
-      </Box>
+        </GumroadCard>,
     );
   }
 
@@ -313,10 +475,9 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
       (s): s is Extract<typeof s, { kind: 'question' }> => s.kind === 'question' && !isAnswered(answers[s.field.id]),
     );
     const requiredMissing = skipped.filter((s) => s.field.required);
-    return (
-      <Box style={{ maxWidth: '640px', margin: '0 auto' }}>
-        {header}
+    return frame(
         <GumroadCard color="cream" shadow="md" padding="lg">
+          {skipped.length === 0 && <DoneCheck />}
           <FocusTitle ref={headingRef} size="24px">
             {skipped.length === 0 ? t('smartForms.simple.reviewAllDone') : t('smartForms.simple.reviewAlmost')}
           </FocusTitle>
@@ -376,8 +537,7 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
               <ArrowLeftIcon aria-hidden="true" /> {t('smartForms.simple.back')}
             </button>
           </Flex>
-        </GumroadCard>
-      </Box>
+        </GumroadCard>,
     );
   }
 
@@ -402,18 +562,22 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  onClick={() => setAnswer(field, opt.value, true)}
+                  onClick={() => setAnswer(field, opt.value, true, opt.label)}
                   style={bigOptionStyle(selected)}
+                  className={selected ? 'sf-picked' : undefined}
                 >
                   <span>
                     {opt.label}
+                    <LevelDots level={opt.level} />
                     {opt.hint && (
                       <span style={{ display: 'block', fontFamily: fonts.body, fontWeight: 400, fontSize: '14px', color: colors['ink-muted'] }}>
                         {opt.hint}
                       </span>
                     )}
                   </span>
-                  <span aria-hidden="true" style={keyHintStyle}>{selected ? <CheckIcon /> : i + 1}</span>
+                  <span aria-hidden="true" style={keyHintStyle} className={selected ? 'sf-pop' : undefined}>
+                    {selected ? <CheckIcon /> : i + 1}
+                  </span>
                 </button>
               );
             })}
@@ -434,11 +598,14 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  onClick={() => setAnswer(field, opt.val, true)}
+                  onClick={() => setAnswer(field, opt.val, true, opt.label)}
                   style={bigOptionStyle(selected)}
+                  className={selected ? 'sf-picked' : undefined}
                 >
                   {opt.label}
-                  <span aria-hidden="true" style={keyHintStyle}>{selected ? <CheckIcon /> : i + 1}</span>
+                  <span aria-hidden="true" style={keyHintStyle} className={selected ? 'sf-pop' : undefined}>
+                    {selected ? <CheckIcon /> : i + 1}
+                  </span>
                 </button>
               );
             })}
@@ -457,7 +624,7 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
                   type="button"
                   role="radio"
                   aria-checked={Number(value) === n}
-                  onClick={() => setAnswer(field, n, true)}
+                  onClick={() => setAnswer(field, n, true, String(n))}
                   style={{ ...bigOptionStyle(Number(value) === n), width: '60px', justifyContent: 'center' }}
                 >
                   {n}
@@ -571,9 +738,8 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
     }
   };
 
-  return (
-    <Box style={{ maxWidth: '640px', margin: '0 auto' }}>
-      {header}
+  return frame(
+    <>
       <GumroadCard color="white" shadow="md" padding="lg">
         <GumroadText level="caption" as="p" color={colors['ink-muted']}>
           {t('smartForms.simple.questionKicker', { n: questionIndex + 1, total: questionSteps, section: sectionTitle })}
@@ -601,7 +767,8 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
           </GumroadText>
         )}
 
-        <Flex gap="3" mt="3" wrap="wrap">
+        <Flex gap="3" mt="3" wrap="wrap" align="center">
+          {listenButton}
           {(field.helperHint || original) && (
             <button
               type="button"
@@ -687,8 +854,64 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
           activeField={field}
         />
       </GumroadModal>
-    </Box>
+    </>,
   );
+};
+
+/** 1..5 filled dots: a picture of "how often" for people who read with difficulty. */
+const LevelDots: React.FC<{ level?: number | null }> = ({ level }) => {
+  if (level == null) return null;
+  return (
+    <span aria-hidden="true" style={{ display: 'flex', gap: '4px', margin: '6px 0 4px' }}>
+      {[1, 2, 3, 4, 5].map((d) => (
+        <span
+          key={d}
+          style={{
+            width: '10px',
+            height: '10px',
+            borderRadius: radii.pill,
+            backgroundColor: d <= level ? colors.accent : 'transparent',
+            border: `1.5px solid ${d <= level ? colors.accent : colors['ink-muted']}`,
+            opacity: d <= level ? 1 : 0.5,
+          }}
+        />
+      ))}
+    </span>
+  );
+};
+
+const DoneCheck: React.FC = () => (
+  <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style={{ display: 'block', marginBottom: spacing.sm }}>
+    <circle cx="28" cy="28" r="26" fill={colors.accent} className="sf-done-circle" />
+    <path d="M17 29 L25 37 L40 20" fill="none" stroke={colors.ink} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" className="sf-done-tick" />
+  </svg>
+);
+
+const bannerStyle: React.CSSProperties = {
+  padding: '10px 16px',
+  borderRadius: radii.md,
+  backgroundColor: colors['accent-soft'],
+  border: `1.5px solid ${colors.accent}`,
+  fontFamily: fonts.display,
+  fontWeight: 700,
+  fontSize: '15px',
+  color: colors.ink,
+  textAlign: 'center',
+};
+
+const undoStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: spacing.sm,
+  whiteSpace: 'nowrap',
+  padding: '4px 8px 4px 16px',
+  borderRadius: radii.pill,
+  backgroundColor: colors.ink,
+  color: colors.canvas,
+  fontFamily: fonts.display,
+  fontSize: '15px',
+  fontWeight: 600,
 };
 
 const FocusTitle = React.forwardRef<HTMLHeadingElement, { children: React.ReactNode; size: string }>(

@@ -90,7 +90,7 @@ export type SmartFormFieldAudience = 'caregiver' | 'professional' | 'office';
 export interface SmartFormScaleGroup {
   id: string;
   intro?: string | null;
-  options: Array<{ value: string; plainLabel: string; hint?: string | null }>;
+  options: Array<{ value: string; plainLabel: string; hint?: string | null; level?: number | null }>;
 }
 
 export interface SmartFormCompileState {

@@ -827,7 +827,18 @@
       "reviewProfessional": "Leave blank for the professional:",
       "requiredLeft_one": "{{count}} required question is still unanswered.",
       "requiredLeft_other": "{{count}} required questions are still unanswered.",
-      "finish": "Finish and see the filled paper"
+      "finish": "Finish and see the filled paper",
+      "readAloudOn": "Read aloud: on",
+      "readAloudOff": "Read aloud",
+      "listen": "Listen to the question",
+      "stopListening": "Stop",
+      "optionsAre": "The options are:",
+      "audioTip": "Prefer to listen? Tap \"Read aloud\" at the top and Vela reads each question to you.",
+      "milestone25": "A quarter done! You're doing great.",
+      "milestone50": "Halfway there! Take a breath, not much left.",
+      "milestone75": "Three quarters done! Final stretch.",
+      "markedAs": "Marked: {{label}}",
+      "change": "Change"
     }
   },
   "instruments": {

@@ -827,7 +827,18 @@
       "reviewProfessional": "Deixe em branco para o profissional:",
       "requiredLeft_one": "Falta responder {{count}} pergunta obrigatória.",
       "requiredLeft_other": "Falta responder {{count}} perguntas obrigatórias.",
-      "finish": "Concluir e ver o papel preenchido"
+      "finish": "Concluir e ver o papel preenchido",
+      "readAloudOn": "Leitura em voz alta: ligada",
+      "readAloudOff": "Ler em voz alta",
+      "listen": "Ouvir a pergunta",
+      "stopListening": "Parar",
+      "optionsAre": "As opções são:",
+      "audioTip": "Prefere ouvir? Toque em \"Ler em voz alta\" lá em cima e o Vela lê cada pergunta para você.",
+      "milestone25": "Um quarto já foi! Você está indo muito bem.",
+      "milestone50": "Metade feita! Respira, falta pouco.",
+      "milestone75": "Três quartos prontos! Reta final.",
+      "markedAs": "Marcado: {{label}}",
+      "change": "Mudar"
     }
   },
   "instruments": {

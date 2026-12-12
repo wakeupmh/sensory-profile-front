@@ -135,7 +135,16 @@ export function firstPendingStepIndex(
       s.kind === 'question' &&
       (!isAnswered(answers[s.field.id]) || (prefillMeta[s.field.id] && !prefillMeta[s.field.id].verified)),
   );
-  return idx === -1 ? flow.steps.length - 1 : idx;
+  if (idx === -1) return flow.steps.length - 1;
+  // Resuming at the first question of a block? Show that block's scale explainer first.
+  const prev = flow.steps[idx - 1];
+  if (prev?.kind === 'scaleIntro') {
+    const groupStarted = flow.steps.some(
+      (s) => s.kind === 'question' && s.field.scaleGroupId === prev.group.id && isAnswered(answers[s.field.id]),
+    );
+    if (!groupStarted) return idx - 1;
+  }
+  return idx;
 }
 
 /** Replaces the {crianca} token with the child's first name. */
@@ -153,14 +162,14 @@ export function questionText(field: SmartFormField, childName: string, fallback:
 export function choiceOptions(
   field: SmartFormField,
   schema: SmartFormSchema,
-): Array<{ value: string; label: string; hint?: string | null; original?: string }> {
+): Array<{ value: string; label: string; hint?: string | null; original?: string; level?: number | null }> {
   const group = field.scaleGroupId ? schema.scaleGroups?.find((g) => g.id === field.scaleGroupId) : undefined;
   const plain = new Map(group?.options.map((o) => [o.value, o]) ?? []);
   return (field.options ?? []).map((o) => {
     const p = plain.get(o.value);
     return p && p.plainLabel !== o.label
-      ? { value: o.value, label: p.plainLabel, hint: p.hint, original: o.label }
-      : { value: o.value, label: o.label, hint: p?.hint ?? null };
+      ? { value: o.value, label: p.plainLabel, hint: p.hint, original: o.label, level: p.level ?? null }
+      : { value: o.value, label: o.label, hint: p?.hint ?? null, level: p?.level ?? null };
   });
 }
 
@@ -168,4 +177,28 @@ export function choiceOptions(
 export function hasCompiledFlow(schema: SmartFormSchema | null | undefined): boolean {
   if (!schema) return false;
   return schema.compile?.status === 'done';
+}
+
+/** Progress milestones (percent of caregiver questions answered) worth a cheer. */
+export const MILESTONES = [25, 50, 75] as const;
+
+/** The highest milestone crossed when progress goes from `before` to `after` answered, if any. */
+export function crossedMilestone(before: number, after: number, total: number): number | null {
+  if (total < 8 || after <= before) return null;
+  const pct = (n: number) => (n / total) * 100;
+  const hit = MILESTONES.filter((m) => pct(before) < m && pct(after) >= m);
+  return hit.length ? hit[hit.length - 1] : null;
+}
+
+/** Text read aloud for a question: the question, its example and, for choices, the options. */
+export function spokenQuestion(
+  question: string,
+  example: string | null | undefined,
+  options: string[],
+  optionsIntro: string,
+): string {
+  const parts = [question];
+  if (example) parts.push(example.replace(/^Ex\.:\s*/i, ''));
+  if (options.length) parts.push(`${optionsIntro} ${options.join('; ')}.`);
+  return parts.join(' ');
 }

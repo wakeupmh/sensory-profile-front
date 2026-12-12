@@ -750,6 +750,23 @@ a {
   color: var(--color-ink);
 }
 
+/* --- Smart Forms simple mode motion ---
+   Keyframe animations only: the reduced-motion rules below switch them off. */
+@keyframes sf-in-fwd { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes sf-in-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes sf-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes sf-picked { 0% { transform: scale(1); } 40% { transform: scale(0.98); } 100% { transform: scale(1); } }
+@keyframes sf-drop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes sf-draw { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+@keyframes sf-grow { from { transform: scale(0); } to { transform: scale(1); } }
+.sf-enter-fwd { animation: sf-in-fwd 0.26s ease-out both; }
+.sf-enter-back { animation: sf-in-back 0.26s ease-out both; }
+.sf-pop { animation: sf-pop 0.3s ease-out both; }
+.sf-picked { animation: sf-picked 0.22s ease-out; }
+.sf-banner { animation: sf-drop 0.3s ease-out both; }
+.sf-done-circle { transform-origin: 28px 28px; animation: sf-grow 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.sf-done-tick { stroke-dasharray: 40; animation: sf-draw 0.4s 0.3s ease-out both; }
+
 /* --- Reduced motion: OS preference OR explicit user toggle --- */
 @media (prefers-reduced-motion: reduce) {
   *,
