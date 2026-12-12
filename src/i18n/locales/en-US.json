@@ -12,6 +12,7 @@
     "development": "Development",
     "education": "Education",
     "goals": "Goals",
+    "learnings": "Learnings",
     "documents": "Documents",
     "monthlyRecap": "Monthly recap",
     "professionals": "Professionals",
@@ -427,5 +428,139 @@
     "privacy": "Privacy policy",
     "terms": "Terms of service",
     "backHome": "Back to home"
+  },
+  "learnings": {
+    "title": "Learnings",
+    "subtitle": "What worked, adaptations, and takeaways from caring for the child",
+    "newLearning": "New learning",
+    "suggestFromLogs": "Suggest from logs",
+    "suggesting": "Analyzing logs...",
+    "searchLabel": "Search learnings",
+    "searchPlaceholder": "Search by title, summary, context, or action...",
+    "clearSearch": "Clear search",
+    "all": "All",
+    "retry": "Try again",
+    "filters": {
+      "category": "Category:",
+      "outcome": "Outcome:",
+      "status": "Status:"
+    },
+    "categories": {
+      "sensory": "Sensory",
+      "behavior": "Behavior",
+      "communication": "Communication",
+      "routine": "Routine",
+      "therapy": "Therapy",
+      "school": "School",
+      "medical": "Medical",
+      "factory": "Factory / System",
+      "other": "Other"
+    },
+    "outcomes": {
+      "effective": "Effective",
+      "ineffective": "Ineffective",
+      "neutral": "Neutral",
+      "hypothesis": "Hypothesis"
+    },
+    "statuses": {
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "sourceTypes": {
+      "manual": "Manual",
+      "daily_log": "Daily log",
+      "therapy_session": "Therapy session",
+      "daily_report": "Daily report",
+      "ai_extracted": "AI extracted",
+      "system": "System"
+    },
+    "card": {
+      "context": "Context",
+      "actionTaken": "Action taken",
+      "confidence": "Confidence: {{value}}/5",
+      "appliedCount_one": "Applied {{count}} time",
+      "appliedCount_other": "Applied {{count}} times",
+      "appliedCountZero": "Not applied yet",
+      "lastApplied": "Last applied: {{date}}",
+      "learnedOn": "Learned on {{date}}",
+      "applyPlusOne": "Apply (+1)",
+      "applying": "Applying...",
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore",
+      "delete": "Delete"
+    },
+    "form": {
+      "createTitle": "New learning",
+      "editTitle": "Edit learning",
+      "titleLabel": "Title",
+      "titlePlaceholder": "E.g. Noise-canceling headphones before school drop-off",
+      "categoryLabel": "Category",
+      "outcomeLabel": "Outcome",
+      "statusLabel": "Status",
+      "summaryLabel": "Summary",
+      "summaryPlaceholder": "Describe what was observed and what was learned...",
+      "contextLabel": "Context",
+      "contextPlaceholder": "When, where, or in what situation did this happen?",
+      "actionTakenLabel": "Action taken",
+      "actionTakenPlaceholder": "What adaptation or strategy was used?",
+      "tagsLabel": "Tags (comma-separated)",
+      "tagsPlaceholder": "E.g. noise, transition, school",
+      "tagsMaxCountError": "Use at most {{max}} tags.",
+      "tagsMaxLengthError": "Each tag must be at most {{max}} characters.",
+      "confidenceLabel": "Confidence level (1 to 5)",
+      "confidenceNone": "Not specified",
+      "learnedAtLabel": "Learned date",
+      "save": "Save",
+      "saving": "Saving...",
+      "cancel": "Cancel"
+    },
+    "extract": {
+      "panelTitle": "Suggestions from logs",
+      "panelSubtitle": "Review and save learnings identified from recent logs.",
+      "empty": "No new suggestions found in recent logs.",
+      "saveSuggestion": "Save as learning",
+      "savingSuggestion": "Saving...",
+      "dismissSuggestion": "Dismiss",
+      "closePanel": "Close suggestions",
+      "rateLimitSeconds": "Suggestion limit reached. Try again in {{seconds}}s.",
+      "rateLimitGeneric": "AI usage limit reached. Please try again later.",
+      "error": "Could not generate suggestions right now. Please try again.",
+      "quota": "{{remaining}} of {{limit}} suggestions remaining this hour"
+    },
+    "deleteDialog": {
+      "title": "Delete learning",
+      "description": "Are you sure you want to delete \"{{title}}\"? This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "deleting": "Deleting..."
+    },
+    "empty": {
+      "title": "No learnings recorded",
+      "body": "Record what worked or generate suggestions from daily logs.",
+      "filteredBody": "No learnings matched the applied filters.",
+      "cta": "Create first learning"
+    },
+    "pagination": {
+      "summary": "Showing {{shown}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{totalPages}}"
+    },
+    "errors": {
+      "load": "Error loading learnings. Please try again.",
+      "save": "Could not save learning. Please try again.",
+      "apply": "Could not record application.",
+      "archive": "Could not update learning status.",
+      "delete": "Could not delete learning."
+    },
+    "toast": {
+      "created": "Learning saved",
+      "updated": "Learning updated",
+      "applied": "Application recorded (+1)",
+      "archived": "Learning archived",
+      "restored": "Learning restored",
+      "deleted": "Learning deleted"
+    }
   }
 }

@@ -36,6 +36,7 @@ const DevelopmentPage = lazy(page(() => import('./pages/DevelopmentPage')));
 const EducationPage = lazy(page(() => import('./pages/EducationPage')));
 const GoalsPage = lazy(page(() => import('./pages/GoalsPage')));
 const GoalDetailPage = lazy(page(() => import('./pages/GoalDetailPage')));
+const LearningsPage = lazy(page(() => import('./pages/LearningsPage')));
 const DocumentsPage = lazy(page(() => import('./pages/DocumentsPage')));
 const MonthlyRecapPage = lazy(page(() => import('./pages/MonthlyRecapPage')));
 const FichaCriancaPage = lazy(page(() => import('./pages/FichaCriancaPage')));
@@ -119,6 +120,7 @@ function App() {
               <Route path="/education" element={<ProtectedRoute><EducationPage /></ProtectedRoute>} />
               <Route path="/goals" element={<ProtectedRoute><GoalsPage /></ProtectedRoute>} />
               <Route path="/goals/:id" element={<ProtectedRoute><GoalDetailPage /></ProtectedRoute>} />
+              <Route path="/learnings" element={<ProtectedRoute><LearningsPage /></ProtectedRoute>} />
               <Route path="/documents" element={<ProtectedRoute><DocumentsPage /></ProtectedRoute>} />
               <Route path="/monthly-recap" element={<ProtectedRoute><MonthlyRecapPage /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />

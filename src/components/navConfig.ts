@@ -19,6 +19,7 @@ import {
   GearIcon,
   SpeakerLoudIcon,
   BadgeIcon,
+  BookmarkIcon,
 } from '@radix-ui/react-icons';
 
 export type NavIcon = React.ComponentType<{ width?: number; height?: number; style?: React.CSSProperties; 'aria-hidden'?: boolean | 'true' | 'false' }>;
@@ -68,6 +69,7 @@ export const MORE_GROUPS: NavGroup[] = [
     items: [
       { path: '/relato-do-dia', match: ['/relato-do-dia'], labelKey: 'nav.dailyReport', icon: SpeakerLoudIcon },
       { path: '/goals', match: ['/goals'], labelKey: 'nav.goals', icon: TargetIcon },
+      { path: '/learnings', match: ['/learnings'], labelKey: 'nav.learnings', icon: BookmarkIcon },
       { path: '/monthly-recap', match: ['/monthly-recap'], labelKey: 'nav.monthlyRecap', icon: CalendarIcon },
     ],
   },

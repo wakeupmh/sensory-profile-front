@@ -67,6 +67,8 @@ export {
   consultationBriefApi,
 } from './api/ai';
 
+export { learningApi } from './api/learnings';
+
 export {
   toUpcomingReminder,
   reminderApi,
