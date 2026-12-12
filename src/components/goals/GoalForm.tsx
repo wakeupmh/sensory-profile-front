@@ -144,7 +144,7 @@ const GoalForm: React.FC<GoalFormProps> = ({ childId, initialValues = {}, onSubm
           />
         </div>
 
-        <Flex gap="3">
+        <Flex gap="3" direction={{ initial: 'column', sm: 'row' }}>
           <div style={{ flex: 1 }}>
             <label style={labelStyle} htmlFor="goal-baseline">{t('cGoals.form.baseline')}</label>
             <input id="goal-baseline"

@@ -89,7 +89,7 @@ const MedicationsPanel: React.FC<MedicationsPanelProps> = ({
   };
 
   return (
-    <GumroadModal open={isOpen} onClose={onClose} title={t('p2Medical.meds.title')}>
+    <GumroadModal open={isOpen} onClose={onClose} title={t('p2Medical.meds.title')} closeDisabled={isLoading}>
       <>
         {view === 'list' && (
           <>

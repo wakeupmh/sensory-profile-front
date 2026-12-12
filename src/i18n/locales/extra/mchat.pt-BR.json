@@ -225,6 +225,8 @@
     },
     "quadrants": {
       "title": "Quadrantes de Processamento Sensorial",
+      "chartTitle": "Perfil dos Quadrantes Sensoriais",
+      "chartSubtitle": "Calculado a partir das respostas da criança nos quatro quadrantes de processamento sensorial.",
       "intro": "Os quatro quadrantes descrevem padrões de como a criança processa estímulos sensoriais no cotidiano.",
       "seeking": {
         "title": "Busca Sensorial",
@@ -250,6 +252,10 @@
       "section": "Seção",
       "raw": "Pontuação Bruta",
       "classification": "Classificação"
+    },
+    "visualProfile": {
+      "title": "Perfil Visual de Pontuação",
+      "subtitle": "Proporção de pontos por área em relação à pontuação máxima possível de cada seção."
     },
     "normalCurve": "Curva Normal e Sistema de Classificação",
     "details": {

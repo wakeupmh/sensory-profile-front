@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, radii, shadows, fonts } from '../../theme/tokens';
+import { borders, colors, radii, shadows, fonts } from '../../theme/tokens';
 
 interface SectionCardProps {
   title: string;
@@ -17,19 +17,20 @@ const SectionCard: React.FC<SectionCardProps> = ({
   return (
     <div
       style={{
-        background: '#fff',
-        border: `2px solid ${colors.ink}`,
+        background: colors.surface,
+        border: borders.default,
         borderRadius: radii.lg,
         boxShadow: shadows.card,
         borderLeft: `6px solid ${accentColor}`,
         overflow: 'hidden',
         marginBottom: '20px',
+        pageBreakInside: 'avoid',
       }}
     >
       <div
         style={{
           padding: '14px 20px 10px',
-          borderBottom: `1px solid ${colors.ink}`,
+          borderBottom: borders.hairline,
           display: 'flex',
           alignItems: 'center',
           gap: '8px',

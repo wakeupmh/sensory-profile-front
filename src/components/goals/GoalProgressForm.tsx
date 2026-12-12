@@ -114,6 +114,7 @@ const GoalProgressForm: React.FC<GoalProgressFormProps> = ({ isOpen, onClose, ch
       title={t('cGoals.progressForm.title')}
       variant="center"
       maxWidth="440px"
+      closeDisabled={submitting}
     >
       <form onSubmit={handleSubmit}>
           <Flex direction="column" gap="3">

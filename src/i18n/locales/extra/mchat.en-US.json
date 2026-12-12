@@ -225,6 +225,8 @@
     },
     "quadrants": {
       "title": "Sensory Processing Quadrants",
+      "chartTitle": "Sensory Quadrant Profile",
+      "chartSubtitle": "Calculated from the child’s responses across the four sensory processing quadrants.",
       "intro": "The four quadrants describe patterns in how the child processes sensory stimuli in daily life.",
       "seeking": {
         "title": "Sensory Seeking",
@@ -250,6 +252,10 @@
       "section": "Section",
       "raw": "Raw Score",
       "classification": "Classification"
+    },
+    "visualProfile": {
+      "title": "Visual Score Profile",
+      "subtitle": "Proportion of points per area compared to the maximum possible score for each section."
     },
     "normalCurve": "Normal Curve and Classification System",
     "details": {

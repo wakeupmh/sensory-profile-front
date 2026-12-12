@@ -9,11 +9,11 @@ interface Props {
 }
 
 const PLAN_TYPE_COLORS: Record<string, string> = {
-  pei: '#E3F2FD',
-  pei_simplificado: '#E8F5E9',
-  adaptacao_curricular: '#FFF8E1',
-  plano_aee: '#F3E5F5',
-  outro: '#F5F5F5',
+  pei: colors['accent-soft'],
+  pei_simplificado: colors['brand-mint'],
+  adaptacao_curricular: colors['surface-cream'],
+  plano_aee: colors['brand-lavender'],
+  outro: colors['surface-cream'],
 };
 
 const EducationSection: React.FC<Props> = ({ data }) => {

@@ -2,12 +2,14 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, Flex, Heading, Text } from '@radix-ui/themes';
 import { listInstruments } from '../../instruments';
-import { colors, radii, shadows } from '../../theme/tokens';
+import { borders, colors, radii, shadows } from '../../theme/tokens';
+import { calculateAgeMonths } from '../../utils/date';
 
 interface InstrumentPickerProps {
   value: string;
   onChange: (instrumentId: string) => void;
   disabled?: boolean;
+  childBirthDate?: string | null;
 }
 
 const formatAgeRange = (minMonths: number, maxMonths: number, allAges: string): string => {
@@ -18,10 +20,17 @@ const formatAgeRange = (minMonths: number, maxMonths: number, allAges: string): 
   return `${toLabel(minMonths)}–${toLabel(maxMonths)}`;
 };
 
-const InstrumentPicker: React.FC<InstrumentPickerProps> = memo(({ value, onChange, disabled }) => {
+const InstrumentPicker: React.FC<InstrumentPickerProps> = memo(({ value, onChange, disabled, childBirthDate }) => {
   const { t } = useTranslation();
   // Instrumentos de acompanhamento só são abertos a partir da avaliação-mãe
   const instruments = listInstruments().filter((i) => !i.parentInstrumentId || i.id === value);
+  const ageMonths = calculateAgeMonths(childBirthDate);
+
+  const hasSpecificMatch =
+    ageMonths !== null &&
+    instruments.some(
+      (i) => i.ageRange.maxMonths < 9000 && ageMonths >= i.ageRange.minMonths && ageMonths <= i.ageRange.maxMonths,
+    );
 
   return (
     <Card mb="4">
@@ -34,6 +43,12 @@ const InstrumentPicker: React.FC<InstrumentPickerProps> = memo(({ value, onChang
       <div role="radiogroup" aria-label={t('assessmentForm.picker.title')} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px' }}>
         {instruments.map((i) => {
           const isSelected = value === i.id;
+          const isRecommended =
+            ageMonths !== null &&
+            ageMonths >= i.ageRange.minMonths &&
+            ageMonths <= i.ageRange.maxMonths &&
+            (!hasSpecificMatch || i.ageRange.maxMonths < 9000);
+
           return (
             <button
               key={i.id}
@@ -49,10 +64,10 @@ const InstrumentPicker: React.FC<InstrumentPickerProps> = memo(({ value, onChang
                 textAlign: 'left',
                 padding: '16px',
                 borderRadius: radii.md,
-                border: `2px solid ${colors.ink}`,
-                boxShadow: isSelected ? '4px 4px 0px #0A0A1A' : shadows.input,
-                backgroundColor: isSelected ? '#2A9D8F' : colors.surface,
-                color: isSelected ? '#FFFFFF' : colors.ink,
+                border: borders.default,
+                boxShadow: isSelected ? shadows['card-sm'] : shadows.input,
+                backgroundColor: isSelected ? colors.accent : colors.surface,
+                color: isSelected ? colors['accent-ink'] : colors.ink,
                 cursor: disabled ? 'not-allowed' : 'pointer',
                 opacity: disabled ? 0.7 : 1,
                 transform: isSelected ? 'translate(2px, 2px)' : 'none',
@@ -60,8 +75,26 @@ const InstrumentPicker: React.FC<InstrumentPickerProps> = memo(({ value, onChang
                 width: '100%',
               }}
             >
-              <span style={{ fontWeight: 700, fontSize: '14px', color: 'inherit' }}>{i.name}</span>
-              <span style={{ fontSize: '12px', opacity: isSelected ? 0.9 : 0.75 }}>
+              <Flex align="center" justify="between" gap="2" wrap="wrap" style={{ width: '100%' }}>
+                <span style={{ fontWeight: 700, fontSize: '14px', color: 'inherit' }}>{i.name}</span>
+                {isRecommended && (
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: radii.pill,
+                      border: `1.5px solid ${colors.ink}`,
+                      backgroundColor: isSelected ? colors.surface : colors['accent-soft'],
+                      color: colors.ink,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {t('formsUx.recommendedForAge', { defaultValue: 'Recomendado para a idade' })}
+                  </span>
+                )}
+              </Flex>
+              <span style={{ fontSize: '12px', color: isSelected ? colors['accent-ink'] : colors['ink-muted'] }}>
                 {t('assessmentForm.picker.ageRange')}: {formatAgeRange(i.ageRange.minMonths, i.ageRange.maxMonths, t('assessmentForm.picker.allAges'))}
                 {i.sections.length > 0 && ` · ${t('assessmentForm.picker.sections', { count: i.sections.length })}`}
               </span>

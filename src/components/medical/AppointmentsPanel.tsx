@@ -97,7 +97,7 @@ const AppointmentsPanel: React.FC<AppointmentsPanelProps> = ({
   const deletingAppointment = appointments.find((a) => a.id === deletingId);
 
   return (
-    <GumroadModal open={isOpen} onClose={onClose} title={t('p2Medical.appts.title')}>
+    <GumroadModal open={isOpen} onClose={onClose} title={t('p2Medical.appts.title')} closeDisabled={isLoading}>
       <>
 
         {view === 'list' && (

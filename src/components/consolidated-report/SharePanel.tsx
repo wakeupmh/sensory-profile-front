@@ -4,7 +4,7 @@ import { AlertDialog, Flex } from '@radix-ui/themes';
 import { consolidatedReportApi } from '../../services/api';
 import type { ReportShare } from '../../types/consolidatedReport';
 import { useAuthContext } from '../../context/AuthContext';
-import { colors, fonts, radii, shadows } from '../../theme/tokens';
+import { borders, colors, fonts, radii, shadows } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 
 interface Props {
@@ -114,9 +114,10 @@ const SharePanel: React.FC<Props> = ({ childId, periodDays = 90, isPublicView })
 
   return (
     <div
+      className="screen-only"
       style={{
-        background: '#fff',
-        border: `2px solid ${colors.ink}`,
+        background: colors.surface,
+        border: borders.default,
         borderRadius: radii.lg,
         boxShadow: shadows.card,
         padding: '20px',
@@ -148,10 +149,11 @@ const SharePanel: React.FC<Props> = ({ childId, periodDays = 90, isPublicView })
               marginLeft: '8px',
               width: '70px',
               padding: '4px 8px',
-              border: `2px solid ${colors.ink}`,
+              border: borders.default,
               borderRadius: '8px',
-              boxShadow: '2px 2px 0px #0A0A1A',
+              boxShadow: shadows.input,
               background: 'transparent',
+              color: colors.ink,
               fontFamily: fonts.body,
               fontSize: '0.85rem',
             }}
@@ -163,9 +165,10 @@ const SharePanel: React.FC<Props> = ({ childId, periodDays = 90, isPublicView })
           disabled={creating}
           style={{
             background: colors['brand-cyan'],
-            border: `2px solid ${colors.ink}`,
+            color: colors['ink-on-brand'],
+            border: borders.default,
             borderRadius: '10px',
-            boxShadow: creating ? 'none' : '2px 2px 0px #0A0A1A',
+            boxShadow: creating ? 'none' : shadows.button,
             padding: '6px 16px',
             fontFamily: fonts.display,
             fontWeight: 700,
@@ -198,8 +201,8 @@ const SharePanel: React.FC<Props> = ({ childId, periodDays = 90, isPublicView })
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   padding: '8px 12px',
-                  background: expired ? '#f9f9f9' : colors.canvas,
-                  border: `2px solid ${colors.ink}`,
+                  background: expired ? colors['surface-cream'] : colors.canvas,
+                  border: borders.default,
                   borderRadius: '10px',
                   gap: '8px',
                   flexWrap: 'wrap',
@@ -239,13 +242,14 @@ const SharePanel: React.FC<Props> = ({ childId, periodDays = 90, isPublicView })
                       disabled={copyingId === share.id}
                       style={{
                         background: isCopied ? colors['brand-yellow'] : colors.canvas,
-                        border: `2px solid ${colors.ink}`,
+                        color: isCopied ? colors['ink-on-brand'] : colors.ink,
+                        border: borders.default,
                         borderRadius: '8px',
                         padding: '4px 10px',
                         fontSize: '0.78rem',
                         fontWeight: 700,
                         cursor: 'pointer',
-                        boxShadow: '1px 1px 0px #0A0A1A',
+                        boxShadow: shadows.button,
                       }}
                     >
                       {copyingId === share.id ? t('cConsolidated.share.copying') : isCopied ? t('cConsolidated.share.copied') : t('cConsolidated.share.copy')}
@@ -258,13 +262,14 @@ const SharePanel: React.FC<Props> = ({ childId, periodDays = 90, isPublicView })
                         disabled={deletingId === share.id}
                         style={{
                           background: colors['brand-salmon'],
-                          border: `2px solid ${colors.ink}`,
+                          color: colors['ink-on-brand'],
+                          border: borders.default,
                           borderRadius: '8px',
                           padding: '4px 10px',
                           fontSize: '0.78rem',
                           fontWeight: 700,
                           cursor: deletingId === share.id ? 'not-allowed' : 'pointer',
-                          boxShadow: '1px 1px 0px #0A0A1A',
+                          boxShadow: shadows.button,
                           opacity: deletingId === share.id ? 0.7 : 1,
                         }}
                       >

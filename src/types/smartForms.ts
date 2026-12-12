@@ -1,0 +1,198 @@
+export type SmartFormTemplateStatus = 'uploading' | 'parsing' | 'ready' | 'failed';
+export type SmartFormSubmissionStatus = 'draft' | 'completed';
+
+export type SmartFormFieldType =
+  | 'text'
+  | 'textarea'
+  | 'single_choice'
+  | 'multi_choice'
+  | 'boolean'
+  | 'scale'
+  | 'date'
+  | 'signature';
+
+export type SmartFormCategory =
+  | 'school_pei'
+  | 'clinic_anamnese'
+  | 'medical_intake'
+  | 'therapy'
+  | 'other';
+
+export type VelaPrefillKey =
+  | 'child.name'
+  | 'child.birthDate'
+  | 'child.age'
+  | 'child.notes'
+  | 'medical.medications'
+  | 'medical.comorbidities'
+  | 'education.schoolName'
+  | 'education.planType'
+  | 'therapy.therapists'
+  | 'sensory.highlights'
+  | 'learnings.summary';
+
+export interface NormalizedBox {
+  /** Normalized 0..1 from left edge of the page */
+  x: number;
+  /** Normalized 0..1 from top edge of the page */
+  y: number;
+  /** Normalized 0..1 width */
+  w: number;
+  /** Normalized 0..1 height */
+  h: number;
+}
+
+export interface SmartFormFieldOption {
+  value: string;
+  label: string;
+  box?: NormalizedBox;
+  acroformValue?: string;
+}
+
+export interface SmartFormFieldTarget {
+  /** 1-based page number */
+  page: number;
+  box: NormalizedBox;
+}
+
+export interface SmartFormField {
+  id: string;
+  label: string;
+  originalLabel?: string;
+  helperHint?: string | null;
+  placeholder?: string;
+  type: SmartFormFieldType;
+  required?: boolean;
+  options?: SmartFormFieldOption[];
+  scaleMin?: number;
+  scaleMax?: number;
+  scaleMinLabel?: string;
+  scaleMaxLabel?: string;
+  velaPrefillKey?: VelaPrefillKey | null;
+  acroformFieldName?: string | null;
+  target?: SmartFormFieldTarget | null;
+}
+
+export interface SmartFormSection {
+  id: string;
+  title: string;
+  description?: string | null;
+  pageStart?: number;
+  fields: SmartFormField[];
+}
+
+export interface AcroformFieldDescriptor {
+  name: string;
+  type: 'text' | 'checkbox' | 'radio' | 'dropdown' | 'other' | string;
+  page?: number;
+  rect?: NormalizedBox;
+  options?: string[];
+}
+
+export interface SmartFormSchema {
+  formTitle?: string;
+  language?: 'pt-BR' | 'en-US' | string;
+  category?: SmartFormCategory | string;
+  sections: SmartFormSection[];
+  acroformFields?: AcroformFieldDescriptor[];
+}
+
+export interface SmartFormTemplate {
+  id: string;
+  userId: string;
+  title: string;
+  sourceFilename: string;
+  sourceMime: string;
+  pageCount: number;
+  parsedPagesCount: number;
+  parsingStartedAt: string | null;
+  schemaJson: SmartFormSchema | null;
+  hasAcroform: boolean;
+  status: SmartFormTemplateStatus;
+  errorMessage: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SmartFormAnswerValue = string | string[] | number | boolean | null;
+
+export interface SmartFormPrefillEntry {
+  prefillKey: VelaPrefillKey;
+  sourceLabel: string;
+  verified: boolean;
+}
+
+export interface SmartFormLayoutOverride {
+  /** Horizontal nudge in normalized page units (-1..1) */
+  dx?: number;
+  /** Vertical nudge in normalized page units (-1..1) */
+  dy?: number;
+  /** Relative font multiplier (0.5..2.5) */
+  fontScale?: number;
+  page?: number;
+}
+
+export interface SmartFormSubmission {
+  id: string;
+  templateId: string;
+  childId: string;
+  userId: string;
+  authorUserId: string | null;
+  title: string;
+  answersJson: Record<string, SmartFormAnswerValue>;
+  prefillMetaJson: Record<string, SmartFormPrefillEntry>;
+  layoutOverridesJson: Record<string, SmartFormLayoutOverride>;
+  currentStep: number;
+  status: SmartFormSubmissionStatus;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SmartFormSubmissionContext {
+  submission: SmartFormSubmission;
+  template: SmartFormTemplate;
+  sourceDownloadUrl: string;
+  pageDownloadUrls: string[];
+}
+
+export interface CreateSmartFormTemplatePayload {
+  title: string;
+  sourceFilename: string;
+  sourceMime: string;
+  pageCount: number;
+  sizeBytes?: number | null;
+  acroformFields?: AcroformFieldDescriptor[];
+}
+
+export interface CreateSmartFormTemplateResponse {
+  template: SmartFormTemplate;
+  sourceUploadUrl: string;
+  pageUploadUrls: string[];
+}
+
+export interface TemplateSourceUrls {
+  sourceDownloadUrl: string;
+  pageDownloadUrls: string[];
+}
+
+export interface CreateSmartFormSubmissionPayload {
+  templateId: string;
+  childId: string;
+  title?: string;
+}
+
+export interface UpdateSmartFormSubmissionPayload {
+  title?: string;
+  answersJson?: Record<string, SmartFormAnswerValue>;
+  prefillMetaJson?: Record<string, SmartFormPrefillEntry>;
+  layoutOverridesJson?: Record<string, SmartFormLayoutOverride>;
+  currentStep?: number;
+  status?: SmartFormSubmissionStatus;
+}
+
+export interface ListSmartFormSubmissionsParams {
+  childId?: string;
+  templateId?: string;
+  status?: SmartFormSubmissionStatus;
+}

@@ -89,7 +89,7 @@ const TherapistsPanel: React.FC<TherapistsPanelProps> = ({
   };
 
   return (
-    <GumroadModal open={isOpen} onClose={onClose} title={t('p2Therapy.panel.title')}>
+    <GumroadModal open={isOpen} onClose={onClose} title={t('p2Therapy.panel.title')} closeDisabled={isLoading}>
       <>
 
         {/* List view */}

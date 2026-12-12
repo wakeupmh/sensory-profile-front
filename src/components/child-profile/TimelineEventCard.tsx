@@ -1,7 +1,7 @@
 import React from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { colors, spacing, radii, applyTypography } from '../../theme/tokens';
+import { borders, colors, spacing, radii, shadows, applyTypography, fonts } from '../../theme/tokens';
 import { GumroadText } from '../design-system/GumroadHeading';
 import type { TimelineEvent } from '../../types/child';
 import { TIMELINE_TYPE_LABELS, TIMELINE_TYPE_COLORS } from '../../types/child';
@@ -27,9 +27,9 @@ const TimelineEventCard: React.FC<TimelineEventCardProps> = ({ event }) => {
       style={{
         display: 'flex',
         backgroundColor: colors.surface,
-        border: `2px solid ${colors.ink}`,
+        border: borders.default,
         borderRadius: radii.md,
-        boxShadow: '2px 2px 0px #0A0A1A',
+        boxShadow: shadows['card-sm'],
         overflow: 'hidden',
       }}
     >
@@ -50,31 +50,31 @@ const TimelineEventCard: React.FC<TimelineEventCardProps> = ({ event }) => {
             style={{
               backgroundColor: colorConfig.bg,
               color: colorConfig.text,
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: fonts.body,
               fontSize: '11px',
               fontWeight: 700,
               padding: '2px 8px',
-              borderRadius: '9999px',
-              border: `1.5px solid ${colors.ink}`,
+              borderRadius: radii.pill,
+              border: `1.5px solid ${colors.border}`,
               whiteSpace: 'nowrap',
             }}
           >
             {label}
           </span>
           {/* Date */}
-          <GumroadText level="body-sm" as="span" style={{ opacity: 0.6, whiteSpace: 'nowrap' }}>
+          <GumroadText level="body-sm" as="span" color={colors['ink-muted']} style={{ whiteSpace: 'nowrap' }}>
             {dateStr}
           </GumroadText>
         </Flex>
 
         {/* Não é um GumroadHeading: cada card da timeline não é uma seção —
             evita poluir a navegação por headings dos leitores de tela */}
-        <p style={{ ...applyTypography('title-sm'), fontWeight: 700, wordBreak: 'break-word', margin: 0 }}>
+        <p style={{ ...applyTypography('title-sm'), color: colors.ink, fontWeight: 700, wordBreak: 'break-word', margin: 0 }}>
           {event.title}
         </p>
 
         {event.subtitle && (
-          <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, wordBreak: 'break-word' }}>
+          <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ wordBreak: 'break-word' }}>
             {event.subtitle}
           </GumroadText>
         )}

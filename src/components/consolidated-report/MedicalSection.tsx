@@ -2,7 +2,7 @@ import { parseLocalDate } from '../../utils/date';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ConsolidatedMedical } from '../../types/consolidatedReport';
-import { colors, itemCardStyle } from '../../theme/tokens';
+import { borders, colors, itemCardStyle } from '../../theme/tokens';
 
 interface Props {
   data: ConsolidatedMedical;
@@ -47,11 +47,13 @@ const MedicalSection: React.FC<Props> = ({ data }) => {
                 {m.dosage && (
                   <span
                     style={{
-                      background: '#ffd6d6',
-                      border: `1px solid ${colors.ink}`,
+                      background: colors['brand-peach'],
+                      color: colors['ink-on-brand'],
+                      border: borders.hairline,
                       borderRadius: '6px',
                       padding: '1px 8px',
                       fontSize: '0.78rem',
+                      fontWeight: 600,
                     }}
                   >
                     {m.dosage}

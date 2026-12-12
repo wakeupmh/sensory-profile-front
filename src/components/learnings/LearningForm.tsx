@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { colors, fonts, radii, shadows, typography } from '../../theme/tokens';
+import { colors, fonts, radii, shadows, typography, borders, spacing } from '../../theme/tokens';
 import { todayLocal } from '../../utils/date';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadModal from '../design-system/GumroadModal';
+import DictateButton from '../design-system/DictateButton';
 import { GumroadText } from '../design-system/GumroadHeading';
 import {
   LEARNING_CATEGORIES,
@@ -97,6 +98,7 @@ const LearningForm: React.FC<LearningFormProps> = ({
   const [tagsText, setTagsText] = useState('');
   const [confidence, setConfidence] = useState('');
   const [learnedAt, setLearnedAt] = useState(todayLocal());
+  const [showOptional, setShowOptional] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -115,6 +117,7 @@ const LearningForm: React.FC<LearningFormProps> = ({
       setTagsText((learning.tags ?? []).join(', '));
       setConfidence(learning.confidence != null ? String(learning.confidence) : '');
       setLearnedAt(learning.learnedAt ? learning.learnedAt.slice(0, 10) : todayLocal());
+      setShowOptional(Boolean(learning.context || learning.actionTaken));
     } else {
       setTitle('');
       setCategory('sensory');
@@ -126,8 +129,16 @@ const LearningForm: React.FC<LearningFormProps> = ({
       setTagsText('');
       setConfidence('');
       setLearnedAt(todayLocal());
+      setShowOptional(false);
     }
   }, [isOpen, learning, childId]);
+
+  const isDirty = learning
+    ? title !== (learning.title ?? '') ||
+      summary !== (learning.summary ?? '') ||
+      context !== (learning.context ?? '') ||
+      actionTaken !== (learning.actionTaken ?? '')
+    : Boolean(title.trim() || summary.trim() || context.trim() || actionTaken.trim());
 
   const parsedTags = parseTags(tagsText);
   const tagError =
@@ -191,6 +202,7 @@ const LearningForm: React.FC<LearningFormProps> = ({
       title={learning ? t('learnings.form.editTitle') : t('learnings.form.createTitle')}
       variant="center"
       closeDisabled={submitting || loading}
+      isDirty={isDirty}
     >
       <form onSubmit={handleSubmit}>
         <Flex direction="column" gap="3">
@@ -312,12 +324,18 @@ const LearningForm: React.FC<LearningFormProps> = ({
           </Flex>
 
           <div>
-            <label style={labelStyle} htmlFor="learning-summary">
-              {t('learnings.form.summaryLabel')}{' '}
-              <span style={{ color: colors.error }} aria-hidden="true">
-                *
-              </span>
-            </label>
+            <Flex align="center" justify="between" gap="2" mb="1" wrap="wrap">
+              <label style={{ ...labelStyle, marginBottom: 0 }} htmlFor="learning-summary">
+                {t('learnings.form.summaryLabel')}{' '}
+                <span style={{ color: colors.error }} aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <DictateButton
+                onText={(text) => setSummary((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 4000))}
+                fieldLabel={t('learnings.form.summaryLabel')}
+              />
+            </Flex>
             <textarea
               id="learning-summary"
               maxLength={4000}
@@ -329,33 +347,79 @@ const LearningForm: React.FC<LearningFormProps> = ({
             />
           </div>
 
-          <div>
-            <label style={labelStyle} htmlFor="learning-context">
-              {t('learnings.form.contextLabel')}
-            </label>
-            <textarea
-              id="learning-context"
-              maxLength={2000}
-              value={context}
-              onChange={(e) => setContext(e.target.value)}
-              placeholder={t('learnings.form.contextPlaceholder')}
-              style={textareaStyle}
-            />
-          </div>
+          <details
+            open={showOptional}
+            onToggle={(e) => setShowOptional(e.currentTarget.open)}
+            style={{
+              border: borders.hairline,
+              borderRadius: radii.md,
+              padding: spacing.sm,
+              backgroundColor: colors.surface,
+            }}
+          >
+            <summary
+              style={{
+                cursor: 'pointer',
+                fontFamily: fonts.display,
+                fontSize: '13px',
+                fontWeight: 600,
+                color: colors.ink,
+                minHeight: '32px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              {t('formsUx.moreDetailsOptional', { defaultValue: 'Mais detalhes (opcional)' })}
+            </summary>
+            <Flex direction="column" gap="3" mt="3">
+              <div>
+                <Flex align="center" justify="between" gap="2" mb="1" wrap="wrap">
+                  <label style={{ ...labelStyle, marginBottom: 0 }} htmlFor="learning-context">
+                    {t('learnings.form.contextLabel')}
+                  </label>
+                  <DictateButton
+                    onText={(text) => setContext((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 2000))}
+                    fieldLabel={t('learnings.form.contextLabel')}
+                  />
+                </Flex>
+                <textarea
+                  id="learning-context"
+                  maxLength={2000}
+                  value={context}
+                  onChange={(e) => setContext(e.target.value)}
+                  placeholder={t('learnings.form.contextPlaceholder')}
+                  style={textareaStyle}
+                />
+              </div>
 
-          <div>
-            <label style={labelStyle} htmlFor="learning-action-taken">
-              {t('learnings.form.actionTakenLabel')}
-            </label>
-            <textarea
-              id="learning-action-taken"
-              maxLength={2000}
-              value={actionTaken}
-              onChange={(e) => setActionTaken(e.target.value)}
-              placeholder={t('learnings.form.actionTakenPlaceholder')}
-              style={textareaStyle}
-            />
-          </div>
+              <div>
+                <label style={labelStyle} htmlFor="learning-action-taken">
+                  {t('learnings.form.actionTakenLabel')}
+                </label>
+                <textarea
+                  id="learning-action-taken"
+                  maxLength={2000}
+                  value={actionTaken}
+                  onChange={(e) => setActionTaken(e.target.value)}
+                  placeholder={t('learnings.form.actionTakenPlaceholder')}
+                  style={textareaStyle}
+                />
+              </div>
+
+              <div>
+                <label style={labelStyle} htmlFor="learning-learned-at">
+                  {t('learnings.form.learnedAtLabel')}
+                </label>
+                <input
+                  id="learning-learned-at"
+                  type="date"
+                  value={learnedAt}
+                  onChange={(e) => setLearnedAt(e.target.value)}
+                  style={inputStyle}
+                />
+              </div>
+            </Flex>
+          </details>
 
           <div>
             <label style={labelStyle} htmlFor="learning-tags">
@@ -410,19 +474,6 @@ const LearningForm: React.FC<LearningFormProps> = ({
                   </option>
                 ))}
               </select>
-            </div>
-
-            <div style={{ flex: 1, minWidth: '180px' }}>
-              <label style={labelStyle} htmlFor="learning-learned-at">
-                {t('learnings.form.learnedAtLabel')}
-              </label>
-              <input
-                id="learning-learned-at"
-                type="date"
-                value={learnedAt}
-                onChange={(e) => setLearnedAt(e.target.value)}
-                style={inputStyle}
-              />
             </div>
           </Flex>
 

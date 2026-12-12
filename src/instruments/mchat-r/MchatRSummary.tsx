@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Instrument } from '../types';
 import type { SensoryItem } from '../../components/sensory-profile/types';
 import { computeMchatScores, type MchatScores } from './scoring';
+import { borders, colors, shadows, radii, fonts } from '../../theme/tokens';
 
 interface MchatRSummaryProps {
   scores: unknown;
@@ -11,13 +12,10 @@ interface MchatRSummaryProps {
   sections?: Record<string, { items: SensoryItem[] }>;
 }
 
-// O relatório é sempre exibido em "papel" branco (inclusive no tema escuro e na
-// impressão), por isso as cores abaixo são fixas, como em ReportContent.
-const INK = '#0A0A1A';
 const RISK_COLORS: Record<string, string> = {
-  baixo: '#4ECDC4',
-  medio: '#FFD93D',
-  alto: '#FF6B6B',
+  baixo: colors['brand-cyan'],
+  medio: colors['brand-yellow'],
+  alto: colors['brand-salmon'],
 };
 
 const isMchatScores = (v: unknown): v is MchatScores =>
@@ -57,38 +55,38 @@ export function MchatRSummary({ scores, instrument, assessmentId, sections }: Mc
   return (
     <div
       style={{
-        background: '#fff',
-        border: `2px solid ${INK}`,
-        borderRadius: '12px',
-        boxShadow: `6px 6px 0px ${INK}`,
+        background: colors.surface,
+        border: borders.default,
+        borderRadius: radii.md,
+        boxShadow: shadows.card,
         padding: '20px 24px',
         marginBottom: '24px',
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: fonts.body,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
         <span
           style={{
             background: riskColor,
-            border: `2px solid ${INK}`,
-            borderRadius: '9999px',
+            border: borders.default,
+            borderRadius: radii.pill,
             padding: '6px 16px',
-            fontFamily: 'Space Grotesk, sans-serif',
+            fontFamily: fonts.display,
             fontWeight: 700,
             fontSize: '15px',
-            color: INK,
-            boxShadow: `2px 2px 0px ${INK}`,
+            color: colors['ink-on-brand'],
+            boxShadow: shadows.button,
             display: 'inline-block',
           }}
         >
           {t(`mchatR.risk.${risk}`, { defaultValue: risk })}
         </span>
-        <span style={{ fontSize: '15px', fontWeight: 600, color: INK }}>
+        <span style={{ fontSize: '15px', fontWeight: 600, color: colors.ink }}>
           {t('mchatR.failedCount', { count: failCount })}
         </span>
       </div>
 
-      <p style={{ margin: '0 0 16px', fontSize: '14px', lineHeight: 1.5, color: '#333' }}>
+      <p style={{ margin: '0 0 16px', fontSize: '14px', lineHeight: 1.5, color: colors.ink }}>
         {t(`mchatR.explanation.${risk}`)}
       </p>
 
@@ -103,16 +101,16 @@ export function MchatRSummary({ scores, instrument, assessmentId, sections }: Mc
               )
             }
             style={{
-              background: '#fff',
-              border: `2px solid ${INK}`,
-              borderRadius: '9999px',
+              background: colors.surface,
+              border: borders.default,
+              borderRadius: radii.pill,
               padding: '10px 20px',
               minHeight: '44px',
-              fontFamily: 'Space Grotesk, sans-serif',
+              fontFamily: fonts.display,
               fontWeight: 700,
               fontSize: '15px',
-              color: INK,
-              boxShadow: `4px 4px 0px ${INK}`,
+              color: colors.ink,
+              boxShadow: shadows['card-sm'],
               cursor: 'pointer',
             }}
           >
@@ -127,15 +125,15 @@ export function MchatRSummary({ scores, instrument, assessmentId, sections }: Mc
           style={{
             marginBottom: '16px',
             padding: '12px 14px',
-            border: `2px solid ${INK}`,
-            borderRadius: '8px',
+            border: borders.default,
+            borderRadius: radii.sm,
             background: '#FFF1F1',
-            color: INK,
+            color: colors['ink-on-brand'],
             fontSize: '14px',
             lineHeight: 1.5,
           }}
         >
-          <strong style={{ display: 'block', marginBottom: '4px', fontFamily: 'Space Grotesk, sans-serif' }}>
+          <strong style={{ display: 'block', marginBottom: '4px', fontFamily: fonts.display }}>
             {t('mchatR.highRisk.title')}
           </strong>
           {t('mchatR.highRisk.body')}
@@ -149,7 +147,7 @@ export function MchatRSummary({ scores, instrument, assessmentId, sections }: Mc
               margin: '0 0 8px',
               fontSize: '13px',
               fontWeight: 600,
-              color: '#444',
+              color: colors['ink-muted'],
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
             }}
@@ -161,14 +159,14 @@ export function MchatRSummary({ scores, instrument, assessmentId, sections }: Mc
               <li
                 key={pos}
                 style={{
-                  background: '#FFFEF5',
-                  border: `2px solid ${INK}`,
-                  borderRadius: '8px',
+                  background: colors.canvas,
+                  border: borders.default,
+                  borderRadius: radii.sm,
                   padding: '3px 10px',
                   fontSize: '13px',
                   fontWeight: 700,
-                  color: INK,
-                  boxShadow: `2px 2px 0px ${INK}`,
+                  color: colors.ink,
+                  boxShadow: shadows.button,
                 }}
               >
                 {pos}
@@ -177,7 +175,7 @@ export function MchatRSummary({ scores, instrument, assessmentId, sections }: Mc
           </ul>
         </div>
       ) : (
-        <p style={{ margin: 0, fontSize: '14px', color: '#555' }}>{t('mchatR.noFailedItems')}</p>
+        <p style={{ margin: 0, fontSize: '14px', color: colors['ink-muted'] }}>{t('mchatR.noFailedItems')}</p>
       )}
     </div>
   );

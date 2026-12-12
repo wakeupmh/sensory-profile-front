@@ -402,7 +402,8 @@
     "period": "Período: {{from}} a {{to}} · Gerado em {{generated}}",
     "periodLabel": "Período:",
     "loading": "Carregando relatório consolidado...",
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "print": "Imprimir / Exportar PDF"
   },
   "p1ConsolidatedShared": {
     "loading": "Carregando relatório compartilhado...",

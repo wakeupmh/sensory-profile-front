@@ -91,6 +91,7 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
       title={t('p2Reminders.modal.title')}
       variant="center"
       maxWidth="440px"
+      closeDisabled={submitting}
     >
         <form onSubmit={handleSubmit}>
           <Flex direction="column" gap="3">

@@ -1,25 +1,25 @@
 import React, { useRef, useState } from "react";
-import { Button } from "@radix-ui/themes";
 import { useTranslation } from "react-i18next";
+import { DownloadIcon } from "@radix-ui/react-icons";
 import ReportContent from "./ReportContent";
 import { FormData } from "./types";
+import GumroadButton from "../design-system/GumroadButton";
 
 interface PDFGeneratorProps {
   formData: FormData;
   assessmentId?: string;
 }
 
-const PDFGenerator: React.FC<PDFGeneratorProps> = ({ formData }) => {
+const PDFGenerator: React.FC<PDFGeneratorProps> = ({ formData, assessmentId }) => {
   const { t } = useTranslation();
   const contentRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
 
   const generatePDF = async () => {
     if (isGenerating) return;
-    
+
     setIsGenerating(true);
     try {
-      // Add comprehensive print-specific styles
       const style = document.createElement('style');
       style.id = 'print-style';
       style.innerHTML = `
@@ -30,17 +30,17 @@ const PDFGenerator: React.FC<PDFGeneratorProps> = ({ formData }) => {
             color-adjust: exact;
             -webkit-print-color-adjust: exact;
           }
-          
+
           /* Hide everything first */
           body * {
             visibility: hidden !important;
           }
-          
+
           /* Show only print content */
           #print-content, #print-content * {
             visibility: visible !important;
           }
-          
+
           #print-content {
             position: absolute !important;
             left: 0 !important;
@@ -51,93 +51,69 @@ const PDFGenerator: React.FC<PDFGeneratorProps> = ({ formData }) => {
             padding: 0 !important;
             background: white !important;
           }
-          
-          /* Page breaks */
+
           .page-break {
             page-break-after: always !important;
             break-after: page !important;
           }
-          
+
           .section-container {
             page-break-before: always !important;
             break-before: page !important;
           }
-          
+
           .first-section {
             page-break-before: avoid !important;
             break-before: avoid !important;
           }
-          
+
           .avoid-break {
             page-break-inside: avoid !important;
             break-inside: avoid !important;
           }
-          
-          /* Show print-only content */
+
           .print-only {
             display: block !important;
           }
-          
-          /* Hide screen-only content */
+
           .screen-only {
             display: none !important;
           }
-          
-          /* Chart and SVG specific */
+
           svg {
             max-width: 100% !important;
             height: auto !important;
-            background: white !important;
           }
-          
-          /* Color preservation */
+
           * {
             color-adjust: exact !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
-          
-          /* Table styles */
+
           table {
             border-collapse: collapse !important;
             width: 100% !important;
           }
-          
+
           th, td {
             border: 1px solid #333 !important;
-            padding: 4px 8px !important;
-            font-size: 10px !important;
-          }
-          
-          /* Typography */
-          h1, h2, h3, h4, h5, h6 {
-            color: #333 !important;
-            margin-top: 0 !important;
-          }
-          
-          /* Ensure text is readable */
-          p, div, span {
-            color: #333 !important;
+            padding: 5px 8px !important;
             font-size: 11px !important;
-            line-height: 1.3 !important;
           }
         }
       `;
       document.head.appendChild(style);
 
-      // Show the content with a small delay for style application
       if (contentRef.current) {
         contentRef.current.style.display = 'block';
       }
 
-      // Wait for content to render and styles to apply
       await new Promise(resolve => setTimeout(resolve, 300));
 
-      // Focus the window and print
       window.focus();
       window.print();
 
-      // Clean up after print dialog closes
       setTimeout(() => {
         try {
           if (contentRef.current) {
@@ -163,17 +139,20 @@ const PDFGenerator: React.FC<PDFGeneratorProps> = ({ formData }) => {
 
   return (
     <div>
-      <Button 
-        onClick={generatePDF} 
-        color="violet"
+      <GumroadButton
+        variant="primary"
+        size="sm"
+        onClick={generatePDF}
         disabled={isGenerating}
+        loading={isGenerating}
       >
+        <DownloadIcon aria-hidden="true" />
         {isGenerating ? t('assessmentReport.pdf.generating') : t('assessmentReport.pdf.generate')}
-      </Button>
-      <div 
+      </GumroadButton>
+      <div
         id="print-content"
-        ref={contentRef} 
-        style={{ 
+        ref={contentRef}
+        style={{
           display: "none",
           backgroundColor: "#ffffff",
           padding: "20px",
@@ -181,7 +160,7 @@ const PDFGenerator: React.FC<PDFGeneratorProps> = ({ formData }) => {
           margin: "0 auto"
         }}
       >
-        <ReportContent formData={formData} />
+        <ReportContent formData={formData} assessmentId={assessmentId} />
       </div>
     </div>
   );

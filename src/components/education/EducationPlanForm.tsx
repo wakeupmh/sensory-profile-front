@@ -152,7 +152,7 @@ const EducationPlanForm: React.FC<EducationPlanFormProps> = ({
           </div>
         </Flex>
 
-        <Flex gap="3">
+        <Flex gap="3" direction={{ initial: 'column', sm: 'row' }}>
           <div style={{ flex: 1 }}>
             <label style={labelStyle} htmlFor="eduplan-data-de">
               {t('cEducation.form.startDate')} <span style={{ color: colors.error }} aria-hidden="true">*</span>
