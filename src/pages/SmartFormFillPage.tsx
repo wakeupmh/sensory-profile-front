@@ -12,6 +12,8 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import SmartFormWizard from '../components/smart-forms/SmartFormWizard';
+import SimpleFillFlow from '../components/smart-forms/SimpleFillFlow';
+import { hasCompiledFlow } from '../components/smart-forms/simpleFlow';
 import PrintNudgeModal from '../components/smart-forms/PrintNudgeModal';
 import { colors, spacing } from '../theme/tokens';
 import type {
@@ -41,6 +43,22 @@ export default function SmartFormFillPage() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [completing, setCompleting] = useState(false);
   const [printOpen, setPrintOpen] = useState(searchParams.get('print') === '1');
+  const [mode, setMode] = useState<'simple' | 'classic' | null>(() => {
+    try {
+      const saved = localStorage.getItem('vela.smartForms.fillMode');
+      return saved === 'simple' || saved === 'classic' ? saved : null;
+    } catch {
+      return null;
+    }
+  });
+  const chooseMode = (next: 'simple' | 'classic') => {
+    setMode(next);
+    try {
+      localStorage.setItem('vela.smartForms.fillMode', next);
+    } catch {
+      /* storage is optional */
+    }
+  };
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedRef = useRef(false);
@@ -206,6 +224,26 @@ export default function SmartFormFillPage() {
         )}
       </Box>
 
+      {(mode ?? (hasCompiledFlow(context.template.schemaJson) ? 'simple' : 'classic')) === 'simple' ? (
+        <SimpleFillFlow
+          schema={context.template.schemaJson}
+          answers={answers}
+          prefillMeta={prefillMeta}
+          childName={childName}
+          pageUrls={effectivePageUrls}
+          saveStatus={saveStatus}
+          completing={completing}
+          onChangeAnswers={handleChangeAnswers}
+          onComplete={handleComplete}
+          onSwitchToClassic={() => chooseMode('classic')}
+        />
+      ) : (
+      <>
+      <Flex justify="end" mb="3">
+        <GumroadButton variant="ghost" size="sm" onClick={() => chooseMode('simple')}>
+          {t('smartForms.simple.switchToSimple')}
+        </GumroadButton>
+      </Flex>
       <SmartFormWizard
         schema={context.template.schemaJson}
         answers={answers}
@@ -219,6 +257,8 @@ export default function SmartFormFillPage() {
         onComplete={handleComplete}
         onOpenPrint={() => setPrintOpen(true)}
       />
+      </>
+      )}
 
       <PrintNudgeModal
         open={printOpen}

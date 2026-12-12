@@ -49,6 +49,7 @@ export default function SignIn() {
       </Flex>
       <Flex justify="center" align="center" style={{ flex: 1, padding: '16px 0 32px' }}>
       <Box
+        className="vela-auth-card"
         style={{
           background: colors.canvas,
           border: `2px solid ${colors.ink}`,

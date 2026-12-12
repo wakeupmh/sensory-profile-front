@@ -291,6 +291,20 @@ html[data-text-scale="large"] {
   outline-offset: 2px;
 }
 
+/* Sign-in (Supabase auth UI): the library removes the outline on its inputs,
+   so keyboard users saw no focus at all. Restore the ring, and give its text
+   links (forgot password, sign up) and the footer links a 44px hit area. */
+.vela-auth-card input:focus-visible {
+  outline: 2.5px solid var(--color-accent) !important;
+  outline-offset: 2px;
+}
+.vela-auth-card a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
 .search-input-box input:focus-visible {
   outline: none;
 }

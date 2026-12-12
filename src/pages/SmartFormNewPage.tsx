@@ -16,7 +16,9 @@ import SmartFormUploader, { type SmartFormParseProgress } from '../components/sm
 import type { InspectedUpload } from '../components/smart-forms/pdfExport';
 
 const POLL_INTERVAL_MS = 2200;
-const MAX_POLL_WAIT_MS = 180_000;
+// Page extraction + plain-language compile of a long questionnaire (~100 items)
+// takes several polls; each poll is bounded server-side.
+const MAX_POLL_WAIT_MS = 480_000;
 
 export default function SmartFormNewPage() {
   const { t } = useTranslation();
@@ -81,11 +83,18 @@ export default function SmartFormNewPage() {
         if (Date.now() > deadline) {
           throw new Error(t('smartForms.upload.errParseTimeout'));
         }
-        setProgress({
-          stage: 'identifying',
-          parsedPages: current.parsedPagesCount,
-          totalPages: current.pageCount,
-        });
+        const compile = current.schemaJson?.compile;
+        setProgress(
+          current.parsedPagesCount >= current.pageCount && compile?.status === 'pending'
+            ? {
+                stage: 'translating',
+                parsedPages: current.pageCount,
+                totalPages: current.pageCount,
+                compiledFields: compile.cursor,
+                totalFields: compile.total,
+              }
+            : { stage: 'identifying', parsedPages: current.parsedPagesCount, totalPages: current.pageCount },
+        );
         await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
         if (unmountedRef.current) return;
         current = await smartFormApi.getTemplate(await getTokenRef.current(), template.id);

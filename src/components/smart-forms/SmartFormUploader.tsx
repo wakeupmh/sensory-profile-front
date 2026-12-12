@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Flex } from '@radix-ui/themes';
-import { CheckCircledIcon, FileTextIcon, UploadIcon } from '@radix-ui/react-icons';
+import { CameraIcon, CheckCircledIcon, FileTextIcon, UploadIcon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
 import { borders, colors, fonts, radii, shadows, spacing } from '../../theme/tokens';
 import type { InspectedUpload } from './pdfExport';
@@ -12,9 +12,12 @@ import GumroadInput from '../design-system/GumroadInput';
 import LoadingSpinner from '../LoadingSpinner';
 
 export interface SmartFormParseProgress {
-  stage: 'reading' | 'identifying' | 'prefilling';
+  stage: 'reading' | 'identifying' | 'translating' | 'prefilling';
   parsedPages: number;
   totalPages: number;
+  /** Plain-language compile progress (fields), during the `translating` stage. */
+  compiledFields?: number;
+  totalFields?: number;
 }
 
 interface SmartFormUploaderProps {
@@ -32,6 +35,7 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
 }) => {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [inspecting, setInspecting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -44,7 +48,17 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
     };
   }, [inspected]);
 
-  const handleFiles = async (fileList: FileList | null) => {
+  // Photos taken one at a time with the camera accumulate into one multi-page form.
+  const [cameraPhotos, setCameraPhotos] = useState<File[]>([]);
+
+  const handleCameraPhoto = (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const nextPhotos = [...cameraPhotos, ...Array.from(fileList)].slice(0, SMART_FORM_MAX_PAGES);
+    setCameraPhotos(nextPhotos);
+    void handleFiles(nextPhotos);
+  };
+
+  const handleFiles = async (fileList: FileList | File[] | null) => {
     if (!fileList || fileList.length === 0) return;
     const files = Array.from(fileList);
     setLocalError(null);
@@ -70,6 +84,7 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
     const stages: Array<{ key: SmartFormParseProgress['stage']; label: string }> = [
       { key: 'reading', label: t('smartForms.upload.stageReading') },
       { key: 'identifying', label: t('smartForms.upload.stageIdentifying') },
+      { key: 'translating', label: t('smartForms.upload.stageTranslating') },
       { key: 'prefilling', label: t('smartForms.upload.stagePrefilling', { child: childName }) },
     ];
     const activeIdx = stages.findIndex((s) => s.key === progress.stage);
@@ -85,7 +100,9 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
             <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginTop: '4px' }}>
               {progress.stage === 'identifying' && progress.totalPages > 0
                 ? t('smartForms.upload.pagesProgress', { parsed: progress.parsedPages, total: progress.totalPages })
-                : t('smartForms.upload.parsingSubtitle')}
+                : progress.stage === 'translating' && progress.totalFields
+                  ? t('smartForms.upload.translateProgress', { done: progress.compiledFields ?? 0, total: progress.totalFields })
+                  : t('smartForms.upload.parsingSubtitle')}
             </GumroadText>
           </Box>
 
@@ -161,7 +178,10 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
           multiple
           accept="application/pdf,image/*"
           style={{ display: 'none' }}
-          onChange={(e) => void handleFiles(e.target.files)}
+          onChange={(e) => {
+            setCameraPhotos([]);
+            void handleFiles(e.target.files);
+          }}
         />
         <UploadIcon width={34} height={34} aria-hidden="true" style={{ marginBottom: '10px', color: colors.ink }} />
         <GumroadHeading level="title-md" as="h2">
@@ -171,6 +191,29 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
           {t('smartForms.upload.dropzoneHint', { maxPages: SMART_FORM_MAX_PAGES })}
         </GumroadText>
       </div>
+
+      <input
+        ref={cameraRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          handleCameraPhoto(e.target.files);
+          e.target.value = '';
+        }}
+      />
+      <GumroadButton
+        variant="secondary"
+        onClick={() => cameraRef.current?.click()}
+        disabled={inspecting || cameraPhotos.length >= SMART_FORM_MAX_PAGES}
+        style={{ width: '100%', minHeight: '52px' }}
+      >
+        <CameraIcon aria-hidden="true" />
+        {cameraPhotos.length === 0
+          ? t('smartForms.upload.takePhoto')
+          : t('smartForms.upload.takeAnotherPhoto', { count: cameraPhotos.length })}
+      </GumroadButton>
 
       {(localError || error) && (
         <GumroadCard color="salmon" shadow="sm" padding="sm" role="alert">

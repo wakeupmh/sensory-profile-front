@@ -29,7 +29,9 @@ export type VelaPrefillKey =
   | 'education.planType'
   | 'therapy.therapists'
   | 'sensory.highlights'
-  | 'learnings.summary';
+  | 'learnings.summary'
+  | 'form.today'
+  | 'assessment.item';
 
 export interface NormalizedBox {
   /** Normalized 0..1 from left edge of the page */
@@ -71,6 +73,31 @@ export interface SmartFormField {
   velaPrefillKey?: VelaPrefillKey | null;
   acroformFieldName?: string | null;
   target?: SmartFormFieldTarget | null;
+  // ── Form compiler output (absent on templates read before the compiler) ──
+  /** Plain-language question; may contain the {crianca} token. */
+  plainQuestion?: string | null;
+  /** Everyday example ("Ex.: …"). */
+  example?: string | null;
+  /** Who answers: caregiver (default), the professional, or office-only boxes. */
+  audience?: SmartFormFieldAudience;
+  autoValue?: 'today' | null;
+  scaleGroupId?: string | null;
+  instrumentRef?: { instrumentId: 'mchat-r' | 'atec'; itemNumber: number } | null;
+}
+
+export type SmartFormFieldAudience = 'caregiver' | 'professional' | 'office';
+
+export interface SmartFormScaleGroup {
+  id: string;
+  intro?: string | null;
+  options: Array<{ value: string; plainLabel: string; hint?: string | null }>;
+}
+
+export interface SmartFormCompileState {
+  status: 'pending' | 'done' | 'failed';
+  cursor: number;
+  total: number;
+  version: number;
 }
 
 export interface SmartFormSection {
@@ -95,6 +122,9 @@ export interface SmartFormSchema {
   category?: SmartFormCategory | string;
   sections: SmartFormSection[];
   acroformFields?: AcroformFieldDescriptor[];
+  scaleGroups?: SmartFormScaleGroup[];
+  compile?: SmartFormCompileState;
+  knownInstrument?: 'mchat-r' | 'atec' | null;
 }
 
 export interface SmartFormTemplate {
