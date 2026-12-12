@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { clientsClaim } from 'workbox-core';
-import { precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching';
+import { cleanupOutdatedCaches, precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching';
 import { registerRoute, NavigationRoute } from 'workbox-routing';
 
 declare const self: ServiceWorkerGlobalScope & {
@@ -15,6 +15,7 @@ clientsClaim();
 // registros (useOfflineLogQueue) já cobre a escrita offline de forma
 // explícita e auditável, então chamadas a /api/ ficam de fora do cache do
 // service worker deliberadamente.
+cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
 registerRoute(

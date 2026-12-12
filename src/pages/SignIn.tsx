@@ -11,6 +11,7 @@ import { useOptionalTheme } from '../context/ThemeContext';
 import { Box, Flex } from '@radix-ui/themes';
 import { colors, radii, shadows, typography } from '../theme/tokens';
 import GumroadHeading from '../components/design-system/GumroadHeading';
+import ThemeToggleButton from '../components/design-system/ThemeToggleButton';
 
 export default function SignIn() {
   const { t } = useTranslation();
@@ -40,10 +41,13 @@ export default function SignIn() {
 
   return (
     <Flex
-      justify="center"
-      align="center"
+      direction="column"
       style={{ minHeight: '100vh', background: isDark ? '#0A0A1A' : colors.ink }}
     >
+      <Flex justify="end" style={{ width: '100%', padding: '16px 20px 0' }}>
+        <ThemeToggleButton />
+      </Flex>
+      <Flex justify="center" align="center" style={{ flex: 1, padding: '16px 0 32px' }}>
       <Box
         style={{
           background: colors.canvas,
@@ -177,6 +181,7 @@ export default function SignIn() {
           <Link to="/termos" style={{ color: colors.ink }}>{t('p2SignIn.terms')}</Link>
         </Flex>
       </Box>
+      </Flex>
     </Flex>
   );
 }

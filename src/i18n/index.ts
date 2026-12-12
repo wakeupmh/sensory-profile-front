@@ -26,13 +26,50 @@ function loadExtras(lang: string): Promise<void> {
   return done;
 }
 
-/** Textos das telas internas no idioma atual (e no de reserva, pt-BR). */
-export function loadAppStrings(langs: readonly string[] = [i18n.resolvedLanguage ?? 'pt-BR', 'pt-BR']): Promise<void> {
+/** Textos das telas internas no idioma atual (e nos dois idiomas suportados). */
+export function loadAppStrings(langs: readonly string[] = [i18n.resolvedLanguage ?? detectBrowserLanguage(), 'pt-BR', 'en-US']): Promise<void> {
   return Promise.all([...new Set(langs)].map(loadExtras)).then(() => undefined);
 }
 
 export const SUPPORTED_LANGUAGES = ['pt-BR', 'en-US'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+export const LANGUAGE_OVERRIDE_KEY = 'vela-language-override';
+
+export function normalizeSupportedLanguage(lng: string | undefined | null): SupportedLanguage {
+  if (typeof lng === 'string' && lng.toLowerCase().startsWith('en')) return 'en-US';
+  return 'pt-BR';
+}
+
+export function detectBrowserLanguage(nav: Pick<Navigator, 'languages' | 'language'> | undefined = typeof navigator !== 'undefined' ? navigator : undefined): SupportedLanguage {
+  if (!nav) return 'pt-BR';
+  const candidate = (Array.isArray(nav.languages) && nav.languages[0]) || nav.language;
+  return normalizeSupportedLanguage(candidate);
+}
+
+export function getExplicitLanguageOverride(storage: Pick<Storage, 'getItem'> | undefined = typeof localStorage !== 'undefined' ? localStorage : undefined): SupportedLanguage | null {
+  try {
+    const raw = storage?.getItem(LANGUAGE_OVERRIDE_KEY);
+    return raw === 'pt-BR' || raw === 'en-US' ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setExplicitLanguageOverride(lang: SupportedLanguage | 'auto'): void {
+  try {
+    if (lang === 'auto') {
+      localStorage.removeItem(LANGUAGE_OVERRIDE_KEY);
+      localStorage.removeItem('sensory-profile-language');
+    } else {
+      localStorage.setItem(LANGUAGE_OVERRIDE_KEY, lang);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  const target = lang === 'auto' ? detectBrowserLanguage() : lang;
+  void i18n.changeLanguage(target);
+}
 
 i18n
   .use(LanguageDetector)
@@ -49,18 +86,23 @@ i18n
     react: { bindI18nStore: 'added' },
     detection: {
       order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
-      lookupLocalStorage: 'sensory-profile-language',
+      caches: [],
+      lookupLocalStorage: LANGUAGE_OVERRIDE_KEY,
+      convertDetectedLanguage: normalizeSupportedLanguage,
     },
   });
 
 // Mantém o atributo lang do <html> em sincronia — importa para leitores de
 // tela e para o navegador escolher a ortografia/tradução corretas.
 i18n.on('languageChanged', (lng) => {
-  document.documentElement.lang = lng;
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = normalizeSupportedLanguage(lng);
+  }
   // Trocar de idioma dentro do app traz os textos do novo idioma.
-  if (loaded.size > 0) void loadAppStrings([lng]);
+  if (loaded.size > 0) void loadAppStrings([normalizeSupportedLanguage(lng)]);
 });
-document.documentElement.lang = i18n.language;
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = normalizeSupportedLanguage(i18n.resolvedLanguage ?? i18n.language);
+}
 
 export default i18n;

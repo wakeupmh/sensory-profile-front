@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
 import { ArrowLeftIcon } from '../components/publicIcons';
 import { colors, spacing, typography } from '../theme/tokens';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
-
-const LAST_UPDATED = '9 de julho de 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -26,6 +25,8 @@ function P({ children }: { children: React.ReactNode }) {
 }
 
 export default function TermsOfServicePage() {
+  const { t } = useTranslation();
+
   return (
     <Box style={{ minHeight: '100vh', backgroundColor: colors.canvas }}>
       <Box
@@ -55,95 +56,68 @@ export default function TermsOfServicePage() {
             }}
           >
             <ArrowLeftIcon />
-            Vela
+            {t('brand.name')}
           </Link>
         </Flex>
       </Box>
 
       <Box style={{ maxWidth: '760px', margin: '0 auto', padding: `${spacing.xxl} ${spacing.lg}` }}>
         <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
-          Termos de Uso
+          {t('legal.terms.title')}
         </GumroadHeading>
-        <GumroadText level="body-sm" as="p" style={{ opacity: 0.6, marginBottom: spacing.xl }}>
-          Última atualização: {LAST_UPDATED}
+        <GumroadText level="body-sm" as="p" style={{ color: colors['ink-muted'], marginBottom: spacing.xl }}>
+          {t('legal.terms.lastUpdated')}
         </GumroadText>
 
-        <Section title="1. Sobre o serviço">
+        <Section title={t('legal.terms.s1Title')}>
+          <P>{t('legal.terms.s1Body')}</P>
+        </Section>
+
+        <Section title={t('legal.terms.s2Title')}>
+          <P>{t('legal.terms.s2Body')}</P>
+        </Section>
+
+        <Section title={t('legal.terms.s3Title')}>
           <P>
-            Vela é uma ferramenta de acompanhamento para cuidadores e responsáveis
-            registrarem e organizarem informações sobre o desenvolvimento sensorial, comportamental,
-            terapêutico, educacional e de saúde de uma criança. Ao criar uma conta e usar o app, você
-            concorda com estes termos.
+            {t('legal.terms.s3BodyPrefix')}{' '}
+            <Link to="/privacidade" style={{ color: colors.ink }}>
+              {t('legal.terms.privacyLink')}
+            </Link>
+            .
           </P>
         </Section>
 
-        <Section title="2. Não é um serviço médico">
+        <Section title={t('legal.terms.s4Title')}>
+          <P>{t('legal.terms.s4Body')}</P>
+        </Section>
+
+        <Section title={t('legal.terms.s5Title')}>
+          <P>{t('legal.terms.s5Body')}</P>
+        </Section>
+
+        <Section title={t('legal.terms.s6Title')}>
+          <P>{t('legal.terms.s6Body')}</P>
+        </Section>
+
+        <Section title={t('legal.terms.s7Title')}>
           <P>
-            Vela não presta diagnóstico, tratamento ou aconselhamento médico, e não
-            substitui a avaliação de profissionais de saúde qualificados. As avaliações, resumos e
-            pautas de consulta gerados pelo app — inclusive os gerados por inteligência artificial —
-            são ferramentas de organização e apoio, não recomendações clínicas. Decisões sobre saúde,
-            terapia ou educação da criança devem sempre ser tomadas com profissionais qualificados.
+            {t('legal.terms.s7BodyPrefix')}{' '}
+            <Link to="/privacidade" style={{ color: colors.ink }}>
+              {t('legal.terms.privacyLink')}
+            </Link>
+            .
           </P>
         </Section>
 
-        <Section title="3. Sua conta">
-          <P>
-            Você é responsável por manter a confidencialidade das suas credenciais de acesso e por
-            todas as atividades realizadas na sua conta. Você declara ter capacidade legal para
-            atuar como responsável pela criança cujos dados está inserindo, nos termos descritos na
-            nossa <Link to="/privacidade" style={{ color: colors.ink }}>Política de Privacidade</Link>.
-          </P>
+        <Section title={t('legal.terms.s8Title')}>
+          <P>{t('legal.terms.s8Body')}</P>
         </Section>
 
-        <Section title="4. Uso aceitável">
+        <Section title={t('legal.terms.s9Title')}>
           <P>
-            Você concorda em usar o app apenas para os fins a que se destina — o acompanhamento de
-            crianças sob sua responsabilidade — e em não usá-lo para inserir dados de terceiros sem
-            autorização, tentar acessar dados de outras contas, ou de qualquer forma comprometer a
-            segurança do serviço.
-          </P>
-        </Section>
-
-        <Section title="5. Compartilhamento de dados dentro do app">
-          <P>
-            O app permite que você convide cuidadores adicionais ou compartilhe dados com
-            profissionais de saúde e educação de sua escolha. Esses compartilhamentos são de sua
-            responsabilidade e podem ser revogados a qualquer momento nas telas correspondentes.
-          </P>
-        </Section>
-
-        <Section title="6. Disponibilidade e mudanças no serviço">
-          <P>
-            Empenhamo-nos para manter o serviço disponível, mas não garantimos disponibilidade
-            ininterrupta. Funcionalidades podem ser adicionadas, alteradas ou descontinuadas ao longo
-            do tempo. Alterações relevantes a estes termos serão refletidas na data de "última
-            atualização" no topo desta página.
-          </P>
-        </Section>
-
-        <Section title="7. Seus dados">
-          <P>
-            O tratamento dos dados que você insere no app — o que coletamos, para quê usamos, com quem
-            compartilhamos e como você pode exportá-los ou excluí-los — está descrito na nossa{' '}
-            <Link to="/privacidade" style={{ color: colors.ink }}>Política de Privacidade</Link>.
-          </P>
-        </Section>
-
-        <Section title="8. Limitação de responsabilidade">
-          <P>
-            O serviço é fornecido "como está". Na máxima medida permitida por lei, não nos
-            responsabilizamos por decisões tomadas com base nas informações registradas ou geradas
-            pelo app, nem por perdas decorrentes de indisponibilidade do serviço ou de uso indevido
-            da conta por terceiros com acesso às suas credenciais.
-          </P>
-        </Section>
-
-        <Section title="9. Contato">
-          <P>
-            Dúvidas sobre estes termos podem ser enviadas para{' '}
-            <a href="mailto:contato@perfilsensorial.app" style={{ color: colors.ink }}>
-              contato@perfilsensorial.app
+            {t('legal.terms.s9Body')}{' '}
+            <a href="mailto:contato@vela.app" style={{ color: colors.ink }}>
+              contato@vela.app
             </a>
             .
           </P>

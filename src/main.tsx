@@ -11,6 +11,16 @@ import { initErrorTracking } from "./lib/errorTracking";
 
 initErrorTracking();
 
+if ('serviceWorker' in navigator) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      void navigator.serviceWorker
+        .getRegistration()
+        .then((reg) => reg?.update().catch(() => {}));
+    }
+  });
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <ThemeProvider>
     <AuthProvider>

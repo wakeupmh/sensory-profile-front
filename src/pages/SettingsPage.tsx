@@ -7,7 +7,11 @@ import { notificationApi, accountApi } from '../services/api';
 import type { NotificationPreferences } from '../types/notifications';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import type { SupportedLanguage } from '../i18n';
+import {
+  getExplicitLanguageOverride,
+  setExplicitLanguageOverride,
+  type SupportedLanguage,
+} from '../i18n';
 import {
   getCurrentPushSubscription,
   getPushPermissionState,
@@ -29,12 +33,15 @@ const LANGUAGE_OPTIONS: { value: SupportedLanguage; labelKey: string }[] = [
 ];
 
 export default function SettingsPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { getToken } = useAuthContext();
   const toast = useToast();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
 
+  const [langOverride, setLangOverride] = useState<SupportedLanguage | 'auto'>(
+    () => getExplicitLanguageOverride() ?? 'auto',
+  );
   const [preferences, setPreferences] = useState<NotificationPreferences | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -151,13 +158,28 @@ export default function SettingsPage() {
           {t('settings.language.description')}
         </GumroadText>
         <Flex gap="2" wrap="wrap" role="group" aria-label={t('settings.language.groupLabel')}>
+          <GumroadButton
+            variant={langOverride === 'auto' ? 'primary' : 'secondary'}
+            size="sm"
+            onClick={() => {
+              setLangOverride('auto');
+              setExplicitLanguageOverride('auto');
+            }}
+            aria-pressed={langOverride === 'auto'}
+            style={{ borderRadius: radii.pill }}
+          >
+            {t('settings.language.auto', { defaultValue: 'Idioma do navegador' })}
+          </GumroadButton>
           {LANGUAGE_OPTIONS.map((opt) => (
             <GumroadButton
               key={opt.value}
-              variant={i18n.language === opt.value ? 'primary' : 'secondary'}
+              variant={langOverride === opt.value ? 'primary' : 'secondary'}
               size="sm"
-              onClick={() => i18n.changeLanguage(opt.value)}
-              aria-pressed={i18n.language === opt.value}
+              onClick={() => {
+                setLangOverride(opt.value);
+                setExplicitLanguageOverride(opt.value);
+              }}
+              aria-pressed={langOverride === opt.value}
               style={{ borderRadius: radii.pill }}
             >
               {t(opt.labelKey)}

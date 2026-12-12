@@ -44,7 +44,7 @@ export function generateICS(event: ICSEvent): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Perfil Sensorial//Lembretes//PT-BR',
+    'PRODID:-//Vela//Reminders//EN',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     `UID:${event.uid}@perfilsensorial.app`,
