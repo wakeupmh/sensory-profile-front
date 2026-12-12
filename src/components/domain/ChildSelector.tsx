@@ -35,6 +35,7 @@ export function ChildSelector({ children, selectedChildId, onChange, emptyLabel,
       </label>
       <select
         id={selectId}
+        className="gumroad-select"
         value={selectedChildId}
         onChange={(e) => onChange(e.target.value)}
         style={{

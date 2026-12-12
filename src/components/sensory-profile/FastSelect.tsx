@@ -81,6 +81,7 @@ const FastSelect = memo(({
       </Text>
       <select
         id={selectId}
+        className="gumroad-select"
         value={value}
         onChange={handleChange}
         disabled={disabled}
