@@ -12,6 +12,7 @@
     "development": "Desenvolvimento",
     "education": "Educação",
     "goals": "Metas",
+    "learnings": "Aprendizados",
     "documents": "Documentos",
     "monthlyRecap": "Resumo do mês",
     "professionals": "Profissionais",
@@ -427,5 +428,139 @@
     "privacy": "Política de privacidade",
     "terms": "Termos de uso",
     "backHome": "Voltar ao início"
+  },
+  "learnings": {
+    "title": "Aprendizados",
+    "subtitle": "O que funcionou, adaptações e descobertas no acompanhamento da criança",
+    "newLearning": "Novo aprendizado",
+    "suggestFromLogs": "Sugerir a partir dos registros",
+    "suggesting": "Analisando registros...",
+    "searchLabel": "Buscar aprendizados",
+    "searchPlaceholder": "Buscar por título, resumo, contexto ou ação...",
+    "clearSearch": "Limpar busca",
+    "all": "Todos",
+    "retry": "Tentar novamente",
+    "filters": {
+      "category": "Categoria:",
+      "outcome": "Resultado:",
+      "status": "Status:"
+    },
+    "categories": {
+      "sensory": "Sensorial",
+      "behavior": "Comportamento",
+      "communication": "Comunicação",
+      "routine": "Rotina",
+      "therapy": "Terapia",
+      "school": "Escola",
+      "medical": "Saúde",
+      "factory": "Fluxo / Sistema",
+      "other": "Outro"
+    },
+    "outcomes": {
+      "effective": "Funcionou",
+      "ineffective": "Não funcionou",
+      "neutral": "Neutro",
+      "hypothesis": "Hipótese"
+    },
+    "statuses": {
+      "active": "Ativo",
+      "archived": "Arquivado"
+    },
+    "sourceTypes": {
+      "manual": "Manual",
+      "daily_log": "Registro diário",
+      "therapy_session": "Sessão de terapia",
+      "daily_report": "Relato do dia",
+      "ai_extracted": "Sugerido por IA",
+      "system": "Sistema"
+    },
+    "card": {
+      "context": "Contexto",
+      "actionTaken": "Ação tomada",
+      "confidence": "Confiança: {{value}}/5",
+      "appliedCount_one": "Aplicado {{count}} vez",
+      "appliedCount_other": "Aplicado {{count}} vezes",
+      "appliedCountZero": "Ainda não aplicado",
+      "lastApplied": "Último uso: {{date}}",
+      "learnedOn": "Registrado em {{date}}",
+      "applyPlusOne": "Aplicar (+1)",
+      "applying": "Aplicando...",
+      "edit": "Editar",
+      "archive": "Arquivar",
+      "restore": "Reativar",
+      "delete": "Excluir"
+    },
+    "form": {
+      "createTitle": "Novo aprendizado",
+      "editTitle": "Editar aprendizado",
+      "titleLabel": "Título",
+      "titlePlaceholder": "Ex.: Abafador de ruído antes da entrada na escola",
+      "categoryLabel": "Categoria",
+      "outcomeLabel": "Resultado",
+      "statusLabel": "Status",
+      "summaryLabel": "Resumo",
+      "summaryPlaceholder": "Descreva o que foi observado e o que se aprendeu...",
+      "contextLabel": "Contexto",
+      "contextPlaceholder": "Quando, onde ou em qual situação isso aconteceu?",
+      "actionTakenLabel": "Ação tomada",
+      "actionTakenPlaceholder": "Qual adaptação ou estratégia foi usada?",
+      "tagsLabel": "Tags (separadas por vírgula)",
+      "tagsPlaceholder": "Ex.: ruído, transição, escola",
+      "tagsMaxCountError": "Use no máximo {{max}} tags.",
+      "tagsMaxLengthError": "Cada tag deve ter no máximo {{max}} caracteres.",
+      "confidenceLabel": "Nível de confiança (1 a 5)",
+      "confidenceNone": "Não informado",
+      "learnedAtLabel": "Data do aprendizado",
+      "save": "Salvar",
+      "saving": "Salvando...",
+      "cancel": "Cancelar"
+    },
+    "extract": {
+      "panelTitle": "Sugestões a partir dos registros",
+      "panelSubtitle": "Revise e salve os aprendizados identificados nos registros recentes.",
+      "empty": "Nenhuma nova sugestão encontrada nos registros recentes.",
+      "saveSuggestion": "Salvar como aprendizado",
+      "savingSuggestion": "Salvando...",
+      "dismissSuggestion": "Dispensar",
+      "closePanel": "Fechar sugestões",
+      "rateLimitSeconds": "Limite de sugestões atingido. Tente novamente em {{seconds}}s.",
+      "rateLimitGeneric": "Limite de uso da IA atingido. Tente novamente mais tarde.",
+      "error": "Não foi possível gerar sugestões agora. Tente novamente.",
+      "quota": "{{remaining}} de {{limit}} sugestões restantes nesta hora"
+    },
+    "deleteDialog": {
+      "title": "Excluir aprendizado",
+      "description": "Tem certeza que deseja excluir \"{{title}}\"? Esta ação não pode ser desfeita.",
+      "cancel": "Cancelar",
+      "confirm": "Excluir",
+      "deleting": "Excluindo..."
+    },
+    "empty": {
+      "title": "Nenhum aprendizado registrado",
+      "body": "Registre o que funcionou ou gere sugestões a partir dos registros diários.",
+      "filteredBody": "Nenhum aprendizado encontrado para os filtros aplicados.",
+      "cta": "Criar primeiro aprendizado"
+    },
+    "pagination": {
+      "summary": "Mostrando {{shown}} de {{total}}",
+      "previous": "Anterior",
+      "next": "Próxima",
+      "page": "Página {{page}} de {{totalPages}}"
+    },
+    "errors": {
+      "load": "Erro ao carregar aprendizados. Por favor, tente novamente.",
+      "save": "Não foi possível salvar o aprendizado. Tente novamente.",
+      "apply": "Não foi possível registrar a aplicação.",
+      "archive": "Não foi possível atualizar o status do aprendizado.",
+      "delete": "Não foi possível excluir o aprendizado."
+    },
+    "toast": {
+      "created": "Aprendizado salvo",
+      "updated": "Aprendizado atualizado",
+      "applied": "Aplicação registrada (+1)",
+      "archived": "Aprendizado arquivado",
+      "restored": "Aprendizado reativado",
+      "deleted": "Aprendizado excluído"
+    }
   }
 }

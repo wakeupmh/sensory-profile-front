@@ -18,7 +18,7 @@ export class AIRateLimitError extends Error {
   }
 }
 
-function parseRateLimitInfo(headers: Record<string, unknown>): AIRateLimitInfo {
+export function parseRateLimitInfo(headers: Record<string, unknown>): AIRateLimitInfo {
   const remaining = headers['ratelimit-remaining'];
   const limit = headers['ratelimit-limit'];
   const retryAfter = headers['retry-after'];
@@ -33,7 +33,7 @@ function parseRateLimitInfo(headers: Record<string, unknown>): AIRateLimitInfo {
  * Fora do núcleo por um motivo só: estas rotas têm cota, e a cota vive nos
  * HEADERS da resposta — que `requestEnvelope` descarta ao devolver o corpo.
  */
-async function aiRequest<T>(
+export async function aiRequest<T>(
   method: 'get' | 'post',
   token: string | null,
   url: string,
