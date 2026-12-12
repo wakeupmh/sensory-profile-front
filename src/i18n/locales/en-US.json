@@ -73,12 +73,15 @@
       "reducedMotionDesc": "Minimizes animations and transitions for sensory comfort.",
       "reset": "Reset defaults",
       "previewLabel": "Live preview",
-      "previewBadge": "Active theme"
+      "previewBadge": "Active theme",
+      "switchToLight": "Switch to light mode",
+      "switchToDark": "Switch to dark mode"
     },
     "language": {
       "title": "Language",
       "description": "Choose the app language",
       "groupLabel": "App language",
+      "auto": "Browser default",
       "ptBR": "Portuguese (Brazil)",
       "enUS": "English (US)"
     },
@@ -176,7 +179,7 @@
   },
   "dashboard": {
     "title": "Assessments",
-    "subtitle": "Manage all sensory profile assessments",
+    "subtitle": "Manage all developmental and sensory assessments",
     "hub": {
       "title": "Care Hub",
       "subtitle": "Capture the day in one tap and follow each child in one place",
@@ -189,7 +192,7 @@
         "newLearning": "New learning",
         "newLearningHint": "Save a strategy that worked",
         "newAssessment": "New assessment",
-        "newAssessmentHint": "Sensory Profile, ATEC, or M-CHAT"
+        "newAssessmentHint": "Sensory Screening, ATEC, or M-CHAT"
       },
       "childrenTitle": "Your children",
       "manageChildren": "Manage children",
@@ -206,7 +209,7 @@
       "viewProfile": "View profile"
     },
     "draft": {
-      "assessmentInProgress": "Draft in progress: Sensory Profile Assessment",
+      "assessmentInProgress": "Draft in progress: Assessment",
       "anamneseInProgress": "Draft in progress: Anamnese",
       "lastEdited": "Last edited: {{date}}",
       "continue": "Continue",
@@ -654,7 +657,7 @@
       "uploadCta": "Upload form (PDF or photo)",
       "builtInTitle": "Built-in Vela forms",
       "builtInSubtitle": "Start a standardized assessment or clinical intake anytime.",
-      "openSensory": "Sensory Profile / Screening",
+      "openSensory": "Sensory Screening / M-CHAT / ATEC",
       "openAnamnese": "Clinical Intake",
       "filterAria": "Filter forms",
       "filterAll": "All ({{count}})",
@@ -776,6 +779,103 @@
       "exportFailed": "Could not generate PDF.",
       "savedToDocs": "Saved to child's Documents!",
       "saveDocsFailed": "Could not save to Documents."
+    }
+  },
+  "instruments": {
+    "ageMonthSuffix": "m",
+    "ageYearSuffix": "y",
+    "crianca-3-14": {
+      "name": "Sensory Screening — Child (3 to 14 years)",
+      "shortName": "Child (3–14y)",
+      "description": "Sensory processing screening for children aged 3 to 14 years, organized into 9 areas and classified across the four sensory processing quadrants (Seeking, Avoiding, Sensitivity, Registration)."
+    },
+    "crianca-pequena": {
+      "name": "Sensory Screening — Toddler (7 to 36 months)",
+      "shortName": "Toddler (7–36m)",
+      "description": "Sensory processing screening for toddlers (7 to 36 months), organized into 6 areas and 48 items across the four sensory processing quadrants (Seeking, Avoiding, Sensitivity, Registration)."
+    },
+    "atec": {
+      "name": "ATEC — Autism Treatment Evaluation Checklist",
+      "shortName": "ATEC",
+      "description": "Checklist to evaluate autism treatment progress, composed of 77 items across 4 subscales."
+    },
+    "mchat-r": {
+      "name": "M-CHAT-R — Toddler Autism Screening (Revised)",
+      "shortName": "M-CHAT-R",
+      "description": "Autism screening tool for toddlers aged 16 to 30 months, with 20 yes/no caregiver questions."
+    },
+    "mchat-rf-followup": {
+      "name": "M-CHAT-R/F — Follow-Up Interview",
+      "shortName": "M-CHAT-R/F",
+      "description": "Structured follow-up interview for children with medium-risk M-CHAT-R scores to reclassify failed items as pass or fail."
+    }
+  },
+  "legal": {
+    "privacy": {
+      "title": "Privacy Policy",
+      "lastUpdated": "Last updated: November 23, 2026",
+      "s1Title": "1. Who we are and what this document covers",
+      "s1Body": "Vela is an app for caregivers and parents to track the sensory, behavioral, therapeutic, educational, and health development of a child in their care. This policy describes what data we collect, why we use it, who it may be shared with, and your rights under the Brazilian General Data Protection Law (LGPD — Law No. 13.709/2018).",
+      "s2Title": "2. Who the data subject is",
+      "s2Body": "The account and login belong to you, the caregiver/guardian. Child records (assessments, daily logs, health, therapy, and education information) are entered by you as legal representative under Art. 14 of the LGPD — the app never collects data directly from the child.",
+      "s3Title": "3. What data we collect",
+      "s3AccountLabel": "Account data:",
+      "s3AccountBody": "email address (used for login via Supabase Auth and to send reminders when enabled).",
+      "s3ChildLabel": "Child data entered by you:",
+      "s3ChildBody": "name, birth date, and general notes; sensory/developmental assessments and clinical intakes; daily logs (behavior, mood, sleep, food, toileting) including attached photos if you choose to upload them; medical history (medications, diagnoses, appointments); therapy sessions; developmental and communication milestones; school plans and communications; therapy goals and progress; and documents (reports, prescriptions, exams) you upload.",
+      "s3TechLabel": "Technical data:",
+      "s3TechBody": "access logs (who viewed or updated a child's records and when — your own audit trail visible under \"Access log\"); app state stored locally on your device (in-progress form drafts and an offline log queue pending sync).",
+      "s4Title": "4. How we use your data and legal basis",
+      "s4Body1": "We use your data to deliver app features: recording and viewing the child's history, generating reports and summaries, sending reminders (when enabled), and maintaining the access audit trail. The legal basis is contract performance (Art. 7, V) and, for child health data, health protection exercised by you as legal guardian (Art. 11, II, \"f\").",
+      "s4Body2": "AI-generated summaries (when you request a quarterly summary, consultation brief, or ask a question about records) process the child's information solely to generate the requested text — see the processors section below.",
+      "s5Title": "5. Service processors",
+      "s5Intro": "We never sell or share your data with third parties for marketing. We rely on the following service providers (processors under Art. 5, VII of the LGPD) to operate the app:",
+      "s5Supabase": "authentication (email/password login), session verification, and PostgreSQL database storing app records encrypted in transit and at rest.",
+      "s5Aws": "cloud infrastructure: Amazon CloudFront and S3 (web delivery and storage for documents, photos, and daily voice recordings), AWS Lambda (API execution), Amazon SES (reminder emails), Amazon Transcribe (audio transcription for daily voice reports and field dictation), and Amazon Bedrock (AI summaries and structured log extraction when requested). These services may process data in AWS regions outside Brazil as international data transfers (Art. 33 of the LGPD) safeguarded by AWS Standard Contractual Clauses.",
+      "s5Fonts": "web typography: your browser fetches fonts from Google servers, which receive standard technical request data such as IP address and user agent.",
+      "s5Sentry": "error monitoring when enabled: receives technical crash context (error type, screen, browser) without names, emails, form contents, or child records.",
+      "s5Sharing": "You may also share records directly with people you choose via in-app features — such as generating a consolidated report link for a clinician, or inviting a therapist or additional caregiver. Sharing is initiated and controlled by you and can be revoked anytime.",
+      "s6Title": "6. How long we keep data",
+      "s6Body": "Child records (assessments, logs, documents, health history, etc.) are retained while your account remains active so longitudinal history stays useful. Access audit logs are kept for 180 days and email reminder logs for 90 days before automatic deletion. Daily report audio is deleted 30 days after upload while the transcript and summary remain; field voice dictation audio is deleted immediately after transcription and discarded within 7 days. Public report share links expire automatically on the date you set.",
+      "s7Title": "7. Your rights and how to exercise them",
+      "s7Intro": "Under Art. 18 of the LGPD, you may at any time:",
+      "s7AccessLabel": "Access and correct",
+      "s7AccessBody": "all records you entered are visible and editable directly in the app.",
+      "s7ExportLabel": "Export (portability)",
+      "s7ExportBody": "in Settings → \"Export all my data\", or on a child's profile → \"Export my data\", you receive a downloadable archive of your records.",
+      "s7DeleteLabel": "Delete",
+      "s7DeleteBody": "in Settings → \"Danger zone\" → \"Delete my account\", you can permanently erase all children and everything linked to them, plus intakes, professionals, and drafts. This action cannot be undone.",
+      "s7RevokeLabel": "Revoke consent and review sharing",
+      "s7RevokeBody": "invites and access granted to caregivers or professionals can be revoked anytime from the corresponding sharing screens.",
+      "s8Title": "8. Security",
+      "s8Body": "Account access is protected by Supabase authentication and all traffic is encrypted over HTTPS. Documents and photos are stored in Amazon S3 and accessed only via short-lived signed URLs. Every operation on child records is logged in the access audit trail.",
+      "s9Title": "9. Data stored on your device",
+      "s9Body": "To support offline resilience, in-progress form drafts and offline logs awaiting sync are stored temporarily in your browser's local storage. Queued logs leave your device once synced, and you can clear local storage anytime in your browser settings.",
+      "s10Title": "10. Contact",
+      "s10Body": "For questions, data requests, or to exercise any of the rights above not directly available in the app, email us at"
+    },
+    "terms": {
+      "title": "Terms of Use",
+      "lastUpdated": "Last updated: July 9, 2026",
+      "s1Title": "1. About the service",
+      "s1Body": "Vela is a care-tracking tool for caregivers and parents to record and organize information about a child's sensory, behavioral, therapeutic, educational, and health development. By creating an account and using the app, you agree to these terms.",
+      "s2Title": "2. Not a medical service",
+      "s2Body": "Vela does not provide medical diagnosis, treatment, or clinical advice, and does not replace evaluation by qualified healthcare professionals. Assessments, summaries, and consultation briefs generated by the app — including AI-generated ones — are organization and support tools, not clinical recommendations. Decisions regarding health, therapy, or education must always be made with qualified professionals.",
+      "s3Title": "3. Your account",
+      "s3BodyPrefix": "You are responsible for keeping your credentials confidential and for all activity under your account. You represent that you have legal authority to act on behalf of the child whose records you enter, as described in our",
+      "privacyLink": "Privacy Policy",
+      "s4Title": "4. Acceptable use",
+      "s4Body": "You agree to use the app solely for its intended purpose — tracking care for children under your responsibility — and not to enter third-party data without authorization, attempt to access other accounts, or compromise service security.",
+      "s5Title": "5. Sharing data within the app",
+      "s5Body": "The app allows you to invite additional caregivers or share records with healthcare and education professionals of your choice. Such sharing is your responsibility and can be revoked anytime from the sharing screens.",
+      "s6Title": "6. Service availability and changes",
+      "s6Body": "We strive to keep the service available, but do not guarantee uninterrupted uptime. Features may be added, modified, or discontinued over time. Material updates to these terms will be reflected in the \"last updated\" date at the top of this page.",
+      "s7Title": "7. Your data",
+      "s7BodyPrefix": "How we handle the data you enter — what we collect, why we use it, who we share it with, and how you can export or delete it — is described in our",
+      "s8Title": "8. Limitation of liability",
+      "s8Body": "The service is provided \"as is\". To the maximum extent permitted by law, we are not liable for decisions made based on information recorded or generated by the app, nor for losses resulting from service downtime or unauthorized account access caused by compromised credentials.",
+      "s9Title": "9. Contact",
+      "s9Body": "Questions about these terms may be sent to"
     }
   }
 }

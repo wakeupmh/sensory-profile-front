@@ -7,6 +7,7 @@ import { Box, Flex } from '@radix-ui/themes';
 import { ExitIcon, ChevronDownIcon, MagnifyingGlassIcon } from '@radix-ui/react-icons';
 import { borders, colors, typography, zIndex, shadows } from '../theme/tokens';
 import GumroadButton from './design-system/GumroadButton';
+import ThemeToggleButton from './design-system/ThemeToggleButton';
 import DelegationSwitcher from './DelegationSwitcher';
 import GlobalSearch from './GlobalSearch';
 import { useCareTeamCaseload } from '../hooks/useCareTeamCaseload';
@@ -232,30 +233,33 @@ const Menu: React.FC = () => {
 
           <DelegationSwitcher />
 
-          <Flex align="center" gap="3" display={{ initial: 'none', md: 'flex' }}>
-            {session && (
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                aria-label={t('navExtra.search')}
-                style={{
-                  ...navLinkStyle(false),
-                  padding: '8px',
-                }}
-              >
-                <MagnifyingGlassIcon width={18} height={18} />
-              </button>
-            )}
-            {session ? (
-              <GumroadButton variant="secondary" size="sm" onClick={handleSignOut}>
-                <ExitIcon />
-                {t('nav.signOut')}
-              </GumroadButton>
-            ) : (
-              <GumroadButton variant="primary" size="sm" onClick={() => navigate('/sign-in')}>
-                {t('nav.signIn')}
-              </GumroadButton>
-            )}
+          <Flex align="center" gap="2">
+            <ThemeToggleButton />
+            <Flex align="center" gap="3" display={{ initial: 'none', md: 'flex' }}>
+              {session && (
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  aria-label={t('navExtra.search')}
+                  style={{
+                    ...navLinkStyle(false),
+                    padding: '8px',
+                  }}
+                >
+                  <MagnifyingGlassIcon width={18} height={18} />
+                </button>
+              )}
+              {session ? (
+                <GumroadButton variant="secondary" size="sm" onClick={handleSignOut}>
+                  <ExitIcon />
+                  {t('nav.signOut')}
+                </GumroadButton>
+              ) : (
+                <GumroadButton variant="primary" size="sm" onClick={() => navigate('/sign-in')}>
+                  {t('nav.signIn')}
+                </GumroadButton>
+              )}
+            </Flex>
           </Flex>
         </Flex>
         <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />

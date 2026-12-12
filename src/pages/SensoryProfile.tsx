@@ -616,7 +616,7 @@ const SensoryProfileForm: React.FC = () => {
                     fontFamily: typography.caption.font,
                   }}
                 >
-                  {instrument.shortName}
+                  {t(`instruments.${instrument.id}.shortName`, { defaultValue: instrument.shortName })}
                 </Badge>
                 {isNewMode && saveStatus !== 'idle' && (
                   <Badge

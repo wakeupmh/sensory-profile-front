@@ -6,6 +6,7 @@ import { borders, colors, shadows, spacing, typography } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
+import ThemeToggleButton from '../components/design-system/ThemeToggleButton';
 import { useAuthContext } from '../context/AuthContext';
 import { FileTextIcon, ClipboardIcon, FileIcon, StarIcon } from '../components/publicIcons';
 
@@ -119,9 +120,12 @@ const LandingPage = () => {
             >
               {t('brand.name')}
             </Link>
-            <GumroadButton variant="secondary" size="sm" onClick={handleStart}>
-              {session ? t('nav.dashboard') : t('nav.signIn')}
-            </GumroadButton>
+            <Flex align="center" gap="3">
+              <ThemeToggleButton />
+              <GumroadButton variant="secondary" size="sm" onClick={handleStart}>
+                {session ? t('nav.dashboard') : t('nav.signIn')}
+              </GumroadButton>
+            </Flex>
           </Flex>
         </header>
       </Box>

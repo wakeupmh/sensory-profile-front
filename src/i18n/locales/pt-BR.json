@@ -73,12 +73,15 @@
       "reducedMotionDesc": "Minimiza animações e transições para maior conforto sensorial.",
       "reset": "Restaurar padrão",
       "previewLabel": "Pré-visualização",
-      "previewBadge": "Tema ativo"
+      "previewBadge": "Tema ativo",
+      "switchToLight": "Mudar para modo claro",
+      "switchToDark": "Mudar para modo escuro"
     },
     "language": {
       "title": "Idioma",
       "description": "Escolha o idioma do aplicativo",
       "groupLabel": "Idioma do aplicativo",
+      "auto": "Idioma do navegador",
       "ptBR": "Português (Brasil)",
       "enUS": "Inglês (EUA)"
     },
@@ -176,7 +179,7 @@
   },
   "dashboard": {
     "title": "Avaliações",
-    "subtitle": "Gerencie todas as avaliações de perfil sensorial",
+    "subtitle": "Gerencie todas as avaliações sensoriais e de desenvolvimento",
     "hub": {
       "title": "Central de Cuidado",
       "subtitle": "Capture o dia em um toque e acompanhe cada criança em um só lugar",
@@ -189,7 +192,7 @@
         "newLearning": "Novo aprendizado",
         "newLearningHint": "Salvar estratégia que funcionou",
         "newAssessment": "Nova avaliação",
-        "newAssessmentHint": "Perfil Sensorial, ATEC ou M-CHAT"
+        "newAssessmentHint": "Triagem Sensorial, ATEC ou M-CHAT"
       },
       "childrenTitle": "Suas crianças",
       "manageChildren": "Gerenciar crianças",
@@ -206,7 +209,7 @@
       "viewProfile": "Ver perfil"
     },
     "draft": {
-      "assessmentInProgress": "Rascunho em andamento: Avaliação de Perfil Sensorial",
+      "assessmentInProgress": "Rascunho em andamento: Avaliação",
       "anamneseInProgress": "Rascunho em andamento: Anamnese",
       "lastEdited": "Última edição: {{date}}",
       "continue": "Continuar",
@@ -654,7 +657,7 @@
       "uploadCta": "Enviar formulário (PDF ou foto)",
       "builtInTitle": "Formulários nativos do Vela",
       "builtInSubtitle": "Inicie uma avaliação padronizada ou anamnese clínica quando precisar.",
-      "openSensory": "Perfil Sensorial / Triagem",
+      "openSensory": "Triagem Sensorial / M-CHAT / ATEC",
       "openAnamnese": "Anamnese Clínica",
       "filterAria": "Filtrar formulários",
       "filterAll": "Todos ({{count}})",
@@ -776,6 +779,103 @@
       "exportFailed": "Não foi possível gerar o PDF.",
       "savedToDocs": "Salvo nos Documentos da criança!",
       "saveDocsFailed": "Não foi possível salvar em Documentos."
+    }
+  },
+  "instruments": {
+    "ageMonthSuffix": "m",
+    "ageYearSuffix": "a",
+    "crianca-3-14": {
+      "name": "Triagem Sensorial — Criança (3 a 14 anos)",
+      "shortName": "Criança (3–14)",
+      "description": "Triagem de processamento sensorial para crianças de 3 a 14 anos, organizada em 9 áreas e classificada pelos quatro quadrantes de processamento sensorial (Busca, Evitação, Sensibilidade, Registro)."
+    },
+    "crianca-pequena": {
+      "name": "Triagem Sensorial — Criança Pequena (7 a 36 meses)",
+      "shortName": "Criança Pequena (7–36m)",
+      "description": "Triagem de processamento sensorial para crianças pequenas (7 a 36 meses), organizada em 6 áreas e 48 itens. Cada item representa um dos quatro quadrantes de processamento sensorial (Busca, Evitação, Sensibilidade, Registro)."
+    },
+    "atec": {
+      "name": "ATEC — Lista de Avaliação de Tratamento do Autismo",
+      "shortName": "ATEC",
+      "description": "Lista de verificação para avaliar o tratamento do autismo, composta por 77 itens distribuídos em 4 subescalas."
+    },
+    "mchat-r": {
+      "name": "M-CHAT-R — Triagem de Autismo em Toddlers (Revisado)",
+      "shortName": "M-CHAT-R",
+      "description": "Instrumento de triagem para autismo em crianças de 16 a 30 meses. Composto por 20 perguntas sim/não respondidas pelo cuidador."
+    },
+    "mchat-rf-followup": {
+      "name": "M-CHAT-R/F — Entrevista de Acompanhamento",
+      "shortName": "M-CHAT-R/F",
+      "description": "Entrevista de acompanhamento para crianças com resultado de risco médio no M-CHAT-R. Sondagem estruturada para reclassificar itens reprovados como passou ou falhou."
+    }
+  },
+  "legal": {
+    "privacy": {
+      "title": "Política de Privacidade",
+      "lastUpdated": "Última atualização: 23 de novembro de 2026",
+      "s1Title": "1. Quem somos e o que este documento cobre",
+      "s1Body": "Vela é um aplicativo para cuidadores e responsáveis acompanharem o desenvolvimento sensorial, comportamental, terapêutico, educacional e de saúde de uma criança sob seus cuidados. Esta política descreve quais dados coletamos, para quê os usamos, com quem eles podem ser compartilhados e quais direitos você tem sobre eles, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).",
+      "s2Title": "2. Quem é o titular dos dados",
+      "s2Body": "A conta e o login pertencem a você, o cuidador/responsável. Os dados da criança (avaliações, registros diários, informações de saúde, terapia e educação) são inseridos por você como representante legal, nos termos do Art. 14 da LGPD — o app não coleta esses dados diretamente da criança.",
+      "s3Title": "3. Quais dados coletamos",
+      "s3AccountLabel": "Dados de conta:",
+      "s3AccountBody": "e-mail (usado para login via Supabase Auth e para enviar lembretes, quando ativados).",
+      "s3ChildLabel": "Dados sobre a criança, inseridos por você:",
+      "s3ChildBody": "nome, data de nascimento e informações gerais; avaliações sensoriais/de desenvolvimento e anamneses; registros diários (comportamento, humor, sono, alimentação, uso do banheiro), incluindo fotos anexadas quando você optar por isso; histórico de saúde (medicações, comorbidades, consultas); sessões de terapia; marcos de desenvolvimento e comunicação; planos e comunicações escolares; metas terapêuticas e progresso; documentos (laudos, receitas, exames) que você envia.",
+      "s3TechLabel": "Dados técnicos:",
+      "s3TechBody": "registros de acesso (quem visualizou ou alterou dados de uma criança, com data/hora — sua própria trilha de auditoria, visível para você em \"Registro de acesso\"); dados de uso do app armazenados localmente no seu dispositivo (rascunhos de formulário e uma fila de registros pendentes de sincronização, para uso offline).",
+      "s4Title": "4. Para que usamos seus dados e base legal",
+      "s4Body1": "Usamos os dados para viabilizar as funcionalidades do app: registrar e consultar o histórico da criança, gerar relatórios e resumos, enviar lembretes (quando ativados) e manter a trilha de auditoria de quem acessou o quê. A base legal é a execução do contrato de uso do serviço (Art. 7º, V) e, para dados de saúde da criança, a tutela da saúde exercida por você como responsável legal (Art. 11, II, \"f\").",
+      "s4Body2": "Resumos gerados por inteligência artificial (quando você solicita um resumo trimestral, uma pauta de consulta ou faz uma pergunta sobre os dados) processam as informações da criança para gerar o texto solicitado — veja a seção de operadores abaixo.",
+      "s5Title": "5. Com quem compartilhamos dados (operadores)",
+      "s5Intro": "Não vendemos nem compartilhamos seus dados com terceiros para fins de marketing. Usamos os seguintes prestadores de serviço (operadores, nos termos do Art. 5º, VII da LGPD) para operar o app:",
+      "s5Supabase": "autenticação (login por e-mail/senha), verificação de sessão e banco de dados PostgreSQL onde os registros do app são armazenados com criptografia em trânsito e em repouso.",
+      "s5Aws": "infraestrutura de nuvem: Amazon CloudFront e Amazon S3 (entrega do aplicativo web e armazenamento de documentos, fotos anexadas e gravações do relato do dia), AWS Lambda (execução da API que recebe e processa os dados registrados), Amazon SES (envio de e-mails de lembrete), Amazon Transcribe (transcrição do áudio do relato do dia e dos ditados por voz, quando você grava um) e Amazon Bedrock (geração de resumos por IA e organização do relato transcrito, quando você solicita essa funcionalidade). Esses serviços podem processar dados em servidores fora do Brasil, conforme a região da AWS configurada para esta aplicação — o que constitui uma transferência internacional de dados (Art. 33 da LGPD), amparada pelas cláusulas contratuais padrão da AWS.",
+      "s5Fonts": "fontes tipográficas do site: o navegador as baixa dos servidores do Google, que recebem dados técnicos de acesso, como endereço IP e navegador.",
+      "s5Sentry": "monitoramento de erros, quando ativado: recebe a descrição técnica de falhas do app (tipo de erro, tela e navegador), sem nome, e-mail, conteúdo de formulários ou dados das crianças.",
+      "s5Sharing": "Você também pode optar por compartilhar dados diretamente com terceiros de sua escolha através das funcionalidades do próprio app — por exemplo, gerar um link de relatório para um médico, ou convidar um profissional ou cuidador adicional para acessar os dados de uma criança. Esses compartilhamentos são iniciados e controlados por você, e podem ser revogados a qualquer momento nas telas de compartilhamento correspondentes.",
+      "s6Title": "6. Por quanto tempo guardamos os dados",
+      "s6Body": "Os dados da criança (avaliações, registros, documentos, histórico de saúde etc.) são mantidos enquanto sua conta existir, para que o histórico continue disponível e útil ao longo do tempo. Registros de acesso (trilha de auditoria) são mantidos por 180 dias, e o histórico de envio de lembretes por e-mail por 90 dias — depois disso são apagados automaticamente. A gravação de áudio do relato do dia é apagada 30 dias depois de enviada; a transcrição e o relatório gerado a partir dela permanecem, como qualquer outro registro. Já o áudio de um ditado por voz (o botão de microfone ao lado dos campos de texto) é apagado assim que o texto é gerado, e o próprio ditado é descartado em 7 dias — o que fica é apenas o texto que você manteve no campo. Links de compartilhamento público (relatório consolidado) expiram automaticamente na data configurada ao criá-los.",
+      "s7Title": "7. Seus direitos e como exercê-los",
+      "s7Intro": "Nos termos do Art. 18 da LGPD, você pode a qualquer momento:",
+      "s7AccessLabel": "Acessar e corrigir",
+      "s7AccessBody": "todos os dados que você cadastrou ficam visíveis e editáveis diretamente nas telas do app.",
+      "s7ExportLabel": "Exportar (portabilidade)",
+      "s7ExportBody": "em Configurações → \"Exportar todos os meus dados\", ou na página de uma criança específica → \"Exportar meus dados\", você recebe um arquivo com todos os dados correspondentes.",
+      "s7DeleteLabel": "Eliminar",
+      "s7DeleteBody": "em Configurações → \"Zona de risco\" → \"Excluir minha conta\", você pode apagar permanentemente todas as crianças cadastradas e tudo o que está ligado a elas, além de anamneses, profissionais cadastrados e rascunhos. Essa ação não pode ser desfeita.",
+      "s7RevokeLabel": "Revogar consentimento e revisar compartilhamentos",
+      "s7RevokeBody": "convites e acessos concedidos a cuidadores ou profissionais podem ser revogados a qualquer momento nas telas de compartilhamento.",
+      "s8Title": "8. Segurança",
+      "s8Body": "O acesso à sua conta é protegido por autenticação via Supabase, e toda comunicação entre o app e nossos servidores é criptografada (HTTPS). Documentos e fotos são armazenados no Amazon S3 e acessados apenas por meio de links temporários e assinados. Cada operação sobre os dados de uma criança é registrada na trilha de auditoria mencionada acima.",
+      "s9Title": "9. Dados armazenados no seu dispositivo",
+      "s9Body": "Para que o app funcione mesmo sem conexão, alguns dados ficam temporariamente guardados no armazenamento local do seu navegador: rascunhos de formulários em andamento e registros diários feitos offline, aguardando sincronização. Esses dados saem do dispositivo assim que sincronizados, e você pode limpá-los a qualquer momento apagando os dados do site nas configurações do seu navegador.",
+      "s10Title": "10. Contato",
+      "s10Body": "Para dúvidas, solicitações relacionadas aos seus dados, ou para exercer qualquer um dos direitos listados acima que não estejam disponíveis diretamente no app, entre em contato pelo e-mail"
+    },
+    "terms": {
+      "title": "Termos de Uso",
+      "lastUpdated": "Última atualização: 9 de julho de 2026",
+      "s1Title": "1. Sobre o serviço",
+      "s1Body": "Vela é uma ferramenta de acompanhamento para cuidadores e responsáveis registrarem e organizarem informações sobre o desenvolvimento sensorial, comportamental, terapêutico, educacional e de saúde de uma criança. Ao criar uma conta e usar o app, você concorda com estes termos.",
+      "s2Title": "2. Não é um serviço médico",
+      "s2Body": "Vela não presta diagnóstico, tratamento ou aconselhamento médico, e não substitui a avaliação de profissionais de saúde qualificados. As avaliações, resumos e pautas de consulta gerados pelo app — inclusive os gerados por inteligência artificial — são ferramentas de organização e apoio, não recomendações clínicas. Decisões sobre saúde, terapia ou educação da criança devem sempre ser tomadas com profissionais qualificados.",
+      "s3Title": "3. Sua conta",
+      "s3BodyPrefix": "Você é responsável por manter a confidencialidade das suas credenciais de acesso e por todas as atividades realizadas na sua conta. Você declara ter capacidade legal para atuar como responsável pela criança cujos dados está inserindo, nos termos descritos na nossa",
+      "privacyLink": "Política de Privacidade",
+      "s4Title": "4. Uso aceitável",
+      "s4Body": "Você concorda em usar o app apenas para os fins a que se destina — o acompanhamento de crianças sob sua responsabilidade — e em não usá-lo para inserir dados de terceiros sem autorização, tentar acessar dados de outras contas, ou de qualquer forma comprometer a segurança do serviço.",
+      "s5Title": "5. Compartilhamento de dados dentro do app",
+      "s5Body": "O app permite que você convide cuidadores adicionais ou compartilhe dados com profissionais de saúde e educação de sua escolha. Esses compartilhamentos são de sua responsabilidade e podem ser revogados a qualquer momento nas telas correspondentes.",
+      "s6Title": "6. Disponibilidade e mudanças no serviço",
+      "s6Body": "Empenhamo-nos para manter o serviço disponível, mas não garantimos disponibilidade ininterrupta. Funcionalidades podem ser adicionadas, alteradas ou descontinuadas ao longo do tempo. Alterações relevantes a estes termos serão refletidas na data de \"última atualização\" no topo desta página.",
+      "s7Title": "7. Seus dados",
+      "s7BodyPrefix": "O tratamento dos dados que você insere no app — o que coletamos, para quê usamos, com quem compartilhamos e como você pode exportá-los ou excluí-los — está descrito na nossa",
+      "s8Title": "8. Limitação de responsabilidade",
+      "s8Body": "O serviço é fornecido \"como está\". Na máxima medida permitida por lei, não nos responsabilizamos por decisões tomadas com base nas informações registradas ou geradas pelo app, nem por perdas decorrentes de indisponibilidade do serviço ou de uso indevido da conta por terceiros com acesso às suas credenciais.",
+      "s9Title": "9. Contato",
+      "s9Body": "Dúvidas sobre estes termos podem ser enviadas para"
     }
   }
 }

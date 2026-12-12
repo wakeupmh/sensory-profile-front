@@ -12,11 +12,18 @@ interface InstrumentPickerProps {
   childBirthDate?: string | null;
 }
 
-const formatAgeRange = (minMonths: number, maxMonths: number, allAges: string): string => {
+const formatAgeRange = (
+  minMonths: number,
+  maxMonths: number,
+  allAges: string,
+  monthSuffix: string,
+  yearSuffix: string,
+): string => {
   if (maxMonths >= 9000) {
-    return minMonths <= 0 ? allAges : `${minMonths}m+`;
+    return minMonths <= 0 ? allAges : `${minMonths}${monthSuffix}+`;
   }
-  const toLabel = (m: number) => (m >= 12 ? `${Math.floor(m / 12)}a` : `${m}m`);
+  const toLabel = (m: number) =>
+    m >= 12 ? `${Math.floor(m / 12)}${yearSuffix}` : `${m}${monthSuffix}`;
   return `${toLabel(minMonths)}–${toLabel(maxMonths)}`;
 };
 
@@ -76,7 +83,9 @@ const InstrumentPicker: React.FC<InstrumentPickerProps> = memo(({ value, onChang
               }}
             >
               <Flex align="center" justify="between" gap="2" wrap="wrap" style={{ width: '100%' }}>
-                <span style={{ fontWeight: 700, fontSize: '14px', color: 'inherit' }}>{i.name}</span>
+                <span style={{ fontWeight: 700, fontSize: '14px', color: 'inherit' }}>
+                  {t(`instruments.${i.id}.name`, { defaultValue: i.name })}
+                </span>
                 {isRecommended && (
                   <span
                     style={{
@@ -95,10 +104,19 @@ const InstrumentPicker: React.FC<InstrumentPickerProps> = memo(({ value, onChang
                 )}
               </Flex>
               <span style={{ fontSize: '12px', color: isSelected ? colors['accent-ink'] : colors['ink-muted'] }}>
-                {t('assessmentForm.picker.ageRange')}: {formatAgeRange(i.ageRange.minMonths, i.ageRange.maxMonths, t('assessmentForm.picker.allAges'))}
+                {t('assessmentForm.picker.ageRange')}:{' '}
+                {formatAgeRange(
+                  i.ageRange.minMonths,
+                  i.ageRange.maxMonths,
+                  t('assessmentForm.picker.allAges'),
+                  t('instruments.ageMonthSuffix', { defaultValue: 'm' }),
+                  t('instruments.ageYearSuffix', { defaultValue: 'a' }),
+                )}
                 {i.sections.length > 0 && ` · ${t('assessmentForm.picker.sections', { count: i.sections.length })}`}
               </span>
-              <span style={{ fontSize: '13px', marginTop: '4px', color: 'inherit' }}>{i.description}</span>
+              <span style={{ fontSize: '13px', marginTop: '4px', color: 'inherit' }}>
+                {t(`instruments.${i.id}.description`, { defaultValue: i.description })}
+              </span>
             </button>
           );
         })}
