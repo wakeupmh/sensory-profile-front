@@ -453,7 +453,7 @@
       "therapy": "Therapy",
       "school": "School",
       "medical": "Medical",
-      "factory": "Factory / System",
+      "factory": "General / Process",
       "other": "Other"
     },
     "outcomes": {
@@ -493,6 +493,7 @@
     "form": {
       "createTitle": "New learning",
       "editTitle": "Edit learning",
+      "childLabel": "Child",
       "titleLabel": "Title",
       "titlePlaceholder": "E.g. Noise-canceling headphones before school drop-off",
       "categoryLabel": "Category",

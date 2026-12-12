@@ -711,6 +711,7 @@ export default function LearningsPage() {
         isOpen={formOpen}
         onClose={handleCloseForm}
         childId={editingLearning?.childId ?? effectiveChildId}
+        childrenList={children}
         learning={editingLearning}
         onSubmit={handleFormSubmit}
       />

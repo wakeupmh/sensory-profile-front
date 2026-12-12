@@ -76,6 +76,7 @@ export default function SignIn() {
                 colors: {
                   brand: colors.ink,
                   brandAccent: isDark ? '#D6D4C8' : '#1A1A2E',
+                  brandButtonText: isDark ? '#0A0A1A' : '#FFFFFF',
                   inputBackground: colors.canvas,
                   inputText: colors.ink,
                   inputBorder: colors.ink,
@@ -87,7 +88,7 @@ export default function SignIn() {
                   anchorTextHoverColor: colors['ink-muted'],
                   defaultButtonBackground: colors.ink,
                   defaultButtonBackgroundHover: isDark ? '#D6D4C8' : '#1A1A2E',
-                  defaultButtonText: colors.surface,
+                  defaultButtonText: isDark ? '#0A0A1A' : '#FFFFFF',
                 },
                 radii: {
                   borderRadiusButton: radii.pill,
@@ -135,7 +136,8 @@ export default function SignIn() {
                 password_input_placeholder: t('auth.signIn.passwordPlaceholder'),
                 button_label: t('auth.signIn.button'),
                 loading_button_label: t('p2SignIn.signInLoading'),
-                link_text: t('auth.signIn.linkText'),
+                // Na auth-ui-react, sign_in.link_text aparece na tela de cadastro ("Já tem conta? Entre")
+                link_text: t('auth.signUp.linkText'),
               },
               sign_up: {
                 email_label: t('auth.signUp.emailLabel'),
@@ -145,7 +147,8 @@ export default function SignIn() {
                 button_label: t('auth.signUp.button'),
                 loading_button_label: t('p2SignIn.signUpLoading'),
                 confirmation_text: t('p2SignIn.signUpConfirmation'),
-                link_text: t('auth.signUp.linkText'),
+                // Na auth-ui-react, sign_up.link_text aparece na tela de login ("Não tem conta? Cadastre-se")
+                link_text: t('auth.signIn.linkText'),
               },
               forgotten_password: {
                 email_label: t('auth.forgottenPassword.emailLabel'),

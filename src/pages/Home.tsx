@@ -195,7 +195,7 @@ const Home = () => {
             </Flex>
             <Flex gap="2" wrap="wrap">
               {children.map((child) => (
-                <Flex key={child.id} gap="1" align="center">
+                <Flex key={child.id} gap="2" align="center" wrap="wrap">
                   <GumroadButton
                     variant="secondary"
                     size="sm"
@@ -203,7 +203,7 @@ const Home = () => {
                   >
                     <Link
                       to={`/consolidated/${child.id}`}
-                      style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                      style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}
                     >
                       <BarChartIcon width={14} height={14} />
                       {child.name}
@@ -216,7 +216,7 @@ const Home = () => {
                   >
                     <Link
                       to={`/children/${child.id}`}
-                      style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                      style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}
                     >
                       {t('dashboard.consolidatedReport.viewProfile')}
                     </Link>

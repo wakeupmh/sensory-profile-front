@@ -51,7 +51,7 @@ const InstrumentPicker: React.FC<InstrumentPickerProps> = memo(({ value, onChang
                 borderRadius: radii.md,
                 border: `2px solid ${colors.ink}`,
                 boxShadow: isSelected ? '4px 4px 0px #0A0A1A' : shadows.input,
-                backgroundColor: isSelected ? '#2A9D8F' : '#FFFFFF',
+                backgroundColor: isSelected ? '#2A9D8F' : colors.surface,
                 color: isSelected ? '#FFFFFF' : colors.ink,
                 cursor: disabled ? 'not-allowed' : 'pointer',
                 opacity: disabled ? 0.7 : 1,

@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { TextField, Text } from '@radix-ui/themes';
+import { Text } from '@radix-ui/themes';
 import { colors, shadows, radii, typography } from '../../theme/tokens';
 
 interface GumroadInputProps {
@@ -61,10 +61,11 @@ const GumroadInput = React.forwardRef<HTMLInputElement, GumroadInputProps>(
             {label} {required && <span style={{ color: colors.error }} aria-hidden="true">*</span>}
           </Text>
         )}
-        <TextField.Root
+        <input
           ref={ref}
           id={inputId}
           name={name}
+          type="text"
           placeholder={placeholder}
           value={value}
           defaultValue={defaultValue}
@@ -73,14 +74,14 @@ const GumroadInput = React.forwardRef<HTMLInputElement, GumroadInputProps>(
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          style={inputStyle}
+          style={{ ...inputStyle, boxSizing: 'border-box', outline: 'none' }}
           onFocus={(e) => {
-            (e.currentTarget as HTMLInputElement).style.borderColor = colors['brand-cyan'];
-            (e.currentTarget as HTMLInputElement).style.boxShadow = `3px 3px 0px ${colors['brand-cyan']}`;
+            e.currentTarget.style.borderColor = colors['brand-cyan'];
+            e.currentTarget.style.boxShadow = `3px 3px 0px ${colors['brand-cyan']}`;
           }}
           onBlur={(e) => {
-            (e.currentTarget as HTMLInputElement).style.borderColor = error ? colors.error : colors.ink;
-            (e.currentTarget as HTMLInputElement).style.boxShadow = shadows.input;
+            e.currentTarget.style.borderColor = error ? colors.error : colors.ink;
+            e.currentTarget.style.boxShadow = shadows.input;
             onBlur?.();
           }}
         />
