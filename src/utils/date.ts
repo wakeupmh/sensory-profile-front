@@ -20,6 +20,16 @@ export function calculateAgeYears(birthDate: string, now: Date = new Date()): nu
   return age;
 }
 
+/** Idade em meses completos, a partir de uma data civil `YYYY-MM-DD`. */
+export function calculateAgeMonths(birthDate?: string | null, now: Date = new Date()): number | null {
+  if (!birthDate) return null;
+  const birth = parseLocalDate(birthDate);
+  if (Number.isNaN(birth.getTime())) return null;
+  let months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
+  if (now.getDate() < birth.getDate()) months -= 1;
+  return Math.max(0, months);
+}
+
 /** Hoje como data civil `YYYY-MM-DD` no fuso do aparelho (não em UTC). */
 export function todayLocal(now: Date = new Date()): string {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);

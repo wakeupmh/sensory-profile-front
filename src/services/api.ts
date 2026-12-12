@@ -69,6 +69,8 @@ export {
 
 export { learningApi } from './api/learnings';
 
+export { smartFormApi } from './api/smartForms';
+
 export {
   toUpcomingReminder,
   reminderApi,

@@ -101,7 +101,8 @@
     "empty": "No events recorded yet.",
     "loadingMore": "Loading...",
     "loadMore": "Load more",
-    "countOf": "{{shown}} of {{total}} events"
+    "countOf": "{{shown}} of {{total}} events",
+    "filterAria": "Filter timeline by type"
   },
   "cInsights": {
     "weekday": [
@@ -133,7 +134,11 @@
     "antecedent": "Antecedent",
     "behavior": "Behavior",
     "consequence": "Consequence",
-    "intensity": "Intensity {{value}}"
+    "intensity": "Intensity {{value}}",
+    "previousCountContext": "Previous period: {{count}}",
+    "tapToFilter": "Tap to filter",
+    "filteredBy": "Filtered: {{value}}",
+    "noFilteredMatches": "No recent occurrences match this filter."
   },
   "cDevelopment": {
     "entryType": {
@@ -347,6 +352,7 @@
     "assessmentsEmpty": "No assessments recorded in this period.",
     "assessmentsDone_one": "assessment completed",
     "assessmentsDone_other": "assessments completed",
+    "viewReport": "View report",
     "instrument": {
       "crianca-3-14": "Sensory Profile 2 (3-14)",
       "crianca-pequena": "Sensory Profile 2 (Toddler)",

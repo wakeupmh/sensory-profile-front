@@ -46,6 +46,7 @@ const EducationPlansPanel: React.FC<EducationPlansPanelProps> = ({
     items: plans,
     editingItem: editingPlan,
     setEditingItem: setEditingPlan,
+    isLoading,
     setIsLoading,
     error,
     view,
@@ -104,7 +105,7 @@ const EducationPlansPanel: React.FC<EducationPlansPanelProps> = ({
   };
 
   return (
-    <GumroadModal open={isOpen} onClose={onClose} title={t('cEducation.plansTitle')}>
+    <GumroadModal open={isOpen} onClose={onClose} title={t('cEducation.plansTitle')} closeDisabled={isLoading}>
       <>
 
         {view === 'list' && (

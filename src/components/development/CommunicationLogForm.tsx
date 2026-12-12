@@ -19,7 +19,10 @@ interface CommunicationLogFormProps {
 }
 
 function isoToDatetimeLocal(iso: string): string {
-  return iso.slice(0, 16);
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 16);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
 const inputStyle: React.CSSProperties = {

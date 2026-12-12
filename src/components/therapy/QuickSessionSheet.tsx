@@ -108,7 +108,7 @@ const QuickSessionSheet: React.FC<QuickSessionSheetProps> = ({
     : t('p2Therapy.session.title');
 
   return (
-    <GumroadModal open={isOpen} onClose={onClose} title={title}>
+    <GumroadModal open={isOpen} onClose={onClose} title={title} closeDisabled={isLoading}>
         {/* DateTime Picker (shown on both steps) */}
         <div style={{ marginBottom: spacing.md }}>
           <label style={labelStyle} htmlFor="session-data-e">{t('p2Therapy.session.dateTime')}</label>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useId, memo } from 'react';
+import React, { useState, useEffect, useId, useRef, memo } from 'react';
 import { TextField as RadixTextField, Text } from '@radix-ui/themes';
 import { colors, shadows, radii, typography } from '../../theme/tokens';
 
@@ -19,6 +19,8 @@ interface FastTextFieldProps {
 /**
  * Um componente de campo de texto otimizado para desempenho que gerencia seu próprio estado
  * em vez de depender do estado do componente pai, seguindo a abordagem da Epic React.
+ * Sincroniza mudanças com debounce (400ms) além do blur para que o autosave de rascunho
+ * nunca perca digitação ativa.
  */
 const FastTextField = memo(({
   name,
@@ -33,21 +35,42 @@ const FastTextField = memo(({
   // Estado local para o valor do campo
   const inputId = useId();
   const [value, setValue] = useState(initialValue);
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastCommittedRef = useRef(initialValue);
 
-  // Atualizar o valor inicial se ele mudar
+  // Atualizar o valor inicial se ele mudar externamente
   useEffect(() => {
     setValue(initialValue);
+    lastCommittedRef.current = initialValue;
   }, [initialValue]);
 
-  // Manipulador de alteração que atualiza apenas o estado local
+  useEffect(() => () => {
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+  }, []);
+
+  // Manipulador de alteração que atualiza estado local + agenda sync para autosave
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
     setValue(newValue);
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    if (onValueChange) {
+      syncTimerRef.current = setTimeout(() => {
+        if (newValue !== lastCommittedRef.current) {
+          lastCommittedRef.current = newValue;
+          onValueChange(name, newValue);
+        }
+      }, 400);
+    }
   };
 
-  // Notificar o componente pai apenas quando o campo perder o foco
+  // Garantir sync imediato ao perder foco
   const handleBlur = () => {
-    if (onValueChange && value !== initialValue) {
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
+    if (onValueChange && value !== lastCommittedRef.current) {
+      lastCommittedRef.current = value;
       onValueChange(name, value);
     }
   };
@@ -95,8 +118,8 @@ const FastTextField = memo(({
           transition: 'box-shadow 0.15s ease, border-color 0.15s ease',
         }}
         onFocus={(e) => {
-          (e.currentTarget as HTMLInputElement).style.borderColor = colors['brand-cyan'];
-          (e.currentTarget as HTMLInputElement).style.boxShadow = `3px 3px 0px ${colors['brand-cyan']}`;
+          (e.currentTarget as HTMLInputElement).style.borderColor = colors.accent;
+          (e.currentTarget as HTMLInputElement).style.boxShadow = `3px 3px 0px ${colors.accent}`;
         }}
         onBlur={(e) => {
           (e.currentTarget as HTMLInputElement).style.borderColor = colors.ink;

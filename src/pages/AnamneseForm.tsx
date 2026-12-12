@@ -4,8 +4,9 @@ import * as React from 'react';
 import { useState, FormEvent, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, Flex } from '@radix-ui/themes';
+import { Box, Flex, Badge } from '@radix-ui/themes';
 import { useAuthContext } from '../context/AuthContext';
+import { calculateAgeYears } from '../utils/date';
 
 import { anamneseApi } from '../services/api';
 import useAnamneseForm from '../components/anamnese/useAnamneseForm';
@@ -18,7 +19,7 @@ import ProfessionalSharePanel from '../components/sharing/ProfessionalSharePanel
 import { emptyClinicalHistory } from '../components/anamnese/types';
 import LoadingSpinner from '../components/LoadingSpinner';
 import NotFound from '../components/NotFound';
-import { spacing } from '../theme/tokens';
+import { spacing, colors, typography } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -44,7 +45,9 @@ const AnamneseForm: React.FC = () => {
   const [shareToken, setShareToken] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
+  const [restoredStep, setRestoredStep] = useState<number | null>(null);
   const draftCheckedRef = useRef(false);
+  const validationRef = useRef<HTMLDivElement | null>(null);
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -57,7 +60,7 @@ const AnamneseForm: React.FC = () => {
   const isEditMode = !!id && location.pathname.includes('/edit');
   const isNewMode = !id;
 
-  const { loadDraft, clearDraft, saveOnStepChange } = useDraftPersistence({
+  const { loadDraft, clearDraft, saveOnStepChange, saveStatus } = useDraftPersistence({
     formType: 'anamnese',
     formData: formData as unknown as Record<string, unknown>,
     currentStep,
@@ -80,6 +83,7 @@ const AnamneseForm: React.FC = () => {
       if (!draft) return;
       setFormData(draft.payload as any);
       const step = draft.currentStep ?? 0;
+      setRestoredStep(step);
       setCurrentStep(step);
       const completed = new Set<number>();
       for (let i = 0; i < step; i++) completed.add(i);
@@ -125,6 +129,12 @@ const AnamneseForm: React.FC = () => {
     run();
   }, [id, getToken, setFormData]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (validationError || saveError) {
+      validationRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    }
+  }, [validationError, saveError]);
+
   const validateStep = (step: number): boolean => {
     setValidationError(null);
     if (step === 0) {
@@ -147,7 +157,7 @@ const AnamneseForm: React.FC = () => {
     if (!formData.child?.name) { setValidationError(t('p1AnamneseForm.vName')); return false; }
     if (!formData.child?.birthDate) { setValidationError(t('p1AnamneseForm.vBirth')); return false; }
     if (!formData.child?.gender) { setValidationError(t('p1AnamneseForm.vGender')); return false; }
-    if (!formData.child?.age) { setValidationError(t('p1AnamneseForm.vAge')); return false; }
+    if (formData.child?.age == null || Number.isNaN(formData.child.age)) { setValidationError(t('p1AnamneseForm.vAge')); return false; }
     if (!formData.caregiver?.name) { setValidationError(t('p1AnamneseForm.vCgName')); return false; }
     if (!formData.caregiver?.relationship) { setValidationError(t('p1AnamneseForm.vCgRel')); return false; }
     if (!formData.caregiver?.contact) { setValidationError(t('p1AnamneseForm.vCgContact')); return false; }
@@ -161,7 +171,6 @@ const AnamneseForm: React.FC = () => {
   const handleBack = async () => {
     if (currentStep === 0) return;
     const newStep = currentStep - 1;
-    setCompletedSteps(prev => new Set(prev).add(currentStep));
     setCurrentStep(newStep);
     await saveOnStepChange(newStep);
     setValidationError(null);
@@ -265,9 +274,30 @@ const AnamneseForm: React.FC = () => {
           gap="4"
           direction={{ initial: 'column', sm: 'row' }}
         >
-          <GumroadHeading level="display-sm" as="h1">
-            {getTitle()}
-          </GumroadHeading>
+          <Flex direction="column" gap="1">
+            <GumroadHeading level="display-sm" as="h1">
+              {getTitle()}
+            </GumroadHeading>
+            {isNewMode && saveStatus !== 'idle' && (
+              <Badge
+                color={saveStatus === 'offline' ? 'amber' : 'gray'}
+                variant="soft"
+                role="status"
+                style={{
+                  alignSelf: 'flex-start',
+                  border: `1.5px solid ${colors.border}`,
+                  borderRadius: '9999px',
+                  fontFamily: typography.caption.font,
+                }}
+              >
+                {saveStatus === 'saving'
+                  ? t('formsUx.draftSaving', { defaultValue: 'Salvando rascunho…' })
+                  : saveStatus === 'offline'
+                    ? t('formsUx.draftOffline', { defaultValue: 'Salvo localmente (offline)' })
+                    : t('formsUx.draftSaved', { defaultValue: 'Rascunho salvo' })}
+              </Badge>
+            )}
+          </Flex>
           <Flex gap="3" wrap="wrap">
             {isViewMode && (
               <GumroadButton variant="secondary" size="sm" onClick={() => navigate(`/anamnese/${id}/edit`)}>
@@ -279,6 +309,39 @@ const AnamneseForm: React.FC = () => {
             </GumroadButton>
           </Flex>
         </Flex>
+
+        {/* Draft restored banner — new-mode only */}
+        {isNewMode && restoredStep !== null && (
+          <GumroadCard color="cream" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
+            <Flex align="center" justify="between" gap="3" wrap="wrap">
+              <GumroadText level="body-sm" as="p" style={{ margin: 0 }}>
+                {t('formsUx.anamneseDraftRestored', {
+                  step: restoredStep + 1,
+                  total: STEPS.length,
+                  defaultValue: `Rascunho retomado na etapa ${restoredStep + 1} de ${STEPS.length}.`,
+                })}
+              </GumroadText>
+              <GumroadButton
+                variant="secondary"
+                size="sm"
+                onClick={async () => {
+                  await clearDraft();
+                  setFormData({
+                    child: { name: '', birthDate: '', gender: 'male', nationalIdentity: '', otherInfo: '', age: 0 },
+                    caregiver: { name: '', relationship: '', contact: '' },
+                    clinicalHistory: emptyClinicalHistory(),
+                  });
+                  setCurrentStep(0);
+                  setCompletedSteps(new Set());
+                  setRestoredStep(null);
+                  setValidationError(null);
+                }}
+              >
+                {t('assessmentForm.startOver')}
+              </GumroadButton>
+            </Flex>
+          </GumroadCard>
+        )}
 
         {/* Stepper — new-mode only */}
         {isNewMode && (
@@ -297,21 +360,24 @@ const AnamneseForm: React.FC = () => {
           </Box>
         )}
 
-        {validationError && (
-          <GumroadCard color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
-            <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
-              {t('p1AnamneseForm.validation', { message: validationError })}
-            </GumroadText>
-          </GumroadCard>
-        )}
-
-        {saveError && (
-          <div role="alert">
-            <GumroadCard color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
-              <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
-                {saveError}
-              </GumroadText>
-            </GumroadCard>
+        {(validationError || saveError) && (
+          <div ref={validationRef}>
+            {validationError && (
+              <GumroadCard role="alert" color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
+                <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
+                  {t('p1AnamneseForm.validation', { message: validationError })}
+                </GumroadText>
+              </GumroadCard>
+            )}
+            {saveError && (
+              <div role="alert">
+                <GumroadCard color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
+                  <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
+                    {saveError}
+                  </GumroadText>
+                </GumroadCard>
+              </div>
+            )}
           </div>
         )}
 
@@ -346,6 +412,7 @@ const AnamneseForm: React.FC = () => {
                         gender: child.gender ?? 'other',
                         nationalIdentity: child.nationalIdentity ?? '',
                         otherInfo: child.otherInfo ?? '',
+                        age: child.birthDate ? Math.max(calculateAgeYears(child.birthDate), 0) : 0,
                       },
                     }));
                   }}

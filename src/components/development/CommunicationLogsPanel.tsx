@@ -114,7 +114,7 @@ const CommunicationLogsPanel: React.FC<CommunicationLogsPanelProps> = ({
   const deletingLog = logs.find((l) => l.id === deletingId);
 
   return (
-    <GumroadModal open={isOpen} onClose={onClose} title={t('cDevelopment.logsTitle')}>
+    <GumroadModal open={isOpen} onClose={onClose} title={t('cDevelopment.logsTitle')} closeDisabled={isLoading}>
       <>
 
         {view === 'list' && (

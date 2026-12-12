@@ -111,7 +111,37 @@ export const dailyReportApi = {
   uploadAudio: putPresignedBlob,
 };
 
-type RawBehaviorInsights = Partial<BehaviorInsights> & { recentOccurrences?: BehaviorOccurrence[] };
+type WeekdayBucket = { weekday: number; count: number };
+type HourBucket = { hour: number; count: number };
+
+type RawBehaviorInsights = Partial<
+  Omit<BehaviorInsights, 'byWeekday' | 'byHour'>
+> & {
+  totalIncidents?: number;
+  previousPeriodIncidents?: number;
+  changePercent?: number | null;
+  byWeekday?: Record<string, number> | WeekdayBucket[];
+  byHour?: Record<string, number> | HourBucket[];
+  recentOccurrences?: BehaviorOccurrence[];
+  recentIncidents?: BehaviorOccurrence[];
+};
+
+function normalizeBucketMap<K extends 'weekday' | 'hour'>(
+  raw: Record<string, number> | Array<Record<K, number> & { count: number }> | undefined,
+  keyField: K,
+): Record<string, number> {
+  if (!raw) return {};
+  if (Array.isArray(raw)) {
+    const out: Record<string, number> = {};
+    for (const item of raw) {
+      if (item && typeof item[keyField] === 'number' && typeof item.count === 'number') {
+        out[String(item[keyField])] = item.count;
+      }
+    }
+    return out;
+  }
+  return raw;
+}
 
 export const behaviorInsightsApi = {
   get: async (token: string | null, childId: string, days = 30, signal?: AbortSignal): Promise<BehaviorInsights> => {
@@ -123,15 +153,15 @@ export const behaviorInsightsApi = {
       { params: { childId, days }, signal },
     )) ?? {};
     return {
-      totalCount: raw.totalCount ?? 0,
-      previousCount: raw.previousCount ?? 0,
-      percentChange: raw.percentChange ?? null,
+      totalCount: raw.totalCount ?? raw.totalIncidents ?? 0,
+      previousCount: raw.previousCount ?? raw.previousPeriodIncidents ?? 0,
+      percentChange: raw.percentChange ?? raw.changePercent ?? null,
       averageIntensity: raw.averageIntensity ?? null,
-      byWeekday: raw.byWeekday ?? {},
-      byHour: raw.byHour ?? {},
+      byWeekday: normalizeBucketMap(raw.byWeekday, 'weekday'),
+      byHour: normalizeBucketMap(raw.byHour, 'hour'),
       topAntecedents: raw.topAntecedents ?? [],
       topBehaviors: raw.topBehaviors ?? [],
-      recent: raw.recent ?? raw.recentOccurrences ?? [],
+      recent: raw.recent ?? raw.recentIncidents ?? raw.recentOccurrences ?? [],
     };
   },
 };

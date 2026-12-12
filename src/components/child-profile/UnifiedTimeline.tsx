@@ -1,22 +1,32 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Box, Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { childApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
-import { spacing } from '../../theme/tokens';
+import { borders, colors, fonts, radii, spacing, tapTargetStyle } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import { GumroadText } from '../design-system/GumroadHeading';
 import { ErrorState } from '../domain/ErrorState';
 import LoadingSpinner from '../LoadingSpinner';
 import TimelineEventCard from './TimelineEventCard';
-import type { TimelineEvent } from '../../types/child';
+import { TIMELINE_TYPE_COLORS, TIMELINE_TYPE_LABELS, type TimelineEvent } from '../../types/child';
 
 const PAGE_LIMIT = 20;
 
 interface UnifiedTimelineProps {
   childId: string;
 }
+
+const ALL_TYPES: TimelineEvent['type'][] = [
+  'assessment',
+  'log',
+  'therapy',
+  'medical_appointment',
+  'communication',
+  'school_comm',
+  'milestone',
+];
 
 const UnifiedTimeline: React.FC<UnifiedTimelineProps> = ({ childId }) => {
   const { t } = useTranslation();
@@ -25,6 +35,7 @@ const UnifiedTimeline: React.FC<UnifiedTimelineProps> = ({ childId }) => {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedType, setSelectedType] = useState<'all' | TimelineEvent['type']>('all');
 
   const { getToken } = useAuthContext();
   const getTokenRef = useRef(getToken);
@@ -60,8 +71,25 @@ const UnifiedTimeline: React.FC<UnifiedTimelineProps> = ({ childId }) => {
   useEffect(() => {
     setEvents([]);
     setTotal(0);
+    setSelectedType('all');
     fetchPage(1, false);
   }, [fetchPage]);
+
+  const presentTypes = useMemo(() => {
+    const counts = new Map<TimelineEvent['type'], number>();
+    for (const ev of events) {
+      counts.set(ev.type, (counts.get(ev.type) ?? 0) + 1);
+    }
+    return ALL_TYPES.filter((type) => (counts.get(type) ?? 0) > 0).map((type) => ({
+      type,
+      count: counts.get(type) ?? 0,
+    }));
+  }, [events]);
+
+  const visibleEvents = useMemo(
+    () => (selectedType === 'all' ? events : events.filter((ev) => ev.type === selectedType)),
+    [events, selectedType],
+  );
 
   const handleLoadMore = () => {
     if (loadingMore) return;
@@ -84,7 +112,7 @@ const UnifiedTimeline: React.FC<UnifiedTimelineProps> = ({ childId }) => {
   if (events.length === 0) {
     return (
       <GumroadCard color="cream" shadow="md" padding="lg" style={{ textAlign: 'center' }}>
-        <GumroadText level="body-md" as="p" style={{ opacity: 0.7 }}>
+        <GumroadText level="body-md" as="p" color={colors['ink-muted']}>
           {t('cChildProfile.empty')}
         </GumroadText>
       </GumroadCard>
@@ -93,8 +121,78 @@ const UnifiedTimeline: React.FC<UnifiedTimelineProps> = ({ childId }) => {
 
   return (
     <Box>
+      {presentTypes.length > 1 && (
+        <Flex gap="2" wrap="wrap" mb="3" role="group" aria-label={t('cChildProfile.filterAria', { defaultValue: 'Filter timeline by type' })}>
+          <button
+            type="button"
+            aria-pressed={selectedType === 'all'}
+            onClick={() => setSelectedType('all')}
+            style={tapTargetStyle}
+          >
+            <span
+              style={{
+                padding: '5px 14px',
+                border: borders.default,
+                borderRadius: radii.pill,
+                fontFamily: fonts.display,
+                fontSize: '12px',
+                fontWeight: 700,
+                backgroundColor: selectedType === 'all' ? colors.ink : colors.surface,
+                color: selectedType === 'all' ? colors.canvas : colors.ink,
+              }}
+            >
+              {t('p1Common.all', { defaultValue: 'All' })} ({events.length})
+            </span>
+          </button>
+
+          {presentTypes.map(({ type, count }) => {
+            const isSelected = selectedType === type;
+            const cfg = TIMELINE_TYPE_COLORS[type];
+            const label = t(`cChildProfile.timelineType.${type}`, { defaultValue: TIMELINE_TYPE_LABELS[type] });
+            return (
+              <button
+                key={type}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedType((prev) => (prev === type ? 'all' : type))}
+                style={tapTargetStyle}
+              >
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '5px 12px',
+                    border: borders.default,
+                    borderRadius: radii.pill,
+                    fontFamily: fonts.display,
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    backgroundColor: isSelected ? cfg.bg : colors.surface,
+                    color: isSelected ? cfg.text : colors.ink,
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '50%',
+                      backgroundColor: cfg.bg,
+                      border: `1px solid ${colors.border}`,
+                      flexShrink: 0,
+                    }}
+                  />
+                  {label} ({count})
+                </span>
+              </button>
+            );
+          })}
+        </Flex>
+      )}
+
       <Flex direction="column" gap="3">
-        {events.map((event) => (
+        {visibleEvents.map((event) => (
           <TimelineEventCard key={event.id} event={event} />
         ))}
       </Flex>
@@ -112,8 +210,8 @@ const UnifiedTimeline: React.FC<UnifiedTimelineProps> = ({ childId }) => {
         </Box>
       )}
 
-      <GumroadText level="body-sm" as="p" style={{ opacity: 0.5, textAlign: 'center', marginTop: spacing.sm }}>
-        {t('cChildProfile.countOf', { shown: events.length, total })}
+      <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ textAlign: 'center', marginTop: spacing.sm }}>
+        {t('cChildProfile.countOf', { shown: visibleEvents.length, total })}
       </GumroadText>
     </Box>
   );

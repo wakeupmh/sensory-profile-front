@@ -101,7 +101,8 @@
     "empty": "Nenhum evento registrado ainda.",
     "loadingMore": "Carregando...",
     "loadMore": "Carregar mais",
-    "countOf": "{{shown}} de {{total}} eventos"
+    "countOf": "{{shown}} de {{total}} eventos",
+    "filterAria": "Filtrar linha do tempo por tipo"
   },
   "cInsights": {
     "weekday": [
@@ -133,7 +134,11 @@
     "antecedent": "Antecedente",
     "behavior": "Comportamento",
     "consequence": "Consequência",
-    "intensity": "Intensidade {{value}}"
+    "intensity": "Intensidade {{value}}",
+    "previousCountContext": "Período anterior: {{count}}",
+    "tapToFilter": "Toque para filtrar",
+    "filteredBy": "Filtrado: {{value}}",
+    "noFilteredMatches": "Nenhuma ocorrência recente corresponde a este filtro."
   },
   "cDevelopment": {
     "entryType": {
@@ -347,6 +352,7 @@
     "assessmentsEmpty": "Nenhuma avaliação registrada no período.",
     "assessmentsDone_one": "avaliação realizada",
     "assessmentsDone_other": "avaliações realizadas",
+    "viewReport": "Ver relatório",
     "instrument": {
       "crianca-3-14": "Perfil Sensorial 2 (3-14)",
       "crianca-pequena": "Perfil Sensorial 2 (Criança Pequena)",

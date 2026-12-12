@@ -13,6 +13,7 @@ import CaregiverDataSection from '../components/sensory-profile/CaregiverDataSec
 import InstructionsSection from '../components/sensory-profile/InstructionsSection';
 import SensoryProcessingSection, { SensorySection } from '../components/sensory-profile/SensoryProcessingSection';
 import InstrumentPicker from '../components/sensory-profile/InstrumentPicker';
+import { calculateAgeMonths } from '../utils/date';
 import { apiErrorDetail } from '../utils/apiError';
 import useFormData from '../components/sensory-profile/useFormData';
 import type { ChildData as FormChild, FormData as SensoryFormData } from '../components/sensory-profile/types';
@@ -26,6 +27,7 @@ import {
   DEFAULT_INSTRUMENT_ID,
   getInstrument,
   getSectionsForItemIds,
+  listInstruments,
 } from '../instruments';
 import { toSensoryItems } from '../instruments/types';
 import { assessmentToFormData } from '../components/sensory-profile/buildSections';
@@ -143,7 +145,8 @@ const SensoryProfileForm: React.FC = () => {
   // Etapa em que um rascunho foi retomado — sem aviso, o formulário abria na
   // etapa 13 de 13 sem explicar por quê.
   const [restoredStep, setRestoredStep] = useState<number | null>(null);
-  const { loadDraft, clearDraft, saveOnStepChange } = useDraftPersistence({
+  const validationRef = useRef<HTMLDivElement | null>(null);
+  const { loadDraft, clearDraft, saveOnStepChange, saveStatus } = useDraftPersistence({
     formType: 'sensory_assessment',
     formData: formData as Record<string, unknown>,
     currentStep,
@@ -233,6 +236,12 @@ const SensoryProfileForm: React.FC = () => {
   useEffect(() => {
     if (isNewMode) window.scrollTo?.({ top: 0 });
   }, [currentStep, isNewMode]);
+
+  useEffect(() => {
+    if (validationError || saveError) {
+      validationRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    }
+  }, [validationError, saveError]);
 
   // Per-step validation
   const validateStep = (step: number): boolean => {
@@ -455,6 +464,23 @@ const SensoryProfileForm: React.FC = () => {
                     nationalIdentity: child.nationalIdentity ?? '',
                     otherInfo: child.otherInfo ?? '',
                   });
+                  // Auto-suggest age-matched specific instrument if no items answered yet
+                  const ageMonths = calculateAgeMonths(child.birthDate);
+                  const hasAnyResponse = Object.values(formData.sections || {}).some((s) =>
+                    s.items.some((i) => !!i.response),
+                  );
+                  if (ageMonths !== null && !hasAnyResponse && !parentId) {
+                    const matched = listInstruments().find(
+                      (inst) =>
+                        !inst.parentInstrumentId &&
+                        inst.ageRange.maxMonths < 9000 &&
+                        ageMonths >= inst.ageRange.minMonths &&
+                        ageMonths <= inst.ageRange.maxMonths,
+                    );
+                    if (matched && matched.id !== formData.instrumentId) {
+                      switchInstrument(matched.id);
+                    }
+                  }
                 }}
               />
             </GumroadCard>
@@ -463,6 +489,7 @@ const SensoryProfileForm: React.FC = () => {
                 <InstrumentPicker
                   value={formData.instrumentId}
                   onChange={handleInstrumentChange}
+                  childBirthDate={formData.child?.birthDate}
                 />
                 <AnamneseSelector
                   onSelect={(a: Anamnese) => {
@@ -578,18 +605,38 @@ const SensoryProfileForm: React.FC = () => {
               <GumroadHeading level="display-sm" as="h1">
                 {getTitle()}
               </GumroadHeading>
-              <Badge
-                color="teal"
-                variant="soft"
-                style={{
-                  alignSelf: 'flex-start',
-                  border: `2px solid ${colors.ink}`,
-                  borderRadius: '9999px',
-                  fontFamily: typography.caption.font,
-                }}
-              >
-                {instrument.shortName}
-              </Badge>
+              <Flex gap="2" align="center" wrap="wrap">
+                <Badge
+                  color="teal"
+                  variant="soft"
+                  style={{
+                    alignSelf: 'flex-start',
+                    border: `2px solid ${colors.ink}`,
+                    borderRadius: '9999px',
+                    fontFamily: typography.caption.font,
+                  }}
+                >
+                  {instrument.shortName}
+                </Badge>
+                {isNewMode && saveStatus !== 'idle' && (
+                  <Badge
+                    color={saveStatus === 'offline' ? 'amber' : 'gray'}
+                    variant="soft"
+                    role="status"
+                    style={{
+                      border: `1.5px solid ${colors.border}`,
+                      borderRadius: '9999px',
+                      fontFamily: typography.caption.font,
+                    }}
+                  >
+                    {saveStatus === 'saving'
+                      ? t('formsUx.draftSaving', { defaultValue: 'Salvando rascunho…' })
+                      : saveStatus === 'offline'
+                        ? t('formsUx.draftOffline', { defaultValue: 'Salvo localmente (offline)' })
+                        : t('formsUx.draftSaved', { defaultValue: 'Rascunho salvo' })}
+                  </Badge>
+                )}
+              </Flex>
             </Flex>
             <Flex gap="3" wrap="wrap">
               {!isNewMode && !isEditMode && (
@@ -609,11 +656,13 @@ const SensoryProfileForm: React.FC = () => {
           </Flex>
 
           {(validationError || saveError) && (
-            <GumroadCard role="alert" color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
-              <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
-                {validationError ? `${t('assessmentForm.validationPrefix')} ${validationError}` : saveError}
-              </GumroadText>
-            </GumroadCard>
+            <div ref={validationRef}>
+              <GumroadCard role="alert" color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
+                <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
+                  {validationError ? `${t('assessmentForm.validationPrefix')} ${validationError}` : saveError}
+                </GumroadText>
+              </GumroadCard>
+            </div>
           )}
 
           <GumroadModal
@@ -659,7 +708,15 @@ const SensoryProfileForm: React.FC = () => {
                       size="sm"
                       onClick={async () => {
                         await clearDraft();
-                        window.location.reload();
+                        switchInstrument(initialInstrumentId);
+                        updateFormData('child', { name: '', birthDate: '', gender: '', nationalIdentity: '', otherInfo: '', selectedChildId: '' });
+                        updateFormData('examiner', { name: '', profession: '', contact: '' });
+                        updateFormData('caregiver', { name: '', relationship: '', contact: '' });
+                        setCurrentStep(0);
+                        setCompletedSteps(new Set());
+                        setMaxStepReached(0);
+                        setRestoredStep(null);
+                        setValidationError(null);
                       }}
                     >
                       {t('assessmentForm.startOver')}

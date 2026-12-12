@@ -1,6 +1,8 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import { draftApi, DraftData } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
+
+export type DraftSaveStatus = 'idle' | 'saving' | 'saved' | 'offline';
 
 interface UseDraftPersistenceOptions {
   formType: 'sensory_assessment' | 'anamnese';
@@ -32,6 +34,8 @@ export function useDraftPersistence({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedRef = useRef<string>('');
   const savingRef = useRef(false);
+  const [saveStatus, setSaveStatus] = useState<DraftSaveStatus>('idle');
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
 
   const localKey = session?.user?.id
     ? `draft:${formType}:${session.user.id}`
@@ -43,25 +47,42 @@ export function useDraftPersistence({
       const snapshot = JSON.stringify({ data, step, instId });
       if (snapshot === lastSavedRef.current) return;
       savingRef.current = true;
+      setSaveStatus('saving');
+
+      const writeLocalCache = () => {
+        if (!localKey) return false;
+        const result = safeStorage(() => {
+          localStorage.setItem(
+            localKey,
+            JSON.stringify({ payload: data, currentStep: step, instrumentId: instId }),
+          );
+          return true;
+        });
+        return result === true;
+      };
+
       try {
         const token = await getToken();
         await draftApi.saveDraft(formType, data, step, instId, token);
         lastSavedRef.current = snapshot;
-        if (localKey) {
-          safeStorage(() =>
-            localStorage.setItem(
-              localKey,
-              JSON.stringify({ payload: data, currentStep: step, instrumentId: instId })
-            )
-          );
-        }
+        writeLocalCache();
+        setSaveStatus('saved');
+        setLastSavedAt(new Date());
       } catch {
-        // silent — next autosave will retry
+        // Offline / transient server failure: keep local draft cache and inform UI
+        const cachedLocally = writeLocalCache();
+        if (cachedLocally) {
+          lastSavedRef.current = snapshot;
+          setSaveStatus('offline');
+          setLastSavedAt(new Date());
+        } else {
+          setSaveStatus('idle');
+        }
       } finally {
         savingRef.current = false;
       }
     },
-    [enabled, formType, getToken, localKey]
+    [enabled, formType, getToken, localKey],
   );
 
   // Debounced save on formData change
@@ -83,7 +104,7 @@ export function useDraftPersistence({
       if (debounceRef.current) clearTimeout(debounceRef.current);
       return saveNow(formData, newStep, instrumentId);
     },
-    [enabled, formData, instrumentId, saveNow]
+    [enabled, formData, instrumentId, saveNow],
   );
 
   const loadDraft = useCallback(async (): Promise<DraftData | null> => {
@@ -130,7 +151,9 @@ export function useDraftPersistence({
     }
     if (localKey) safeStorage(() => localStorage.removeItem(localKey));
     lastSavedRef.current = '';
+    setSaveStatus('idle');
+    setLastSavedAt(null);
   }, [formType, getToken, localKey]);
 
-  return { loadDraft, clearDraft, saveOnStepChange };
+  return { loadDraft, clearDraft, saveOnStepChange, saveStatus, lastSavedAt };
 }

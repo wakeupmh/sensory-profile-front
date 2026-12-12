@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box } from '@radix-ui/themes';
-import { ArrowLeftIcon, ExclamationTriangleIcon } from '@radix-ui/react-icons';
+import { ArrowLeftIcon, ExclamationTriangleIcon, FileTextIcon } from '@radix-ui/react-icons';
 import { consolidatedReportApi } from '../services/api';
 import type { ConsolidatedSummary } from '../types/consolidatedReport';
 import { useAuthContext } from '../context/AuthContext';
@@ -65,13 +65,49 @@ const ConsolidatedReportPage = () => {
     setPeriodDays(period);
   };
 
+  const handlePrint = () => {
+    const styleId = 'consolidated-report-print-style';
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement('style');
+      style.id = styleId;
+      style.innerHTML = `
+        @media print {
+          @page { size: A4; margin: 14mm; }
+          body * { visibility: hidden !important; }
+          #consolidated-report-print, #consolidated-report-print * { visibility: visible !important; }
+          #consolidated-report-print {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            background: white !important;
+          }
+          #consolidated-report-print .screen-only {
+            display: none !important;
+          }
+          * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+    window.print();
+  };
+
   return (
     <Box style={{ maxWidth: '720px', margin: '0 auto' }}>
-      {/* Back button */}
-      <div style={{ marginBottom: spacing.md }}>
+      {/* Back + Print actions */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: spacing.md }}>
         <GumroadButton variant="secondary" size="sm" onClick={() => navigate(childId ? `/children/${childId}` : '/dashboard')}>
           <ArrowLeftIcon aria-hidden="true" /> {t('p1Consolidated.back')}
         </GumroadButton>
+        {summary && (
+          <GumroadButton variant="primary" size="sm" onClick={handlePrint}>
+            <FileTextIcon aria-hidden="true" /> {t('p1Consolidated.print', { defaultValue: 'Print / Export PDF' })}
+          </GumroadButton>
+        )}
       </div>
 
       {/* Header */}
@@ -144,7 +180,7 @@ const ConsolidatedReportPage = () => {
         </div>
       ) : summary ? (
         <>
-          <div className="paper-surface">
+          <div id="consolidated-report-print" className="paper-surface">
             <SectionCard title={t('p1Common.sections.assessments')} icon="🧠" accentColor={colors['brand-cyan']}>
               <AssessmentsSection data={summary.assessments} />
             </SectionCard>

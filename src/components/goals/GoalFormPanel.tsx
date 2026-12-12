@@ -26,7 +26,7 @@ const GoalFormPanel: React.FC<GoalFormPanelProps> = ({ isOpen, onClose, childId,
   };
 
   return (
-    <GumroadModal open={isOpen} onClose={onClose} title={goal ? t('cGoals.editGoal') : t('cGoals.newGoal')}>
+    <GumroadModal open={isOpen} onClose={onClose} title={goal ? t('cGoals.editGoal') : t('cGoals.newGoal')} closeDisabled={isLoading}>
       <GoalForm childId={childId} initialValues={goal ?? {}} onSubmit={handleSubmit} onCancel={onClose} loading={isLoading} />
     </GumroadModal>
   );

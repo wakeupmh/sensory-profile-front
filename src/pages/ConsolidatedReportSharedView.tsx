@@ -114,7 +114,7 @@ const ConsolidatedReportSharedView: React.FC = () => {
 
       <div className="paper-surface" style={{ maxWidth: '720px' }}>
         <SectionCard title={t('p1Common.sections.assessments')} icon="🧠" accentColor={colors['brand-cyan']}>
-          <AssessmentsSection data={summary.assessments} />
+          <AssessmentsSection data={summary.assessments} isPublicView />
         </SectionCard>
 
         <SectionCard title={t('p1Common.sections.dailyLogs')} icon="📋" accentColor={colors['brand-yellow']}>

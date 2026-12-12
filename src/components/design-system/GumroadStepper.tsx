@@ -1,6 +1,8 @@
 import * as React from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { colors, fonts, borders, shadows } from '../../theme/tokens';
+import { ChevronDownIcon, ChevronUpIcon } from '@radix-ui/react-icons';
+import { colors, fonts, borders, shadows, radii } from '../../theme/tokens';
 
 export interface StepItem {
   key: string;
@@ -23,29 +25,95 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
   onStepClick,
 }) => {
   const { t } = useTranslation();
+  const [mobileOpen, setMobileOpen] = useState(false);
   const isCondensed = steps.length > CONDENSED_THRESHOLD;
+  const hasNavigableSteps = Boolean(onStepClick && steps.some((_, i) => completed.has(i) || i === current));
 
   return (
     <>
-      {/* Mobile: compact pill label */}
-      <div
-        style={{
-          display: 'none',
-          fontFamily: fonts.display,
-          fontSize: '14px',
-          fontWeight: 600,
-          color: colors['ink-on-brand'],
-          padding: '8px 16px',
-          background: colors['brand-cyan'],
-          border: borders.default,
-          borderRadius: '9999px',
-          boxShadow: shadows.button,
-          marginBottom: '20px',
-        }}
-        className="stepper-mobile"
-        role="status"
-      >
-        {t('cDesignSystem.stepOfLabel', { current: current + 1, total: steps.length, label: steps[current]?.label })}
+      {/* Mobile: interactive step pill + collapsible jump menu */}
+      <div className="stepper-mobile" style={{ display: 'none', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
+        <button
+          type="button"
+          onClick={() => hasNavigableSteps && setMobileOpen((prev) => !prev)}
+          aria-expanded={hasNavigableSteps ? mobileOpen : undefined}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            width: '100%',
+            minHeight: '44px',
+            fontFamily: fonts.display,
+            fontSize: '14px',
+            fontWeight: 600,
+            color: colors['accent-ink'],
+            padding: '10px 16px',
+            background: colors.accent,
+            border: borders.default,
+            borderRadius: radii.pill,
+            boxShadow: shadows.button,
+            cursor: hasNavigableSteps ? 'pointer' : 'default',
+            textAlign: 'left',
+          }}
+        >
+          <span>{t('cDesignSystem.stepOfLabel', { current: current + 1, total: steps.length, label: steps[current]?.label })}</span>
+          {hasNavigableSteps && (
+            mobileOpen ? <ChevronUpIcon width={16} height={16} aria-hidden="true" /> : <ChevronDownIcon width={16} height={16} aria-hidden="true" />
+          )}
+        </button>
+
+        {mobileOpen && onStepClick && (
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '6px',
+              padding: '12px',
+              background: colors.surface,
+              border: borders.default,
+              borderRadius: radii.lg,
+              boxShadow: shadows['card-sm'],
+            }}
+          >
+            {steps.map((step, i) => {
+              const isCompleted = completed.has(i);
+              const isCurrent = i === current;
+              const isClickable = isCompleted || isCurrent;
+              return (
+                <button
+                  key={step.key}
+                  type="button"
+                  disabled={!isClickable}
+                  onClick={() => {
+                    if (!isClickable) return;
+                    onStepClick(i);
+                    setMobileOpen(false);
+                  }}
+                  style={{
+                    minHeight: '36px',
+                    padding: '6px 12px',
+                    borderRadius: radii.pill,
+                    border: borders.default,
+                    fontFamily: fonts.display,
+                    fontSize: '12px',
+                    fontWeight: isCurrent ? 700 : 600,
+                    background: isCurrent
+                      ? colors.accent
+                      : isCompleted
+                        ? colors['accent-soft']
+                        : colors.canvas,
+                    color: isCurrent ? colors['accent-ink'] : colors.ink,
+                    opacity: isClickable ? 1 : 0.45,
+                    cursor: isClickable ? 'pointer' : 'not-allowed',
+                  }}
+                >
+                  {isCompleted && !isCurrent ? '✓ ' : `${i + 1}. `}{step.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Desktop: full stepper (≤7 steps) */}
@@ -73,7 +141,7 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
               left: '48px',
               right: '48px',
               height: '2px',
-              background: colors.ink,
+              background: colors.border,
               zIndex: 0,
             }}
           />
@@ -85,8 +153,8 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
             const Tag = isClickable ? 'button' : 'div';
 
             let circleStyle: React.CSSProperties = {
-              width: '32px',
-              height: '32px',
+              width: '36px',
+              height: '36px',
               borderRadius: '50%',
               border: borders.default,
               display: 'flex',
@@ -104,15 +172,15 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
             if (isCurrent) {
               circleStyle = {
                 ...circleStyle,
-                background: colors['brand-cyan'],
-                color: colors['ink-on-brand'],
+                background: colors.accent,
+                color: colors['accent-ink'],
                 boxShadow: `0 0 0 4px ${colors.surface}, 0 0 0 6px ${colors.ink}`,
               };
             } else if (isCompleted) {
               circleStyle = {
                 ...circleStyle,
-                background: colors['brand-cyan'],
-                color: colors['ink-on-brand'],
+                background: colors.accent,
+                color: colors['accent-ink'],
                 boxShadow: shadows['card-sm'],
               };
             } else {
@@ -146,7 +214,7 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                       <path
                         d="M2.5 7L5.5 10L11.5 4"
-                        stroke="var(--color-ink-on-brand)"
+                        stroke="currentColor"
                         strokeWidth="2.2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -207,10 +275,10 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
               style={{
                 position: 'absolute',
                 top: '50%',
-                left: '16px',
-                right: '16px',
+                left: '18px',
+                right: '18px',
                 height: '2px',
-                background: colors.ink,
+                background: colors.border,
                 transform: 'translateY(-50%)',
                 zIndex: 0,
               }}
@@ -232,8 +300,8 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
                 const isClickable = onStepClick && (isCompleted || isCurrent);
 
                 let dotStyle: React.CSSProperties = {
-                  width: '12px',
-                  height: '12px',
+                  width: '14px',
+                  height: '14px',
                   borderRadius: '50%',
                   border: borders.default,
                   flexShrink: 0,
@@ -242,17 +310,16 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
                 };
 
                 if (isCurrent) {
-                  // Cyan fill + 2px surface inner ring effect via box-shadow
                   dotStyle = {
                     ...dotStyle,
-                    background: colors['brand-cyan'],
-                    boxShadow: `0 0 0 2px ${colors['brand-cyan']}, 0 0 0 4px ${colors.surface}, 0 0 0 6px ${colors.ink}`,
+                    background: colors.accent,
+                    boxShadow: `0 0 0 2px ${colors.accent}, 0 0 0 4px ${colors.surface}, 0 0 0 6px ${colors.ink}`,
                     border: `2px solid ${colors.ink}`,
                   };
                 } else if (isCompleted) {
                   dotStyle = {
                     ...dotStyle,
-                    background: colors['brand-cyan'],
+                    background: colors.accent,
                   };
                 } else {
                   dotStyle = {
@@ -267,8 +334,8 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
                       key={step.key}
                       type="button"
                       style={{
-                        width: '28px',
-                        height: '28px',
+                        width: '36px',
+                        height: '36px',
                         padding: 0,
                         border: 'none',
                         background: 'transparent',
@@ -289,8 +356,8 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
                     <div
                       key={step.key}
                       style={{
-                        width: '28px',
-                        height: '28px',
+                        width: '36px',
+                        height: '36px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -322,7 +389,7 @@ const GumroadStepper: React.FC<GumroadStepperProps> = ({
 
       <style>{`
         @media (max-width: 640px) {
-          .stepper-mobile { display: flex !important; align-items: center; gap: 8px; }
+          .stepper-mobile { display: flex !important; }
           .stepper-desktop { display: none !important; }
         }
       `}</style>

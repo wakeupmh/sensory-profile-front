@@ -141,7 +141,7 @@ const SchoolCommsPanel: React.FC<SchoolCommsPanelProps> = ({
   const hasMore = comms.length < total;
 
   return (
-    <GumroadModal open={isOpen} onClose={onClose} title={t('cEducation.commsTitle')}>
+    <GumroadModal open={isOpen} onClose={onClose} title={t('cEducation.commsTitle')} closeDisabled={isLoading}>
       <>
 
         {view === 'list' && (

@@ -20,6 +20,7 @@ import {
   SpeakerLoudIcon,
   BadgeIcon,
   BookmarkIcon,
+  FilePlusIcon,
 } from '@radix-ui/react-icons';
 
 export type NavIcon = React.ComponentType<{ width?: number; height?: number; style?: React.CSSProperties; 'aria-hidden'?: boolean | 'true' | 'false' }>;
@@ -83,6 +84,7 @@ export const MORE_GROUPS: NavGroup[] = [
       { path: '/development', match: ['/development'], labelKey: 'nav.development', icon: BarChartIcon },
       { path: '/education', match: ['/education'], labelKey: 'nav.education', icon: ReaderIcon },
       { path: '/documents', match: ['/documents'], labelKey: 'nav.documents', icon: ArchiveIcon },
+      { path: '/forms', match: ['/forms'], labelKey: 'nav.smartForms', icon: FilePlusIcon },
     ],
   },
   {

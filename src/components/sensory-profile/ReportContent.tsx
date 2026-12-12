@@ -2,7 +2,8 @@ import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { parseLocalDate } from '../../utils/date';
 import { FormData, SensoryItem } from "./types";
-import NormalCurveChart from "./NormalCurveChart";
+import AssessmentVisualSummary from "./AssessmentVisualSummary";
+import { getContrastInk } from "./contrast";
 import { DEFAULT_INSTRUMENT_ID, getInstrument, getSectionsForItemIds } from "../../instruments";
 import type { ClassificationBand, InstrumentSection } from "../../instruments/types";
 
@@ -89,6 +90,10 @@ const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId })
       return { label: last.label, color: last.color };
     };
 
+    const maxPerItem = instrument.scale
+      ? Math.max(...instrument.scale.options.map((o) => o.numeric))
+      : 5;
+
     return sections.map((section) => {
       const sectionData = formData.sections?.[section.key] || { items: [] };
       const items = sectionData.items || [];
@@ -103,6 +108,7 @@ const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId })
         sectionKey: section.key,
         section: section.title,
         score,
+        maxScore: (items.length > 0 ? items.length : section.items.length) * maxPerItem,
         classification: label,
         color,
       };
@@ -330,6 +336,16 @@ const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId })
         />
       )}
 
+      {/* Universal score bars + computed 4-quadrant visual chart */}
+      {hasBands && (
+        <AssessmentVisualSummary
+          instrument={instrument}
+          scoreRows={scoreData}
+          sections={formData.sections ?? {}}
+          responseValueMap={responseValueMap}
+        />
+      )}
+
       {/* Sem faixas de classificação (ex.: M-CHAT-R) a tabela de pontuação bruta não tem significado */}
       {hasBands && (
       <div style={sectionStyle} className="avoid-break section-container">
@@ -352,23 +368,32 @@ const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId })
             {scoreData.map((row, index) => (
               <tr key={row.sectionKey} style={{ backgroundColor: index % 2 === 0 ? '#f9f9f9' : 'white' }}>
                 <td style={tableCellStyle}>{row.section}</td>
-                <td style={{ ...tableCellStyle, textAlign: 'center' as const }}>{row.score}</td>
-                <td style={tableCellStyle}>{row.classification}</td>
+                <td style={{ ...tableCellStyle, textAlign: 'center' as const }}>
+                  {row.maxScore > 0 ? `${row.score} / ${row.maxScore}` : row.score}
+                </td>
+                <td style={tableCellStyle}>
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      backgroundColor: row.color,
+                      color: getContrastInk(row.color),
+                      border: '1px solid #0A0A1A',
+                      borderRadius: '9999px',
+                      padding: '2px 10px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      WebkitPrintColorAdjust: 'exact',
+                      printColorAdjust: 'exact',
+                    }}
+                  >
+                    {row.classification}
+                  </span>
+                </td>
               </tr>
             ))}
           </tbody>
         </table></div>
       </div>
-      )}
-
-      {instrument.hasNormalCurve && (
-        <>
-          <div className="page-break"></div>
-          <div style={sectionStyle} className="avoid-break section-container">
-            <h3 style={subHeaderStyle}>{t('assessmentReport.normalCurve')}</h3>
-            <NormalCurveChart scores={scoreData} />
-          </div>
-        </>
       )}
 
       <div className="page-break"></div>

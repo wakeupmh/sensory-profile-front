@@ -89,7 +89,7 @@ const ComorbiditiesPanel: React.FC<ComorbiditiesPanelProps> = ({
   };
 
   return (
-    <GumroadModal open={isOpen} onClose={onClose} title={t('p2Medical.comorb.title')}>
+    <GumroadModal open={isOpen} onClose={onClose} title={t('p2Medical.comorb.title')} closeDisabled={isLoading}>
       <>
 
         {view === 'list' && (

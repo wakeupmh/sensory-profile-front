@@ -112,7 +112,7 @@ const MilestonesPanel: React.FC<MilestonesPanelProps> = ({
   const deletingMilestone = milestones.find((m) => m.id === deletingId);
 
   return (
-    <GumroadModal open={isOpen} onClose={onClose} title={t('cDevelopment.milestonesTitle')}>
+    <GumroadModal open={isOpen} onClose={onClose} title={t('cDevelopment.milestonesTitle')} closeDisabled={isLoading}>
       <>
 
         {view === 'list' && (
