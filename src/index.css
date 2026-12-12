@@ -130,8 +130,19 @@
 }
 
 .search-input-box:focus-within {
-  outline: 3px solid var(--color-ink);
-  outline-offset: 2px;
+  border-color: var(--color-brand-cyan) !important;
+  box-shadow: 3px 3px 0px var(--color-brand-cyan);
+  outline: none;
+}
+
+select.gumroad-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+}
+
+select.gumroad-select::-ms-expand {
+  display: none;
 }
 
 /* Conteúdo apenas para leitores de tela */
