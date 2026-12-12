@@ -25,6 +25,7 @@ interface LearningFormProps {
   isOpen: boolean;
   onClose: () => void;
   childId: string;
+  childrenList?: Array<{ id: string; name: string }>;
   learning?: Learning | null;
   onSubmit: (payload: CreateLearningPayload | UpdateLearningPayload) => Promise<void>;
   loading?: boolean;
@@ -78,12 +79,14 @@ const LearningForm: React.FC<LearningFormProps> = ({
   isOpen,
   onClose,
   childId,
+  childrenList = [],
   learning = null,
   onSubmit,
   loading = false,
 }) => {
   const { t } = useTranslation();
 
+  const [selectedChildId, setSelectedChildId] = useState(childId);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<LearningCategory>('sensory');
   const [outcome, setOutcome] = useState<LearningOutcome>('effective');
@@ -100,6 +103,7 @@ const LearningForm: React.FC<LearningFormProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setSubmitError(null);
+    setSelectedChildId(learning?.childId ?? childId);
     if (learning) {
       setTitle(learning.title ?? '');
       setCategory(learning.category ?? 'sensory');
@@ -123,7 +127,7 @@ const LearningForm: React.FC<LearningFormProps> = ({
       setConfidence('');
       setLearnedAt(todayLocal());
     }
-  }, [isOpen, learning]);
+  }, [isOpen, learning, childId]);
 
   const parsedTags = parseTags(tagsText);
   const tagError =
@@ -160,7 +164,7 @@ const LearningForm: React.FC<LearningFormProps> = ({
         await onSubmit(updatePayload);
       } else {
         const createPayload: CreateLearningPayload = {
-          childId,
+          childId: selectedChildId || childId,
           title: title.trim(),
           category,
           outcome,
@@ -185,6 +189,7 @@ const LearningForm: React.FC<LearningFormProps> = ({
       open={isOpen}
       onClose={onClose}
       title={learning ? t('learnings.form.editTitle') : t('learnings.form.createTitle')}
+      variant="center"
       closeDisabled={submitting || loading}
     >
       <form onSubmit={handleSubmit}>
@@ -202,6 +207,30 @@ const LearningForm: React.FC<LearningFormProps> = ({
               <GumroadText level="body-sm" as="p">
                 {submitError}
               </GumroadText>
+            </div>
+          )}
+
+          {!learning && childrenList.length > 0 && (
+            <div>
+              <label style={labelStyle} htmlFor="learning-child">
+                {t('learnings.form.childLabel')}{' '}
+                <span style={{ color: colors.error }} aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <select
+                id="learning-child"
+                value={selectedChildId}
+                onChange={(e) => setSelectedChildId(e.target.value)}
+                style={inputStyle}
+                required
+              >
+                {childrenList.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
             </div>
           )}
 
@@ -328,43 +357,43 @@ const LearningForm: React.FC<LearningFormProps> = ({
             />
           </div>
 
-          <Flex gap="3" wrap="wrap">
-            <div style={{ flex: 2, minWidth: '180px' }}>
-              <label style={labelStyle} htmlFor="learning-tags">
-                {t('learnings.form.tagsLabel')}
-              </label>
-              <input
-                id="learning-tags"
-                type="text"
-                value={tagsText}
-                onChange={(e) => setTagsText(e.target.value)}
-                placeholder={t('learnings.form.tagsPlaceholder')}
-                aria-invalid={tagError ? true : undefined}
-                aria-describedby={tagError ? 'learning-tags-error' : undefined}
+          <div>
+            <label style={labelStyle} htmlFor="learning-tags">
+              {t('learnings.form.tagsLabel')}
+            </label>
+            <input
+              id="learning-tags"
+              type="text"
+              value={tagsText}
+              onChange={(e) => setTagsText(e.target.value)}
+              placeholder={t('learnings.form.tagsPlaceholder')}
+              aria-invalid={tagError ? true : undefined}
+              aria-describedby={tagError ? 'learning-tags-error' : undefined}
+              style={{
+                ...inputStyle,
+                borderColor: tagError ? colors.error : colors.ink,
+              }}
+            />
+            {tagError && (
+              <p
+                id="learning-tags-error"
+                role="alert"
                 style={{
-                  ...inputStyle,
-                  borderColor: tagError ? colors.error : colors.ink,
+                  color: colors.error,
+                  fontFamily: typography.caption.font,
+                  fontSize: typography.caption.size,
+                  fontWeight: 600,
+                  marginTop: '4px',
+                  marginBottom: 0,
                 }}
-              />
-              {tagError && (
-                <p
-                  id="learning-tags-error"
-                  role="alert"
-                  style={{
-                    color: colors.error,
-                    fontFamily: typography.caption.font,
-                    fontSize: typography.caption.size,
-                    fontWeight: 600,
-                    marginTop: '4px',
-                    marginBottom: 0,
-                  }}
-                >
-                  {tagError}
-                </p>
-              )}
-            </div>
+              >
+                {tagError}
+              </p>
+            )}
+          </div>
 
-            <div style={{ flex: 1, minWidth: '130px' }}>
+          <Flex gap="3" wrap="wrap">
+            <div style={{ flex: 1, minWidth: '180px' }}>
               <label style={labelStyle} htmlFor="learning-confidence">
                 {t('learnings.form.confidenceLabel')}
               </label>
@@ -383,7 +412,7 @@ const LearningForm: React.FC<LearningFormProps> = ({
               </select>
             </div>
 
-            <div style={{ flex: 1, minWidth: '140px' }}>
+            <div style={{ flex: 1, minWidth: '180px' }}>
               <label style={labelStyle} htmlFor="learning-learned-at">
                 {t('learnings.form.learnedAtLabel')}
               </label>

@@ -21,6 +21,7 @@ const Layout = () => {
         px={{ initial: '4', sm: '6', md: '8' }}
         style={{
           maxWidth: '1200px',
+          marginInline: 'auto',
         }}
       >
         {/* outline suprimido: o alvo do skip link recebe foco programático,

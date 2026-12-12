@@ -189,7 +189,7 @@ const ChildProfilePage = () => {
           {/* Header card */}
           <GumroadCard color="cyan" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
             <Flex justify="between" align="start" gap="3" wrap="wrap">
-              <Box style={{ flex: 1, minWidth: 0 }}>
+              <Box style={{ flex: '1 1 220px', minWidth: 'min(220px, 100%)' }}>
                 <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs, wordBreak: 'break-word' }}>
                   {child.name}
                 </GumroadHeading>
@@ -337,7 +337,7 @@ const ChildProfilePage = () => {
                       fontSize: '13px',
                       fontWeight: 600,
                       backgroundColor: periodDays === days ? colors.ink : 'transparent',
-                      color: periodDays === days ? '#FFFEF5' : colors.ink,
+                      color: periodDays === days ? colors.canvas : colors.ink,
                       transition: 'background-color 0.12s ease',
                     }}
                   >

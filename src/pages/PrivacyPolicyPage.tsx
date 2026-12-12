@@ -132,26 +132,21 @@ export default function PrivacyPolicyPage() {
             para operar o app:
           </P>
           <P>
-            <strong>Supabase</strong> — autenticação (login por e-mail/senha) e verificação de
-            sessão.
+            <strong>Supabase</strong> — autenticação (login por e-mail/senha), verificação de
+            sessão e banco de dados PostgreSQL onde os registros do app são armazenados com
+            criptografia em trânsito e em repouso.
           </P>
           <P>
-            <strong>Amazon Web Services (AWS)</strong> — infraestrutura de nuvem: Amazon S3
-            (armazenamento de documentos, fotos anexadas e gravações do relato do dia), Amazon SES
-            (envio de e-mails de lembrete), Amazon Transcribe (transcrição do áudio do relato do
-            dia e dos ditados por voz, quando você grava um) e Amazon Bedrock (geração de resumos por IA e organização do
-            relato transcrito, quando você solicita essa funcionalidade). Esses serviços podem processar dados em servidores fora do Brasil,
+            <strong>Amazon Web Services (AWS)</strong> — infraestrutura de nuvem: Amazon CloudFront
+            e Amazon S3 (entrega do aplicativo web e armazenamento de documentos, fotos anexadas e
+            gravações do relato do dia), AWS Lambda (execução da API que recebe e processa os dados
+            registrados), Amazon SES (envio de e-mails de lembrete), Amazon Transcribe (transcrição
+            do áudio do relato do dia e dos ditados por voz, quando você grava um) e Amazon Bedrock
+            (geração de resumos por IA e organização do relato transcrito, quando você solicita essa
+            funcionalidade). Esses serviços podem processar dados em servidores fora do Brasil,
             conforme a região da AWS configurada para esta aplicação — o que constitui uma
             transferência internacional de dados (Art. 33 da LGPD), amparada pelas cláusulas
             contratuais padrão da AWS.
-          </P>
-          <P>
-            <strong>Render</strong> — servidor da aplicação: hospeda a API que recebe e processa os
-            dados que você registra no app.
-          </P>
-          <P>
-            <strong>Vercel</strong> — hospedagem do site: entrega as páginas e os arquivos do app ao
-            seu navegador. Recebe dados técnicos de acesso, como endereço IP e navegador.
           </P>
           <P>
             <strong>Google Fonts</strong> — fontes tipográficas do site: o navegador as baixa dos

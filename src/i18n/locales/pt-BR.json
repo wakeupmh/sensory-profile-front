@@ -453,7 +453,7 @@
       "therapy": "Terapia",
       "school": "Escola",
       "medical": "Saúde",
-      "factory": "Fluxo / Sistema",
+      "factory": "Geral / Processo",
       "other": "Outro"
     },
     "outcomes": {
@@ -493,6 +493,7 @@
     "form": {
       "createTitle": "Novo aprendizado",
       "editTitle": "Editar aprendizado",
+      "childLabel": "Criança",
       "titleLabel": "Título",
       "titlePlaceholder": "Ex.: Abafador de ruído antes da entrada na escola",
       "categoryLabel": "Categoria",

@@ -94,6 +94,7 @@
   --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-error: #dc2626;
+  color: var(--color-ink);
   color-scheme: light;
 }
 
@@ -120,6 +121,15 @@
 
 /* Anel de foco global — visível sobre qualquer fundo graças ao offset */
 :focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.search-input-box input:focus-visible {
+  outline: none;
+}
+
+.search-input-box:focus-within {
   outline: 3px solid var(--color-ink);
   outline-offset: 2px;
 }

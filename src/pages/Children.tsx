@@ -331,11 +331,11 @@ const Children = () => {
 
                       {/* Actions */}
                       <Flex gap="2" mt="auto" pt="2" wrap="wrap">
-                        <GumroadButton variant="primary" size="sm" asChild style={{ flex: 1 }}>
+                        <GumroadButton variant="primary" size="sm" asChild style={{ flex: '1 1 auto', whiteSpace: 'nowrap' }}>
                           <Link
                             to={`/children/${child.id}`}
                             aria-label={t('p1Children.viewProfileFor', { name: child.name })}
-                            style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}
+                            style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px', whiteSpace: 'nowrap' }}
                           >
                             {t('p1Children.viewProfile')}
                           </Link>
@@ -345,7 +345,7 @@ const Children = () => {
                           size="sm"
                           onClick={() => handleStartEdit(child)}
                           aria-label={t('p1Children.editFor', { name: child.name })}
-                          style={{ flex: 1 }}
+                          style={{ flex: '1 1 auto', whiteSpace: 'nowrap' }}
                         >
                           <Pencil1Icon aria-hidden="true" />
                           {t('p1Children.edit')}
@@ -357,7 +357,7 @@ const Children = () => {
                               size="sm"
                               disabled={deleteLoading === child.id}
                               aria-label={t('p1Children.deleteFor', { name: child.name })}
-                              style={{ flex: 1 }}
+                              style={{ flex: '1 1 auto', whiteSpace: 'nowrap' }}
                             >
                               <TrashIcon aria-hidden="true" />
                               {deleteLoading === child.id ? t('p1Children.deleting') : t('p1Children.delete')}
