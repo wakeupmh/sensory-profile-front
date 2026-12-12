@@ -2,12 +2,11 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Box, Flex, Switch } from '@radix-ui/themes';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ExclamationTriangleIcon, EnvelopeClosedIcon, BellIcon, GlobeIcon, SunIcon, MoonIcon, DesktopIcon, DownloadIcon } from '@radix-ui/react-icons';
+import { ExclamationTriangleIcon, EnvelopeClosedIcon, BellIcon, GlobeIcon, DownloadIcon } from '@radix-ui/react-icons';
 import { notificationApi, accountApi } from '../services/api';
 import type { NotificationPreferences } from '../types/notifications';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { useTheme, type ThemePreference } from '../context/ThemeContext';
 import type { SupportedLanguage } from '../i18n';
 import {
   getCurrentPushSubscription,
@@ -16,18 +15,13 @@ import {
   unsubscribeFromPush,
   type PushPermissionState,
 } from '../services/pushNotifications';
-import { colors, radii, spacing } from '../theme/tokens';
+import { borders, colors, radii, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
+import AppearanceSettingsCard from '../components/settings/AppearanceSettingsCard';
 import DeleteAccountModal from '../components/settings/DeleteAccountModal';
-
-const APPEARANCE_OPTIONS: { value: ThemePreference; labelKey: string; icon: React.ReactNode }[] = [
-  { value: 'light', labelKey: 'settings.appearance.light', icon: <SunIcon /> },
-  { value: 'dark', labelKey: 'settings.appearance.dark', icon: <MoonIcon /> },
-  { value: 'system', labelKey: 'settings.appearance.system', icon: <DesktopIcon /> },
-];
 
 const LANGUAGE_OPTIONS: { value: SupportedLanguage; labelKey: string }[] = [
   { value: 'pt-BR', labelKey: 'settings.language.ptBR' },
@@ -38,7 +32,6 @@ export default function SettingsPage() {
   const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
   const toast = useToast();
-  const { theme, setTheme } = useTheme();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
 
@@ -142,43 +135,19 @@ export default function SettingsPage() {
         <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
           {t('settings.title')}
         </GumroadHeading>
-        <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
+        <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
           {t('settings.subtitle')}
         </GumroadText>
       </Box>
 
-      <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
-        <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
-          {t('settings.appearance.title')}
-        </GumroadHeading>
-        <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginBottom: spacing.md }}>
-          {t('settings.appearance.description')}
-        </GumroadText>
-        <Flex gap="2" wrap="wrap" role="group" aria-label={t('settings.appearance.groupLabel')}>
-          {APPEARANCE_OPTIONS.map((opt) => (
-            <GumroadButton
-              key={opt.value}
-              variant={theme === opt.value ? 'primary' : 'secondary'}
-              size="sm"
-              onClick={() => setTheme(opt.value)}
-              aria-pressed={theme === opt.value}
-              style={{ borderRadius: radii.pill }}
-            >
-              <Flex align="center" gap="2">
-                {opt.icon}
-                {t(opt.labelKey)}
-              </Flex>
-            </GumroadButton>
-          ))}
-        </Flex>
-      </GumroadCard>
+      <AppearanceSettingsCard />
 
       <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
         <Flex align="center" gap="2" mb="1">
           <GlobeIcon />
           <GumroadHeading level="title-md" as="h2">{t('settings.language.title')}</GumroadHeading>
         </Flex>
-        <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginBottom: spacing.md }}>
+        <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginBottom: spacing.md }}>
           {t('settings.language.description')}
         </GumroadText>
         <Flex gap="2" wrap="wrap" role="group" aria-label={t('settings.language.groupLabel')}>
@@ -221,9 +190,9 @@ export default function SettingsPage() {
 
           <Flex align="center" justify="between" gap="3" style={{
             padding: spacing.sm,
-            border: `2px solid ${colors.ink}`,
-            borderRadius: '8px',
-            backgroundColor: colors.surface,
+            border: borders.default,
+            borderRadius: radii.md,
+            backgroundColor: colors.canvas,
           }}>
             <Box>
               <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
@@ -270,9 +239,9 @@ export default function SettingsPage() {
         ) : (
           <Flex align="center" justify="between" gap="3" style={{
             padding: spacing.sm,
-            border: `2px solid ${colors.ink}`,
-            borderRadius: '8px',
-            backgroundColor: colors.surface,
+            border: borders.default,
+            borderRadius: radii.md,
+            backgroundColor: colors.canvas,
           }}>
             <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
               {t('settings.push.toggleLabel')}

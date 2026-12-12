@@ -6,7 +6,7 @@ import { useAuthContext } from '../context/AuthContext';
 import { useSignOut } from '../hooks/useSignOut';
 import { Box } from '@radix-ui/themes';
 import { ExitIcon, DotsHorizontalIcon, Cross2Icon, MagnifyingGlassIcon } from '@radix-ui/react-icons';
-import { colors, zIndex, typography, shadows } from '../theme/tokens';
+import { borders, colors, zIndex, typography, shadows } from '../theme/tokens';
 import GlobalSearch from './GlobalSearch';
 import { useCareTeamCaseload } from '../hooks/useCareTeamCaseload';
 import { useClinicMembership } from '../hooks/useClinicMembership';
@@ -35,11 +35,11 @@ const BottomNav: React.FC = () => {
     justifyContent: 'center',
     gap: '2px',
     textDecoration: 'none',
-    color: active ? colors['ink-on-brand'] : colors.ink,
+    color: active ? colors['accent-ink'] : colors.ink,
     padding: '8px 8px',
     borderRadius: '12px',
-    background: active ? colors['brand-cyan'] : 'transparent',
-    transition: 'background 0.15s ease',
+    background: active ? colors.accent : 'transparent',
+    transition: 'background 0.15s ease, color 0.15s ease',
     minWidth: '52px',
     minHeight: '52px',
     fontFamily: typography.caption.font,
@@ -91,7 +91,7 @@ const BottomNav: React.FC = () => {
               maxWidth: '400px',
               margin: '0 auto',
               background: colors.surface,
-              border: `2px solid ${colors.ink}`,
+              border: borders.default,
               borderRadius: '16px',
               boxShadow: shadows.card,
               padding: '8px',
@@ -149,8 +149,8 @@ const BottomNav: React.FC = () => {
                       to={item.path}
                       style={{
                         ...moreItemStyle,
-                        background: active ? colors['brand-cyan'] : 'transparent',
-                        color: active ? colors['ink-on-brand'] : colors.ink,
+                        background: active ? colors.accent : 'transparent',
+                        color: active ? colors['accent-ink'] : colors.ink,
                       }}
                       aria-current={active ? 'page' : undefined}
                       onClick={() => setMoreOpen(false)}
@@ -185,7 +185,7 @@ const BottomNav: React.FC = () => {
         style={{
           zIndex: zIndex.bottomNav,
           backgroundColor: colors.canvas,
-          borderTop: `2px solid ${colors.ink}`,
+          borderTop: borders.default,
           display: 'block',
         }}
         className="bottom-nav"

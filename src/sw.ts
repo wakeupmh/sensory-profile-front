@@ -38,7 +38,7 @@ self.addEventListener('push', (event: PushEvent) => {
     payload = { body: event.data.text() };
   }
 
-  const title = payload.title ?? 'Perfil Sensorial';
+  const title = payload.title ?? 'Vela';
   const url = payload.url ?? '/dashboard';
 
   event.waitUntil(

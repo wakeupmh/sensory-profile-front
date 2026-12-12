@@ -21,9 +21,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
-        name: 'Perfil Sensorial',
-        short_name: 'Sensorial',
-        description: 'Acompanhamento sensorial, comportamental e de desenvolvimento infantil',
+        name: 'Vela',
+        short_name: 'Vela',
+        description: 'Direção tranquila para a jornada de cuidado neurodivergente',
         lang: 'pt-BR',
         start_url: '/dashboard',
         scope: '/',

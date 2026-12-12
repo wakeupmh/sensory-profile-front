@@ -1,4 +1,8 @@
 {
+  "brand": {
+    "name": "Vela",
+    "tagline": "Steady guidance for your child's care journey."
+  },
   "nav": {
     "dashboard": "Home",
     "assessments": "Assessments",
@@ -39,11 +43,36 @@
     "error": "Error loading preferences. Please try again.",
     "appearance": {
       "title": "Appearance",
-      "description": "Choose between a light theme, a dark theme, or following the system",
+      "description": "Customize theme mode, visual style, accent color, and sensory comfort",
       "groupLabel": "App theme",
+      "modeLabel": "Color mode",
       "light": "Light",
       "dark": "Dark",
-      "system": "System"
+      "system": "System",
+      "styleLabel": "Visual style",
+      "styleGroupLabel": "Visual style preset",
+      "styleCalm": "Calm (Soft)",
+      "styleCalmDesc": "Subtle borders and soft shadows for low-glare comfort.",
+      "stylePlayful": "Playful (Bold)",
+      "stylePlayfulDesc": "Crisp outlines and bold offset shadows.",
+      "accentLabel": "Accent color",
+      "accentGroupLabel": "Accent color palette",
+      "accents": {
+        "teal": "Teal",
+        "lavender": "Lavender",
+        "ocean": "Ocean",
+        "sage": "Sage",
+        "amber": "Amber"
+      },
+      "textScaleLabel": "Text size",
+      "textScaleGroupLabel": "Text size comfort",
+      "textNormal": "Normal",
+      "textLarge": "Large",
+      "reducedMotionLabel": "Reduce motion",
+      "reducedMotionDesc": "Minimizes animations and transitions for sensory comfort.",
+      "reset": "Reset defaults",
+      "previewLabel": "Live preview",
+      "previewBadge": "Active theme"
     },
     "language": {
       "title": "Language",
@@ -78,33 +107,43 @@
   },
   "landing": {
     "hero": {
-      "title": "Assess the Child's Sensory Profile",
-      "description": "A complete system for sensory assessment based on the Sensory Profile 2. Create assessments, generate reports, and share intake forms with the team.",
-      "startCta": "Start Assessment",
-      "badge": "SENSORY"
+      "title": "Everything around your child's care, in one calm place",
+      "description": "Bring daily logs, voice reports, learnings, assessments, goals, therapy, health, education, and your care team together in one calm, shareable hub.",
+      "startCta": "Open Care Hub",
+      "badge": "CARE HUB"
+    },
+    "highlights": {
+      "dailyLogs": "Daily logs",
+      "voiceReports": "Voice reports",
+      "learnings": "Learnings",
+      "assessments": "Clinical assessments",
+      "goals": "Goals & milestones",
+      "healthAndEducation": "Health, therapy & school",
+      "careTeam": "Care team",
+      "consolidatedReports": "Consolidated reports"
     },
     "features": {
-      "title": "What you can do",
+      "title": "Built for families and care teams",
       "assessments": {
-        "title": "Sensory Assessments",
-        "description": "Apply the Sensory Profile 2 with 86-item questionnaires for children ages 3 to 14. Automatic quadrant classification."
+        "title": "Daily capture & voice reports",
+        "description": "Capture everyday moments in seconds by text or voice and turn observations into actionable learnings about what works."
       },
       "anamneses": {
-        "title": "Digital Anamneses",
-        "description": "Record complete intake forms and share them via public links. Reuse data across multiple assessments."
+        "title": "Assessments, goals & care tracking",
+        "description": "Run Sensory Profile 2, ATEC, and M-CHAT-R, and organize intake forms, therapy, medical records, education, and goals on one clear timeline."
       },
       "reports": {
-        "title": "Automatic Reports",
-        "description": "Generate complete reports with normal-curve charts, classifications, and per-section observations."
+        "title": "Connected care team & consolidated reports",
+        "description": "Invite therapists, clinicians, and schools with full access control, and generate consolidated reports ready for every appointment."
       }
     },
     "cta": {
-      "title": "Start your first assessment today",
-      "description": "Sign up for free and start assessing children's sensory profiles with a professional, complete system.",
-      "button": "Start Now"
+      "title": "Bring calm and clarity to everyday care",
+      "description": "Sign up for free to centralize logs, assessments, learnings, and reports so everyone stays aligned on every milestone.",
+      "button": "Get Started"
     },
     "footer": {
-      "copyright": "© {{year}} Perfil Sensorial. All rights reserved.",
+      "copyright": "© {{year}} {{brand}}. All rights reserved.",
       "terms": "Terms",
       "privacy": "Privacy"
     }
@@ -137,6 +176,30 @@
   "dashboard": {
     "title": "Assessments",
     "subtitle": "Manage all sensory profile assessments",
+    "hub": {
+      "title": "Care Hub",
+      "subtitle": "Capture the day in one tap and follow each child in one place",
+      "quickActionsTitle": "Quick actions",
+      "quickActions": {
+        "dailyLog": "Daily log",
+        "dailyLogHint": "Log routine, mood, or event",
+        "voiceReport": "Voice report",
+        "voiceReportHint": "Record today's recap by voice",
+        "newLearning": "New learning",
+        "newLearningHint": "Save a strategy that worked",
+        "newAssessment": "New assessment",
+        "newAssessmentHint": "Sensory Profile, ATEC, or M-CHAT"
+      },
+      "childrenTitle": "Your children",
+      "manageChildren": "Manage children",
+      "childAge_one": "{{count}} year old",
+      "childAge_other": "{{count}} years old",
+      "shortcuts": {
+        "consolidated": "Consolidated report",
+        "learnings": "Learnings",
+        "goals": "Goals"
+      }
+    },
     "consolidatedReport": {
       "title": "Consolidated Report",
       "viewProfile": "View profile"
@@ -412,7 +475,7 @@
     }
   },
   "p2SignIn": {
-    "appName": "Sensory Profile",
+    "appName": "Vela",
     "signInLoading": "Signing in...",
     "signUpLoading": "Creating account...",
     "signUpConfirmation": "Check your email for the confirmation link",

@@ -13,14 +13,15 @@ import {
   TrashIcon,
   InfoCircledIcon,
   ExclamationTriangleIcon,
-  BarChartIcon,
 } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
-import { colors, spacing } from '../theme/tokens';
+import { borders, colors, shadows, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
+import QuickActionsStrip from '../components/dashboard/QuickActionsStrip';
+import ChildHubGrid from '../components/dashboard/ChildHubGrid';
 import { DashboardSkeleton } from '../components/skeletons/PageSkeletons';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { formatDateTime, formatShortDate } from '../utils/date';
@@ -166,67 +167,27 @@ const Home = () => {
       >
         <Box>
           <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
-            {isList ? t('dashboard.title') : t('nav.dashboard')}
+            {isList ? t('dashboard.title') : t('dashboard.hub.title')}
           </GumroadHeading>
-          <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
-            {isList ? t('dashboard.subtitle') : t('home.subtitle')}
+          <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
+            {isList ? t('dashboard.subtitle') : t('dashboard.hub.subtitle')}
           </GumroadText>
         </Box>
-        <GumroadButton variant="primary" size="md" asChild>
-          <Link
-            to="/assessment/new"
-            style={{ textDecoration: 'none', display: 'inline-flex' }}
-          >
-            <PlusIcon />
-            {t('nav.newAssessment')}
-          </Link>
-        </GumroadButton>
+        {isList && (
+          <GumroadButton variant="primary" size="md" asChild>
+            <Link
+              to="/assessment/new"
+              style={{ textDecoration: 'none', display: 'inline-flex' }}
+            >
+              <PlusIcon aria-hidden="true" />
+              {t('nav.newAssessment')}
+            </Link>
+          </GumroadButton>
+        )}
       </Flex>
 
-      {/* Consolidated Report Quick Access */}
-      {!isList && !loading && children.length > 0 && (
-        <GumroadCard color="cream" shadow="md" padding="md" style={{ marginBottom: spacing.lg }}>
-          <Flex align="center" justify="between" gap="3" wrap="wrap">
-            <Flex align="center" gap="2">
-              <BarChartIcon width={20} height={20} />
-              <GumroadText level="body-md" as="p" style={{ fontWeight: 700 }}>
-                {t('dashboard.consolidatedReport.title')}
-              </GumroadText>
-            </Flex>
-            <Flex gap="2" wrap="wrap">
-              {children.map((child) => (
-                <Flex key={child.id} gap="2" align="center" wrap="wrap">
-                  <GumroadButton
-                    variant="secondary"
-                    size="sm"
-                    asChild
-                  >
-                    <Link
-                      to={`/consolidated/${child.id}`}
-                      style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}
-                    >
-                      <BarChartIcon width={14} height={14} />
-                      {child.name}
-                    </Link>
-                  </GumroadButton>
-                  <GumroadButton
-                    variant="primary"
-                    size="sm"
-                    asChild
-                  >
-                    <Link
-                      to={`/children/${child.id}`}
-                      style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}
-                    >
-                      {t('dashboard.consolidatedReport.viewProfile')}
-                    </Link>
-                  </GumroadButton>
-                </Flex>
-              ))}
-            </Flex>
-          </Flex>
-        </GumroadCard>
-      )}
+      {/* Care Hub: Quick Capture Actions */}
+      {!isList && !loading && children.length > 0 && <QuickActionsStrip />}
 
       {actionError && (
         <GumroadCard role="alert" color="salmon" shadow="md" padding="md" style={{ marginBottom: spacing.lg }}>
@@ -254,7 +215,7 @@ const Home = () => {
                   <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
                     {t('dashboard.draft.assessmentInProgress')}
                   </GumroadText>
-                  <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginTop: spacing.xxs }}>
+                  <GumroadText level="body-sm" as="p" style={{ opacity: 0.85, marginTop: spacing.xxs }}>
                     {t('dashboard.draft.lastEdited', { date: formatDateTime(assessmentDraft.updatedAt, i18n.language) })}
                   </GumroadText>
                 </Box>
@@ -284,7 +245,7 @@ const Home = () => {
                   <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
                     {t('dashboard.draft.anamneseInProgress')}
                   </GumroadText>
-                  <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginTop: spacing.xxs }}>
+                  <GumroadText level="body-sm" as="p" style={{ opacity: 0.85, marginTop: spacing.xxs }}>
                     {t('dashboard.draft.lastEdited', { date: formatDateTime(anamneseDraft.updatedAt, i18n.language) })}
                   </GumroadText>
                 </Box>
@@ -310,10 +271,13 @@ const Home = () => {
         </Flex>
       )}
 
+      {/* Care Hub: Child Hub Cards */}
+      {!isList && !loading && children.length > 0 && <ChildHubGrid childrenList={children} />}
+
       {/* Instrument Filter */}
       {isList && !loading && !error && assessments.length > 0 && distinctInstrumentIds.length > 1 && (
         <Flex align="center" gap="2" mb="4" wrap="wrap">
-          <GumroadText level="body-sm" as="span" style={{ opacity: 0.7, whiteSpace: 'nowrap' }}>
+          <GumroadText level="body-sm" as="span" color={colors['ink-muted']} style={{ whiteSpace: 'nowrap' }}>
             {t('dashboard.filter.byInstrument')}
           </GumroadText>
           <button
@@ -321,15 +285,15 @@ const Home = () => {
             aria-pressed={instrumentFilter === 'all'}
             onClick={() => setInstrumentFilter('all')}
             style={{
-              padding: '4px 14px',
+              padding: '6px 14px',
               borderRadius: '9999px',
-              border: `2px solid ${colors.ink}`,
-              background: instrumentFilter === 'all' ? colors.ink : colors.canvas,
-              color: instrumentFilter === 'all' ? colors.canvas : colors.ink,
+              border: borders.default,
+              background: instrumentFilter === 'all' ? colors.accent : colors.surface,
+              color: instrumentFilter === 'all' ? colors['accent-ink'] : colors.ink,
               fontWeight: 600,
               fontSize: '0.8rem',
               cursor: 'pointer',
-              boxShadow: instrumentFilter === 'all' ? 'none' : '2px 2px 0px #0A0A1A',
+              boxShadow: instrumentFilter === 'all' ? shadows.none : shadows.input,
             }}
           >
             {t('dashboard.filter.all')}
@@ -344,15 +308,15 @@ const Home = () => {
                 aria-pressed={active}
                 onClick={() => setInstrumentFilter(id)}
                 style={{
-                  padding: '4px 14px',
+                  padding: '6px 14px',
                   borderRadius: '9999px',
-                  border: `2px solid ${colors.ink}`,
-                  background: active ? colors.ink : colors.canvas,
-                  color: active ? colors.canvas : colors.ink,
+                  border: borders.default,
+                  background: active ? colors.accent : colors.surface,
+                  color: active ? colors['accent-ink'] : colors.ink,
                   fontWeight: 600,
                   fontSize: '0.8rem',
                   cursor: 'pointer',
-                  boxShadow: active ? 'none' : '2px 2px 0px #0A0A1A',
+                  boxShadow: active ? shadows.none : shadows.input,
                 }}
               >
                 {inst.shortName}
@@ -384,7 +348,7 @@ const Home = () => {
               <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
                 {t('dashboard.empty.noAssessments.title')}
               </GumroadHeading>
-              <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+              <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
                 {t('dashboard.empty.noAssessments.description', { action: t('nav.newAssessment') })}
               </GumroadText>
             </Box>
@@ -403,7 +367,7 @@ const Home = () => {
               <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
                 {t('dashboard.empty.noneForInstrument.title')}
               </GumroadHeading>
-              <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+              <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
                 {t('dashboard.empty.noneForInstrument.description', { all: t('dashboard.filter.all') })}
               </GumroadText>
             </Box>
@@ -451,10 +415,10 @@ const Home = () => {
 
                   {/* Details */}
                   <Flex direction="column" gap="1">
-                    <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+                    <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
                       <strong>{t('dashboard.card.examiner')}</strong> {assessment.examinerName}
                     </GumroadText>
-                    <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+                    <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
                       <strong>{t('dashboard.card.date')}</strong>{' '}
                       {formatShortDate(assessment.createdAt, i18n.language)}
                     </GumroadText>
@@ -487,9 +451,10 @@ const Home = () => {
                           aria-label={t('dashboard.actions.deleteAssessment')}
                           style={{
                             background: colors['brand-salmon'],
-                            border: `2px solid ${colors.ink}`,
+                            color: colors['ink-on-brand'],
+                            border: borders.default,
                             borderRadius: '10px',
-                            boxShadow: '2px 2px 0px #0A0A1A',
+                            boxShadow: shadows.input,
                             cursor: 'pointer',
                           }}
                         >
