@@ -1050,5 +1050,88 @@
     "earlier": "Hoje às {{time}}: {{mood}}",
     "whichChild": "Sobre qual criança?",
     "otherThings": "Outras coisas para hoje"
+  },
+  "goalVoyage": {
+    "title": "Metas",
+    "subtitleOne": "O que {{name}} está aprendendo, um passo de cada vez",
+    "subtitleMany": "O que cada criança está aprendendo, um passo de cada vez",
+    "newGoal": "Nova meta",
+    "tabs": {
+      "active": "Em andamento",
+      "achieved": "Alcançadas",
+      "all": "Todas"
+    },
+    "areas": "Áreas",
+    "allAreas": "Todas as áreas",
+    "support": {
+      "0": "Com ajuda total",
+      "1": "Com muita ajuda",
+      "2": "Com pouca ajuda",
+      "3": "Com uma dica",
+      "4": "Sem ajuda"
+    },
+    "checkIn": {
+      "title": "Como foi hoje?",
+      "question": "Quanta ajuda foi preciso?",
+      "hint": "Arraste a vela ou toque"
+    },
+    "card": {
+      "noEntries": "Ainda sem registros",
+      "last": "Último: {{value}} · {{when}}",
+      "log": "Registrar",
+      "arrived": "Chegou lá",
+      "open": "Abrir meta {{title}}",
+      "paused": "Pausada",
+      "stopped": "Encerrada"
+    },
+    "empty": {
+      "title": "Comece por uma meta pequena",
+      "body": "Uma boa meta cabe numa frase: o que a criança vai conseguir fazer. Toque numa ideia para começar.",
+      "write": "Escrever a minha"
+    },
+    "emptyTab": "Nada aqui por enquanto.",
+    "starters": [
+      {
+        "title": "Pedir ajuda com palavras ou gestos",
+        "domain": "comunicacao"
+      },
+      {
+        "title": "Escovar os dentes com menos ajuda",
+        "domain": "autocuidado"
+      },
+      {
+        "title": "Esperar a vez numa brincadeira",
+        "domain": "social"
+      },
+      {
+        "title": "Fazer a transição entre atividades com calma",
+        "domain": "comportamental"
+      }
+    ],
+    "form": {
+      "what": "O que a criança vai conseguir fazer?",
+      "whatPh": "Ex.: Pedir água com palavras",
+      "area": "Área",
+      "how": "Como acompanhar",
+      "howSupport": "Pela ajuda que precisa",
+      "howSupportHint": "De “com ajuda total” a “sem ajuda”. Serve para quase toda meta.",
+      "howNumber": "Com números",
+      "howNumberHint": "Ex.: palavras por dia, minutos sentado.",
+      "from": "Hoje está em",
+      "to": "Quer chegar a",
+      "unit": "Unidade",
+      "unitPh": "palavras, minutos…",
+      "more": "Mais detalhes",
+      "status": "Situação"
+    },
+    "detail": {
+      "arrivedAsk": "O último registro chegou ao objetivo. Marcar a meta como alcançada?",
+      "markAchieved": "Marcar como alcançada",
+      "achieved": "Meta alcançada",
+      "achievedBody": "Cada pequeno passo trouxe até aqui.",
+      "deleteQuiet": "Excluir esta meta",
+      "history": "Caminho até aqui",
+      "started": "Começou em {{date}}"
+    }
   }
 }

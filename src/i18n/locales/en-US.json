@@ -1050,5 +1050,88 @@
     "earlier": "Today at {{time}}: {{mood}}",
     "whichChild": "Which child?",
     "otherThings": "Other things for today"
+  },
+  "goalVoyage": {
+    "title": "Goals",
+    "subtitleOne": "What {{name}} is learning, one step at a time",
+    "subtitleMany": "What each child is learning, one step at a time",
+    "newGoal": "New goal",
+    "tabs": {
+      "active": "In progress",
+      "achieved": "Reached",
+      "all": "All"
+    },
+    "areas": "Areas",
+    "allAreas": "All areas",
+    "support": {
+      "0": "Full help",
+      "1": "A lot of help",
+      "2": "Some help",
+      "3": "Just a hint",
+      "4": "No help"
+    },
+    "checkIn": {
+      "title": "How did it go today?",
+      "question": "How much help was needed?",
+      "hint": "Drag the sail or tap"
+    },
+    "card": {
+      "noEntries": "No entries yet",
+      "last": "Last: {{value}} · {{when}}",
+      "log": "Log",
+      "arrived": "Got there",
+      "open": "Open goal {{title}}",
+      "paused": "Paused",
+      "stopped": "Ended"
+    },
+    "empty": {
+      "title": "Start with a small goal",
+      "body": "A good goal fits in one sentence: what the child will be able to do. Tap an idea to begin.",
+      "write": "Write my own"
+    },
+    "emptyTab": "Nothing here yet.",
+    "starters": [
+      {
+        "title": "Ask for help with words or gestures",
+        "domain": "comunicacao"
+      },
+      {
+        "title": "Brush teeth with less help",
+        "domain": "autocuidado"
+      },
+      {
+        "title": "Wait for a turn in a game",
+        "domain": "social"
+      },
+      {
+        "title": "Move between activities calmly",
+        "domain": "comportamental"
+      }
+    ],
+    "form": {
+      "what": "What will the child be able to do?",
+      "whatPh": "E.g. Ask for water with words",
+      "area": "Area",
+      "how": "How to follow it",
+      "howSupport": "By the help needed",
+      "howSupportHint": "From “full help” to “no help”. Works for almost any goal.",
+      "howNumber": "With numbers",
+      "howNumberHint": "E.g. words a day, minutes seated.",
+      "from": "Today it is at",
+      "to": "Aiming for",
+      "unit": "Unit",
+      "unitPh": "words, minutes…",
+      "more": "More details",
+      "status": "Status"
+    },
+    "detail": {
+      "arrivedAsk": "The last entry reached the goal. Mark it as reached?",
+      "markAchieved": "Mark as reached",
+      "achieved": "Goal reached",
+      "achievedBody": "Every small step led here.",
+      "deleteQuiet": "Delete this goal",
+      "history": "The way so far",
+      "started": "Started on {{date}}"
+    }
   }
 }

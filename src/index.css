@@ -886,3 +886,13 @@ a {
 @keyframes arrive-beam { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
 .arrive-boat { animation: arrive-sail 2.4s cubic-bezier(0.15, 0.7, 0.25, 1) both; }
 .arrive-beam { transform-origin: 35px 22px; animation: arrive-beam 2.6s ease-in-out infinite; }
+
+/* --- Goals as crossings --- */
+@keyframes goal-flag-up { 0% { transform: scaleX(0.2); } 60% { transform: scaleX(1.12); } 100% { transform: scaleX(1); } }
+.goal-boat { transition: left 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.goal-flag { transform-origin: 4px 8px; }
+.goal-flag--up { animation: goal-flag-up 0.7s 1.2s var(--ease-spring) both; }
+/* A card whose title link covers the whole card; controls inside sit above it. */
+.stretched-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.stretched-link:focus-visible { outline: none; }
+.stretched-link:focus-visible::after { outline: 3px solid var(--color-accent); outline-offset: 2px; }
