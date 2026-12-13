@@ -86,7 +86,7 @@ describe('useOfflineLogQueue', () => {
     expect(getQueuedLogs()).toHaveLength(0);
   });
 
-  it('recusa definitiva do servidor descarta só aquele registro, avisa, e a fila segue', async () => {
+  it('recusa definitiva do servidor marca só aquele registro como falha, avisa, e a fila segue', async () => {
     const onRejected = vi.fn();
     const h = renderHook(() => useOfflineLogQueue({ onRejected }));
     act(() => {
@@ -97,8 +97,17 @@ describe('useOfflineLogQueue', () => {
     await act(async () => { await h.result.current.flush(); });
 
     expect(createLog).toHaveBeenCalledTimes(2);
-    expect(getQueuedLogs()).toHaveLength(0);
+    expect(getQueuedLogs().map((e) => [e.payload.childId, e.status, e.failedStatus])).toEqual([['gone', 'failed', 404]]);
     expect(onRejected).toHaveBeenCalledWith(1);
+    expect(h.result.current.failedCount).toBe(1);
+    expect(h.result.current.queuedCount).toBe(0);
+
+    // Descartar tira da fila; tentar de novo reenvia.
+    createLog.mockResolvedValueOnce(undefined);
+    await act(async () => { h.result.current.retry(getQueuedLogs()[0].id); await Promise.resolve(); });
+    await act(async () => { await Promise.resolve(); });
+    expect(createLog).toHaveBeenCalledTimes(3);
+    expect(getQueuedLogs()).toHaveLength(0);
   });
 
   it('falha de rede ou 5xx para e guarda tudo para depois', async () => {
@@ -149,5 +158,40 @@ describe('useOfflineLogQueue', () => {
       expect.objectContaining({ childId: 'c-idem' }),
       { idempotencyKey: entry.idempotencyKey },
     );
+  });
+});
+
+describe('useOfflineLogQueue.submit', () => {
+  it('sem rede guarda na caixa de saída e devolve a entrada pendente', async () => {
+    const h = renderHook(() => useOfflineLogQueue());
+    let out: Awaited<ReturnType<typeof h.result.current.submit>> | undefined;
+    await act(async () => {
+      out = await h.result.current.submit('log', payload('net'), async () => { throw new TypeError('Failed to fetch'); });
+    });
+    expect(out?.queued?.status).toBe('pending');
+    expect(h.result.current.queuedCount).toBe(1);
+    expect(h.result.current.entries[0].payload).toEqual(payload('net'));
+  });
+
+  it('erro do servidor não vai para a fila', async () => {
+    const h = renderHook(() => useOfflineLogQueue());
+    await expect(h.result.current.submit('log', payload('bad'), async () => { throw httpError(400); })).rejects.toThrow();
+    expect(getQueuedLogs()).toHaveLength(0);
+  });
+
+  it('o evento online sincroniza a fila', async () => {
+    const h = renderHook(() => useOfflineLogQueue());
+    createLog.mockRejectedValueOnce({ request: {} });
+    act(() => { h.result.current.enqueue(payload('later')); });
+    await act(async () => { await h.result.current.flush(); });
+    expect(getQueuedLogs()).toHaveLength(1);
+
+    createLog.mockResolvedValue(undefined);
+    await act(async () => {
+      window.dispatchEvent(new Event('online'));
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(createLog).toHaveBeenCalledTimes(2);
+    expect(getQueuedLogs()).toHaveLength(0);
   });
 });
