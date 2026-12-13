@@ -32,7 +32,7 @@ import {
 import { toSensoryItems } from '../instruments/types';
 import { assessmentToFormData } from '../components/sensory-profile/buildSections';
 import { colors, spacing, typography } from '../theme/tokens';
-import GumroadCard from '../components/design-system/GumroadCard';
+import QuietCard from '../components/questionnaire/QuietCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import GumroadModal from '../components/design-system/GumroadModal';
@@ -448,7 +448,7 @@ const SensoryProfileForm: React.FC = () => {
         return (
           <>
             {/* Quem é avaliado vem primeiro; o instrumento já vem escolhido pela faixa mais comum. */}
-            <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+            <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
               <ChildPicker
                 selectedId={formData.child?.selectedChildId ?? null}
                 onSelect={(child: ChildData) => {
@@ -479,8 +479,8 @@ const SensoryProfileForm: React.FC = () => {
                   }
                 }}
               />
-            </GumroadCard>
-            <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+            </QuietCard>
+            <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
               <Flex direction="column" gap="4">
                 <InstrumentPicker
                   value={formData.instrumentId}
@@ -494,34 +494,34 @@ const SensoryProfileForm: React.FC = () => {
                   }}
                 />
               </Flex>
-            </GumroadCard>
+            </QuietCard>
           </>
         );
       case 1:
         return (
-          <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+          <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
             <ExaminerDataSection
               formData={formData}
               updateFormData={updateFormData}
               disabled={false}
             />
-          </GumroadCard>
+          </QuietCard>
         );
       case 2:
         return (
-          <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+          <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
             <CaregiverDataSection
               formData={formData}
               updateFormData={updateFormData}
               disabled={false}
             />
-          </GumroadCard>
+          </QuietCard>
         );
       case 3:
         return (
-          <GumroadCard color="cream" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+          <QuietCard color="cream" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
             <InstructionsSection instrument={instrument} />
-          </GumroadCard>
+          </QuietCard>
         );
       default: {
         // Steps PRELUDE_COUNT..(PRELUDE_COUNT + sections.length - 1): one section per step
@@ -532,7 +532,7 @@ const SensoryProfileForm: React.FC = () => {
         const items = sectionData?.items || [];
         const comments = sectionData?.comments || '';
         return (
-          <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+          <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
             <SensorySection
               title={section.title}
               sectionKey={section.key}
@@ -544,7 +544,7 @@ const SensoryProfileForm: React.FC = () => {
               updateComments={(sectionKey, value) => updateFormData(`sections.${sectionKey}.comments`, value)}
               disabled={false}
             />
-          </GumroadCard>
+          </QuietCard>
         );
       }
     }
@@ -553,18 +553,18 @@ const SensoryProfileForm: React.FC = () => {
   return (
     <Box width="100%">
       {loading || parentLoading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl">
+        <QuietCard color="cream" shadow="md" padding="xl">
           <Flex align="center" justify="center" direction="column" gap="3" py="9">
             <LoadingSpinner size="large" text={t('assessmentForm.loading')} />
           </Flex>
-        </GumroadCard>
+        </QuietCard>
       ) : notFound ? (
         <NotFound
           title={t('assessmentForm.notFound.title')}
           message={t('assessmentForm.notFound.message')}
         />
       ) : parentUnavailable ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="xl">
+        <QuietCard role="alert" color="salmon" shadow="md" padding="xl">
           <Flex align="center" justify="center" direction="column" gap="3" py="9">
             <GumroadText level="body-md" as="p">
               {parentError
@@ -577,16 +577,16 @@ const SensoryProfileForm: React.FC = () => {
               {t('assessmentForm.buttons.back')}
             </GumroadButton>
           </Flex>
-        </GumroadCard>
+        </QuietCard>
       ) : error ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="xl">
+        <QuietCard role="alert" color="salmon" shadow="md" padding="xl">
           <Flex align="center" justify="center" direction="column" gap="3" py="9">
             <GumroadText level="body-md" as="p">{error}</GumroadText>
             <GumroadButton variant="secondary" size="md" onClick={() => navigate('/dashboard')}>
               {t('assessmentForm.buttons.back')}
             </GumroadButton>
           </Flex>
-        </GumroadCard>
+        </QuietCard>
       ) : (
         <form onSubmit={handleFormSubmit}>
           {/* Header */}
@@ -653,11 +653,11 @@ const SensoryProfileForm: React.FC = () => {
 
           {(validationError || saveError) && (
             <div ref={validationRef}>
-              <GumroadCard role="alert" color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
+              <QuietCard role="alert" color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
                 <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
                   {validationError ? `${t('assessmentForm.validationPrefix')} ${validationError}` : saveError}
                 </GumroadText>
-              </GumroadCard>
+              </QuietCard>
             </div>
           )}
 
@@ -694,7 +694,7 @@ const SensoryProfileForm: React.FC = () => {
           {isNewMode ? (
             <>
               {restoredStep !== null && (
-                <GumroadCard color="cream" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
+                <QuietCard color="cream" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
                   <Flex align="center" justify="between" gap="3" wrap="wrap">
                     <GumroadText level="body-sm" as="p" style={{ margin: 0 }}>
                       {t('assessmentForm.draftRestored', { step: restoredStep + 1, total: steps.length })}
@@ -718,7 +718,7 @@ const SensoryProfileForm: React.FC = () => {
                       {t('assessmentForm.startOver')}
                     </GumroadButton>
                   </Flex>
-                </GumroadCard>
+                </QuietCard>
               )}
               <GumroadStepper
                 steps={steps}
@@ -758,45 +758,45 @@ const SensoryProfileForm: React.FC = () => {
             /* EDIT / VIEW MODE: all sections at once */
             <>
               {isEditMode && (
-                <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+                <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
                   <Flex direction="column" gap="4">
                     <InstrumentPicker
                       value={formData.instrumentId}
                       onChange={handleInstrumentChange}
                     />
                   </Flex>
-                </GumroadCard>
+                </QuietCard>
               )}
 
-              <GumroadCard color="cyan" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+              <QuietCard color="cyan" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
                 <ChildDataSection
                   formData={formData}
                   updateFormData={updateFormData}
                   disabled={isViewMode}
                 />
-              </GumroadCard>
+              </QuietCard>
 
-              <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+              <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
                 <ExaminerDataSection
                   formData={formData}
                   updateFormData={updateFormData}
                   disabled={isViewMode}
                 />
-              </GumroadCard>
+              </QuietCard>
 
-              <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+              <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
                 <CaregiverDataSection
                   formData={formData}
                   updateFormData={updateFormData}
                   disabled={isViewMode}
                 />
-              </GumroadCard>
+              </QuietCard>
 
-              <GumroadCard color="cream" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+              <QuietCard color="cream" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
                 <InstructionsSection instrument={instrument} />
-              </GumroadCard>
+              </QuietCard>
 
-              <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+              <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
                 <SensoryProcessingSection
                   formData={formData}
                   sections={effectiveSections}
@@ -804,7 +804,7 @@ const SensoryProfileForm: React.FC = () => {
                   updateFormData={updateFormData}
                   disabled={isViewMode}
                 />
-              </GumroadCard>
+              </QuietCard>
 
               <Flex gap="3" mt="4" justify="end" wrap="wrap">
                 {!isViewMode && (

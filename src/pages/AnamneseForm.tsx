@@ -20,7 +20,7 @@ import { emptyClinicalHistory } from '../components/anamnese/types';
 import LoadingSpinner from '../components/LoadingSpinner';
 import NotFound from '../components/NotFound';
 import { spacing, colors, typography } from '../theme/tokens';
-import GumroadCard from '../components/design-system/GumroadCard';
+import QuietCard from '../components/questionnaire/QuietCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import GumroadStepper from '../components/design-system/GumroadStepper';
@@ -231,11 +231,11 @@ const AnamneseForm: React.FC = () => {
   if (loading) {
     return (
       <Box width="100%">
-        <GumroadCard color="cream" shadow="md" padding="xl">
+        <QuietCard color="cream" shadow="md" padding="xl">
           <Flex align="center" justify="center" direction="column" gap="3" py="9">
             <LoadingSpinner size="large" text={t('p1AnamneseForm.loading')} />
           </Flex>
-        </GumroadCard>
+        </QuietCard>
       </Box>
     );
   }
@@ -252,14 +252,14 @@ const AnamneseForm: React.FC = () => {
   if (error) {
     return (
       <Box width="100%">
-        <GumroadCard color="salmon" shadow="md" padding="xl">
+        <QuietCard color="salmon" shadow="md" padding="xl">
           <Flex align="center" justify="center" direction="column" gap="3" py="9">
             <GumroadText level="body-md" as="p">{error}</GumroadText>
             <GumroadButton variant="secondary" size="md" onClick={() => navigate('/anamneses')}>
               {t('p1AnamneseForm.back')}
             </GumroadButton>
           </Flex>
-        </GumroadCard>
+        </QuietCard>
       </Box>
     );
   }
@@ -312,7 +312,7 @@ const AnamneseForm: React.FC = () => {
 
         {/* Draft restored banner — new-mode only */}
         {isNewMode && restoredStep !== null && (
-          <GumroadCard color="cream" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
+          <QuietCard color="cream" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
             <Flex align="center" justify="between" gap="3" wrap="wrap">
               <GumroadText level="body-sm" as="p" style={{ margin: 0 }}>
                 {t('formsUx.anamneseDraftRestored', {
@@ -340,7 +340,7 @@ const AnamneseForm: React.FC = () => {
                 {t('assessmentForm.startOver')}
               </GumroadButton>
             </Flex>
-          </GumroadCard>
+          </QuietCard>
         )}
 
         {/* Stepper — new-mode only */}
@@ -363,19 +363,19 @@ const AnamneseForm: React.FC = () => {
         {(validationError || saveError) && (
           <div ref={validationRef}>
             {validationError && (
-              <GumroadCard role="alert" color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
+              <QuietCard role="alert" color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
                 <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
                   {t('p1AnamneseForm.validation', { message: validationError })}
                 </GumroadText>
-              </GumroadCard>
+              </QuietCard>
             )}
             {saveError && (
               <div role="alert">
-                <GumroadCard color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
+                <QuietCard color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
                   <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
                     {saveError}
                   </GumroadText>
-                </GumroadCard>
+                </QuietCard>
               </div>
             )}
           </div>
@@ -383,13 +383,13 @@ const AnamneseForm: React.FC = () => {
 
         {isViewMode && id && (
           <>
-            <GumroadCard color="mint" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+            <QuietCard color="mint" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
               <ShareLinkBox
                 anamneseId={id}
                 shareToken={shareToken}
                 onTokenChange={setShareToken}
               />
-            </GumroadCard>
+            </QuietCard>
             <ProfessionalSharePanel resourceType="anamnese" resourceId={id} />
           </>
         )}
@@ -398,7 +398,7 @@ const AnamneseForm: React.FC = () => {
         {isNewMode ? (
           <>
             {currentStep === 0 && (
-              <GumroadCard color="cyan" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+              <QuietCard color="cyan" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
                 <ChildPicker
                   selectedId={formData.child?.selectedChildId ?? null}
                   onSelect={(child) => {
@@ -417,53 +417,53 @@ const AnamneseForm: React.FC = () => {
                     }));
                   }}
                 />
-              </GumroadCard>
+              </QuietCard>
             )}
             {currentStep === 1 && (
-              <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+              <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
                 <CaregiverSection
                   formData={formData}
                   updateFormData={updateFormData}
                   disabled={false}
                 />
-              </GumroadCard>
+              </QuietCard>
             )}
             {currentStep === 2 && (
-              <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+              <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
                 <ClinicalHistorySection
                   formData={formData}
                   updateFormData={updateFormData}
                   disabled={false}
                 />
-              </GumroadCard>
+              </QuietCard>
             )}
           </>
         ) : (
           /* View/edit mode: all sections at once */
           <>
-            <GumroadCard color="cyan" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+            <QuietCard color="cyan" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
               <ChildSection
                 formData={formData}
                 updateFormData={updateFormData}
                 disabled={disabled}
               />
-            </GumroadCard>
+            </QuietCard>
 
-            <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+            <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
               <CaregiverSection
                 formData={formData}
                 updateFormData={updateFormData}
                 disabled={disabled}
               />
-            </GumroadCard>
+            </QuietCard>
 
-            <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+            <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
               <ClinicalHistorySection
                 formData={formData}
                 updateFormData={updateFormData}
                 disabled={disabled}
               />
-            </GumroadCard>
+            </QuietCard>
           </>
         )}
 
