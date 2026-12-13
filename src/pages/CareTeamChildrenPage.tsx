@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
-import { BadgeIcon, InfoCircledIcon, PersonIcon } from '@radix-ui/react-icons';
+import { BadgeIcon, PersonIcon } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
 import { careTeamApi } from '../services/api';
 import type { CareTeamCaseloadEntry } from '../types/careTeam';
@@ -15,6 +15,7 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import LoadingSpinner from '../components/LoadingSpinner';
 import { ErrorState } from '../components/domain/ErrorState';
 import { formatShortDate } from '../utils/date';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 function formatDate(iso: string, locale: string): string {
   try {
@@ -86,7 +87,7 @@ export default function CareTeamChildrenPage() {
       ) : caseload.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl">
           <Flex direction="column" align="center" gap="3">
-            <InfoCircledIcon width={32} height={32} />
+            <HorizonGlyph size={48} />
             <GumroadHeading level="title-sm" as="h2">
               {t('careTeam.caseload.empty.title')}
             </GumroadHeading>

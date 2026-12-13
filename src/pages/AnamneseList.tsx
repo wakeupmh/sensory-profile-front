@@ -8,7 +8,6 @@ import {
   EyeOpenIcon,
   Pencil1Icon,
   TrashIcon,
-  InfoCircledIcon,
   Share1Icon,
 } from '@radix-ui/react-icons';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -21,6 +20,7 @@ import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 const AnamneseList = () => {
   const { t, i18n } = useTranslation();
@@ -103,7 +103,7 @@ const AnamneseList = () => {
       ) : items.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={40} height={40} aria-hidden="true" />
+            <HorizonGlyph size={56} />
             <Box>
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('p1AnamneseList.emptyTitle')}

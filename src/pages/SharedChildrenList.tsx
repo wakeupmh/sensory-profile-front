@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Box, Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { ExclamationTriangleIcon, EyeOpenIcon, InfoCircledIcon, PersonIcon } from '@radix-ui/react-icons';
+import { ExclamationTriangleIcon, EyeOpenIcon, PersonIcon } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
 import { sharedChildrenApi } from '../services/api';
 import type { SharedChildSummary } from '../types/childSharing';
@@ -13,6 +13,7 @@ import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { formatShortDate } from '../utils/date';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 function formatDate(iso: string, lang: string): string {
   try {
@@ -73,7 +74,7 @@ export default function SharedChildrenList() {
       ) : children.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl">
           <Flex direction="column" align="center" gap="3">
-            <InfoCircledIcon width={32} height={32} />
+            <HorizonGlyph size={48} />
             <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7, textAlign: 'center' }}>
               {t('p2Share.children.empty')}
             </GumroadText>

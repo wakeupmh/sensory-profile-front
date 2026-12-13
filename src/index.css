@@ -840,3 +840,49 @@ a {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* --- Motion language (shared): arrive, rise, press ---
+   One easing family everywhere: things arrive from slightly below and settle.
+   All keyframes; the reduced-motion rules above switch them off. */
+:root {
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --dur-quick: 160ms;
+  --dur-arrive: 420ms;
+}
+@keyframes vela-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes vela-rise { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+.vela-page { animation: vela-arrive var(--dur-arrive) var(--ease-settle) both; }
+/* Cards on a page arrive one after another, like a breath out. */
+.vela-page .gumroad-card { animation: vela-rise 0.5s var(--ease-settle) both; }
+.vela-page .gumroad-card:nth-of-type(2) { animation-delay: 50ms; }
+.vela-page .gumroad-card:nth-of-type(3) { animation-delay: 100ms; }
+.vela-page .gumroad-card:nth-of-type(4) { animation-delay: 150ms; }
+.vela-page .gumroad-card:nth-of-type(n + 5) { animation-delay: 200ms; }
+/* Quiet links give under the finger too (buttons already press in). */
+.sky-link { transition: transform var(--dur-quick) var(--ease-settle); }
+.sky-link:active { transform: scale(0.97); }
+
+/* --- Today's sky (home) --- */
+@keyframes sky-glad { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.18); } }
+.sky-rise { animation: vela-rise 0.6s var(--ease-settle) both; }
+.sky-sun--glad { animation: sky-glad 0.9s var(--ease-spring); }
+.sky-line { animation: vela-arrive 0.36s var(--ease-settle) both; }
+.sky-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px;
+  background: none; border: none; cursor: pointer;
+  font: inherit; font-weight: 700; color: var(--color-ink);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px;
+}
+
+/* --- Horizon glyph: the calm sea that replaces "nothing here" icons --- */
+@keyframes hz-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
+@keyframes hz-sea { from { transform: translateX(0); } to { transform: translateX(-16px); } }
+.hz-sail { transform-origin: 50% 85%; animation: hz-bob 3.2s ease-in-out infinite; }
+.hz-sea { animation: hz-sea 2.8s linear infinite; }
+
+/* --- Arrival: the form's voyage ends in harbour --- */
+@keyframes arrive-sail { from { transform: translateX(-240px); } to { transform: none; } }
+@keyframes arrive-beam { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+.arrive-boat { animation: arrive-sail 2.4s cubic-bezier(0.15, 0.7, 0.25, 1) both; }
+.arrive-beam { transform-origin: 35px 22px; animation: arrive-beam 2.6s ease-in-out infinite; }

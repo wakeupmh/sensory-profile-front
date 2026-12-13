@@ -925,6 +925,13 @@
       "simple": "Uma por vez",
       "chat": "Conversa",
       "classic": "Formulário"
+    },
+    "arrival": {
+      "title": "Chegamos.",
+      "body": "O formulário de {{child}} está pronto. Obrigada pelo cuidado em cada resposta.",
+      "print": "Imprimir ou guardar",
+      "review": "Rever respostas",
+      "home": "Voltar ao início"
     }
   },
   "instruments": {
@@ -1023,5 +1030,25 @@
       "s9Title": "9. Contato",
       "s9Body": "Dúvidas sobre estes termos podem ser enviadas para"
     }
+  },
+  "sky": {
+    "greet": {
+      "morning": "Bom dia",
+      "afternoon": "Boa tarde",
+      "evening": "Boa noite"
+    },
+    "ask": "Como está {{name}} agora?",
+    "scaleLabel": "Humor de {{name}} agora",
+    "hint": "Arraste a vela ou toque no mar",
+    "saving": "Guardando…",
+    "saved": "Anotado às {{time}}.",
+    "undo": "Desfazer",
+    "undone": "Desfeito. Nada ficou salvo.",
+    "more": "Contar mais",
+    "error": "Não consegui guardar agora.",
+    "retry": "Tentar de novo",
+    "earlier": "Hoje às {{time}}: {{mood}}",
+    "whichChild": "Sobre qual criança?",
+    "otherThings": "Outras coisas para hoje"
   }
 }

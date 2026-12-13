@@ -4,7 +4,7 @@ import { apiErrorDetail } from '../utils/apiError';
 import { Box, Flex, AlertDialog } from '@radix-ui/themes';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PlusIcon, Pencil1Icon, TrashIcon, InfoCircledIcon } from '@radix-ui/react-icons';
+import { PlusIcon, Pencil1Icon, TrashIcon } from '@radix-ui/react-icons';
 import { childApi, ChildData } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -18,6 +18,7 @@ import ChildForm, { ChildFormValue } from '../components/sensory-profile/ChildFo
 import { ChildrenListSkeleton } from '../components/skeletons/PageSkeletons';
 import { ErrorState } from '../components/domain/ErrorState';
 import axios from 'axios';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 const GENDER_KEYS = ['male', 'female', 'other'];
 
@@ -258,7 +259,7 @@ const Children = () => {
       ) : !error && children.length === 0 && modal.mode !== 'add' ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={40} height={40} />
+            <HorizonGlyph size={56} />
             <Box>
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('p1Children.emptyTitle')}

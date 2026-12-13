@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
 import {
-  InfoCircledIcon,
   PlusIcon,
   HeartIcon,
 } from '@radix-ui/react-icons';
@@ -40,6 +39,7 @@ const THERAPY_TYPE_COLORS: Record<TherapyType, BadgeColor> = {
 type FilterType = 'all' | TherapyType;
 
 import { formatDateTime } from '../utils/date';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 const FILTER_VALUES: FilterType[] = ['all', 'aba', 'ot', 'fonoaudiologia', 'psicologia', 'fisioterapia'];
 
@@ -162,7 +162,7 @@ export default function TherapyPage() {
       ) : children.length > 0 && sessions.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={40} height={40} />
+            <HorizonGlyph size={56} />
             <Box>
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('p2Therapy.page.empty')}

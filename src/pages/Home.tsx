@@ -11,7 +11,6 @@ import {
   Pencil1Icon,
   FileTextIcon,
   TrashIcon,
-  InfoCircledIcon,
   ExclamationTriangleIcon,
 } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
@@ -22,9 +21,11 @@ import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import QuickActionsStrip from '../components/dashboard/QuickActionsStrip';
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
+import TodaySky from '../components/dashboard/TodaySky';
 import { DashboardSkeleton } from '../components/skeletons/PageSkeletons';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { formatDateTime, formatShortDate } from '../utils/date';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 interface Assessment {
   id: string;
@@ -157,7 +158,9 @@ const Home = () => {
 
   return (
     <Box>
-      {/* Header */}
+      {/* Home: the sky at this hour and one question. The list keeps its header. */}
+      {!isList && !loading && children.length > 0 && <TodaySky childrenList={children} />}
+      {isList && (
       <Flex
         justify="between"
         align={{ initial: 'start', sm: 'center' }}
@@ -185,6 +188,7 @@ const Home = () => {
           </GumroadButton>
         )}
       </Flex>
+      )}
 
       {/* Care Hub: Quick Capture Actions */}
       {!isList && !loading && children.length > 0 && <QuickActionsStrip />}
@@ -343,7 +347,7 @@ const Home = () => {
       ) : assessments.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={40} height={40} />
+            <HorizonGlyph size={56} />
             <Box>
               <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
                 {t('dashboard.empty.noAssessments.title')}
@@ -362,7 +366,7 @@ const Home = () => {
       ) : filteredAssessments.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={40} height={40} />
+            <HorizonGlyph size={56} />
             <Box>
               <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
                 {t('dashboard.empty.noneForInstrument.title')}

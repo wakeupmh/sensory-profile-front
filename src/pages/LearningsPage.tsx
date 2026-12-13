@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
 import {
   Cross2Icon,
-  InfoCircledIcon,
   MagicWandIcon,
   MagnifyingGlassIcon,
   PlusIcon,
@@ -42,6 +41,7 @@ import GumroadModal from '../components/design-system/GumroadModal';
 import LearningCard from '../components/learnings/LearningCard';
 import LearningForm from '../components/learnings/LearningForm';
 import { DomainListSkeleton } from '../components/skeletons/PageSkeletons';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 type CategoryFilter = 'all' | LearningCategory;
 type OutcomeFilter = 'all' | LearningOutcome;
@@ -638,7 +638,7 @@ export default function LearningsPage() {
       ) : !childrenLoaded ? null : learnings.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={40} height={40} aria-hidden="true" />
+            <HorizonGlyph size={56} />
             <Box>
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('learnings.empty.title')}

@@ -6,7 +6,6 @@ import {
   ClipboardIcon,
   FileTextIcon,
   EyeOpenIcon,
-  InfoCircledIcon,
   ExclamationTriangleIcon,
 } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
@@ -22,6 +21,7 @@ import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { colors, spacing } from '../theme/tokens';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 const SharedRecordsList: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -101,7 +101,7 @@ const SharedRecordsList: React.FC = () => {
       ) : totalShared === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl">
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={32} height={32} />
+            <HorizonGlyph size={48} />
             <Box style={{ textAlign: 'center' }}>
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('p2Share.records.emptyTitle')}

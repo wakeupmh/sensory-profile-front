@@ -15,6 +15,10 @@ interface TideScaleProps {
   /** Short hint under the horizon, e.g. "Arraste a vela ou toque". */
   hint: string;
   onAnswer: (value: string, label: string) => void;
+  /** 'rising' (default): waves grow with the level. 'calming': the sea settles as the level rises (e.g. agitated → calm). */
+  waves?: 'rising' | 'calming';
+  /** Let the answer be changed after it settles (forms with a Save button). Default: one answer, then locked. */
+  reselectable?: boolean;
 }
 
 const SETTLE_MS = 360;
@@ -41,7 +45,7 @@ const tick = () => {
  * is released. Every stop is also a plain button, so tapping and keyboards
  * work exactly like the chips elsewhere.
  */
-const TideScale: React.FC<TideScaleProps> = ({ options, value, questionLabel, hint, onAnswer }) => {
+const TideScale: React.FC<TideScaleProps> = ({ options, value, questionLabel, hint, onAnswer, waves = 'rising', reselectable = false }) => {
   const n = options.length;
   const initial = Math.max(0, options.findIndex((o) => o.value === value));
   const [preview, setPreview] = useState<number | null>(value ? initial : null);
@@ -105,8 +109,10 @@ const TideScale: React.FC<TideScaleProps> = ({ options, value, questionLabel, hi
     };
   }, [paint]);
 
+  const locked = chosen != null && !reselectable;
   const commit = (i: number) => {
-    if (chosen != null) return;
+    if (locked) return;
+    if (commitTimer.current) clearTimeout(commitTimer.current);
     setChosen(i);
     setPreview(i);
     moveTo(i);
@@ -122,7 +128,7 @@ const TideScale: React.FC<TideScaleProps> = ({ options, value, questionLabel, hi
   const nearest = (f: number) => Math.round(f * (n - 1));
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if (chosen != null || e.pointerType === 'mouse' && e.button !== 0) return;
+    if (locked || (e.pointerType === 'mouse' && e.button !== 0)) return;
     dragging.current = true;
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     const f = fractionAt(e.clientX);
@@ -155,6 +161,12 @@ const TideScale: React.FC<TideScaleProps> = ({ options, value, questionLabel, hi
 
   const shown = preview != null ? options[preview] : null;
   const maxLevel = Math.max(...options.map((o) => o.level));
+  const minLevel = Math.min(...options.map((o) => o.level));
+  const waveFor = (level: number) => {
+    const span = Math.max(1, maxLevel - minLevel);
+    const f = waves === 'calming' ? (maxLevel - level) / span : level / maxLevel;
+    return 6 + f * 22;
+  };
 
   return (
     <div style={{ width: '100%', display: 'grid', gap: spacing.xs }}>
@@ -207,7 +219,7 @@ const TideScale: React.FC<TideScaleProps> = ({ options, value, questionLabel, hi
         </span>
         {options.map((o, i) => {
           const selected = chosen === i || (chosen == null && value === o.value);
-          const wave = 6 + (o.level / maxLevel) * 22;
+          const wave = waveFor(o.level);
           return (
             <button
               key={o.value}
@@ -220,7 +232,7 @@ const TideScale: React.FC<TideScaleProps> = ({ options, value, questionLabel, hi
                 if (e.detail === 0) commit(i);
               }}
               onFocus={() => {
-                if (chosen == null) {
+                if (!locked) {
                   setPreview(i);
                   moveTo(i);
                 }

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertDialog, Box, Flex } from '@radix-ui/themes';
-import { InfoCircledIcon, SpeakerLoudIcon } from '@radix-ui/react-icons';
+import { SpeakerLoudIcon } from '@radix-ui/react-icons';
 import { dailyReportApi, logApi } from '../services/api';
 import { todayLocal } from '../utils/date';
 import type { DailyReport, SuggestedLog } from '../types/dailyReports';
@@ -20,6 +20,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import DailyReportRecorder from '../components/logs/DailyReportRecorder';
 import { DailyReportCard } from '../components/logs/DailyReportCard';
 import type { AudioRecording } from '../hooks/useAudioRecorder';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 export default function DailyReportPage() {
   const { t } = useTranslation();
@@ -192,7 +193,7 @@ export default function DailyReportPage() {
       ) : !childrenLoaded ? null : reports.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={40} height={40} aria-hidden="true" />
+            <HorizonGlyph size={56} />
             <Box>
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('p1Daily.emptyTitle')}

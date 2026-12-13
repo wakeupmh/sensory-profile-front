@@ -8,7 +8,6 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   EyeOpenIcon,
-  InfoCircledIcon,
   Pencil1Icon,
   LockClosedIcon,
 } from '@radix-ui/react-icons';
@@ -22,6 +21,7 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import LoadingSpinner from '../components/LoadingSpinner';
 import { ErrorState } from '../components/domain/ErrorState';
 import { formatDateTime } from '../utils/date';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 const LIMIT = 20;
 
@@ -113,7 +113,7 @@ export default function AccessLogPage() {
       ) : entries.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="3">
-            <InfoCircledIcon width={32} height={32} aria-hidden="true" />
+            <HorizonGlyph size={48} />
             <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
               {t('p1AccessLog.empty')}
             </GumroadText>
