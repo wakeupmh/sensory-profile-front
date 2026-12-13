@@ -4,6 +4,7 @@ import { Box, Container } from '@radix-ui/themes';
 import Menu from './Menu';
 import BottomNav from './BottomNav';
 import DelegationBanner from './DelegationBanner';
+import OfflineIndicator from './OfflineIndicator';
 import VelaTour from './tour/VelaTour';
 import { colors } from '../theme/tokens';
 
@@ -17,6 +18,7 @@ const Layout = () => {
       </a>
       <DelegationBanner />
       <Menu />
+      <OfflineIndicator />
       <Container
         size="4"
         py="8"

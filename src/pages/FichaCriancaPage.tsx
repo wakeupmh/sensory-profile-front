@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { parseLocalDate } from '../utils/date';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import PrintBrandHeader from '../components/brand/PrintBrandHeader';
 import type { TFunction } from 'i18next';
 import { Box, Flex } from '@radix-ui/themes';
 import { ArrowLeftIcon, ExclamationTriangleIcon, Share2Icon } from '@radix-ui/react-icons';
@@ -218,6 +219,7 @@ export default function FichaCriancaPage() {
         <Flex justify="center" py="6"><LoadingSpinner size="medium" text={t('p1Ficha.loading')} /></Flex>
       ) : child ? (
         <div id="ficha-crianca-print">
+          <PrintBrandHeader title={t('printBrand.ficha')} childName={child.name} />
           <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
             {t('p1Ficha.title', { name: child.name })}
           </GumroadHeading>

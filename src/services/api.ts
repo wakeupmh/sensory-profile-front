@@ -24,6 +24,7 @@ export {
   voiceNoteApi,
   dailyReportApi,
   behaviorInsightsApi,
+  patternsApi,
 } from './api/logs';
 export type { PaginatedLogs, LogQueryParams } from './api/logs';
 
@@ -33,12 +34,14 @@ export {
   medicationApi,
   comorbidityApi,
   appointmentApi,
+  appointmentPrepApi,
   milestoneApi,
   communicationLogApi,
   educationPlanApi,
   schoolCommApi,
   goalApi,
   goalProgressApi,
+  goalCommentApi,
 } from './api/clinical';
 
 export {

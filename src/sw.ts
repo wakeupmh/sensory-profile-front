@@ -1,12 +1,13 @@
 /// <reference lib="webworker" />
 import { clientsClaim } from 'workbox-core';
-import { cleanupOutdatedCaches, precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching';
+import { cleanupOutdatedCaches, precacheAndRoute, matchPrecache } from 'workbox-precaching';
 import { registerRoute, NavigationRoute } from 'workbox-routing';
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>;
 };
 
+// ===== Lifecycle =====
 self.skipWaiting();
 clientsClaim();
 
@@ -18,11 +19,30 @@ clientsClaim();
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
+// ===== App shell =====
+// Navegações são network-first: um deploy novo aparece na próxima abertura
+// em vez de ficar preso num index.html antigo; o index.html pré-cacheado só
+// entra quando a rede falha (offline).
 registerRoute(
-  new NavigationRoute(createHandlerBoundToURL('/index.html'), {
-    denylist: [/^\/api\//],
-  }),
+  new NavigationRoute(
+    async ({ request }) => {
+      try {
+        return await fetch(request);
+      } catch (err) {
+        const cached = await matchPrecache('/index.html');
+        if (cached) return cached;
+        throw err;
+      }
+    },
+    { denylist: [/^\/api\//] },
+  ),
 );
+
+// ===== Offline data / background sync =====
+// Reservado: handlers de fetch/background sync para dados (fila offline de
+// registros) entram aqui. Este worker não cacheia respostas de /api/.
+
+// ===== Push notifications =====
 
 interface PushPayload {
   title?: string;

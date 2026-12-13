@@ -18,14 +18,16 @@ const TYPE_OPTIONS = ['urina', 'fezes', 'ambos'] as const;
 
 interface ToiletingLogFormProps {
   onSubmit: (data: ToiletingData) => void;
+  /** Valores de um registro existente ("Adicionar detalhes"). */
+  initial?: ToiletingData;
   isLoading?: boolean;
 }
 
-export default function ToiletingLogForm({ onSubmit, isLoading }: ToiletingLogFormProps) {
+export default function ToiletingLogForm({ onSubmit, isLoading, initial }: ToiletingLogFormProps) {
   const { t } = useTranslation();
   const uid = useId();
-  const [type, setType] = useState<ToiletingData['type'] | null>(null);
-  const [independent, setIndependent] = useState(false);
+  const [type, setType] = useState<ToiletingData['type'] | null>(initial?.type ?? null);
+  const [independent, setIndependent] = useState(initial?.independent ?? false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

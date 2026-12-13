@@ -657,5 +657,84 @@
       "generating": "Gerando...",
       "generate": "Gerar link de compartilhamento"
     }
+  },
+  "confirmRevoke": {
+    "title": "Revogar o acesso de {{who}}?",
+    "description": "{{who}} deixará de ver {{what}}. Você pode compartilhar de novo quando quiser.",
+    "cancel": "Cancelar",
+    "confirm": "Revogar acesso",
+    "childFallback": "esta criança",
+    "childData": "as informações de {{name}}",
+    "anamnese": "esta anamnese",
+    "assessment": "esta avaliação",
+    "linkTitle": "Desativar o link de compartilhamento?",
+    "linkDescription": "Quem tem o link deixará de ver esta anamnese. Você pode gerar um novo link quando quiser."
+  },
+  "printBrand": {
+    "generated": "Gerado em {{date}}",
+    "page": "Página",
+    "of": "de",
+    "child": "Criança: {{name}}",
+    "period": "Período: {{period}}",
+    "consolidated": "Relatório consolidado",
+    "sensoryProfile": "Perfil Sensorial",
+    "ficha": "Ficha da criança",
+    "brief": "Resumo para consulta"
+  },
+  "patterns": {
+    "title": "Gatilhos e padrões",
+    "loading": "Procurando padrões...",
+    "error": "Não foi possível carregar os padrões.",
+    "subtitle": "Nos últimos {{days}} dias, a partir do que vocês registraram em {{loggedDays}} dias.",
+    "caution": "Isto é uma associação, não uma causa. Use como pista para conversar com a equipe, não como conclusão.",
+    "noPatterns": "Nenhuma diferença clara apareceu nos últimos {{days}} dias. Isso também é informação.",
+    "insufficientTitle": "Ainda não dá para ver padrões",
+    "insufficientDesc": "Com mais alguns registros, dá para comparar os dias com cuidado. Para destravar, continue registrando:",
+    "moreComparisons": "Para ver mais comparações, continue registrando:",
+    "goLog": "Registrar agora",
+    "sleepThreshold": "Noite curta aqui é {{hours}}h ou menos de sono, ou uma noite marcada como ruim.",
+    "detailDays": "{{exposedRate}} episódio(s) por dia em {{exposedSample}} dias {{exposedLabel}} · {{comparisonRate}} por dia em {{comparisonSample}} {{comparisonLabel}}",
+    "detailEvents": "{{events}} de {{total}} episódios registrados aconteceram nesse período do dia.",
+    "confidence": {
+      "low": "Confiança baixa (poucos dias)",
+      "medium": "Confiança média",
+      "high": "Confiança alta"
+    },
+    "period": {
+      "night": "de madrugada (0–6h)",
+      "morning": "pela manhã (6–12h)",
+      "afternoon": "à tarde (12–18h)",
+      "evening": "à noite (18–24h)"
+    },
+    "kinds": {
+      "sleep_short": {
+        "more": "Os episódios de comportamento costumam acontecer mais nos dias depois de uma noite curta ou ruim.",
+        "less": "Os episódios de comportamento costumam acontecer menos nos dias depois de uma noite curta ou ruim.",
+        "exposed": "depois de noite curta",
+        "comparison": "outros dias"
+      },
+      "mood_low": {
+        "more": "Os episódios de comportamento costumam acontecer mais nos dias de humor mais baixo.",
+        "less": "Os episódios de comportamento costumam acontecer menos nos dias de humor mais baixo.",
+        "exposed": "de humor baixo",
+        "comparison": "outros dias"
+      },
+      "weekend": {
+        "more": "Os episódios de comportamento costumam acontecer mais nos fins de semana do que nos dias úteis.",
+        "less": "Os episódios de comportamento costumam acontecer menos nos fins de semana do que nos dias úteis.",
+        "exposed": "de fim de semana",
+        "comparison": "dias úteis"
+      },
+      "time_of_day": {
+        "more": "Os episódios de comportamento costumam se concentrar {{period}}.",
+        "less": "Os episódios de comportamento costumam acontecer menos {{period}}."
+      }
+    },
+    "need": {
+      "behavior": "episódios de comportamento (ABC): {{have}} de pelo menos {{required}}",
+      "sleep": "o sono de cada noite: são precisos {{required}} dias depois de noites curtas e {{required}} depois de noites normais (o grupo menor tem {{have}})",
+      "mood": "o humor de cada dia: são precisos {{required}} dias de humor baixo e {{required}} de outros (o grupo menor tem {{have}})",
+      "more_days": "registros em mais dias, inclusive nos fins de semana ({{have}} de {{required}} no grupo menor)"
+    }
   }
 }

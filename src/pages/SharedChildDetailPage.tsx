@@ -26,7 +26,10 @@ import LogsSummary from '../components/consolidated-report/LogsSummary';
 import TherapySection from '../components/consolidated-report/TherapySection';
 import MedicalSection from '../components/consolidated-report/MedicalSection';
 import DevelopmentSection from '../components/consolidated-report/DevelopmentSection';
+import SharedUpcomingPrepLinks from '../components/appointment-prep/SharedUpcomingPrepLinks';
 import MyNotesPanel from '../components/notes/MyNotesPanel';
+import SharedGoalsSection from '../components/goals/SharedGoalsSection';
+import type { SharedGoal } from '../types/goalComments';
 
 interface DomainData {
   assessments?: ConsolidatedAssessments;
@@ -34,9 +37,10 @@ interface DomainData {
   therapy?: ConsolidatedTherapy;
   medical?: ConsolidatedMedical;
   development?: ConsolidatedDevelopment;
+  goals?: SharedGoal[];
 }
 
-const SCOPE_ORDER: ChildShareScope[] = ['assessments', 'daily_logs', 'therapy', 'medical', 'development'];
+const SCOPE_ORDER: ChildShareScope[] = ['assessments', 'daily_logs', 'therapy', 'medical', 'development', 'goals'];
 
 export default function SharedChildDetailPage() {
   const { t } = useTranslation();
@@ -69,6 +73,8 @@ export default function SharedChildDetailPage() {
         return;
       }
       setChild(match);
+      // Opening the child marks it as seen on the professional dashboard; best-effort.
+      sharedChildrenApi.markSeen(token, childId).catch(() => undefined);
 
       const fetchers: Record<ChildShareScope, () => Promise<unknown>> = {
         assessments: () => sharedChildrenApi.getAssessments(token, childId),
@@ -76,6 +82,7 @@ export default function SharedChildDetailPage() {
         therapy: () => sharedChildrenApi.getTherapy(token, childId),
         medical: () => sharedChildrenApi.getMedical(token, childId),
         development: () => sharedChildrenApi.getDevelopment(token, childId),
+        goals: () => sharedChildrenApi.getGoals(token, childId),
       };
 
       const results = await Promise.allSettled(
@@ -208,6 +215,7 @@ export default function SharedChildDetailPage() {
                   <DomainTabContent error={domainErrors.medical}>
                     {domainData.medical && (
                       <SectionCard title={t('p2Share.detail.sec.medical')} icon="💊" accentColor={colors['brand-salmon']}>
+                        {childId && <SharedUpcomingPrepLinks childId={childId} medical={domainData.medical} />}
                         <MedicalSection data={domainData.medical} />
                       </SectionCard>
                     )}
@@ -222,6 +230,13 @@ export default function SharedChildDetailPage() {
                         <DevelopmentSection data={domainData.development} />
                       </SectionCard>
                     )}
+                  </DomainTabContent>
+                </Tabs.Content>
+              )}
+              {child.scopes.includes('goals') && (
+                <Tabs.Content value="goals">
+                  <DomainTabContent error={domainErrors.goals}>
+                    {domainData.goals && <SharedGoalsSection childId={child.id} goals={domainData.goals} />}
                   </DomainTabContent>
                 </Tabs.Content>
               )}

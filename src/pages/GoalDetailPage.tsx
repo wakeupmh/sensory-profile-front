@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex, AlertDialog } from '@radix-ui/themes';
 import { ArrowLeftIcon, Pencil1Icon, PlusIcon, TrashIcon } from '@radix-ui/react-icons';
-import { goalApi, goalProgressApi } from '../services/api';
+import { goalApi, goalCommentApi, goalProgressApi } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
 import type { Goal, GoalProgressEntry, GoalProgressSummary, CreateGoalPayload, UpdateGoalPayload, CreateGoalProgressPayload } from '../types/goals';
 import { colors, fonts, spacing } from '../theme/tokens';
@@ -17,6 +17,7 @@ import { ErrorState } from '../components/domain/ErrorState';
 import GoalProgressChart from '../components/goals/GoalProgressChart';
 import GoalProgressForm from '../components/goals/GoalProgressForm';
 import GoalFormPanel from '../components/goals/GoalFormPanel';
+import GoalNotesThread from '../components/goals/GoalNotesThread';
 import { formatShortDate as formatDate } from '../utils/date';
 
 export default function GoalDetailPage() {
@@ -33,6 +34,7 @@ export default function GoalDetailPage() {
   const [progressFormOpen, setProgressFormOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const commentsClient = useMemo(() => (id ? goalCommentApi.forGoal(id) : null), [id]);
 
   const fetchAll = useCallback(async () => {
     if (!id) return;
@@ -219,6 +221,12 @@ export default function GoalDetailPage() {
               </Flex>
             )}
           </Box>
+
+          {commentsClient && (
+            <GumroadCard color="cream" shadow="sm" padding="lg" style={{ marginTop: spacing.lg }}>
+              <GoalNotesThread client={commentsClient} entries={entries} />
+            </GumroadCard>
+          )}
 
           {/* Deleting is rare and final: a quiet link at the end, with a confirmation. */}
           <Flex justify="center" mt="6">

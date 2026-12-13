@@ -100,13 +100,19 @@
       "description": "Get an alert right on your device when something is due, without needing to open the app or check email.",
       "unsupported": "This browser or device doesn't support push notifications.",
       "denied": "Notification permission was denied. To enable it, allow notifications for this site in your browser settings.",
-      "toggleLabel": "Receive push notifications",
+      "toggleLabel": "Reminders on your phone",
       "enabledToast": "Push notifications enabled",
       "disabledToast": "Push notifications disabled",
       "errorToast": "Couldn't update push notifications.",
       "invalidSubscription": "Invalid push subscription: encryption keys missing",
       "unsupportedError": "Push notifications are not supported in this browser",
       "permissionDenied": "Notification permission denied"
+    },
+    "install": {
+      "title": "Install Vela",
+      "description": "Add Vela to your home screen to open it faster, like an app.",
+      "button": "Install Vela",
+      "iosInstructions": "On iPhone or iPad: tap Share in Safari, then \"Add to Home Screen\"."
     }
   },
   "landing": {

@@ -31,16 +31,18 @@ const labelStyle: React.CSSProperties = {
 
 interface AbcLogFormProps {
   onSubmit: (data: AbcData) => void;
+  /** Valores de um registro existente ("Adicionar detalhes"). */
+  initial?: AbcData;
   isLoading?: boolean;
 }
 
-export default function AbcLogForm({ onSubmit, isLoading }: AbcLogFormProps) {
+export default function AbcLogForm({ onSubmit, isLoading, initial }: AbcLogFormProps) {
   const { t } = useTranslation();
   const uid = useId();
-  const [antecedent, setAntecedent] = useState('');
-  const [behavior, setBehavior] = useState('');
-  const [consequence, setConsequence] = useState('');
-  const [intensity, setIntensity] = useState<1|2|3|4|5|null>(null);
+  const [antecedent, setAntecedent] = useState(initial?.antecedent ?? '');
+  const [behavior, setBehavior] = useState(initial?.behavior ?? '');
+  const [consequence, setConsequence] = useState(initial?.consequence ?? '');
+  const [intensity, setIntensity] = useState<1|2|3|4|5|null>(initial?.intensity ?? null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

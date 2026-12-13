@@ -23,4 +23,11 @@ describe('MoodLogForm', () => {
     fireEvent.click(save);
     expect(onSubmit).toHaveBeenCalledWith({ level: 3 });
   });
+
+  it('starts from an existing entry, so adding details saves without asking again', () => {
+    const onSubmit = vi.fn();
+    render(<MoodLogForm onSubmit={onSubmit} initial={{ level: 4, tags: ['feliz'] }} />);
+    fireEvent.click(screen.getByRole('button', { name: /salvar|save/i }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ level: 4, tags: ['feliz'] }));
+  });
 });

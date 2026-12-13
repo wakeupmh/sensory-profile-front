@@ -164,3 +164,22 @@ describe('behaviorInsightsApi.get', () => {
     expect(result.recent).toHaveLength(1);
   });
 });
+
+describe('patternsApi', () => {
+  it('chama a rota da criança com período e fuso, e desembrulha o envelope', async () => {
+    const { patternsApi } = await import('./api');
+    mockGet.mockResolvedValue(ENVELOPE({ childId: 'c1', status: 'ok', periodDays: 60, loggedDays: 20, totalEvents: 9, findings: [], insufficient: [], noAssociation: [] }));
+    const result = await patternsApi.get('token', 'c1', 60);
+    const [url, config] = mockGet.mock.calls[0];
+    expect(url).toBe('/api/children/c1/patterns');
+    expect(config.params).toEqual({ days: 60, tzOffset: new Date().getTimezoneOffset() });
+    expect(result).toMatchObject({ status: 'ok', loggedDays: 20, totalEvents: 9 });
+  });
+
+  it('resposta vazia vira "dados insuficientes", não um crash', async () => {
+    const { patternsApi } = await import('./api');
+    mockGet.mockResolvedValue(ENVELOPE(null));
+    const result = await patternsApi.get('token', 'c1');
+    expect(result).toMatchObject({ status: 'insufficient_data', periodDays: 60, findings: [], insufficient: [] });
+  });
+});

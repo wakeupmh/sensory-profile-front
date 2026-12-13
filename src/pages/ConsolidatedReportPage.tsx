@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import PrintBrandHeader from '../components/brand/PrintBrandHeader';
 import { Box } from '@radix-ui/themes';
 import { ArrowLeftIcon, ExclamationTriangleIcon, FileTextIcon } from '@radix-ui/react-icons';
 import { consolidatedReportApi } from '../services/api';
@@ -93,24 +94,35 @@ const ConsolidatedReportPage = () => {
 
   return (
     <Box id="consolidated-report-print" style={{ maxWidth: '720px', margin: '0 auto' }}>
-      <ReportSkyBand
-        title={<>{t('p1Consolidated.title')}{summary?.child?.name && ` — ${summary.child.name}`}</>}
-        subtitle={summary ? t('p1Consolidated.period', {
-          from: new Date(summary.period.from).toLocaleDateString(i18n.language),
-          to: new Date(summary.period.to).toLocaleDateString(i18n.language),
-          generated: new Date(summary.generatedAt).toLocaleString(i18n.language),
-        }) : undefined}
-        actions={<>
-          <GumroadButton variant="secondary" size="sm" onClick={() => navigate(childId ? `/children/${childId}` : '/dashboard')}>
-            <ArrowLeftIcon aria-hidden="true" /> {t('p1Consolidated.back')}
-          </GumroadButton>
-          {summary && (
-            <GumroadButton variant="primary" size="sm" onClick={handlePrint}>
-              <FileTextIcon aria-hidden="true" /> {t('p1Consolidated.print', { defaultValue: 'Print / Export PDF' })}
+      {summary && (
+        <PrintBrandHeader
+          title={t('printBrand.consolidated')}
+          childName={summary.child?.name}
+          period={`${new Date(summary.period.from).toLocaleDateString(i18n.language)} – ${new Date(summary.period.to).toLocaleDateString(i18n.language)}`}
+          generatedAt={new Date(summary.generatedAt)}
+        />
+      )}
+      {/* Na impressão o PrintBrandHeader já traz título, criança e período. */}
+      <div className="screen-only">
+        <ReportSkyBand
+          title={<>{t('p1Consolidated.title')}{summary?.child?.name && ` — ${summary.child.name}`}</>}
+          subtitle={summary ? t('p1Consolidated.period', {
+            from: new Date(summary.period.from).toLocaleDateString(i18n.language),
+            to: new Date(summary.period.to).toLocaleDateString(i18n.language),
+            generated: new Date(summary.generatedAt).toLocaleString(i18n.language),
+          }) : undefined}
+          actions={<>
+            <GumroadButton variant="secondary" size="sm" onClick={() => navigate(childId ? `/children/${childId}` : '/dashboard')}>
+              <ArrowLeftIcon aria-hidden="true" /> {t('p1Consolidated.back')}
             </GumroadButton>
-          )}
-        </>}
-      />
+            {summary && (
+              <GumroadButton variant="primary" size="sm" onClick={handlePrint}>
+                <FileTextIcon aria-hidden="true" /> {t('p1Consolidated.print', { defaultValue: 'Print / Export PDF' })}
+              </GumroadButton>
+            )}
+          </>}
+        />
+      </div>
 
       {/* Period selector */}
       <div className="screen-only vela-report-periods" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: spacing.lg }}>

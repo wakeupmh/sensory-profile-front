@@ -1,7 +1,8 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, Flex, AlertDialog } from '@radix-ui/themes';
+import { Box, Flex } from '@radix-ui/themes';
+import ConfirmRevokeDialog from '../components/sharing/ConfirmRevokeDialog';
 import { ArrowLeftIcon, ExclamationTriangleIcon, GroupIcon, PersonIcon, PlusIcon } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -173,29 +174,17 @@ export default function CaregiversPage() {
                   </Flex>
                 </Flex>
 
-                <AlertDialog.Root>
-                  <AlertDialog.Trigger>
+                <ConfirmRevokeDialog
+                  who={c.caregiverName}
+                  what={t('confirmRevoke.childData', { name: childName || t('confirmRevoke.childFallback') })}
+                  confirmLabel={t('p1Caregivers.revoke')}
+                  onConfirm={() => handleRevoke(c.id)}
+                  trigger={
                     <GumroadButton variant="ghost" className="quiet-danger" size="sm" disabled={revokingId === c.id} aria-label={t('p1Caregivers.revokeFor', { name: c.caregiverName })}>
                       {revokingId === c.id ? t('p1Caregivers.revoking') : t('p1Caregivers.revoke')}
                     </GumroadButton>
-                  </AlertDialog.Trigger>
-                  <AlertDialog.Content size="2">
-                    <AlertDialog.Title>{t('p1Caregivers.revokeTitle')}</AlertDialog.Title>
-                    <AlertDialog.Description size="2">
-                      {t('p1Caregivers.revokeBody', { name: c.caregiverName })}
-                    </AlertDialog.Description>
-                    <Flex gap="3" mt="4" justify="end">
-                      <AlertDialog.Cancel>
-                        <GumroadButton variant="secondary" size="sm">{t('p1Caregivers.cancel')}</GumroadButton>
-                      </AlertDialog.Cancel>
-                      <AlertDialog.Action>
-                        <GumroadButton variant="danger" size="sm" onClick={() => handleRevoke(c.id)}>
-                          {t('p1Caregivers.revoke')}
-                        </GumroadButton>
-                      </AlertDialog.Action>
-                    </Flex>
-                  </AlertDialog.Content>
-                </AlertDialog.Root>
+                  }
+                />
               </Flex>
 
               {c.status === 'pending' && c.invitationToken && (

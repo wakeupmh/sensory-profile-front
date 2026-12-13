@@ -28,6 +28,7 @@ import { ErrorState } from '../components/domain/ErrorState';
 import DomainStatsCard from '../components/child-profile/DomainStatsCard';
 import UnifiedTimeline from '../components/child-profile/UnifiedTimeline';
 import BehaviorInsightsPanel from '../components/behavior-insights/BehaviorInsightsPanel';
+import PatternsCard from '../components/behavior-insights/PatternsCard';
 import RemindersWidget from '../components/reminders/RemindersWidget';
 import ConsultationBriefModal from '../components/consolidated-report/ConsultationBriefModal';
 import ChildForm, { ChildFormValue } from '../components/sensory-profile/ChildForm';
@@ -459,6 +460,12 @@ const ChildProfilePage = () => {
           {childId && (
             <Box style={{ marginBottom: spacing.xl }}>
               <BehaviorInsightsPanel childId={childId} />
+            </Box>
+          )}
+
+          {childId && (
+            <Box style={{ marginBottom: spacing.xl }}>
+              <PatternsCard childId={childId} />
             </Box>
           )}
 

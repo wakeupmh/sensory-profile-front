@@ -18,9 +18,12 @@ import { borders, colors, shadows, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
+import UpcomingConsultPrompt from '../components/appointment-prep/UpcomingConsultPrompt';
 import QuickActionsStrip from '../components/dashboard/QuickActionsStrip';
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
 import TodaySky from '../components/dashboard/TodaySky';
+import AddFab from '../components/domain/AddFab';
+import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import { DashboardSkeleton } from '../components/skeletons/PageSkeletons';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { formatDateTime, formatShortDate } from '../utils/date';
@@ -40,6 +43,7 @@ const Home = () => {
   const { t, i18n } = useTranslation();
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [children, setChildren] = useState<ChildData[]>([]);
+  const [oneTapOpen, setOneTapOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -179,6 +183,10 @@ const Home = () => {
 
       {/* Care Hub: Quick Capture Actions */}
       {!isList && !loading && children.length > 0 && <QuickActionsStrip />}
+
+      {!isList && !loading && children.length > 0 && (
+        <UpcomingConsultPrompt childNames={Object.fromEntries(children.map((c) => [c.id, c.name]))} />
+      )}
 
       {actionError && (
         <GumroadCard role="alert" color="white" className="vela-alert" shadow="md" padding="md" style={{ marginBottom: spacing.lg }}>
@@ -487,6 +495,17 @@ const Home = () => {
             </GumroadButton>
           </Flex>
         )}
+        </>
+      )}
+      {!isList && !loading && children.length > 0 && (
+        <>
+          <AddFab label={t('oneTapLog.fab')} onClick={() => setOneTapOpen(true)} />
+          <OneTapLogSheet
+            open={oneTapOpen}
+            onClose={() => setOneTapOpen(false)}
+            childrenList={children}
+            onMore={(childId) => navigate(`/logs?new=${encodeURIComponent(childId)}`)}
+          />
         </>
       )}
     </Box>

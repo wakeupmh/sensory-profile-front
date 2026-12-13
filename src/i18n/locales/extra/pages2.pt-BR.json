@@ -551,7 +551,8 @@
       "daily_logs": "Registros diários",
       "therapy": "Terapia",
       "medical": "Saúde",
-      "development": "Desenvolvimento"
+      "development": "Desenvolvimento",
+      "goals": "Metas"
     },
     "back": "Voltar",
     "loading": "Carregando...",
@@ -618,6 +619,100 @@
         "medical": "Saúde",
         "development": "Desenvolvimento"
       }
+    },
+    "dashboard": {
+      "subtitle": "O que mudou desde sua última visita a cada criança.",
+      "searchPlaceholder": "Buscar pelo nome",
+      "onlyAttention": "Pedem atenção ({{count}})",
+      "noMatch": "Nenhuma criança encontrada com esse filtro.",
+      "sinceVisit": "Desde sua visita em {{date}}",
+      "sinceWeek": "Últimos 7 dias (ainda não aberta)",
+      "nothingNew": "Nada novo",
+      "nextAppointment": "Próxima consulta: {{date}} {{label}}",
+      "attention": {
+        "moreCrises": "Mais crises que o habitual",
+        "newCrises": "Crises novas desde sua visita"
+      },
+      "change": {
+        "logs_one": "{{count}} registro novo",
+        "logs_other": "{{count}} registros novos",
+        "crises_one": "{{count}} crise ou comportamento",
+        "crises_other": "{{count}} crises ou comportamentos",
+        "goals_one": "{{count}} progresso em metas",
+        "goals_other": "{{count}} progressos em metas",
+        "documents_one": "{{count}} documento novo",
+        "documents_other": "{{count}} documentos novos"
+      }
     }
+  },
+  "oneTapLog": {
+    "title": "Registro rápido",
+    "child": "Criança",
+    "kinds": {
+      "crisis": "Crise",
+      "sleep": "Sono",
+      "mood": "Humor",
+      "food": "Alimentação",
+      "toileting": "Banheiro",
+      "other": "Outro"
+    },
+    "moodQuestion": "Como está o humor agora?",
+    "moodLevel": {
+      "1": "Muito difícil",
+      "2": "Difícil",
+      "3": "Neutro",
+      "4": "Bem",
+      "5": "Muito bem"
+    },
+    "crisisBehavior": "Crise",
+    "notInformed": "Não informado",
+    "saved": "{{kind}} registrado agora",
+    "undo": "Desfazer",
+    "undone": "Registro desfeito",
+    "undoError": "Não foi possível desfazer",
+    "details": "Adicionar detalhes",
+    "saveError": "Não foi possível salvar. Tente de novo.",
+    "fab": "Registro rápido",
+    "editTitle": "Adicionar detalhes",
+    "editLoadError": "Não foi possível abrir o registro",
+    "updated": "Detalhes salvos",
+    "savedOffline": "{{kind}} guardado no aparelho — envia sozinho quando a conexão voltar."
+  },
+  "goalNotes": {
+    "title": "Conversa sobre esta meta",
+    "subtitle": "Família e profissionais trocam notas aqui, em ordem.",
+    "empty": "Ainda não há notas. Conte como foi, faça uma pergunta ou deixe uma orientação.",
+    "placeholder": "Escreva uma nota sobre esta meta…",
+    "composerLabel": "Nova nota",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "linkEntry": "Sobre um registro (opcional)",
+    "noEntry": "Nenhum registro",
+    "aboutEntry": "Sobre o registro de {{date}}",
+    "roleFamily": "família",
+    "roleProfessional": "profissional",
+    "you": "Você",
+    "unknownAuthor": "Alguém da equipe",
+    "edited": "editada",
+    "edit": "Editar",
+    "editLabel": "Editar nota",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "cancel": "Cancelar",
+    "delete": "Apagar",
+    "deleteTitle": "Apagar esta nota?",
+    "deleteBody": "Ela some da conversa para todos. Isso não pode ser desfeito.",
+    "loading": "Carregando notas…",
+    "loadError": "Não foi possível carregar as notas.",
+    "saveError": "Não foi possível enviar a nota.",
+    "updateError": "Não foi possível salvar a edição.",
+    "removeError": "Não foi possível apagar a nota.",
+    "retry": "Tentar de novo",
+    "sharedGoalsEmpty": "Nenhuma meta cadastrada para esta criança ainda.",
+    "sharedGoalsTitle": "Metas",
+    "openThread": "Notas",
+    "closeThread": "Fechar notas",
+    "lastEntry": "Último registro: {{date}}",
+    "noEntries": "Sem registros ainda"
   }
 }

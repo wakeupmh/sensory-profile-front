@@ -1,5 +1,6 @@
+import type { AppointmentPrep } from '../../types/appointmentPrep';
 import type { AccessLogEntry, AccessLogQueryParams, PaginatedAccessLogs } from '../../types/accessLog';
-import type { ChildShare, GrantChildSharePayload, SharedChildSummary } from '../../types/childSharing';
+import type { ChildShare, GrantChildSharePayload, SharedChildSummary, ProfessionalDashboardChild } from '../../types/childSharing';
 import type {
   ConsolidatedAssessments,
   ConsolidatedDevelopment,
@@ -23,6 +24,7 @@ import type {
   SharedAnamneseSummary,
   SharedAssessmentSummary,
 } from '../../types/professionals';
+import type { GoalCommentsClient, SharedGoal } from '../../types/goalComments';
 import { publicRequestData, requestData, requestList, requestPage, requestVoid } from '../http';
 import type { AnamneseRecord, AssessmentDetail } from './assessments';
 
@@ -137,6 +139,12 @@ export const sharedChildrenApi = {
   list: (token: string | null, signal?: AbortSignal): Promise<SharedChildSummary[]> =>
     requestList<SharedChildSummary>('get', token, '/api/shared/children', undefined, signal ? { signal } : undefined),
 
+  dashboard: (token: string | null, signal?: AbortSignal): Promise<ProfessionalDashboardChild[]> =>
+    requestList<ProfessionalDashboardChild>('get', token, '/api/shared/children/dashboard', undefined, signal ? { signal } : undefined),
+
+  markSeen: (token: string | null, childId: string): Promise<void> =>
+    requestVoid('post', token, `/api/shared/children/${childId}/seen`),
+
   getAssessments: (token: string | null, childId: string, signal?: AbortSignal): Promise<ConsolidatedAssessments> =>
     requestData<ConsolidatedAssessments>('get', token, `/api/shared/children/${childId}/assessments`, undefined, signal ? { signal } : undefined),
 
@@ -151,6 +159,23 @@ export const sharedChildrenApi = {
 
   getDevelopment: (token: string | null, childId: string, signal?: AbortSignal): Promise<ConsolidatedDevelopment> =>
     requestData<ConsolidatedDevelopment>('get', token, `/api/shared/children/${childId}/development`, undefined, signal ? { signal } : undefined),
+
+  getAppointmentPrep: (token: string | null, childId: string, appointmentId: string, signal?: AbortSignal): Promise<AppointmentPrep> =>
+    requestData<AppointmentPrep>('get', token, `/api/shared/children/${childId}/appointments/${appointmentId}/prep`, undefined, signal ? { signal } : undefined),
+
+  getGoals: (token: string | null, childId: string, signal?: AbortSignal): Promise<SharedGoal[]> =>
+    requestList<SharedGoal>('get', token, `/api/shared/children/${childId}/goals`, undefined, signal ? { signal } : undefined),
+
+  /** Notes on one goal, professional side: needs a share that covers `goals`. */
+  goalComments: (childId: string, goalId: string): GoalCommentsClient => {
+    const base = `/api/shared/children/${childId}/goals/${goalId}/comments`;
+    return {
+      list: (token, signal) => requestList('get', token, base, undefined, signal ? { signal } : undefined),
+      create: (token, payload) => requestData('post', token, base, payload),
+      update: (token, commentId, content) => requestData('patch', token, `${base}/${commentId}`, { content }),
+      remove: (token, commentId) => requestVoid('delete', token, `${base}/${commentId}`),
+    };
+  },
 };
 
 // ─── Professional notes on shared children + owner access audit ─────

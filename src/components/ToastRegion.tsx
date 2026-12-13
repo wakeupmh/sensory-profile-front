@@ -20,7 +20,8 @@ export default function ToastRegion({ toasts, onDismiss }: { toasts: ToastItem[]
           key={toast.id}
           className="toast-root"
           data-kind={toast.kind}
-          type={toast.kind === 'error' ? 'foreground' : 'background'}
+          type={toast.kind === 'error' || toast.actions?.length ? 'foreground' : 'background'}
+          duration={toast.actions?.length ? 10000 : undefined}
           onOpenChange={(open) => {
             if (!open) onDismiss(toast.id);
           }}
@@ -32,6 +33,20 @@ export default function ToastRegion({ toasts, onDismiss }: { toasts: ToastItem[]
               <ToastPrimitive.Description className="toast-description">
                 {toast.description}
               </ToastPrimitive.Description>
+            )}
+            {toast.actions && toast.actions.length > 0 && (
+              <div className="toast-actions">
+                {toast.actions.map((action) => (
+                  <ToastPrimitive.Action
+                    key={action.label}
+                    altText={action.label}
+                    className="toast-action"
+                    onClick={action.onClick}
+                  >
+                    {action.label}
+                  </ToastPrimitive.Action>
+                ))}
+              </div>
             )}
           </div>
           <ToastPrimitive.Close className="toast-close" aria-label={t('navExtra.toast.close')}>

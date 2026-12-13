@@ -18,6 +18,7 @@ import type { Professional, ResourceShare } from '../../types/professionals';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
+import ConfirmRevokeDialog from './ConfirmRevokeDialog';
 import { colors, spacing, radii, shadows } from '../../theme/tokens';
 
 type ResourceType = 'anamnese' | 'assessment';
@@ -206,17 +207,23 @@ const ProfessionalSharePanel: React.FC<ProfessionalSharePanelProps> = ({ resourc
                         </span>
                       )}
                     </Flex>
-                    <GumroadButton
-                      variant="ghost"
-                      className="quiet-danger"
-                      size="sm"
-                      onClick={() => handleRevoke(share.professionalId)}
-                      disabled={busyId === share.professionalId}
-                      aria-label={t('p2Sharing.panel.revokeAria', { name: pro?.name ?? t('p2Sharing.panel.removedPro') })}
-                    >
-                      <CrossCircledIcon />
-                      {t('p2Sharing.panel.revoke')}
-                    </GumroadButton>
+                    <ConfirmRevokeDialog
+                      who={pro?.name ?? t('p2Sharing.panel.removedPro')}
+                      what={t(resourceType === 'anamnese' ? 'confirmRevoke.anamnese' : 'confirmRevoke.assessment')}
+                      onConfirm={() => handleRevoke(share.professionalId)}
+                      trigger={
+                        <GumroadButton
+                          variant="ghost"
+                          className="quiet-danger"
+                          size="sm"
+                          disabled={busyId === share.professionalId}
+                          aria-label={t('p2Sharing.panel.revokeAria', { name: pro?.name ?? t('p2Sharing.panel.removedPro') })}
+                        >
+                          <CrossCircledIcon />
+                          {t('p2Sharing.panel.revoke')}
+                        </GumroadButton>
+                      }
+                    />
                   </Flex>
                 );
               })}

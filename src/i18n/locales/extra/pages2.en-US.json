@@ -551,7 +551,8 @@
       "daily_logs": "Daily logs",
       "therapy": "Therapy",
       "medical": "Health",
-      "development": "Development"
+      "development": "Development",
+      "goals": "Goals"
     },
     "back": "Back",
     "loading": "Loading...",
@@ -618,6 +619,100 @@
         "medical": "Health",
         "development": "Development"
       }
+    },
+    "dashboard": {
+      "subtitle": "What changed since your last visit to each child.",
+      "searchPlaceholder": "Search by name",
+      "onlyAttention": "Need attention ({{count}})",
+      "noMatch": "No children match this filter.",
+      "sinceVisit": "Since your visit on {{date}}",
+      "sinceWeek": "Last 7 days (not opened yet)",
+      "nothingNew": "Nothing new",
+      "nextAppointment": "Next appointment: {{date}} {{label}}",
+      "attention": {
+        "moreCrises": "More crises than usual",
+        "newCrises": "New crises since your visit"
+      },
+      "change": {
+        "logs_one": "{{count}} new log",
+        "logs_other": "{{count}} new logs",
+        "crises_one": "{{count}} crisis or behavior event",
+        "crises_other": "{{count}} crises or behavior events",
+        "goals_one": "{{count}} goal progress update",
+        "goals_other": "{{count}} goal progress updates",
+        "documents_one": "{{count}} new document",
+        "documents_other": "{{count}} new documents"
+      }
     }
+  },
+  "oneTapLog": {
+    "title": "Quick log",
+    "child": "Child",
+    "kinds": {
+      "crisis": "Meltdown",
+      "sleep": "Sleep",
+      "mood": "Mood",
+      "food": "Food",
+      "toileting": "Bathroom",
+      "other": "Other"
+    },
+    "moodQuestion": "How is the mood right now?",
+    "moodLevel": {
+      "1": "Very hard",
+      "2": "Hard",
+      "3": "Neutral",
+      "4": "Good",
+      "5": "Very good"
+    },
+    "crisisBehavior": "Meltdown",
+    "notInformed": "Not provided",
+    "saved": "{{kind}} logged just now",
+    "undo": "Undo",
+    "undone": "Log undone",
+    "undoError": "Could not undo",
+    "details": "Add details",
+    "saveError": "Could not save. Try again.",
+    "fab": "Quick log",
+    "editTitle": "Add details",
+    "editLoadError": "Could not open the log",
+    "updated": "Details saved",
+    "savedOffline": "{{kind}} saved on this device — it will send itself when you are back online."
+  },
+  "goalNotes": {
+    "title": "Conversation about this goal",
+    "subtitle": "Family and professionals exchange notes here, in order.",
+    "empty": "No notes yet. Share how it went, ask a question or leave a suggestion.",
+    "placeholder": "Write a note about this goal…",
+    "composerLabel": "New note",
+    "send": "Send",
+    "sending": "Sending…",
+    "linkEntry": "About an entry (optional)",
+    "noEntry": "No entry",
+    "aboutEntry": "About the entry from {{date}}",
+    "roleFamily": "family",
+    "roleProfessional": "professional",
+    "you": "You",
+    "unknownAuthor": "Someone on the team",
+    "edited": "edited",
+    "edit": "Edit",
+    "editLabel": "Edit note",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteTitle": "Delete this note?",
+    "deleteBody": "It disappears from the conversation for everyone. This can't be undone.",
+    "loading": "Loading notes…",
+    "loadError": "Couldn't load the notes.",
+    "saveError": "Couldn't send the note.",
+    "updateError": "Couldn't save the edit.",
+    "removeError": "Couldn't delete the note.",
+    "retry": "Try again",
+    "sharedGoalsEmpty": "No goals for this child yet.",
+    "sharedGoalsTitle": "Goals",
+    "openThread": "Notes",
+    "closeThread": "Close notes",
+    "lastEntry": "Last entry: {{date}}",
+    "noEntries": "No entries yet"
   }
 }

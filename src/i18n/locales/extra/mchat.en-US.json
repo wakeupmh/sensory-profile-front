@@ -204,7 +204,20 @@
     "sectionSummary": "{{answered}} of {{total}} answered",
     "sectionScore": "score {{score}}",
     "draftRestored": "Picking up where you left off: step {{step}} of {{total}}.",
-    "startOver": "Start over"
+    "startOver": "Start over",
+    "oneQuestion": {
+      "modeLabel": "Answer mode",
+      "listMode": "Full list",
+      "oneMode": "One question at a time",
+      "progress": "{{section}} · {{n}} of {{total}}",
+      "back": "Back",
+      "next": "Next",
+      "skip": "Skip",
+      "firstUnanswered": "Go to first unanswered",
+      "allAnswered": "All questions have been answered.",
+      "keyboardHint": "Tip: press 1–{{max}} to answer and the arrow keys to move.",
+      "answersLabel": "Answers"
+    }
   },
   "assessmentReport": {
     "title": "Assessment Report",

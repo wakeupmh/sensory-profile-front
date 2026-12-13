@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { Box, Flex } from '@radix-ui/themes';
 import { PlusIcon, UpdateIcon } from '@radix-ui/react-icons';
 import { logApi } from '../services/api';
@@ -9,7 +10,7 @@ import AddFab from '../components/domain/AddFab';
 import { useDomainPage } from '../hooks/useDomainPage';
 import { useDomainResource } from '../hooks/useDomainResource';
 import { useOfflineLogQueue } from '../hooks/useOfflineLogQueue';
-import { isNetworkError } from '../services/offlineLogQueue';
+import { isNetworkError, LOG_KIND, type QueuedLog } from '../services/offlineLogQueue';
 import { formatDateTime } from '../utils/date';
 import { logSummary } from '../utils/logSummary';
 import { useToast } from '../context/ToastContext';
@@ -23,6 +24,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import QuietTag from '../components/domain/QuietTag';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import QuickLogSheet from '../components/logs/QuickLogSheet';
+import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import { LogsListSkeleton } from '../components/skeletons/PageSkeletons';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
 
@@ -47,12 +49,65 @@ export default function LogsPage() {
   const { children, childrenLoaded, childrenError, reloadChildren, selectedChildId, setSelectedChildId, effectiveChildId, getTokenRef } = useDomainPage();
   const toast = useToast();
   const childNames = useMemo(() => new Map(children.map((c) => [c.id, c.name])), [children]);
-  const { queuedCount, syncing, flush, enqueue } = useOfflineLogQueue({
+  const { entries: outboxEntries, queuedCount, syncing, flush, enqueue, retry, discard } = useOfflineLogQueue({
     onRejected: (count) => toast.error(t('p1Logs.offlineRejected', { count })),
   });
 
   const [filter, setFilter] = useState<FilterType>('all');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [oneTapOpen, setOneTapOpen] = useState(false);
+  // Criança do formulário completo: a do filtro, ou a escolhida no registro rápido ("Outro").
+  const [sheetChildId, setSheetChildId] = useState<string | null>(null);
+  // Registro sendo completado via "Adicionar detalhes" (?edit=<id>).
+  const [editLog, setEditLog] = useState<DailyLog | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const editId = searchParams.get('edit');
+
+  useEffect(() => {
+    if (!editId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const log = await logApi.getLog(await getTokenRef.current(), editId);
+        if (cancelled) return;
+        setEditLog(log);
+        setSheetChildId(log.childId);
+        setSheetOpen(true);
+      } catch {
+        if (!cancelled) toast.error(t('oneTapLog.editLoadError'));
+      } finally {
+        if (!cancelled) {
+          setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            next.delete('edit');
+            return next;
+          }, { replace: true });
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editId]);
+
+  // ?new=<childId>: o "Outro" do registro rápido da Home abre o formulário completo.
+  const newFor = searchParams.get('new');
+  useEffect(() => {
+    if (!newFor) return;
+    setSheetChildId(newFor);
+    setSheetOpen(true);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('new');
+      return next;
+    }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newFor]);
+
+  const closeSheet = () => {
+    setSheetOpen(false);
+    setEditLog(null);
+    setSheetChildId(null);
+  };
 
   const { data, loading, error, reload: fetchLogs, setData } = useDomainResource(
     async (token) => {
@@ -68,6 +123,12 @@ export default function LogsPage() {
   );
 
   const logs = data ?? [];
+  // Registros ainda na caixa de saída: aparecem já, marcados como pendentes.
+  const queuedLogs = (outboxEntries.filter((e) => (e.kind ?? LOG_KIND) === LOG_KIND) as QueuedLog[]).filter(
+    (e) =>
+      (!selectedChildId || e.payload.childId === selectedChildId)
+      && (filter === 'all' || e.payload.logType === filter),
+  );
   // Atualização otimista de um registro já na tela, sem rebuscar a lista.
   const setLogs = (update: (previous: DailyLog[]) => DailyLog[]) =>
     setData((previous) => update(previous ?? []));
@@ -85,7 +146,14 @@ export default function LogsPage() {
   const handleCreateLog = async (payload: CreateLogPayload, photo?: File | null) => {
     const token = await getTokenRef.current();
     try {
-      const log = await logApi.createLog(token, payload);
+      const log = editLog
+        ? await logApi.updateLog(token, editLog.id, {
+            logType: payload.logType,
+            occurredAt: payload.occurredAt,
+            data: payload.data,
+            notes: payload.notes,
+          })
+        : await logApi.createLog(token, payload);
       if (photo) {
         try {
           const { uploadUrl } = await logApi.requestAttachmentUpload(token, log.id, {
@@ -105,7 +173,7 @@ export default function LogsPage() {
       // pendente de sincronização, não bloqueia o fluxo). A foto não entra
       // na fila offline — precisa do id do registro, que só existe depois
       // de sincronizar.
-      if (isNetworkError(err)) {
+      if (isNetworkError(err) && !editLog) {
         enqueue(payload);
         toast.info(
           photo
@@ -195,7 +263,7 @@ export default function LogsPage() {
         <ErrorState message={error} onRetry={fetchLogs} retryLabel={t('p1Common.retry')} />
       ) : childrenError ? (
         <ErrorState message={childrenError} onRetry={reloadChildren} />
-      ) : !childrenLoaded || children.length === 0 ? null : logs.length === 0 ? (
+      ) : !childrenLoaded || children.length === 0 ? null : logs.length === 0 && queuedLogs.length === 0 ? (
         <GumroadCard color="white" className="vela-paper" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
             <HorizonGlyph size={56} />
@@ -215,6 +283,44 @@ export default function LogsPage() {
         </GumroadCard>
       ) : (
         <Flex direction="column" gap="3">
+          {queuedLogs.map((entry) => {
+            const failed = entry.status === 'failed';
+            return (
+              <GumroadCard key={entry.id} color="white" className="vela-paper" shadow="sm" padding="md">
+                <Flex justify="between" align="start" gap="2">
+                  <Flex direction="column" gap="1" style={{ flex: 1, minWidth: 0 }}>
+                    <GumroadText level="body-sm" as="p" style={{ opacity: 0.6, fontSize: '12px' }}>
+                      {!selectedChildId && childNames.get(entry.payload.childId) ? `${childNames.get(entry.payload.childId)} · ` : ''}
+                      {formatDateTime(entry.payload.occurredAt, i18n.language)}
+                    </GumroadText>
+                    {entry.payload.notes && (
+                      <GumroadText level="body-sm" as="p" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {entry.payload.notes}
+                      </GumroadText>
+                    )}
+                    {failed && (
+                      <Flex gap="2" mt="1" wrap="wrap">
+                        <GumroadButton variant="secondary" size="sm" onClick={() => retry(entry.id)}>
+                          {t('outbox.retry')}
+                        </GumroadButton>
+                        <GumroadButton variant="secondary" size="sm" onClick={() => discard(entry.id)}>
+                          {t('outbox.discard')}
+                        </GumroadButton>
+                      </Flex>
+                    )}
+                  </Flex>
+                  <Flex direction="column" align="end" gap="1">
+                    <QuietTag tone={LOG_TYPE_COLORS[entry.payload.logType]}>
+                      {t(`p1Common.logType.${entry.payload.logType}`)}
+                    </QuietTag>
+                    <QuietTag tone={failed ? 'salmon' : 'cream'}>
+                      {failed ? t('outbox.failedTag') : t('outbox.pendingTag')}
+                    </QuietTag>
+                  </Flex>
+                </Flex>
+              </GumroadCard>
+            );
+          })}
           {logs.map((log) => (
             <GumroadCard key={log.id} color="white" className="vela-paper" shadow="md" padding="md">
               <Flex justify="between" align="start" gap="2">
@@ -299,14 +405,27 @@ export default function LogsPage() {
       )}
 
       {effectiveChildId && (
-      <AddFab label={t('p1Logs.newLog')} onClick={() => setSheetOpen(true)} />
+      <AddFab label={t('p1Logs.newLog')} onClick={() => setOneTapOpen(true)} />
       )}
 
+      <OneTapLogSheet
+        open={oneTapOpen}
+        onClose={() => setOneTapOpen(false)}
+        childrenList={children}
+        preferredChildId={effectiveChildId || undefined}
+        onMore={(id) => {
+          setSheetChildId(id);
+          setSheetOpen(true);
+        }}
+        onChanged={() => void fetchLogs()}
+      />
+
       <QuickLogSheet
-        isOpen={sheetOpen && !!effectiveChildId}
-        onClose={() => setSheetOpen(false)}
+        isOpen={sheetOpen && !!(sheetChildId ?? effectiveChildId)}
+        onClose={closeSheet}
         onSubmit={handleCreateLog}
-        childId={effectiveChildId}
+        childId={sheetChildId ?? effectiveChildId}
+        editLog={editLog}
       />
     </Box>
   );

@@ -6,6 +6,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import { anamneseApi } from '../../services/api';
 import { colors, shadows, radii, typography } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import ConfirmRevokeDialog from '../sharing/ConfirmRevokeDialog';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 
 interface ShareLinkBoxProps {
@@ -117,9 +118,19 @@ const ShareLinkBox: React.FC<ShareLinkBoxProps> = ({ anamneseId, shareToken, onT
               <GumroadButton variant="secondary" size="sm" onClick={handleCopy} disabled={loading}>
                 <CopyIcon aria-hidden="true" /> <span role="status">{copied ? t('cAnamnese.share.copied') : t('cAnamnese.share.copy')}</span>
               </GumroadButton>
-              <GumroadButton variant="danger" size="sm" onClick={handleRevoke} disabled={loading}>
-                {t('cAnamnese.share.revoke')}
-              </GumroadButton>
+              <ConfirmRevokeDialog
+                who=""
+                what=""
+                title={t('confirmRevoke.linkTitle')}
+                description={t('confirmRevoke.linkDescription')}
+                confirmLabel={t('cAnamnese.share.revoke')}
+                onConfirm={handleRevoke}
+                trigger={
+                  <GumroadButton variant="danger" size="sm" disabled={loading}>
+                    {t('cAnamnese.share.revoke')}
+                  </GumroadButton>
+                }
+              />
             </Flex>
           </Flex>
           {error && <GumroadText level="body-sm" as="p" role="alert" style={{ color: colors['brand-salmon'] }}>{error}</GumroadText>}

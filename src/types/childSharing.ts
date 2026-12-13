@@ -1,6 +1,6 @@
 // Types for whole-child domain sharing with professionals
 
-export type ChildShareScope = 'assessments' | 'daily_logs' | 'therapy' | 'medical' | 'development';
+export type ChildShareScope = 'assessments' | 'daily_logs' | 'therapy' | 'medical' | 'development' | 'goals';
 
 export interface ChildShare {
   id: string;
@@ -25,12 +25,30 @@ export interface SharedChildSummary {
   grantedAt: string;
 }
 
+/** One row of the professional multi-patient dashboard. null = no scope for that data. */
+export interface ProfessionalDashboardChild {
+  childId: string;
+  name: string;
+  birthDate: string | null;
+  scopes: ChildShareScope[];
+  lastViewedAt: string | null;
+  newLogs: number | null;
+  newCrises: number | null;
+  newGoalProgress: number | null;
+  newDocuments: number | null;
+  nextAppointment: { at: string; label: string | null } | null;
+  lastActivityAt: string | null;
+  needsAttention: boolean;
+  attentionReasons: Array<'more_crises_than_usual' | 'new_crises'>;
+}
+
 export const CHILD_SHARE_SCOPE_LABELS: Record<ChildShareScope, string> = {
   assessments: 'Avaliações',
   daily_logs: 'Registros diários',
   therapy: 'Terapia',
   medical: 'Saúde',
   development: 'Desenvolvimento',
+  goals: 'Metas',
 };
 
-export const CHILD_SHARE_SCOPES: ChildShareScope[] = ['assessments', 'daily_logs', 'therapy', 'medical', 'development'];
+export const CHILD_SHARE_SCOPES: ChildShareScope[] = ['assessments', 'daily_logs', 'therapy', 'medical', 'development', 'goals'];

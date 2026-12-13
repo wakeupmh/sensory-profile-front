@@ -15,6 +15,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ScopePill from '../components/child-profile/ScopePill';
+import ConfirmRevokeDialog from '../components/sharing/ConfirmRevokeDialog';
 
 export default function ShareChildPage() {
   const { childId } = useParams<{ childId: string }>();
@@ -57,18 +58,21 @@ export default function ShareChildPage() {
     fetchAll();
   }, [fetchAll]);
 
-  const toggleScope = async (professionalId: string, scope: ChildShareScope) => {
+  // Desligar o último escopo revoga todo o acesso: pede a mesma confirmação de "Revogar tudo".
+  const [pendingLastScope, setPendingLastScope] = useState<{ professionalId: string; name: string } | null>(null);
+
+  const toggleScope = async (professionalId: string, scope: ChildShareScope, name: string) => {
     if (!childId || busyId) return;
     const current = scopesByProfessional[professionalId] ?? [];
     const next = current.includes(scope) ? current.filter((s) => s !== scope) : [...current, scope];
+    if (next.length === 0) {
+      setPendingLastScope({ professionalId, name });
+      return;
+    }
     setBusyId(professionalId);
     try {
       const token = await getToken();
-      if (next.length === 0) {
-        await childSharesApi.revoke(token, childId, professionalId);
-      } else {
-        await childSharesApi.grant(token, childId, { professionalId, scopes: next });
-      }
+      await childSharesApi.grant(token, childId, { professionalId, scopes: next });
       setScopesByProfessional((prev) => ({ ...prev, [professionalId]: next }));
     } catch {
       // Toast: o estado `error` esconderia a lista de profissionais inteira
@@ -161,9 +165,16 @@ export default function ShareChildPage() {
                     </span>
                   </Flex>
                   {hasAccess && (
-                    <GumroadButton variant="ghost" className="quiet-danger" size="sm" onClick={() => revokeAll(pro.id)} disabled={busyId === pro.id} aria-label={t('p2Share.child.revokeAllAria', { name: pro.name })}>
-                      {t('p2Share.child.revokeAll')}
-                    </GumroadButton>
+                    <ConfirmRevokeDialog
+                      who={pro.name}
+                      what={t('confirmRevoke.childData', { name: childName || t('confirmRevoke.childFallback') })}
+                      onConfirm={() => revokeAll(pro.id)}
+                      trigger={
+                        <GumroadButton variant="ghost" className="quiet-danger" size="sm" disabled={busyId === pro.id} aria-label={t('p2Share.child.revokeAllAria', { name: pro.name })}>
+                          {t('p2Share.child.revokeAll')}
+                        </GumroadButton>
+                      }
+                    />
                   )}
                 </Flex>
 
@@ -177,7 +188,7 @@ export default function ShareChildPage() {
                       key={scope}
                       label={t(`p2Share.scope.${scope}`)}
                       active={scopes.includes(scope)}
-                      onClick={() => toggleScope(pro.id, scope)}
+                      onClick={() => toggleScope(pro.id, scope, pro.name)}
                       disabled={busyId === pro.id}
                     />
                   ))}
@@ -186,6 +197,15 @@ export default function ShareChildPage() {
             );
           })}
         </Flex>
+      )}
+      {pendingLastScope && (
+        <ConfirmRevokeDialog
+          open
+          onOpenChange={(o) => { if (!o) setPendingLastScope(null); }}
+          who={pendingLastScope.name}
+          what={t('confirmRevoke.childData', { name: childName || t('confirmRevoke.childFallback') })}
+          onConfirm={() => revokeAll(pendingLastScope.professionalId)}
+        />
       )}
     </Box>
   );

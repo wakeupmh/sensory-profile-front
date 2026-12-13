@@ -22,14 +22,16 @@ const labelStyle: React.CSSProperties = {
 
 interface MoodLogFormProps {
   onSubmit: (data: MoodData) => void;
+  /** Valores de um registro existente ("Adicionar detalhes"). */
+  initial?: MoodData;
   isLoading?: boolean;
 }
 
-export default function MoodLogForm({ onSubmit, isLoading }: MoodLogFormProps) {
+export default function MoodLogForm({ onSubmit, isLoading, initial }: MoodLogFormProps) {
   const { t } = useTranslation();
   const uid = useId();
-  const [level, setLevel] = useState<1|2|3|4|5|null>(null);
-  const [tags, setTags] = useState<string[]>([]);
+  const [level, setLevel] = useState<1|2|3|4|5|null>(initial?.level ?? null);
+  const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
   const [missingLevel, setMissingLevel] = useState(false);
   const levelsRef = useRef<HTMLDivElement>(null);
 

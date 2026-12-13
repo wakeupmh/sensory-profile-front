@@ -4,36 +4,43 @@ import { useAuthContext } from '../context/AuthContext';
 import { getDelegateChildId } from '../services/delegateChild';
 import {
   belongsTo,
-  getQueuedLogs,
-  isPermanentRejection,
-  pruneOwnerlessLogs,
-  queueLog,
+  enqueueOutbox,
+  flushOutbox,
+  getOutboxEntries,
+  isNetworkError,
+  LOG_KIND,
+  isOutboxHydrated,
+  outboxReady,
+  registerOutboxSender,
   removeQueuedLog,
+  retryOutboxEntry,
   subscribeToLogQueue,
+  type OutboxEntry,
   type QueuedLog,
 } from '../services/offlineLogQueue';
 import type { CreateLogPayload } from '../types/logs';
 
-async function withCrossTabLock(fn: () => Promise<void>): Promise<void> {
-  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
-  if (locks?.request) {
-    await locks.request('offline-log-queue-flush', { ifAvailable: true }, async (lock) => {
-      if (!lock) return;
-      await fn();
-    });
-    return;
-  }
-  await fn();
+registerOutboxSender(LOG_KIND, (token, payload, options) =>
+  logApi.createLog(token, payload as CreateLogPayload, options),
+);
+
+const SYNC_INTERVAL_MS = 30_000;
+
+function isOnline(): boolean {
+  return typeof navigator === 'undefined' || navigator.onLine !== false;
 }
 
 /**
- * Mantém a fila de registros criados offline sincronizada: tenta reenviar
- * ao montar, quando a sessão resolve e sempre que a conexão volta (evento "online"),
- * em ordem, um de cada vez, e só os feitos por esta conta neste mesmo modo (cuidador ou não).
+ * Caixa de saída offline, para qualquer criação (registro diário hoje; um
+ * registro rápido ou outro tipo amanhã, com registerOutboxSender).
  *
- * - Falha passageira (rede, 5xx, 401/408/429): para e tenta de novo depois.
- * - Recusa definitiva do servidor: descarta aquele registro, segue a fila e
- *   avisa por `onRejected` — antes um registro assim travava todos os outros.
+ * Sincroniza sozinha ao montar, quando a sessão resolve, quando a conexão
+ * volta, quando o app volta ao foco e a cada 30 s (respeitando o backoff de
+ * cada entrada). Só envia o que esta conta fez neste mesmo modo.
+ *
+ * - Falha passageira (rede, 5xx, 401/408/429): espera e tenta de novo.
+ * - Recusa definitiva: a entrada fica, marcada como falha; a pessoa tenta de
+ *   novo (`retry`) ou descarta (`discard`). `onRejected` avisa.
  */
 export function useOfflineLogQueue({ onRejected }: { onRejected?: (count: number) => void } = {}) {
   const { getToken, session } = useAuthContext();
@@ -42,72 +49,126 @@ export function useOfflineLogQueue({ onRejected }: { onRejected?: (count: number
   userIdRef.current = userId;
   const onRejectedRef = useRef(onRejected);
   onRejectedRef.current = onRejected;
-  const [queue, setQueue] = useState<QueuedLog[]>(() => getQueuedLogs());
-  const [syncing, setSyncing] = useState(false);
-  // Guarda em ref: o listener de "online" é registrado uma única vez e enxergava
-  // sempre `syncing === false`, então dois envios simultâneos criavam o mesmo
-  // registro duas vezes no servidor.
-  const syncingRef = useRef(false);
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
+  const [entries, setEntries] = useState<OutboxEntry[]>(() => getOutboxEntries());
+  const [syncing, setSyncing] = useState(false);
+  const [online, setOnline] = useState(isOnline);
 
-  useEffect(() => subscribeToLogQueue(() => setQueue(getQueuedLogs())), []);
+  useEffect(() => subscribeToLogQueue(() => setEntries(getOutboxEntries())), []);
 
-  const flush = useCallback(async () => {
-    const currentUser = userIdRef.current;
-    if (syncingRef.current || !currentUser) return;
-    pruneOwnerlessLogs();
-    const owner = { userId: currentUser, delegateChildId: getDelegateChildId() };
-    const pending = getQueuedLogs().filter((entry) => belongsTo(entry, owner));
-    if (pending.length === 0) return;
-    syncingRef.current = true;
+  const ownerNow = () => {
+    const current = userIdRef.current;
+    return current ? { userId: current, delegateChildId: getDelegateChildId() } : null;
+  };
+
+  const runFlush = useCallback(async (force: boolean) => {
+    const owner = ownerNow();
+    if (!owner) return;
     setSyncing(true);
     try {
-      await withCrossTabLock(async () => {
-        const freshPending = getQueuedLogs().filter((entry) => belongsTo(entry, owner));
-        if (freshPending.length === 0) return;
-        const token = await getTokenRef.current();
-        let rejected = 0;
-        for (const entry of freshPending) {
-          try {
-            await logApi.createLog(
-              token,
-              entry.payload,
-              entry.idempotencyKey ? { idempotencyKey: entry.idempotencyKey } : undefined,
-            );
-            removeQueuedLog(entry.id);
-          } catch (err) {
-            if (!isPermanentRejection(err)) break;
-            removeQueuedLog(entry.id);
-            rejected++;
-          }
-        }
-        if (rejected > 0) onRejectedRef.current?.(rejected);
-      });
+      const { failed } = await flushOutbox(owner, () => getTokenRef.current(), { force });
+      if (failed > 0) onRejectedRef.current?.(failed);
     } finally {
-      syncingRef.current = false;
       setSyncing(false);
     }
   }, []);
 
-  useEffect(() => {
-    if (userId) flush();
-  }, [userId, flush]);
+  /** Sincroniza já, ignorando o backoff (botão "Sincronizar agora"). */
+  const flush = useCallback(() => runFlush(true), [runFlush]);
+  const autoFlush = useCallback(() => {
+    if (isOnline()) void runFlush(false);
+  }, [runFlush]);
 
   useEffect(() => {
-    window.addEventListener('online', flush);
-    return () => window.removeEventListener('online', flush);
-  }, [flush]);
+    if (!userId) return;
+    void runFlush(false);
+    if (isOutboxHydrated()) return;
+    // IndexedDB carrega depois da montagem: sincroniza o que ele trouxer.
+    let active = true;
+    void outboxReady().then(() => {
+      if (active) void runFlush(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [userId, runFlush]);
 
-  const enqueue = useCallback((payload: CreateLogPayload): QueuedLog | null => {
-    const currentUser = userIdRef.current;
-    if (!currentUser) return null;
-    return queueLog(payload, { userId: currentUser, delegateChildId: getDelegateChildId() });
+  useEffect(() => {
+    const onOnline = () => {
+      setOnline(true);
+      void runFlush(true);
+    };
+    const onOffline = () => setOnline(false);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') autoFlush();
+    };
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('focus', autoFlush);
+    document.addEventListener('visibilitychange', onVisible);
+    const timer = window.setInterval(autoFlush, SYNC_INTERVAL_MS);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('focus', autoFlush);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(timer);
+    };
+  }, [runFlush, autoFlush]);
+
+  /** Guarda uma criação de qualquer tipo na caixa de saída. */
+  const enqueueKind = useCallback(<P,>(kind: string, payload: P): OutboxEntry<P> | null => {
+    const owner = ownerNow();
+    return owner ? enqueueOutbox(kind, payload, owner) : null;
   }, []);
 
-  const pendingHere = userId
-    ? queue.filter((entry) => belongsTo(entry, { userId, delegateChildId: getDelegateChildId() })).length
-    : 0;
+  const enqueue = useCallback(
+    (payload: CreateLogPayload) => enqueueKind(LOG_KIND, payload) as QueuedLog | null,
+    [enqueueKind],
+  );
 
-  return { queuedCount: pendingHere, syncing, flush, enqueue };
+  /**
+   * Tenta criar agora; sem rede, guarda na caixa de saída e devolve
+   * `{ queued }`. Outros erros sobem. O `sender` do tipo precisa estar registrado.
+   */
+  const submit = useCallback(
+    async <P, R>(kind: string, payload: P, send: (token: string | null) => Promise<R>) => {
+      try {
+        const token = await getTokenRef.current();
+        return { queued: null, result: await send(token) } as const;
+      } catch (err) {
+        if (!isNetworkError(err)) throw err;
+        const queued = enqueueKind(kind, payload);
+        if (!queued) throw err;
+        return { queued, result: null } as const;
+      }
+    },
+    [enqueueKind],
+  );
+
+  const owner = userId ? { userId, delegateChildId: getDelegateChildId() } : null;
+  const mine = owner ? entries.filter((entry) => belongsTo(entry, owner)) : [];
+  const failedCount = mine.filter((e) => e.status === 'failed').length;
+
+  return {
+    /** Entradas desta conta (pendentes e recusadas). */
+    entries: mine,
+    queuedCount: mine.length - failedCount,
+    failedCount,
+    online,
+    syncing,
+    flush,
+    enqueue,
+    enqueueKind,
+    submit,
+    retry: useCallback((id: string) => {
+      retryOutboxEntry(id);
+      void runFlush(true);
+    }, [runFlush]),
+    discard: useCallback((id: string) => removeQueuedLog(id), []),
+  };
 }
+
+/** Nome genérico para outros recursos (ex.: registro rápido). */
+export const useOutbox = useOfflineLogQueue;
