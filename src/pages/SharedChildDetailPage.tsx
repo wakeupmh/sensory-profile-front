@@ -13,7 +13,9 @@ import type {
   ConsolidatedMedical,
   ConsolidatedDevelopment,
 } from '../types/consolidatedReport';
-import { colors, spacing, radii } from '../theme/tokens';
+import { colors, spacing } from '../theme/tokens';
+import { SKIES, waveSvg } from '../components/smart-forms/conversation/SkyVoyage';
+import { dayPart } from '../components/smart-forms/conversation/companion';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -41,6 +43,9 @@ export default function SharedChildDetailPage() {
   const { childId } = useParams<{ childId: string }>();
   const navigate = useNavigate();
   const { getToken } = useAuthContext();
+  const [part] = useState(() => dayPart(new Date()));
+  const sky = SKIES[part];
+  const skyInk = part === 'dusk' || part === 'night' ? '#FFFFFF' : '#0A0A1A';
 
   const [child, setChild] = useState<SharedChildSummary | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -135,26 +140,25 @@ export default function SharedChildDetailPage() {
         </GumroadCard>
       ) : child ? (
         <>
-          <Flex
-            align="center"
-            gap="2"
-            style={{
-              backgroundColor: colors['brand-yellow'],
-              border: `2px solid ${colors.ink}`,
-              borderRadius: radii.md,
-              padding: '8px 14px',
-              marginBottom: spacing.md,
-            }}
+          <GumroadCard
+            color="cream"
+            shadow="md"
+            padding="lg"
+            style={{ marginBottom: spacing.lg, background: sky.sky, color: skyInk, position: 'relative', overflow: 'hidden', paddingBottom: 40 }}
           >
-            <EyeOpenIcon />
-            <GumroadText level="caption-uppercase" as="span" style={{ fontWeight: 700 }}>
-              {t('p2Share.detail.viewOnly')}
-            </GumroadText>
-          </Flex>
-
-          <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.lg }}>
-            {child.name}
-          </GumroadHeading>
+            <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 18, background: sky.sea }}>
+              <div className="vs-wave" style={{ position: 'absolute', left: 0, right: 0, top: -7, height: 8, backgroundImage: waveSvg(sky.sea), backgroundRepeat: 'repeat-x' }} />
+            </div>
+            <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs, color: skyInk, wordBreak: 'break-word' }}>
+              {child.name}
+            </GumroadHeading>
+            <Flex align="center" gap="2" style={{ opacity: 0.8 }}>
+              <EyeOpenIcon aria-hidden="true" />
+              <GumroadText level="body-sm" as="span" color={skyInk}>
+                {t('p2Share.detail.viewOnly')}
+              </GumroadText>
+            </Flex>
+          </GumroadCard>
 
           <Tabs.Root defaultValue={child.scopes[0]}>
             <Tabs.List>

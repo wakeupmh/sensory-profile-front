@@ -19,6 +19,7 @@ import { CARE_TEAM_ROLES, CARE_TEAM_ROLE_LABEL_KEYS, getCareTeamDisplayStatus, t
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadInput from '../components/design-system/GumroadInput';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import FastSelect from '../components/sensory-profile/FastSelect';
@@ -315,7 +316,8 @@ export default function CareTeamPage() {
         </GumroadCard>
       ) : members.length === 0 ? (
         <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
-          <Flex direction="column" align="center" gap="2">
+          <Flex direction="column" align="center" gap="3">
+            <HorizonGlyph size={48} />
             <GumroadHeading level="title-sm" as="h3">
               {t('careTeam.manage.empty.title')}
             </GumroadHeading>
