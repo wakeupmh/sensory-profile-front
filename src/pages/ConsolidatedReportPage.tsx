@@ -102,24 +102,27 @@ const ConsolidatedReportPage = () => {
           generatedAt={new Date(summary.generatedAt)}
         />
       )}
-      <ReportSkyBand
-        title={<>{t('p1Consolidated.title')}{summary?.child?.name && ` — ${summary.child.name}`}</>}
-        subtitle={summary ? t('p1Consolidated.period', {
-          from: new Date(summary.period.from).toLocaleDateString(i18n.language),
-          to: new Date(summary.period.to).toLocaleDateString(i18n.language),
-          generated: new Date(summary.generatedAt).toLocaleString(i18n.language),
-        }) : undefined}
-        actions={<>
-          <GumroadButton variant="secondary" size="sm" onClick={() => navigate(childId ? `/children/${childId}` : '/dashboard')}>
-            <ArrowLeftIcon aria-hidden="true" /> {t('p1Consolidated.back')}
-          </GumroadButton>
-          {summary && (
-            <GumroadButton variant="primary" size="sm" onClick={handlePrint}>
-              <FileTextIcon aria-hidden="true" /> {t('p1Consolidated.print', { defaultValue: 'Print / Export PDF' })}
+      {/* Na impressão o PrintBrandHeader já traz título, criança e período. */}
+      <div className="screen-only">
+        <ReportSkyBand
+          title={<>{t('p1Consolidated.title')}{summary?.child?.name && ` — ${summary.child.name}`}</>}
+          subtitle={summary ? t('p1Consolidated.period', {
+            from: new Date(summary.period.from).toLocaleDateString(i18n.language),
+            to: new Date(summary.period.to).toLocaleDateString(i18n.language),
+            generated: new Date(summary.generatedAt).toLocaleString(i18n.language),
+          }) : undefined}
+          actions={<>
+            <GumroadButton variant="secondary" size="sm" onClick={() => navigate(childId ? `/children/${childId}` : '/dashboard')}>
+              <ArrowLeftIcon aria-hidden="true" /> {t('p1Consolidated.back')}
             </GumroadButton>
-          )}
-        </>}
-      />
+            {summary && (
+              <GumroadButton variant="primary" size="sm" onClick={handlePrint}>
+                <FileTextIcon aria-hidden="true" /> {t('p1Consolidated.print', { defaultValue: 'Print / Export PDF' })}
+              </GumroadButton>
+            )}
+          </>}
+        />
+      </div>
 
       {/* Period selector */}
       <div className="screen-only vela-report-periods" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: spacing.lg }}>

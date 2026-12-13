@@ -10,12 +10,13 @@ const toast = { success: vi.fn(), error: vi.fn() };
 vi.mock('../context/ToastContext', () => ({ useToast: () => toast }));
 
 const revokeMock = vi.fn().mockResolvedValue(undefined);
+const grantMock = vi.fn().mockResolvedValue(undefined);
 vi.mock('../services/api', () => ({
   professionalApi: { list: vi.fn().mockResolvedValue([{ id: 'p1', name: 'Dra. Ana', status: 'accepted' }]) },
   childSharesApi: {
-    list: vi.fn().mockResolvedValue([{ professionalId: 'p1', scopes: ['logs'] }]),
+    list: vi.fn().mockResolvedValue([{ professionalId: 'p1', scopes: ['daily_logs'] }]),
     revoke: (...a: unknown[]) => revokeMock(...a),
-    grant: vi.fn(),
+    grant: (...a: unknown[]) => grantMock(...a),
   },
   childApi: { get: vi.fn().mockResolvedValue({ name: 'Leo' }) },
 }));
@@ -31,7 +32,7 @@ function renderPage() {
 }
 
 describe('ShareChildPage revogar tudo', () => {
-  beforeEach(() => revokeMock.mockClear());
+  beforeEach(() => { revokeMock.mockClear(); grantMock.mockClear(); });
 
   it('abre confirmação com nome e criança; cancelar não chama a API', async () => {
     const user = userEvent.setup();
@@ -52,6 +53,22 @@ describe('ShareChildPage revogar tudo', () => {
     await user.click(await screen.findByRole('button', { name: /Dra\. Ana/ }));
     await screen.findByRole('alertdialog');
     expect(revokeMock).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /revogar acesso|revoke access/i }));
+    await waitFor(() => expect(revokeMock).toHaveBeenCalledWith('tok', 'c1', 'p1'));
+  });
+
+  it('desligar o último escopo pede a mesma confirmação antes de revogar', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: /registros diários|daily logs/i, pressed: true }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog.textContent).toMatch(/Dra\. Ana/);
+    expect(revokeMock).not.toHaveBeenCalled();
+    expect(grantMock).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /cancelar|cancel/i }));
+    expect(revokeMock).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /registros diários|daily logs/i, pressed: true }));
+    await screen.findByRole('alertdialog');
     await user.click(screen.getByRole('button', { name: /revogar acesso|revoke access/i }));
     await waitFor(() => expect(revokeMock).toHaveBeenCalledWith('tok', 'c1', 'p1'));
   });
