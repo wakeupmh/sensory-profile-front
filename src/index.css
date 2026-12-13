@@ -930,3 +930,15 @@ a {
   .vela-fab { bottom: 28px; right: 28px; }
   .vela-fab-spacer { height: 48px; }
 }
+
+/* swarm-a: shared links */
+.vela-shared { min-height: 100vh; background: var(--color-surface-cream, #FBF8F2); }
+@media (prefers-reduced-motion: reduce) {
+  .vela-shared .vs-wave { animation: none !important; }
+}
+@media print {
+  .vela-shared { background: #fff; min-height: 0; }
+  .vela-shared-sky { background: none !important; color: #000 !important; }
+  .vela-shared-sea, .vela-shared-actions { display: none !important; }
+  .vela-shared-paper { border: none !important; padding: 0 !important; }
+}

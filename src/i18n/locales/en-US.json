@@ -1137,5 +1137,8 @@
   "hub": {
     "open": "Open {{title}} ({{count}})",
     "add": "Add"
+  },
+  "velaShared": {
+    "footer": "Shared with care by Vela"
   }
 }

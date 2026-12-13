@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Container, Flex } from '@radix-ui/themes';
-import { ExclamationTriangleIcon, BarChartIcon } from '@radix-ui/react-icons';
+import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 import { consolidatedReportApi } from '../services/api';
 import type { ConsolidatedSummary } from '../types/consolidatedReport';
 import { colors, fonts } from '../theme/tokens';
-import LoadingSpinner from '../components/LoadingSpinner';
+import SharedPageFrame, { SharedState } from '../components/brand/SharedPageFrame';
+import VelaLoader from '../components/brand/VelaLoader';
 import SectionCard from '../components/consolidated-report/SectionCard';
 import AssessmentsSection from '../components/consolidated-report/AssessmentsSection';
 import LogsSummary from '../components/consolidated-report/LogsSummary';
@@ -49,70 +49,44 @@ const ConsolidatedReportSharedView: React.FC = () => {
 
   if (loading) {
     return (
-      <Container size="3" p="6">
-        <Flex align="center" justify="center" py="9">
-          <LoadingSpinner size="large" text={t('p1ConsolidatedShared.loading')} />
-        </Flex>
-      </Container>
+      <SharedPageFrame>
+        <SharedState>
+          <VelaLoader text={t('p1ConsolidatedShared.loading')} />
+        </SharedState>
+      </SharedPageFrame>
     );
   }
 
   if (invalid || !summary) {
     return (
-      <Container size="2" p="6">
-        <div
-          style={{
-            background: colors.surface,
-            border: `2px solid ${colors.ink}`,
-            borderRadius: '16px',
-            padding: '40px 24px',
-            textAlign: 'center',
-          }}
-        >
-          <ExclamationTriangleIcon aria-hidden="true" width={32} height={32} color="var(--crimson-9)" style={{ marginBottom: '12px' }} />
-          <h2 style={{ fontFamily: fonts.display, fontWeight: 700, marginBottom: '8px' }}>
+      <SharedPageFrame maxWidth={640}>
+        <SharedState role="alert">
+          <ExclamationTriangleIcon aria-hidden="true" width={28} height={28} color={colors['ink-muted']} />
+          <h2 style={{ fontFamily: fonts.display, fontWeight: 700, margin: 0 }}>
             {t('p1ConsolidatedShared.invalidTitle')}
           </h2>
-          <p style={{ fontSize: '0.9rem', opacity: 0.65 }}>
+          <p style={{ fontSize: '0.9rem', color: colors['ink-muted'], margin: 0 }}>
             {t('p1ConsolidatedShared.invalidBody')}
           </p>
-          <p style={{ fontSize: '0.9rem', marginTop: '12px' }}>
-            <Link to="/">{t('p1ConsolidatedShared.goHome')}</Link>
+          <p style={{ fontSize: '0.9rem', margin: 0 }}>
+            <Link to="/" style={{ color: colors.ink }}>{t('p1ConsolidatedShared.goHome')}</Link>
           </p>
-        </div>
-      </Container>
+        </SharedState>
+      </SharedPageFrame>
     );
   }
 
   return (
-    <Container size="3" p={{ initial: '4', sm: '6' }}>
-      {/* Header */}
-      <Flex align="center" gap="2" mb="2">
-        <BarChartIcon width={24} height={24} color={colors['brand-cyan']} />
-        <h1
-          style={{
-            fontFamily: fonts.display,
-            fontWeight: 700,
-            fontSize: '1.5rem',
-            color: colors.ink,
-            margin: 0,
-          }}
-        >
-          {t('p1ConsolidatedShared.title', { name: summary.child.name })}
-        </h1>
-      </Flex>
-
-      <p style={{ fontSize: '0.84rem', opacity: 0.6, marginBottom: '6px' }}>
-        {t('p1ConsolidatedShared.sharedBy')}
-      </p>
-      <p style={{ fontSize: '0.82rem', opacity: 0.55, marginBottom: '24px' }}>
-        {t('p1ConsolidatedShared.period', {
+    <SharedPageFrame
+      title={t('p1ConsolidatedShared.title', { name: summary.child.name })}
+      subtitle={<>
+        {t('p1ConsolidatedShared.sharedBy')} · {t('p1ConsolidatedShared.period', {
           from: new Date(summary.period.from).toLocaleDateString(i18n.language),
           to: new Date(summary.period.to).toLocaleDateString(i18n.language),
         })}
-      </p>
-
-      <div className="paper-surface" style={{ maxWidth: '720px' }}>
+      </>}
+    >
+      <div className="paper-surface" style={{ maxWidth: '720px', margin: '0 auto' }}>
         <SectionCard title={t('p1Common.sections.assessments')} icon="🧠" accentColor={colors['brand-cyan']}>
           <AssessmentsSection data={summary.assessments} isPublicView />
         </SectionCard>
@@ -136,9 +110,8 @@ const ConsolidatedReportSharedView: React.FC = () => {
         <SectionCard title={t('p1Common.sections.education')} icon="🎒" accentColor={colors['brand-lavender']}>
           <EducationSection data={summary.education} />
         </SectionCard>
-
       </div>
-    </Container>
+    </SharedPageFrame>
   );
 };
 
