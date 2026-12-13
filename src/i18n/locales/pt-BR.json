@@ -869,14 +869,26 @@
         "0": "Obrigada! Está ficando ótimo.",
         "1": "Cada resposta ajuda a entender melhor {{child}}.",
         "2": "Você está indo muito bem. Sem pressa.",
-        "3": "Anotado. Você conhece {{child}} como ninguém."
+        "3": "Anotado. Você conhece {{child}} como ninguém.",
+        "4": "Que bom ter você aqui fazendo isso por {{child}}.",
+        "5": "Mais algumas e a gente chega lá.",
+        "6": "Isso que você conta vale muito.",
+        "7": "Tudo certo por aqui. Seguimos juntos.",
+        "8": "Você está me ajudando a conhecer {{child}}.",
+        "9": "Pode ir no seu ritmo, eu espero.",
+        "10": "Guardei tudo direitinho.",
+        "11": "Obrigada pela paciência."
       },
       "nudge": {
-        "stuck": "Sem pressa. Se essa estiver difícil, eu leio para você, ou você pode pular.",
         "confused": "Essas perguntas estão difíceis? Tudo bem pular: o profissional pode ajudar com elas depois.",
         "offerVoice": "Percebi que você gosta de ouvir. Quer que eu leia todas as perguntas daqui pra frente?",
         "rest": "Você já respondeu {{count}} perguntas seguidas. Que tal uma pausa? Eu guardo tudo.",
-        "resting": "Descanse um pouco. Pode até fechar o app: quando voltar, eu continuo daqui com {{child}}."
+        "resting": "Descanse um pouco. Pode até fechar o app: quando voltar, eu continuo daqui com {{child}}.",
+        "stuckLines": {
+          "0": "Sem pressa. Se essa estiver difícil, eu leio para você, ou você pode pular.",
+          "1": "Essa faz pensar, né? Posso ler em voz alta, ou você pula e volta depois.",
+          "2": "Tudo bem demorar. Se quiser, eu leio de novo, ou deixamos esta para depois."
+        }
       },
       "actions": {
         "readIt": "Ler para mim",
@@ -888,6 +900,23 @@
         "pause": "Fazer uma pausa",
         "keepGoing": "Continuar",
         "resume": "Continuar agora"
+      },
+      "sectionIntro": {
+        "0": "Agora vamos para outra parte: {{section}}.",
+        "1": "Mudando de assunto: {{section}}.",
+        "2": "Próximo bloco: {{section}}.",
+        "3": "Vamos falar um pouco de outra coisa: {{section}}.",
+        "4": "Agora umas perguntas de outra parte: {{section}}."
+      },
+      "reactionHigh": {
+        "0": "Pelo que você marcou, isso aparece bastante no dia a dia de {{child}}. Obrigada por contar.",
+        "1": "Entendi: essas coisas acontecem muitas vezes com {{child}}. Anotei tudo.",
+        "2": "Você contou que isso é bem frequente para {{child}}. Isso ajuda o profissional a entender."
+      },
+      "reactionLow": {
+        "0": "Pelo que você marcou, isso quase não aparece no dia a dia de {{child}}.",
+        "1": "Entendi: essas coisas são raras para {{child}}. Anotado.",
+        "2": "Você contou que isso acontece pouco com {{child}}. Obrigada."
       }
     },
     "modes": {

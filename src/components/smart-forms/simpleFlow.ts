@@ -13,7 +13,7 @@ import type {
 export type SimpleStep =
   | { kind: 'intro' }
   | { kind: 'scaleIntro'; group: SmartFormScaleGroup }
-  | { kind: 'question'; field: SmartFormField; sectionTitle: string; questionIndex: number }
+  | { kind: 'question'; field: SmartFormField; sectionId: string; sectionTitle: string; questionIndex: number }
   | { kind: 'review' };
 
 export interface SimpleFlowStats {
@@ -84,7 +84,7 @@ export function buildSimpleFlow(
         introducedGroups.add(group.id);
         steps.push({ kind: 'scaleIntro', group });
       }
-      steps.push({ kind: 'question', field, sectionTitle: section.title, questionIndex });
+      steps.push({ kind: 'question', field, sectionId: section.id, sectionTitle: section.title, questionIndex });
       questionIndex += 1;
       if (prefillMeta[field.id]) prefilledCount += 1;
       if (!isAnswered(answers[field.id])) {
@@ -229,4 +229,54 @@ export function answerLabel(
     default:
       return String(value);
   }
+}
+
+/**
+ * Where each block of the form starts in the flow (its scale explainer, if one
+ * comes right before its first question), so the guide can open it. Empty
+ * for single-block forms: there is nothing to transition between.
+ */
+export function sectionStarts(flow: SimpleFlow): Map<number, string> {
+  const starts = new Map<number, string>();
+  let prevSection: string | null = null;
+  flow.steps.forEach((s, i) => {
+    if (s.kind !== 'question') return;
+    if (s.sectionId !== prevSection) {
+      starts.set(flow.steps[i - 1]?.kind === 'scaleIntro' ? i - 1 : i, s.sectionId);
+      prevSection = s.sectionId;
+    }
+  });
+  return starts.size > 1 ? starts : new Map();
+}
+
+/** Whether step `i` is the last caregiver question of its block. */
+export function endsSection(flow: SimpleFlow, i: number): boolean {
+  const s = flow.steps[i];
+  if (s?.kind !== 'question') return false;
+  const next = flow.steps.slice(i + 1).find((x) => x.kind === 'question');
+  return !next || (next.kind === 'question' && next.sectionId !== s.sectionId);
+}
+
+/**
+ * Which end of the scale a block's answers lean to: "high" when most sit at
+ * the frequent/intense end (levels 4–5), "low" when most are rare/mild (1–2).
+ * Needs at least 3 rated answers; mixed answers give null.
+ */
+export function sectionTilt(
+  schema: SmartFormSchema,
+  sectionId: string,
+  answers: Record<string, SmartFormAnswerValue>,
+): 'high' | 'low' | null {
+  const section = schema.sections.find((s) => s.id === sectionId);
+  if (!section) return null;
+  const levels = section.fields.flatMap((f) => {
+    if (f.type !== 'single_choice' || !isAnswered(answers[f.id])) return [];
+    const level = choiceOptions(f, schema).find((o) => o.value === answers[f.id])?.level;
+    return level == null ? [] : [level];
+  });
+  if (levels.length < 3) return null;
+  const share = (pred: (l: number) => boolean) => levels.filter(pred).length / levels.length;
+  if (share((l) => l >= 4) >= 0.6) return 'high';
+  if (share((l) => l <= 2) >= 0.6) return 'low';
+  return null;
 }

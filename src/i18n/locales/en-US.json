@@ -869,14 +869,26 @@
         "0": "Thank you! This is coming along nicely.",
         "1": "Every answer helps us understand {{child}} better.",
         "2": "You're doing really well. No rush.",
-        "3": "Noted. Nobody knows {{child}} like you do."
+        "3": "Noted. Nobody knows {{child}} like you do.",
+        "4": "It's good to have you here doing this for {{child}}.",
+        "5": "A few more and we're there.",
+        "6": "What you're sharing really matters.",
+        "7": "All good here. Let's keep going together.",
+        "8": "You're helping me get to know {{child}}.",
+        "9": "Go at your own pace, I'll wait.",
+        "10": "I've saved everything safely.",
+        "11": "Thank you for your patience."
       },
       "nudge": {
-        "stuck": "No rush. If this one is hard, I can read it to you, or you can skip it.",
         "confused": "Are these questions hard? It's fine to skip them: the professional can help with them later.",
         "offerVoice": "I noticed you like to listen. Shall I read every question from now on?",
         "rest": "You've answered {{count}} questions in a row. How about a break? I'll keep everything.",
-        "resting": "Take a rest. You can even close the app: when you come back, I'll pick up right here with {{child}}."
+        "resting": "Take a rest. You can even close the app: when you come back, I'll pick up right here with {{child}}.",
+        "stuckLines": {
+          "0": "No rush. If this one is hard, I can read it to you, or you can skip it.",
+          "1": "This one makes you think, right? I can read it aloud, or you can skip and come back.",
+          "2": "It's fine to take your time. I can read it again, or we leave this one for later."
+        }
       },
       "actions": {
         "readIt": "Read it to me",
@@ -888,6 +900,23 @@
         "pause": "Take a break",
         "keepGoing": "Keep going",
         "resume": "Continue now"
+      },
+      "sectionIntro": {
+        "0": "Now on to another part: {{section}}.",
+        "1": "Changing topic: {{section}}.",
+        "2": "Next block: {{section}}.",
+        "3": "Let's talk about something else for a bit: {{section}}.",
+        "4": "Now a few questions from another part: {{section}}."
+      },
+      "reactionHigh": {
+        "0": "From what you marked, this comes up a lot in {{child}}'s day. Thank you for sharing.",
+        "1": "Got it: these things happen often for {{child}}. I've noted it all.",
+        "2": "You said this is quite frequent for {{child}}. That helps the professional understand."
+      },
+      "reactionLow": {
+        "0": "From what you marked, this hardly comes up in {{child}}'s day.",
+        "1": "Got it: these things are rare for {{child}}. Noted.",
+        "2": "You said this happens little for {{child}}. Thank you."
       }
     },
     "modes": {

@@ -4,8 +4,8 @@ import { useState } from 'react';
 import i18n from '../../../i18n';
 import ConversationFlow from './ConversationFlow';
 import FillModeSwitcher from '../FillModeSwitcher';
-import { answerLabel } from '../simpleFlow';
-import { ackIndex, dayPart, greetingKey, nudgeAfterTurn, paceOf, typingMs, type CompanionSignals } from './companion';
+import { answerLabel, buildSimpleFlow, endsSection, sectionStarts, sectionTilt } from '../simpleFlow';
+import { dayPart, isAckTurn, nextVariant, greetingKey, nudgeAfterTurn, paceOf, typingMs, type CompanionSignals } from './companion';
 import type { SmartFormAnswerValue, SmartFormPrefillEntry, SmartFormSchema } from '../../../types/smartForms';
 
 vi.mock('../../design-system/DictateButton', () => ({ default: () => null }));
@@ -221,9 +221,88 @@ describe('companion rules', () => {
     expect(dayPart(new Date(2026, 0, 1, 6))).toBe('dawn');
     expect(dayPart(new Date(2026, 0, 1, 22))).toBe('night');
     expect(greetingKey(new Date(2026, 0, 1, 14))).toBe('afternoon');
-    expect(ackIndex(5, 4)).toBe(0);
-    expect(ackIndex(25, 4)).toBe(0);
-    expect(ackIndex(6, 4)).toBeNull();
+    expect(isAckTurn(5)).toBe(true);
+    expect(isAckTurn(6)).toBe(false);
+  });
+
+  it('never repeats a recent phrasing', () => {
+    const history: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      const v = nextVariant(12, history);
+      expect(history.slice(-6)).not.toContain(v);
+      history.push(v);
+    }
+    expect(nextVariant(1, [0])).toBe(0);
+    expect(nextVariant(3, [0, 1], () => 0.99)).toBe(2);
+  });
+});
+
+// Same questions, but the sounds block has 3 rated items and compiler-written guide lines.
+const guided: SmartFormSchema = {
+  ...schema,
+  sections: [
+    schema.sections[0],
+    {
+      ...schema.sections[1],
+      guide: {
+        intro: 'Agora algumas perguntas sobre barulhos.',
+        reactionHigh: 'Pelo que você contou, sons aparecem muito para {crianca}.',
+        reactionLow: 'Pelo que você marcou, sons quase não incomodam {crianca}.',
+      },
+      fields: [
+        ...schema.sections[1].fields,
+        { id: 'a3', label: 'Grita', plainQuestion: '{crianca} grita com barulho?', type: 'single_choice', options: freq, scaleGroupId: 'sg_1' },
+      ],
+    },
+  ],
+};
+
+describe('content-aware guide', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('pt-BR');
+    vi.useFakeTimers();
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('finds block starts, block ends and which way the answers lean', () => {
+    const flow = buildSimpleFlow(guided, {}, {});
+    // intro, nome, scaleIntro, a1, a2, a3, review: the sounds block opens at its scale explainer.
+    expect([...sectionStarts(flow).entries()]).toEqual([[1, 'dados'], [2, 'sons']]);
+    expect(endsSection(flow, 4)).toBe(false);
+    expect(endsSection(flow, 5)).toBe(true);
+    expect(sectionTilt(guided, 'sons', { a1: 'o0', a2: 'o1', a3: 'o0' })).toBe('high');
+    expect(sectionTilt(guided, 'sons', { a1: 'o2', a2: 'o2', a3: 'o2' })).toBe('low');
+    expect(sectionTilt(guided, 'sons', { a1: 'o0', a2: 'o2', a3: 'o1' })).toBe('high');
+    expect(sectionTilt(guided, 'sons', { a1: 'o0', a2: 'o2' })).toBeNull();
+    // Single-block forms have no transitions.
+    expect(sectionStarts(buildSimpleFlow({ ...guided, sections: [guided.sections[1]] }, {}, {})).size).toBe(0);
+  });
+
+  it('opens the block with its own line and reacts to what was marked', () => {
+    function GuidedHarness() {
+      const [answers, setAnswers] = useState<Record<string, SmartFormAnswerValue>>({ nome: 'Lucas' });
+      return (
+        <ConversationFlow
+          schema={guided}
+          answers={answers}
+          prefillMeta={{}}
+          childName="Lucas"
+          saveStatus="idle"
+          onChangeAnswers={(a) => setAnswers(a)}
+          onComplete={vi.fn()}
+        />
+      );
+    }
+    render(<GuidedHarness />);
+    expect(screen.getByText('Agora algumas perguntas sobre barulhos.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Entendi, vamos lá' }));
+    flush();
+    for (const label of [/Quase todo dia/, /Muitas vezes/, /Quase todo dia/]) {
+      fireEvent.click(screen.getByRole('radio', { name: label }));
+      flush();
+    }
+    expect(screen.getByText('Pelo que você contou, sons aparecem muito para Lucas.')).toBeInTheDocument();
   });
 });
 
