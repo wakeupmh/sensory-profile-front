@@ -1,47 +1,37 @@
 import React from 'react';
-import { borders, colors, radii, shadows, fonts } from '../../theme/tokens';
+import { colors, fonts, spacing } from '../../theme/tokens';
 
 interface SectionCardProps {
   title: string;
   icon?: React.ReactNode;
+  /** Kept for API compatibility; the calm paper style no longer paints accents. */
   accentColor?: string;
   children: React.ReactNode;
 }
 
-const SectionCard: React.FC<SectionCardProps> = ({
-  title,
-  icon,
-  accentColor = colors['brand-cyan'],
-  children,
-}) => {
+const isEmojiOnly = (icon: React.ReactNode) =>
+  typeof icon === 'string' && /^\p{Extended_Pictographic}/u.test(icon);
+
+const SectionCard: React.FC<SectionCardProps> = ({ title, icon, children }) => {
+  const showIcon = icon != null && icon !== false && !isEmojiOnly(icon);
   return (
-    <div
-      style={{
-        background: colors.surface,
-        border: borders.default,
-        borderRadius: radii.lg,
-        boxShadow: shadows.card,
-        borderLeft: `6px solid ${accentColor}`,
-        overflow: 'hidden',
-        marginBottom: '20px',
-        pageBreakInside: 'avoid',
-      }}
-    >
+    <section className="vela-report-section" aria-label={title}>
       <div
         style={{
-          padding: '14px 20px 10px',
-          borderBottom: borders.hairline,
           display: 'flex',
           alignItems: 'center',
-          gap: '8px',
+          gap: spacing.xs,
+          paddingBottom: spacing.xs,
+          borderBottom: `1px solid ${colors['border-subtle']}`,
         }}
       >
-        {icon && <span aria-hidden="true" style={{ fontSize: '1.2rem', lineHeight: 1 }}>{icon}</span>}
+        {showIcon && <span aria-hidden="true" style={{ color: colors['ink-muted'], lineHeight: 1, display: 'inline-flex' }}>{icon}</span>}
         <h2
           style={{
             fontFamily: fonts.display,
-            fontWeight: 700,
+            fontWeight: 600,
             fontSize: '1.05rem',
+            letterSpacing: '0.01em',
             margin: 0,
             color: colors.ink,
           }}
@@ -49,8 +39,8 @@ const SectionCard: React.FC<SectionCardProps> = ({
           {title}
         </h2>
       </div>
-      <div style={{ padding: '16px 20px' }}>{children}</div>
-    </div>
+      <div style={{ paddingTop: spacing.md }}>{children}</div>
+    </section>
   );
 };
 

@@ -1192,5 +1192,8 @@
         "body": "You can replay this tour from the menu at any time."
       }
     }
+  },
+  "velaReport": {
+    "wordmark": "Vela — report"
   }
 }

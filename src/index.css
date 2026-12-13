@@ -1013,3 +1013,18 @@ a {
 .driver-popover.vela-tour .driver-popover-arrow-side-bottom.driver-popover-arrow { border-bottom-color: var(--color-card-surface); }
 .driver-popover.vela-tour .driver-popover-arrow-side-left.driver-popover-arrow { border-left-color: var(--color-card-surface); }
 .driver-popover.vela-tour .driver-popover-arrow-side-right.driver-popover-arrow { border-right-color: var(--color-card-surface); }
+/* swarm2-report */
+.vela-report-band { position: relative; overflow: hidden; border-radius: 20px; padding: 20px 24px 44px; margin-bottom: 24px; }
+.vela-report-wordmark { opacity: 0.8; margin-bottom: 12px; display: inline-flex; }
+.vela-report-band-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.vela-report-title { font-size: 1.6rem; font-weight: 600; line-height: 1.25; margin: 0 0 4px; word-break: break-word; }
+.vela-report-subtitle { font-size: 0.9rem; opacity: 0.75; margin: 0; }
+.vela-report-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.vela-report-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; }
+.vela-report-section { padding: 8px 4px 32px; page-break-inside: avoid; break-inside: avoid; }
+.vela-report-paper, .vela-report-aside { background: var(--color-surface); border: 1px solid var(--color-border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+@media print {
+  .vela-report-band { background: #fff !important; color: #0A0A1A !important; border-radius: 0; padding: 0 0 12px; margin-bottom: 16px; border-bottom: 1px solid #ddd; }
+  .vela-report-sea, .vela-report-band .screen-only, .vela-report-aside, .vela-report-periods, button { display: none !important; }
+  .vela-report-paper { border: none; padding: 0; }
+}
