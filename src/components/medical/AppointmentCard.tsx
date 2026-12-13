@@ -7,7 +7,7 @@ import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
-import QuietTag from '../logs/QuietTag';
+import QuietTag from '../domain/QuietTag';
 import type { MedicalAppointmentSummary } from '../../types/medical';
 
 interface AppointmentCardProps {
@@ -54,7 +54,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment, onEdit, 
                 </GumroadText>
               )}
               {appointment.specialty && (
-                <QuietTag color="cyan">{appointment.specialty}</QuietTag>
+                <QuietTag tone="cyan">{appointment.specialty}</QuietTag>
               )}
             </Flex>
           )}

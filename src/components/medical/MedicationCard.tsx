@@ -7,7 +7,7 @@ import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
-import QuietTag from '../logs/QuietTag';
+import QuietTag from '../domain/QuietTag';
 import type { Medication } from '../../types/medical';
 
 interface MedicationCardProps {
@@ -46,7 +46,7 @@ const MedicationCard: React.FC<MedicationCardProps> = ({ medication, onEdit, onD
             <GumroadHeading level="title-md" style={{ fontFamily: fonts.display }}>
               {medication.name}
             </GumroadHeading>
-            <QuietTag color={medication.active ? 'mint' : 'cream'}>
+            <QuietTag tone={medication.active ? 'mint' : 'cream'}>
               {medication.active ? t('p2Medical.meds.active') : t('p2Medical.meds.inactive')}
             </QuietTag>
           </Flex>

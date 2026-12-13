@@ -20,7 +20,7 @@ import { ErrorState } from '../components/domain/ErrorState';
 import { colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
-import QuietTag from '../components/logs/QuietTag';
+import QuietTag from '../components/domain/QuietTag';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import QuickLogSheet from '../components/logs/QuickLogSheet';
 import { LogsListSkeleton } from '../components/skeletons/PageSkeletons';
@@ -289,7 +289,7 @@ export default function LogsPage() {
                     </Flex>
                   )}
                 </Flex>
-                <QuietTag color={LOG_TYPE_COLORS[log.logType]}>
+                <QuietTag tone={LOG_TYPE_COLORS[log.logType]}>
                   {t(`p1Common.logType.${log.logType}`)}
                 </QuietTag>
               </Flex>

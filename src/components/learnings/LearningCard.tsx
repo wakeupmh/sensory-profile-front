@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Flex } from '@radix-ui/themes';
 import { ArchiveIcon, CheckCircledIcon, Pencil1Icon, TrashIcon, UpdateIcon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
-import QuietTag from './QuietTag';
+import QuietTag from '../domain/QuietTag';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import { colors } from '../../theme/tokens';

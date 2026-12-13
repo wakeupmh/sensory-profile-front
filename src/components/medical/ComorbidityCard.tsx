@@ -7,7 +7,7 @@ import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
-import QuietTag from '../logs/QuietTag';
+import QuietTag from '../domain/QuietTag';
 import type { Comorbidity } from '../../types/medical';
 
 interface ComorbidityCardProps {
@@ -47,7 +47,7 @@ const ComorbidityCard: React.FC<ComorbidityCardProps> = ({ comorbidity, onEdit, 
               {comorbidity.conditionName}
             </GumroadHeading>
             {comorbidity.icdCode && (
-              <QuietTag color="lavender">{comorbidity.icdCode}</QuietTag>
+              <QuietTag tone="lavender">{comorbidity.icdCode}</QuietTag>
             )}
           </Flex>
 

@@ -21,7 +21,7 @@ import { ErrorState } from '../components/domain/ErrorState';
 import { colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
-import QuietTag from '../components/logs/QuietTag';
+import QuietTag from '../components/domain/QuietTag';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import QuickSessionSheet from '../components/therapy/QuickSessionSheet';
 import TherapistsPanel from '../components/therapy/TherapistsPanel';
@@ -229,7 +229,7 @@ export default function TherapyPage() {
                       </GumroadText>
                     )}
                   </Flex>
-                  <QuietTag color={THERAPY_TYPE_COLORS[session.therapyType]}>
+                  <QuietTag tone={THERAPY_TYPE_COLORS[session.therapyType]}>
                     {t(`p2Therapy.types.${session.therapyType}.short`)}
                   </QuietTag>
                 </Flex>

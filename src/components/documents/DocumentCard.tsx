@@ -4,7 +4,7 @@ import { TrashIcon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
 import { colors } from '../../theme/tokens';
 import { GumroadText } from '../design-system/GumroadHeading';
-import QuietTag from '../learnings/QuietTag';
+import QuietTag from '../domain/QuietTag';
 import DocumentTypeIcon from './DocumentTypeIcon';
 import type { DocumentRecord } from '../../types/documents';
 import { DOCUMENT_RESOURCE_TYPE_LABELS, formatFileSize, getExpiryStatus } from '../../types/documents';

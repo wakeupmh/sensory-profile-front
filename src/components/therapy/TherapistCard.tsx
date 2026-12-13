@@ -6,7 +6,7 @@ import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
-import QuietTag from '../logs/QuietTag';
+import QuietTag from '../domain/QuietTag';
 import type { Therapist } from '../../types/therapy';
 
 interface TherapistCardProps {
@@ -46,7 +46,7 @@ const TherapistCard: React.FC<TherapistCardProps> = ({ therapist, onEdit, onDele
           <GumroadHeading level="title-md" style={{ fontFamily: fonts.display }}>
             {therapist.name}
           </GumroadHeading>
-          <QuietTag color={SPECIALTY_COLORS[therapist.specialty]}>
+          <QuietTag tone={SPECIALTY_COLORS[therapist.specialty]}>
             {t(`p2Therapy.types.${therapist.specialty}.label`)}
           </QuietTag>
           {therapist.phone && (

@@ -15,7 +15,7 @@ import type { BehaviorInsights, BehaviorOccurrence, BehaviorTopItem } from '../.
 import { borders, colors, spacing, radii, tapTargetStyle, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
-import QuietTag from '../logs/QuietTag';
+import QuietTag from '../domain/QuietTag';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import LoadingSpinner from '../LoadingSpinner';
 import { ErrorState } from '../domain/ErrorState';
@@ -447,7 +447,7 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
                         </GumroadText>
                       </Box>
                       {occ.intensity !== null && (
-                        <QuietTag color={INTENSITY_COLORS[occ.intensity] ?? 'cream'}>
+                        <QuietTag tone={INTENSITY_COLORS[occ.intensity] ?? 'cream'}>
                           {t('cInsights.intensity', { value: occ.intensity })}
                         </QuietTag>
                       )}

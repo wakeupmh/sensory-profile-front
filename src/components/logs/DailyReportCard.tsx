@@ -15,7 +15,7 @@ import type { DailyReport, SuggestedLog } from '../../types/dailyReports';
 import { colors, spacing, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
-import QuietTag from './QuietTag';
+import QuietTag from '../domain/QuietTag';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import SuggestedLogValuesEditor from './SuggestedLogValuesEditor';
 
@@ -112,7 +112,7 @@ export function DailyReportCard({
           </GumroadText>
         </Box>
         <QuietTag
-          color={report.status === 'ready' ? 'mint' : report.status === 'failed' ? 'salmon' : 'yellow'}
+          tone={report.status === 'ready' ? 'mint' : report.status === 'failed' ? 'salmon' : 'yellow'}
         >
           {t(STATUS_KEYS[report.status])}
         </QuietTag>
@@ -203,7 +203,7 @@ export function DailyReportCard({
                     >
                       <Flex justify="between" align="center" gap="2" wrap="wrap">
                         <Flex align="center" gap="2" style={{ flex: 1, minWidth: 0 }}>
-                          <QuietTag color="lavender">
+                          <QuietTag tone="lavender">
                             {t(`p1Common.logType.${suggestion.logType}`)}
                           </QuietTag>
                           <GumroadText level="body-sm">{suggestion.notes ?? ''}</GumroadText>

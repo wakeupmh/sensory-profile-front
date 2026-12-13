@@ -33,7 +33,7 @@ import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { FilterPill } from '../components/domain/FilterPill';
 import { ErrorState } from '../components/domain/ErrorState';
 import { colors, fonts, radii, shadows, spacing } from '../theme/tokens';
-import QuietTag from '../components/learnings/QuietTag';
+import QuietTag from '../components/domain/QuietTag';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import GumroadModal from '../components/design-system/GumroadModal';
