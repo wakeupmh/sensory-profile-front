@@ -1,0 +1,66 @@
+{
+  "consultPrep": {
+    "cta": "Preparar consulta",
+    "title": "Preparar a consulta",
+    "back": "Voltar",
+    "print": "Imprimir ou salvar PDF",
+    "cancel": "Cancelar",
+    "loadError": "Não foi possível abrir o preparo desta consulta.",
+    "saveError": "Não deu para salvar. Tente de novo.",
+    "questions": {
+      "title": "Perguntas para levar",
+      "empty": "A família ainda não anotou perguntas.",
+      "emptyFamily": "Anote aqui o que você quer perguntar. Dá para acrescentar até a hora da consulta.",
+      "newLabel": "Nova pergunta",
+      "placeholder": "Ex.: O sono pode estar ligado à medicação?",
+      "add": "Adicionar",
+      "remove": "Remover",
+      "removeTitle": "Remover esta pergunta?",
+      "removeAria": "Remover a pergunta: {{text}}"
+    },
+    "summary": {
+      "title": "Como foi o período",
+      "previous": "O que ficou da última consulta",
+      "logs": "Registros",
+      "goals": "Metas",
+      "medications": "Medicações",
+      "noMedChanges": "Nenhuma mudança de medicação no período.",
+      "activeMeds": "Em uso:",
+      "therapy": "Terapias",
+      "sessions_one": "{{count}} sessão no período",
+      "sessions_other": "{{count}} sessões no período",
+      "events": "Acontecimentos"
+    },
+    "period": {
+      "sincePrevious": "Desde a consulta anterior com este profissional ({{date}})",
+      "lastDays": "Últimos {{days}} dias"
+    },
+    "goals": {
+      "noEntries": "sem registros de progresso",
+      "progress_one": "de {{from}} para {{to}} ({{count}} registro no período)",
+      "progress_other": "de {{from}} para {{to}} ({{count}} registros no período)"
+    },
+    "support": {
+      "0": "ajuda total",
+      "1": "muita ajuda",
+      "2": "ajuda parcial",
+      "3": "pouca ajuda",
+      "4": "sozinho(a)"
+    },
+    "medChange": {
+      "started": "Começou {{name}} em {{date}}",
+      "stopped": "Parou {{name}} em {{date}}"
+    },
+    "event": {
+      "appointment": "Consulta",
+      "assessment": "Avaliação"
+    },
+    "home": {
+      "upcoming": "Consulta em {{when}}: {{who}}",
+      "appointment": "consulta marcada"
+    },
+    "shared": {
+      "link": "Preparo da consulta de {{when}} {{who}}"
+    }
+  }
+}

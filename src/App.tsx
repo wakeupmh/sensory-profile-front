@@ -32,6 +32,7 @@ const LogsPage = lazy(page(() => import('./pages/LogsPage')));
 const DailyReportPage = lazy(page(() => import('./pages/DailyReportPage')));
 const TherapyPage = lazy(page(() => import('./pages/TherapyPage')));
 const MedicalPage = lazy(page(() => import('./pages/MedicalPage')));
+const AppointmentPrepPage = lazy(page(() => import('./pages/AppointmentPrepPage')));
 const DevelopmentPage = lazy(page(() => import('./pages/DevelopmentPage')));
 const EducationPage = lazy(page(() => import('./pages/EducationPage')));
 const GoalsPage = lazy(page(() => import('./pages/GoalsPage')));
@@ -119,6 +120,7 @@ function App() {
               <Route path="/relato-do-dia" element={<ProtectedRoute><DailyReportPage /></ProtectedRoute>} />
               <Route path="/therapy" element={<ProtectedRoute><TherapyPage /></ProtectedRoute>} />
               <Route path="/medical" element={<ProtectedRoute><MedicalPage /></ProtectedRoute>} />
+              <Route path="/medical/appointments/:appointmentId/prep" element={<ProtectedRoute><AppointmentPrepPage /></ProtectedRoute>} />
               <Route path="/development" element={<ProtectedRoute><DevelopmentPage /></ProtectedRoute>} />
               <Route path="/education" element={<ProtectedRoute><EducationPage /></ProtectedRoute>} />
               <Route path="/goals" element={<ProtectedRoute><GoalsPage /></ProtectedRoute>} />
@@ -150,6 +152,7 @@ function App() {
               <Route path="/shared/assessment/:id" element={<ProtectedRoute><SharedAssessmentView /></ProtectedRoute>} />
               <Route path="/shared/children" element={<ProtectedRoute><SharedChildrenList /></ProtectedRoute>} />
               <Route path="/shared/children/:childId" element={<ProtectedRoute><SharedChildDetailPage /></ProtectedRoute>} />
+              <Route path="/shared/children/:childId/appointments/:appointmentId/prep" element={<ProtectedRoute><AppointmentPrepPage shared /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

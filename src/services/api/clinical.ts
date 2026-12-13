@@ -51,7 +51,8 @@ import type {
   TherapySessionSummary,
   TherapyType,
 } from '../../types/therapy';
-import { createPagedResourceApi, createResourceApi, requestData, requestList } from '../http';
+import { createPagedResourceApi, createResourceApi, requestData, requestList, requestVoid } from '../http';
+import type { AppointmentPrep, AppointmentQuestion, UpdateQuestionPayload } from '../../types/appointmentPrep';
 
 // ─── Terapia ────────────────────────────────────────────────────────
 
@@ -98,6 +99,26 @@ export const comorbidityApi = createResourceApi<
 export const appointmentApi = createPagedResourceApi<
   MedicalAppointment, CreateAppointmentPayload, UpdateAppointmentPayload, AppointmentQueryParams, MedicalAppointmentSummary
 >({ basePath: '/api/medical/appointments' });
+
+/** "Preparar a consulta": perguntas da família + resumo do período. */
+export const appointmentPrepApi = {
+  get: (token: string | null, appointmentId: string, signal?: AbortSignal): Promise<AppointmentPrep> =>
+    requestData<AppointmentPrep>('get', token, `/api/medical/appointments/${appointmentId}/prep`, undefined, signal ? { signal } : undefined),
+
+  addQuestion: (token: string | null, appointmentId: string, text: string): Promise<AppointmentQuestion> =>
+    requestData<AppointmentQuestion>('post', token, `/api/medical/appointments/${appointmentId}/questions`, { text }),
+
+  updateQuestion: (
+    token: string | null,
+    appointmentId: string,
+    questionId: string,
+    payload: UpdateQuestionPayload,
+  ): Promise<AppointmentQuestion> =>
+    requestData<AppointmentQuestion>('patch', token, `/api/medical/appointments/${appointmentId}/questions/${questionId}`, payload),
+
+  removeQuestion: (token: string | null, appointmentId: string, questionId: string): Promise<void> =>
+    requestVoid('delete', token, `/api/medical/appointments/${appointmentId}/questions/${questionId}`),
+};
 
 // ─── Desenvolvimento ────────────────────────────────────────────────
 

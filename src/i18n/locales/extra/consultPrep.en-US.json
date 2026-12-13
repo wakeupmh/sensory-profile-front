@@ -1,0 +1,66 @@
+{
+  "consultPrep": {
+    "cta": "Prepare for appointment",
+    "title": "Prepare for the appointment",
+    "back": "Back",
+    "print": "Print or save PDF",
+    "cancel": "Cancel",
+    "loadError": "Couldn't open the prep for this appointment.",
+    "saveError": "Couldn't save. Please try again.",
+    "questions": {
+      "title": "Questions to bring",
+      "empty": "The family hasn't written down questions yet.",
+      "emptyFamily": "Write down what you want to ask. You can keep adding until the appointment.",
+      "newLabel": "New question",
+      "placeholder": "e.g. Could the sleep changes be related to the medication?",
+      "add": "Add",
+      "remove": "Remove",
+      "removeTitle": "Remove this question?",
+      "removeAria": "Remove the question: {{text}}"
+    },
+    "summary": {
+      "title": "How the period went",
+      "previous": "Notes from the last appointment",
+      "logs": "Logs",
+      "goals": "Goals",
+      "medications": "Medications",
+      "noMedChanges": "No medication changes in this period.",
+      "activeMeds": "Currently taking:",
+      "therapy": "Therapies",
+      "sessions_one": "{{count}} session in this period",
+      "sessions_other": "{{count}} sessions in this period",
+      "events": "Events"
+    },
+    "period": {
+      "sincePrevious": "Since the previous appointment with this professional ({{date}})",
+      "lastDays": "Last {{days}} days"
+    },
+    "goals": {
+      "noEntries": "no progress entries",
+      "progress_one": "from {{from}} to {{to}} ({{count}} entry in this period)",
+      "progress_other": "from {{from}} to {{to}} ({{count}} entries in this period)"
+    },
+    "support": {
+      "0": "full help",
+      "1": "a lot of help",
+      "2": "some help",
+      "3": "a little help",
+      "4": "on their own"
+    },
+    "medChange": {
+      "started": "Started {{name}} on {{date}}",
+      "stopped": "Stopped {{name}} on {{date}}"
+    },
+    "event": {
+      "appointment": "Appointment",
+      "assessment": "Assessment"
+    },
+    "home": {
+      "upcoming": "Appointment on {{when}}: {{who}}",
+      "appointment": "scheduled appointment"
+    },
+    "shared": {
+      "link": "Appointment prep for {{when}} {{who}}"
+    }
+  }
+}

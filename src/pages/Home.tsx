@@ -18,6 +18,7 @@ import { borders, colors, shadows, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
+import UpcomingConsultPrompt from '../components/appointment-prep/UpcomingConsultPrompt';
 import QuickActionsStrip from '../components/dashboard/QuickActionsStrip';
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
 import TodaySky from '../components/dashboard/TodaySky';
@@ -182,6 +183,10 @@ const Home = () => {
 
       {/* Care Hub: Quick Capture Actions */}
       {!isList && !loading && children.length > 0 && <QuickActionsStrip />}
+
+      {!isList && !loading && children.length > 0 && (
+        <UpcomingConsultPrompt childNames={Object.fromEntries(children.map((c) => [c.id, c.name]))} />
+      )}
 
       {actionError && (
         <GumroadCard role="alert" color="white" className="vela-alert" shadow="md" padding="md" style={{ marginBottom: spacing.lg }}>

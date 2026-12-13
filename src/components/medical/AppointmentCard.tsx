@@ -1,5 +1,6 @@
 import { formatLocalDate as formatDate, formatDateTime } from '../../utils/date';
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { Pencil2Icon, TrashIcon } from '@radix-ui/react-icons';
@@ -69,6 +70,15 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment, onEdit, 
             <GumroadText level="body-sm" style={{ opacity: 0.6, fontStyle: 'italic' }}>
               {summaryPreview}
             </GumroadText>
+          )}
+
+          {new Date(appointment.occurredAt).getTime() > Date.now() && (
+            <Link
+              to={`/medical/appointments/${appointment.id}/prep`}
+              style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, fontWeight: 600, color: colors.ink }}
+            >
+              {t('consultPrep.cta')} →
+            </Link>
           )}
 
           {appointment.followUpDate && (

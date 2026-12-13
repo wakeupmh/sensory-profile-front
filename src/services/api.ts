@@ -34,6 +34,7 @@ export {
   medicationApi,
   comorbidityApi,
   appointmentApi,
+  appointmentPrepApi,
   milestoneApi,
   communicationLogApi,
   educationPlanApi,

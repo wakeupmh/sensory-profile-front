@@ -26,6 +26,7 @@ import LogsSummary from '../components/consolidated-report/LogsSummary';
 import TherapySection from '../components/consolidated-report/TherapySection';
 import MedicalSection from '../components/consolidated-report/MedicalSection';
 import DevelopmentSection from '../components/consolidated-report/DevelopmentSection';
+import SharedUpcomingPrepLinks from '../components/appointment-prep/SharedUpcomingPrepLinks';
 import MyNotesPanel from '../components/notes/MyNotesPanel';
 
 interface DomainData {
@@ -208,6 +209,7 @@ export default function SharedChildDetailPage() {
                   <DomainTabContent error={domainErrors.medical}>
                     {domainData.medical && (
                       <SectionCard title={t('p2Share.detail.sec.medical')} icon="💊" accentColor={colors['brand-salmon']}>
+                        {childId && <SharedUpcomingPrepLinks childId={childId} medical={domainData.medical} />}
                         <MedicalSection data={domainData.medical} />
                       </SectionCard>
                     )}

@@ -1,3 +1,4 @@
+import type { AppointmentPrep } from '../../types/appointmentPrep';
 import type { AccessLogEntry, AccessLogQueryParams, PaginatedAccessLogs } from '../../types/accessLog';
 import type { ChildShare, GrantChildSharePayload, SharedChildSummary } from '../../types/childSharing';
 import type {
@@ -151,6 +152,9 @@ export const sharedChildrenApi = {
 
   getDevelopment: (token: string | null, childId: string, signal?: AbortSignal): Promise<ConsolidatedDevelopment> =>
     requestData<ConsolidatedDevelopment>('get', token, `/api/shared/children/${childId}/development`, undefined, signal ? { signal } : undefined),
+
+  getAppointmentPrep: (token: string | null, childId: string, appointmentId: string, signal?: AbortSignal): Promise<AppointmentPrep> =>
+    requestData<AppointmentPrep>('get', token, `/api/shared/children/${childId}/appointments/${appointmentId}/prep`, undefined, signal ? { signal } : undefined),
 };
 
 // ─── Professional notes on shared children + owner access audit ─────
