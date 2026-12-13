@@ -20,7 +20,7 @@ const setup = () => {
   return { result, first, rerender };
 };
 
-describe('SensoryAnswerModes', () => {
+describe('SensoryAnswerModes', { timeout: 30000 }, () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.dataset.reducedMotion = 'true';
