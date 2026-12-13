@@ -4,6 +4,7 @@ import { Box, Container } from '@radix-ui/themes';
 import Menu from './Menu';
 import BottomNav from './BottomNav';
 import DelegationBanner from './DelegationBanner';
+import VelaTour from './tour/VelaTour';
 import { colors } from '../theme/tokens';
 
 const Layout = () => {
@@ -35,6 +36,7 @@ const Layout = () => {
         </main>
       </Container>
       <BottomNav />
+      <VelaTour />
     </Box>
   );
 };

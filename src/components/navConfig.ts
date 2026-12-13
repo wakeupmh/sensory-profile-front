@@ -21,6 +21,7 @@ import {
   BadgeIcon,
   BookmarkIcon,
   FilePlusIcon,
+  QuestionMarkCircledIcon,
 } from '@radix-ui/react-icons';
 
 export type NavIcon = React.ComponentType<{ width?: number; height?: number; style?: React.CSSProperties; 'aria-hidden'?: boolean | 'true' | 'false' }>;
@@ -106,7 +107,11 @@ export const MORE_GROUPS: NavGroup[] = [
   {
     id: 'account',
     labelKey: 'navExtra.groups.account',
-    items: [{ path: '/settings', match: ['/settings'], labelKey: 'nav.settings', icon: GearIcon }],
+    items: [
+      { path: '/settings', match: ['/settings'], labelKey: 'nav.settings', icon: GearIcon },
+      // Never "active": it only replays the home tour.
+      { path: '/dashboard?tour=1', match: [], labelKey: 'velaTour.replay', icon: QuestionMarkCircledIcon },
+    ],
   },
 ];
 
