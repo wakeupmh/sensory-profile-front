@@ -11,12 +11,23 @@ export interface ToastItem {
   kind: ToastKind;
   title: string;
   description?: string;
+  actions?: ToastAction[];
+}
+
+/** Botão dentro do toast (ex.: "Desfazer"). Toast com ação fica mais tempo na tela. */
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
+export interface ToastOptions {
+  actions?: ToastAction[];
 }
 
 interface ToastApi {
-  success: (title: string, description?: string) => void;
-  error: (title: string, description?: string) => void;
-  info: (title: string, description?: string) => void;
+  success: (title: string, description?: string, options?: ToastOptions) => void;
+  error: (title: string, description?: string, options?: ToastOptions) => void;
+  info: (title: string, description?: string, options?: ToastOptions) => void;
 }
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -41,18 +52,18 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [regionMounted, setRegionMounted] = useState(false);
   const idRef = useRef(0);
 
-  const push = useCallback((kind: ToastKind, title: string, description?: string) => {
+  const push = useCallback((kind: ToastKind, title: string, description?: string, options?: ToastOptions) => {
     idRef.current += 1;
     const id = idRef.current;
-    setToasts((prev) => [...prev, { id, kind, title, description }]);
+    setToasts((prev) => [...prev, { id, kind, title, description, actions: options?.actions }]);
     setRegionMounted(true);
   }, []);
 
   const api = useMemo<ToastApi>(
     () => ({
-      success: (title, description) => push('success', title, description),
-      error: (title, description) => push('error', title, description),
-      info: (title, description) => push('info', title, description),
+      success: (title, description, options) => push('success', title, description, options),
+      error: (title, description, options) => push('error', title, description, options),
+      info: (title, description, options) => push('info', title, description, options),
     }),
     [push],
   );

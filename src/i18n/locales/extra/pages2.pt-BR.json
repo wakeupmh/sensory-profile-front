@@ -619,5 +619,37 @@
         "development": "Desenvolvimento"
       }
     }
+  },
+  "oneTapLog": {
+    "title": "Registro rápido",
+    "child": "Criança",
+    "kinds": {
+      "crisis": "Crise",
+      "sleep": "Sono",
+      "mood": "Humor",
+      "food": "Alimentação",
+      "toileting": "Banheiro",
+      "other": "Outro"
+    },
+    "moodQuestion": "Como está o humor agora?",
+    "moodLevel": {
+      "1": "Muito difícil",
+      "2": "Difícil",
+      "3": "Neutro",
+      "4": "Bem",
+      "5": "Muito bem"
+    },
+    "crisisBehavior": "Crise",
+    "notInformed": "Não informado",
+    "saved": "{{kind}} registrado agora",
+    "undo": "Desfazer",
+    "undone": "Registro desfeito",
+    "undoError": "Não foi possível desfazer",
+    "details": "Adicionar detalhes",
+    "saveError": "Não foi possível salvar. Tente de novo.",
+    "fab": "Registro rápido",
+    "editTitle": "Adicionar detalhes",
+    "editLoadError": "Não foi possível abrir o registro",
+    "updated": "Detalhes salvos"
   }
 }

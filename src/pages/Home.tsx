@@ -21,6 +21,8 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import QuickActionsStrip from '../components/dashboard/QuickActionsStrip';
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
 import TodaySky from '../components/dashboard/TodaySky';
+import AddFab from '../components/domain/AddFab';
+import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import { DashboardSkeleton } from '../components/skeletons/PageSkeletons';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { formatDateTime, formatShortDate } from '../utils/date';
@@ -40,6 +42,7 @@ const Home = () => {
   const { t, i18n } = useTranslation();
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [children, setChildren] = useState<ChildData[]>([]);
+  const [oneTapOpen, setOneTapOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -487,6 +490,17 @@ const Home = () => {
             </GumroadButton>
           </Flex>
         )}
+        </>
+      )}
+      {!isList && !loading && children.length > 0 && (
+        <>
+          <AddFab label={t('oneTapLog.fab')} onClick={() => setOneTapOpen(true)} />
+          <OneTapLogSheet
+            open={oneTapOpen}
+            onClose={() => setOneTapOpen(false)}
+            childrenList={children}
+            onMore={(childId) => navigate(`/logs?new=${encodeURIComponent(childId)}`)}
+          />
         </>
       )}
     </Box>

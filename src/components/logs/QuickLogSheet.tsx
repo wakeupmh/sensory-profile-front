@@ -11,7 +11,7 @@ import MoodLogForm from './MoodLogForm';
 import SleepLogForm from './SleepLogForm';
 import FoodLogForm from './FoodLogForm';
 import ToiletingLogForm from './ToiletingLogForm';
-import type { LogType, LogData, CreateLogPayload } from '../../types/logs';
+import type { LogType, LogData, CreateLogPayload, DailyLog } from '../../types/logs';
 
 interface QuickLogSheetProps {
   isOpen: boolean;
@@ -19,6 +19,8 @@ interface QuickLogSheetProps {
   onSubmit: (payload: CreateLogPayload, photo?: File | null) => Promise<boolean | void>;
   childId: string;
   defaultLogType?: LogType;
+  /** Completing an existing entry (e.g. one saved by the one-tap sheet): opens straight on its form, keeping its time and notes. */
+  editLog?: DailyLog | null;
 }
 
 export default function QuickLogSheet({
@@ -26,8 +28,10 @@ export default function QuickLogSheet({
   onClose,
   onSubmit,
   childId,
-  defaultLogType,
+  defaultLogType: defaultLogTypeProp,
+  editLog,
 }: QuickLogSheetProps) {
+  const defaultLogType = editLog?.logType ?? defaultLogTypeProp;
   const [step, setStep] = useState<'type' | 'form'>('type');
   const [selectedType, setSelectedType] = useState<LogType | null>(defaultLogType ?? null);
   const [occurredAt, setOccurredAt] = useState<string>('');
@@ -78,19 +82,19 @@ export default function QuickLogSheet({
       setPhotoPreview(null);
       return;
     }
-    const now = new Date();
+    const now = editLog ? new Date(editLog.occurredAt) : new Date();
     const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
       .toISOString()
       .slice(0, 16);
     setOccurredAt(local);
     setStep(defaultLogType ? 'form' : 'type');
     setSelectedType(defaultLogType ?? null);
-    setNotes('');
+    setNotes(editLog?.notes ?? '');
     setError(null);
     setPhotoFile(null);
     setPhotoPreview(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, defaultLogType]);
+  }, [isOpen, defaultLogType, editLog]);
 
   const handleTypeSelect = (type: LogType) => {
     setSelectedType(type);
@@ -130,7 +134,7 @@ export default function QuickLogSheet({
       open={isOpen}
       onClose={onClose}
       closeDisabled={isLoading}
-      title={step === 'form' && selectedType ? t(`p2Logs.types.${selectedType}`) : t('p2Logs.quick.title')}
+      title={editLog ? t('oneTapLog.editTitle') : step === 'form' && selectedType ? t(`p2Logs.types.${selectedType}`) : t('p2Logs.quick.title')}
     >
         <Box mb="4">
           <label
@@ -297,7 +301,7 @@ export default function QuickLogSheet({
           </>
         )}
 
-        {step === 'form' && (
+        {step === 'form' && !editLog && (
           <Box mt="3">
             <button
               type="button"

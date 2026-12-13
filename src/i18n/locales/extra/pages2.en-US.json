@@ -619,5 +619,37 @@
         "development": "Development"
       }
     }
+  },
+  "oneTapLog": {
+    "title": "Quick log",
+    "child": "Child",
+    "kinds": {
+      "crisis": "Meltdown",
+      "sleep": "Sleep",
+      "mood": "Mood",
+      "food": "Food",
+      "toileting": "Bathroom",
+      "other": "Other"
+    },
+    "moodQuestion": "How is the mood right now?",
+    "moodLevel": {
+      "1": "Very hard",
+      "2": "Hard",
+      "3": "Neutral",
+      "4": "Good",
+      "5": "Very good"
+    },
+    "crisisBehavior": "Meltdown",
+    "notInformed": "Not provided",
+    "saved": "{{kind}} logged just now",
+    "undo": "Undo",
+    "undone": "Log undone",
+    "undoError": "Could not undo",
+    "details": "Add details",
+    "saveError": "Could not save. Try again.",
+    "fab": "Quick log",
+    "editTitle": "Add details",
+    "editLoadError": "Could not open the log",
+    "updated": "Details saved"
   }
 }

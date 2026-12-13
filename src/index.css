@@ -1164,3 +1164,82 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
   .vela-print-header__meta { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-size: 9pt; line-height: 1.4; }
   .vela-print-header__meta strong { font-size: 11pt; }
 }
+
+/* --- quick one-tap log: toast actions and chips --- */
+.toast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.toast-action {
+  min-height: 44px;
+  padding: 0 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.onetap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.onetap-chip {
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vela-ink, inherit);
+  background: var(--color-surface, transparent);
+  border: 1px solid currentColor;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.onetap-chip:active { transform: scale(0.97); }
+.onetap-chip[aria-pressed="true"] { outline: 3px solid currentColor; outline-offset: 1px; }
+.onetap-chip:disabled { opacity: 0.6; cursor: progress; }
+.onetap-chip-emoji { font-size: 26px; line-height: 1; }
+
+.onetap-children {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 14px;
+}
+
+.onetap-child {
+  min-height: 44px;
+  padding: 0 16px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.onetap-child[aria-checked="true"] { border-width: 3px; font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) {
+  .onetap-chip { transition: none; }
+  .onetap-chip:active { transform: none; }
+}

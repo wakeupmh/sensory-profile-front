@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { Box, Flex } from '@radix-ui/themes';
 import { PlusIcon, UpdateIcon } from '@radix-ui/react-icons';
 import { logApi } from '../services/api';
@@ -23,6 +24,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import QuietTag from '../components/domain/QuietTag';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import QuickLogSheet from '../components/logs/QuickLogSheet';
+import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import { LogsListSkeleton } from '../components/skeletons/PageSkeletons';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
 
@@ -53,6 +55,59 @@ export default function LogsPage() {
 
   const [filter, setFilter] = useState<FilterType>('all');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [oneTapOpen, setOneTapOpen] = useState(false);
+  // Criança do formulário completo: a do filtro, ou a escolhida no registro rápido ("Outro").
+  const [sheetChildId, setSheetChildId] = useState<string | null>(null);
+  // Registro sendo completado via "Adicionar detalhes" (?edit=<id>).
+  const [editLog, setEditLog] = useState<DailyLog | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const editId = searchParams.get('edit');
+
+  useEffect(() => {
+    if (!editId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const log = await logApi.getLog(await getTokenRef.current(), editId);
+        if (cancelled) return;
+        setEditLog(log);
+        setSheetChildId(log.childId);
+        setSheetOpen(true);
+      } catch {
+        if (!cancelled) toast.error(t('oneTapLog.editLoadError'));
+      } finally {
+        if (!cancelled) {
+          setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            next.delete('edit');
+            return next;
+          }, { replace: true });
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editId]);
+
+  // ?new=<childId>: o "Outro" do registro rápido da Home abre o formulário completo.
+  const newFor = searchParams.get('new');
+  useEffect(() => {
+    if (!newFor) return;
+    setSheetChildId(newFor);
+    setSheetOpen(true);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('new');
+      return next;
+    }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newFor]);
+
+  const closeSheet = () => {
+    setSheetOpen(false);
+    setEditLog(null);
+    setSheetChildId(null);
+  };
 
   const { data, loading, error, reload: fetchLogs, setData } = useDomainResource(
     async (token) => {
@@ -85,7 +140,14 @@ export default function LogsPage() {
   const handleCreateLog = async (payload: CreateLogPayload, photo?: File | null) => {
     const token = await getTokenRef.current();
     try {
-      const log = await logApi.createLog(token, payload);
+      const log = editLog
+        ? await logApi.updateLog(token, editLog.id, {
+            logType: payload.logType,
+            occurredAt: payload.occurredAt,
+            data: payload.data,
+            notes: payload.notes,
+          })
+        : await logApi.createLog(token, payload);
       if (photo) {
         try {
           const { uploadUrl } = await logApi.requestAttachmentUpload(token, log.id, {
@@ -105,7 +167,7 @@ export default function LogsPage() {
       // pendente de sincronização, não bloqueia o fluxo). A foto não entra
       // na fila offline — precisa do id do registro, que só existe depois
       // de sincronizar.
-      if (isNetworkError(err)) {
+      if (isNetworkError(err) && !editLog) {
         enqueue(payload);
         toast.info(
           photo
@@ -299,14 +361,27 @@ export default function LogsPage() {
       )}
 
       {effectiveChildId && (
-      <AddFab label={t('p1Logs.newLog')} onClick={() => setSheetOpen(true)} />
+      <AddFab label={t('p1Logs.newLog')} onClick={() => setOneTapOpen(true)} />
       )}
 
+      <OneTapLogSheet
+        open={oneTapOpen}
+        onClose={() => setOneTapOpen(false)}
+        childrenList={children}
+        preferredChildId={effectiveChildId || undefined}
+        onMore={(id) => {
+          setSheetChildId(id);
+          setSheetOpen(true);
+        }}
+        onChanged={() => void fetchLogs()}
+      />
+
       <QuickLogSheet
-        isOpen={sheetOpen && !!effectiveChildId}
-        onClose={() => setSheetOpen(false)}
+        isOpen={sheetOpen && !!(sheetChildId ?? effectiveChildId)}
+        onClose={closeSheet}
         onSubmit={handleCreateLog}
-        childId={effectiveChildId}
+        childId={sheetChildId ?? effectiveChildId}
+        editLog={editLog}
       />
     </Box>
   );
