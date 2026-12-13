@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { VelaLogo } from './brand/VelaMark';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '../context/AuthContext';
@@ -117,19 +118,8 @@ const Menu: React.FC = () => {
           style={{ maxWidth: '1200px', margin: '0 auto' }}
         >
           <Flex align="center" gap="5">
-            <Link to="/dashboard" style={{ textDecoration: 'none' }}>
-              <span
-                style={{
-                  fontFamily: typography['display-sm'].font,
-                  fontSize: '20px',
-                  fontWeight: 700,
-                  color: colors.ink,
-                  letterSpacing: '-0.02em',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {t('brand.name')}
-              </span>
+            <Link to="/dashboard" aria-label={t('brand.name')} style={{ textDecoration: 'none' }}>
+              <VelaLogo size={28} name={t('brand.name')} />
             </Link>
 
             {/* Desktop nav links */}

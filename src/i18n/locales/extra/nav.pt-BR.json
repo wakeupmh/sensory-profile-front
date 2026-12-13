@@ -31,9 +31,9 @@
     }
   },
   "notFound": {
-    "title": "Não Encontrado",
-    "message": "O recurso que você está procurando não foi encontrado.",
-    "back": "Voltar para a página inicial"
+    "title": "Fora do mapa",
+    "message": "Esta página não existe ou mudou de lugar. O farol mostra o caminho de volta.",
+    "back": "Voltar ao início"
   },
   "delegation": {
     "banner": "Modo cuidador — gerenciando dados de {{name}}",

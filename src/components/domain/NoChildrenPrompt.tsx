@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
-import { PersonIcon } from '@radix-ui/react-icons';
+import HorizonGlyph from './HorizonGlyph';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
@@ -16,7 +16,7 @@ export function NoChildrenPrompt({ description }: NoChildrenPromptProps) {
   return (
     <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center', marginBottom: spacing.lg }}>
       <Flex direction="column" align="center" gap="4">
-        <PersonIcon width={40} height={40} aria-hidden="true" />
+        <HorizonGlyph size={64} />
         <Box>
           <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
             {t('cDomain.noChildrenTitle')}

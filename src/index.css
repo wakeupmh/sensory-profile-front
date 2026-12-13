@@ -896,3 +896,12 @@ a {
 .stretched-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .stretched-link:focus-visible { outline: none; }
 .stretched-link:focus-visible::after { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+/* --- Brand: the mark rocks, the wave rolls, the lighthouse turns --- */
+@keyframes vela-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(4deg); } }
+@keyframes vela-wave { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-4px); } }
+@keyframes lh-beam { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.8; } }
+.vela-bob { transform-box: fill-box; transform-origin: 50% 90%; animation: vela-bob 1.6s ease-in-out infinite; }
+.vela-wave { animation: vela-wave 1.6s ease-in-out infinite; }
+.lh-beam { animation: lh-beam 3s ease-in-out infinite; }
+.lh-beam--back { animation-delay: 1.5s; }

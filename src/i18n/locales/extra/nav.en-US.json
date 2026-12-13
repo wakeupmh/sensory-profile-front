@@ -31,9 +31,9 @@
     }
   },
   "notFound": {
-    "title": "Not Found",
-    "message": "The resource you are looking for was not found.",
-    "back": "Back to the home page"
+    "title": "Off the map",
+    "message": "This page doesn't exist or has moved. The lighthouse shows the way back.",
+    "back": "Back to home"
   },
   "delegation": {
     "banner": "Caregiver mode — managing data for {{name}}",
