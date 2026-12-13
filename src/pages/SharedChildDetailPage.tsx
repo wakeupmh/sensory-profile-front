@@ -28,6 +28,8 @@ import MedicalSection from '../components/consolidated-report/MedicalSection';
 import DevelopmentSection from '../components/consolidated-report/DevelopmentSection';
 import SharedUpcomingPrepLinks from '../components/appointment-prep/SharedUpcomingPrepLinks';
 import MyNotesPanel from '../components/notes/MyNotesPanel';
+import SharedGoalsSection from '../components/goals/SharedGoalsSection';
+import type { SharedGoal } from '../types/goalComments';
 
 interface DomainData {
   assessments?: ConsolidatedAssessments;
@@ -35,9 +37,10 @@ interface DomainData {
   therapy?: ConsolidatedTherapy;
   medical?: ConsolidatedMedical;
   development?: ConsolidatedDevelopment;
+  goals?: SharedGoal[];
 }
 
-const SCOPE_ORDER: ChildShareScope[] = ['assessments', 'daily_logs', 'therapy', 'medical', 'development'];
+const SCOPE_ORDER: ChildShareScope[] = ['assessments', 'daily_logs', 'therapy', 'medical', 'development', 'goals'];
 
 export default function SharedChildDetailPage() {
   const { t } = useTranslation();
@@ -79,6 +82,7 @@ export default function SharedChildDetailPage() {
         therapy: () => sharedChildrenApi.getTherapy(token, childId),
         medical: () => sharedChildrenApi.getMedical(token, childId),
         development: () => sharedChildrenApi.getDevelopment(token, childId),
+        goals: () => sharedChildrenApi.getGoals(token, childId),
       };
 
       const results = await Promise.allSettled(
@@ -226,6 +230,13 @@ export default function SharedChildDetailPage() {
                         <DevelopmentSection data={domainData.development} />
                       </SectionCard>
                     )}
+                  </DomainTabContent>
+                </Tabs.Content>
+              )}
+              {child.scopes.includes('goals') && (
+                <Tabs.Content value="goals">
+                  <DomainTabContent error={domainErrors.goals}>
+                    {domainData.goals && <SharedGoalsSection childId={child.id} goals={domainData.goals} />}
                   </DomainTabContent>
                 </Tabs.Content>
               )}

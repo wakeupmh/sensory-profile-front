@@ -41,6 +41,7 @@ export {
   schoolCommApi,
   goalApi,
   goalProgressApi,
+  goalCommentApi,
 } from './api/clinical';
 
 export {

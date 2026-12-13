@@ -24,6 +24,7 @@ import type {
   SharedAnamneseSummary,
   SharedAssessmentSummary,
 } from '../../types/professionals';
+import type { GoalCommentsClient, SharedGoal } from '../../types/goalComments';
 import { publicRequestData, requestData, requestList, requestPage, requestVoid } from '../http';
 import type { AnamneseRecord, AssessmentDetail } from './assessments';
 
@@ -161,6 +162,20 @@ export const sharedChildrenApi = {
 
   getAppointmentPrep: (token: string | null, childId: string, appointmentId: string, signal?: AbortSignal): Promise<AppointmentPrep> =>
     requestData<AppointmentPrep>('get', token, `/api/shared/children/${childId}/appointments/${appointmentId}/prep`, undefined, signal ? { signal } : undefined),
+
+  getGoals: (token: string | null, childId: string, signal?: AbortSignal): Promise<SharedGoal[]> =>
+    requestList<SharedGoal>('get', token, `/api/shared/children/${childId}/goals`, undefined, signal ? { signal } : undefined),
+
+  /** Notes on one goal, professional side: needs a share that covers `goals`. */
+  goalComments: (childId: string, goalId: string): GoalCommentsClient => {
+    const base = `/api/shared/children/${childId}/goals/${goalId}/comments`;
+    return {
+      list: (token, signal) => requestList('get', token, base, undefined, signal ? { signal } : undefined),
+      create: (token, payload) => requestData('post', token, base, payload),
+      update: (token, commentId, content) => requestData('patch', token, `${base}/${commentId}`, { content }),
+      remove: (token, commentId) => requestVoid('delete', token, `${base}/${commentId}`),
+    };
+  },
 };
 
 // ─── Professional notes on shared children + owner access audit ─────

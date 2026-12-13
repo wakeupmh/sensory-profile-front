@@ -1,3 +1,4 @@
+import type { GoalCommentsClient } from '../../types/goalComments';
 import type {
   CommunicationLog,
   CommunicationLogQueryParams,
@@ -157,4 +158,16 @@ export const goalProgressApi = {
 
   summary: (token: string | null, goalId: string, signal?: AbortSignal): Promise<GoalProgressSummary> =>
     requestData<GoalProgressSummary>('get', token, `/api/goals/${goalId}/progress/summary`, undefined, signal ? { signal } : undefined),
+};
+
+/** Notes on a goal, family side (owner, delegated caregiver, care team). */
+export const goalCommentApi = {
+  forGoal: (goalId: string): GoalCommentsClient => ({
+    list: (token, signal) =>
+      requestList('get', token, `/api/goals/${goalId}/comments`, undefined, signal ? { signal } : undefined),
+    create: (token, payload) => requestData('post', token, `/api/goals/${goalId}/comments`, payload),
+    update: (token, commentId, content) =>
+      requestData('patch', token, `/api/goals/${goalId}/comments/${commentId}`, { content }),
+    remove: (token, commentId) => requestVoid('delete', token, `/api/goals/${goalId}/comments/${commentId}`),
+  }),
 };

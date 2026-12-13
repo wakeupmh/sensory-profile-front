@@ -366,7 +366,9 @@
       "reminders": "Lembretes",
       "school_communications": "Comunicação escolar",
       "therapy": "Terapia",
-      "therapy_sessions": "Sessões de terapia"
+      "therapy_sessions": "Sessões de terapia",
+      "goal_comment": "Nota em meta",
+      "child_goals": "Metas"
     }
   },
   "p1Caregivers": {

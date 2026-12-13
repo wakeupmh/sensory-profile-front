@@ -366,7 +366,9 @@
       "reminders": "Reminders",
       "school_communications": "School communication",
       "therapy": "Therapy",
-      "therapy_sessions": "Therapy sessions"
+      "therapy_sessions": "Therapy sessions",
+      "goal_comment": "Goal note",
+      "child_goals": "Goals"
     }
   },
   "p1Caregivers": {
