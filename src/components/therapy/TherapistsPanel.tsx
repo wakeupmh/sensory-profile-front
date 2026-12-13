@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { PlusIcon } from '@radix-ui/react-icons';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadCard from '../design-system/GumroadCard';
+import HorizonGlyph from '../domain/HorizonGlyph';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
 import GumroadModal from '../design-system/GumroadModal';
@@ -108,7 +109,8 @@ const TherapistsPanel: React.FC<TherapistsPanelProps> = ({
             </GumroadButton>
 
             {therapists.length === 0 ? (
-              <GumroadCard color="cream" padding="lg" style={{ textAlign: 'center' }}>
+              <GumroadCard color="white" className="vela-paper" padding="lg" style={{ textAlign: 'center' }}>
+                <HorizonGlyph size={44} />
                 <GumroadText level="body-md" style={{ opacity: 0.7 }}>
                   {t('p2Therapy.panel.empty')}
                 </GumroadText>
@@ -117,13 +119,13 @@ const TherapistsPanel: React.FC<TherapistsPanelProps> = ({
               <Flex direction="column" gap="3">
                 {therapists.map((th) =>
                   deletingId === th.id ? (
-                    <GumroadCard key={th.id} color="salmon" padding="md" shadow="md">
+                    <GumroadCard key={th.id} color="white" className="vela-paper vela-confirm" padding="md" shadow="md">
                       <GumroadText level="body-md">
                         {t('p2Therapy.panel.confirm', { name: th.name })}
                       </GumroadText>
                       <Flex gap="2" mt="2">
                         <GumroadButton
-                          variant="primary"
+                          variant="danger"
                           size="sm"
                           onClick={handleConfirmDelete}
                           disabled={isLoading}

@@ -20,7 +20,7 @@ import { ErrorState } from '../components/domain/ErrorState';
 import { colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadBadge from '../components/design-system/GumroadBadge';
+import QuietTag from '../components/logs/QuietTag';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import QuickLogSheet from '../components/logs/QuickLogSheet';
 import { LogsListSkeleton } from '../components/skeletons/PageSkeletons';
@@ -158,7 +158,7 @@ export default function LogsPage() {
       </Flex>
 
       {queuedCount > 0 && (
-        <GumroadCard color="yellow" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
+        <GumroadCard color="white" className="vela-paper" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
           <Flex align="center" justify="between" gap="3" wrap="wrap">
             <GumroadText level="body-sm" as="p">
               {t('p1Logs.pending', { count: queuedCount })}
@@ -196,7 +196,7 @@ export default function LogsPage() {
       ) : childrenError ? (
         <ErrorState message={childrenError} onRetry={reloadChildren} />
       ) : !childrenLoaded || children.length === 0 ? null : logs.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="white" className="vela-paper" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
             <HorizonGlyph size={56} />
             <Box>
@@ -216,7 +216,7 @@ export default function LogsPage() {
       ) : (
         <Flex direction="column" gap="3">
           {logs.map((log) => (
-            <GumroadCard key={log.id} color="white" shadow="md" padding="md">
+            <GumroadCard key={log.id} color="white" className="vela-paper" shadow="md" padding="md">
               <Flex justify="between" align="start" gap="2">
                 <Flex direction="column" gap="1" style={{ flex: 1, minWidth: 0 }}>
                   <GumroadText
@@ -289,9 +289,9 @@ export default function LogsPage() {
                     </Flex>
                   )}
                 </Flex>
-                <GumroadBadge color={LOG_TYPE_COLORS[log.logType]}>
+                <QuietTag color={LOG_TYPE_COLORS[log.logType]}>
                   {t(`p1Common.logType.${log.logType}`)}
-                </GumroadBadge>
+                </QuietTag>
               </Flex>
             </GumroadCard>
           ))}

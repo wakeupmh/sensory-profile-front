@@ -7,7 +7,7 @@ import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
-import GumroadBadge from '../design-system/GumroadBadge';
+import QuietTag from '../logs/QuietTag';
 import type { Medication } from '../../types/medical';
 
 interface MedicationCardProps {
@@ -39,16 +39,16 @@ const MedicationCard: React.FC<MedicationCardProps> = ({ medication, onEdit, onD
     : null;
 
   return (
-    <GumroadCard color="white" padding="md" shadow="md">
+    <GumroadCard color="white" className="vela-paper" padding="md" shadow="md">
       <Flex justify="between" align="start">
         <Flex direction="column" gap="1" style={{ flex: 1, minWidth: 0 }}>
           <Flex align="center" gap="2">
             <GumroadHeading level="title-md" style={{ fontFamily: fonts.display }}>
               {medication.name}
             </GumroadHeading>
-            <GumroadBadge color={medication.active ? 'mint' : 'cream'}>
+            <QuietTag color={medication.active ? 'mint' : 'cream'}>
               {medication.active ? t('p2Medical.meds.active') : t('p2Medical.meds.inactive')}
-            </GumroadBadge>
+            </QuietTag>
           </Flex>
 
           {(medication.dosage || medication.frequency) && (
@@ -80,7 +80,7 @@ const MedicationCard: React.FC<MedicationCardProps> = ({ medication, onEdit, onD
 
         <Flex gap="2" style={{ marginLeft: '12px', flexShrink: 0 }}>
           <button
-            style={iconBtnStyle}
+            style={iconBtnStyle} className="vela-icon-btn"
             onClick={() => onEdit(medication)}
             type="button"
             aria-label={t('p2Medical.meds.editAria')}
@@ -88,7 +88,7 @@ const MedicationCard: React.FC<MedicationCardProps> = ({ medication, onEdit, onD
             <Pencil2Icon />
           </button>
           <button
-            style={iconBtnStyle}
+            style={iconBtnStyle} className="vela-icon-btn quiet-danger"
             onClick={() => onDelete(medication.id)}
             type="button"
             aria-label={t('p2Medical.meds.removeAria')}

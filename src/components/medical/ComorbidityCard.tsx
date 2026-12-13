@@ -7,7 +7,7 @@ import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
-import GumroadBadge from '../design-system/GumroadBadge';
+import QuietTag from '../logs/QuietTag';
 import type { Comorbidity } from '../../types/medical';
 
 interface ComorbidityCardProps {
@@ -39,7 +39,7 @@ const ComorbidityCard: React.FC<ComorbidityCardProps> = ({ comorbidity, onEdit, 
     : null;
 
   return (
-    <GumroadCard color="white" padding="md" shadow="md">
+    <GumroadCard color="white" className="vela-paper" padding="md" shadow="md">
       <Flex justify="between" align="start">
         <Flex direction="column" gap="1" style={{ flex: 1, minWidth: 0 }}>
           <Flex align="center" gap="2" style={{ flexWrap: 'wrap' }}>
@@ -47,7 +47,7 @@ const ComorbidityCard: React.FC<ComorbidityCardProps> = ({ comorbidity, onEdit, 
               {comorbidity.conditionName}
             </GumroadHeading>
             {comorbidity.icdCode && (
-              <GumroadBadge color="lavender">{comorbidity.icdCode}</GumroadBadge>
+              <QuietTag color="lavender">{comorbidity.icdCode}</QuietTag>
             )}
           </Flex>
 
@@ -68,7 +68,7 @@ const ComorbidityCard: React.FC<ComorbidityCardProps> = ({ comorbidity, onEdit, 
 
         <Flex gap="2" style={{ marginLeft: '12px', flexShrink: 0 }}>
           <button
-            style={iconBtnStyle}
+            style={iconBtnStyle} className="vela-icon-btn"
             onClick={() => onEdit(comorbidity)}
             type="button"
             aria-label={t('p2Medical.comorb.editAria')}
@@ -76,7 +76,7 @@ const ComorbidityCard: React.FC<ComorbidityCardProps> = ({ comorbidity, onEdit, 
             <Pencil2Icon />
           </button>
           <button
-            style={iconBtnStyle}
+            style={iconBtnStyle} className="vela-icon-btn quiet-danger"
             onClick={() => onDelete(comorbidity.id)}
             type="button"
             aria-label={t('p2Medical.comorb.removeAria')}

@@ -1198,5 +1198,10 @@
   },
   "velaStepper": {
     "sectionOf": "Seção {{current}} de {{total}} · {{label}}"
+  },
+  "velaCards": {
+    "insightsMore": "Esta semana apareceu um pouco mais: {{count}} ocorrências.",
+    "insightsFewer": "Esta semana foi mais tranquila: {{count}} ocorrências.",
+    "insightsSteady": "{{count}} ocorrências neste período."
   }
 }

@@ -1079,3 +1079,12 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 :root[data-style="calm"] .vela-stretch:hover { border-color: var(--color-ink-muted) !important; }
 :root[data-style="calm"] .vela-stretch:focus-within { outline: 2px solid var(--color-ink-muted); outline-offset: 2px; }
 .vela-stretch .vela-stretch-link { position: static; transform: none !important; }
+/* swarm3-cards */
+.vela-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--color-ink-muted, #6b6b6b); letter-spacing: 0.01em; white-space: nowrap; }
+.vela-tag-dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+:root[data-style="calm"] .gumroad-card.vela-paper { border-color: color-mix(in srgb, currentColor 10%, transparent) !important; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 20px rgba(0,0,0,0.04) !important; }
+:root[data-style="calm"] .gumroad-card.vela-confirm { border-color: color-mix(in srgb, var(--color-error) 30%, transparent) !important; }
+:root[data-style="calm"] .vela-icon-btn { border-color: transparent !important; background: transparent !important; box-shadow: none !important; color: var(--color-ink-muted, #6b6b6b); border-radius: 999px !important; transition: background 160ms ease; }
+:root[data-style="calm"] .vela-icon-btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent) !important; }
+:root[data-style="calm"] .vela-icon-btn.quiet-danger { color: var(--color-error) !important; }
+.vela-insight-sentence { font-size: 17px; line-height: 1.5; }

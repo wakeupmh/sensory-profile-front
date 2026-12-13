@@ -6,7 +6,7 @@ import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
-import GumroadBadge from '../design-system/GumroadBadge';
+import QuietTag from '../logs/QuietTag';
 import type { Therapist } from '../../types/therapy';
 
 interface TherapistCardProps {
@@ -40,15 +40,15 @@ const iconBtnStyle: React.CSSProperties = {
 const TherapistCard: React.FC<TherapistCardProps> = ({ therapist, onEdit, onDelete }) => {
   const { t } = useTranslation();
   return (
-    <GumroadCard color="white" padding="md" shadow="md">
+    <GumroadCard color="white" className="vela-paper" padding="md" shadow="md">
       <Flex justify="between" align="start">
         <Flex direction="column" gap="1">
           <GumroadHeading level="title-md" style={{ fontFamily: fonts.display }}>
             {therapist.name}
           </GumroadHeading>
-          <GumroadBadge color={SPECIALTY_COLORS[therapist.specialty]}>
+          <QuietTag color={SPECIALTY_COLORS[therapist.specialty]}>
             {t(`p2Therapy.types.${therapist.specialty}.label`)}
-          </GumroadBadge>
+          </QuietTag>
           {therapist.phone && (
             <GumroadText level="body-sm" style={{ opacity: 0.7 }}>
               {therapist.phone}
@@ -62,7 +62,7 @@ const TherapistCard: React.FC<TherapistCardProps> = ({ therapist, onEdit, onDele
         </Flex>
         <Flex gap="2">
           <button
-            style={iconBtnStyle}
+            style={iconBtnStyle} className="vela-icon-btn"
             onClick={() => onEdit(therapist)}
             type="button"
             aria-label={t('p2Therapy.card.editAria')}
@@ -70,7 +70,7 @@ const TherapistCard: React.FC<TherapistCardProps> = ({ therapist, onEdit, onDele
             <Pencil1Icon />
           </button>
           <button
-            style={iconBtnStyle}
+            style={iconBtnStyle} className="vela-icon-btn quiet-danger"
             onClick={() => onDelete(therapist.id)}
             type="button"
             aria-label={t('p2Therapy.card.removeAria')}

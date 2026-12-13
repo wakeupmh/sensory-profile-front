@@ -15,7 +15,7 @@ import type { BehaviorInsights, BehaviorOccurrence, BehaviorTopItem } from '../.
 import { borders, colors, spacing, radii, tapTargetStyle, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
-import GumroadBadge from '../design-system/GumroadBadge';
+import QuietTag from '../logs/QuietTag';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import LoadingSpinner from '../LoadingSpinner';
 import { ErrorState } from '../domain/ErrorState';
@@ -227,13 +227,13 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
       </Flex>
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="white" className="vela-paper" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <LoadingSpinner size="large" text={t('cInsights.loading')} />
         </GumroadCard>
       ) : error ? (
         <ErrorState message={error} onRetry={fetchInsights} />
       ) : !insights || insights.totalCount === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="white" className="vela-paper" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
             <HorizonGlyph size={52} />
             <Box>
@@ -255,7 +255,16 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
       ) : (
         <Flex direction="column" gap="4">
           {/* Summary */}
-          <GumroadCard color="white" shadow="md" padding="lg">
+          <GumroadCard color="white" className="vela-paper" shadow="md" padding="lg">
+            <GumroadText level="body-md" as="p" className="vela-insight-sentence" style={{ marginBottom: spacing.md }}>
+              {insights.percentChange === null
+                ? t('velaCards.insightsSteady', { count: insights.totalCount })
+                : insights.percentChange > 0
+                  ? t('velaCards.insightsMore', { count: insights.totalCount })
+                  : insights.percentChange < 0
+                    ? t('velaCards.insightsFewer', { count: insights.totalCount })
+                    : t('velaCards.insightsSteady', { count: insights.totalCount })}
+            </GumroadText>
             <Flex justify="between" align="center" wrap="wrap" gap="4">
               <Box>
                 <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginBottom: '4px' }}>
@@ -302,7 +311,7 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
 
           {/* Distribution charts */}
           <Flex gap="4" wrap="wrap">
-            <GumroadCard color="cream" shadow="md" padding="lg" style={{ flex: '1 1 280px' }}>
+            <GumroadCard color="white" className="vela-paper" shadow="md" padding="lg" style={{ flex: '1 1 280px' }}>
               <Flex justify="between" align="center" mb="2" gap="2">
                 <GumroadHeading level="title-sm" as="h3">
                   {t('cInsights.byWeekday')}
@@ -327,7 +336,7 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
               />
             </GumroadCard>
 
-            <GumroadCard color="cream" shadow="md" padding="lg" style={{ flex: '1 1 280px' }}>
+            <GumroadCard color="white" className="vela-paper" shadow="md" padding="lg" style={{ flex: '1 1 280px' }}>
               <Flex justify="between" align="center" mb="2" gap="2">
                 <GumroadHeading level="title-sm" as="h3">
                   {t('cInsights.byHour')}
@@ -353,7 +362,7 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
 
           {/* Top lists */}
           <Flex gap="4" wrap="wrap">
-            <GumroadCard color="white" shadow="md" padding="lg" style={{ flex: '1 1 280px' }}>
+            <GumroadCard color="white" className="vela-paper" shadow="md" padding="lg" style={{ flex: '1 1 280px' }}>
               <GumroadHeading level="title-sm" as="h3" style={{ marginBottom: spacing.sm }}>
                 {t('cInsights.topAntecedents')}
               </GumroadHeading>
@@ -363,7 +372,7 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
                 onSelect={(value) => toggleFilter({ kind: 'antecedent', value, label: value })}
               />
             </GumroadCard>
-            <GumroadCard color="white" shadow="md" padding="lg" style={{ flex: '1 1 280px' }}>
+            <GumroadCard color="white" className="vela-paper" shadow="md" padding="lg" style={{ flex: '1 1 280px' }}>
               <GumroadHeading level="title-sm" as="h3" style={{ marginBottom: spacing.sm }}>
                 {t('cInsights.topBehaviors')}
               </GumroadHeading>
@@ -411,7 +420,7 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
               )}
             </Flex>
             {filteredRecent.length === 0 ? (
-              <GumroadCard color="cream" shadow="sm" padding="md">
+              <GumroadCard color="white" className="vela-paper" shadow="sm" padding="md">
                 <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
                   {t('cInsights.noFilteredMatches', {
                     defaultValue: 'No recent occurrences match this filter.',
@@ -421,7 +430,7 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
             ) : (
               <Flex direction="column" gap="2">
                 {filteredRecent.map((occ) => (
-                  <GumroadCard key={occ.id} color="white" shadow="sm" padding="md">
+                  <GumroadCard key={occ.id} color="white" className="vela-paper" shadow="sm" padding="md">
                     <Flex justify="between" align="start" gap="3" wrap="wrap">
                       <Box style={{ flex: 1, minWidth: 0 }}>
                         <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginBottom: '4px' }}>
@@ -438,9 +447,9 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
                         </GumroadText>
                       </Box>
                       {occ.intensity !== null && (
-                        <GumroadBadge color={INTENSITY_COLORS[occ.intensity] ?? 'cream'}>
+                        <QuietTag color={INTENSITY_COLORS[occ.intensity] ?? 'cream'}>
                           {t('cInsights.intensity', { value: occ.intensity })}
-                        </GumroadBadge>
+                        </QuietTag>
                       )}
                     </Flex>
                   </GumroadCard>

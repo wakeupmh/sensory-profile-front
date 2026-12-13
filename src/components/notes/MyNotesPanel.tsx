@@ -185,7 +185,7 @@ const MyNotesPanel: React.FC<MyNotesPanelProps> = ({ childId, therapySessions = 
       ) : (
         <Flex gap="3" wrap="wrap">
           {notes.map((note) => (
-            <GumroadCard key={note.id} color="yellow" shadow="sm" padding="sm" style={{ width: '260px' }}>
+            <GumroadCard key={note.id} color="white" className="vela-paper" shadow="sm" padding="sm" style={{ width: '260px' }}>
               {editingId === note.id ? (
                 <Flex direction="column" gap="2">
                   <textarea
@@ -223,6 +223,7 @@ const MyNotesPanel: React.FC<MyNotesPanelProps> = ({ childId, therapySessions = 
                         disabled={deletingId === note.id}
                         type="button"
                         aria-label={t('p2Notes.removeAria')}
+                        className="vela-icon-btn quiet-danger"
                         style={{ width: '26px', height: '26px', border: `1.5px solid ${colors.ink}`, borderRadius: radii.sm, backgroundColor: colors.canvas, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                       >
                         <TrashIcon width={12} height={12} />
