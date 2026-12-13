@@ -841,7 +841,7 @@
       "change": "Change"
     },
     "chat": {
-      "hello": "Hi! I'm Vela. I'll ask you a few questions about {{child}}, one at a time. Just tap your answer.",
+      "hello": "{{greeting}} I'm Vela. I'll ask you a few questions about {{child}}, one at a time. Just tap your answer.",
       "howItWorks": "If something is unclear, tap \"I don't understand\". Stop whenever you like: I save everything.",
       "letsGo": "Let's go!",
       "skip": "Skip",
@@ -857,7 +857,38 @@
       "showEarlier_one": "Show {{count}} earlier message",
       "showEarlier_other": "Show {{count}} earlier messages",
       "typing": "Vela is typing…",
-      "transcript": "Conversation with Vela"
+      "transcript": "Conversation with Vela",
+      "helloAgain": "{{greeting}} Good to see you again. Shall we carry on with the questions about {{child}}? Just tap your answer.",
+      "greet": {
+        "morning": "Good morning!",
+        "afternoon": "Good afternoon!",
+        "evening": "Good evening!"
+      },
+      "voyage": "Form voyage: {{answered}} of {{total}} answered",
+      "ack": {
+        "0": "Thank you! This is coming along nicely.",
+        "1": "Every answer helps us understand {{child}} better.",
+        "2": "You're doing really well. No rush.",
+        "3": "Noted. Nobody knows {{child}} like you do."
+      },
+      "nudge": {
+        "stuck": "No rush. If this one is hard, I can read it to you, or you can skip it.",
+        "confused": "Are these questions hard? It's fine to skip them: the professional can help with them later.",
+        "offerVoice": "I noticed you like to listen. Shall I read every question from now on?",
+        "rest": "You've answered {{count}} questions in a row. How about a break? I'll keep everything.",
+        "resting": "Take a rest. You can even close the app: when you come back, I'll pick up right here with {{child}}."
+      },
+      "actions": {
+        "readIt": "Read it to me",
+        "skipThis": "Skip this one",
+        "readForMe": "Read the questions to me",
+        "continue": "Continue",
+        "yesRead": "Yes, read to me",
+        "notNow": "Not now",
+        "pause": "Take a break",
+        "keepGoing": "Keep going",
+        "resume": "Continue now"
+      }
     },
     "modes": {
       "label": "How do you want to fill it in?",

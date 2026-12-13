@@ -27,6 +27,20 @@ import { AnswerBubble, GuideBubble, TypingDots } from './ChatBubbles';
 import type { GuideMood } from './GuideAvatar';
 import QuickReplies from './QuickReplies';
 import { chipStyle } from './chipStyle';
+import SkyVoyage from './SkyVoyage';
+import {
+  STUCK_AFTER_MS,
+  ackIndex,
+  dayPart,
+  greetingKey,
+  beginVisit,
+  nudgeAfterTurn,
+  paceOf,
+  saveMemory,
+  typingMs,
+  type CompanionSignals,
+  type Nudge,
+} from './companion';
 
 interface ConversationFlowProps {
   schema: SmartFormSchema;
@@ -47,7 +61,7 @@ const reducedMotion = () =>
   (Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.dataset.reducedMotion === 'true');
 
-const TYPING_MS = 550;
+const ACK_COUNT = 4;
 const RECENT_TURNS = 6;
 const READ_ALOUD_KEY = 'vela.smartForms.readAloud';
 
@@ -102,6 +116,25 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     }
   });
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The companion: what the guide notices about this caregiver, on this device only.
+  const [now] = useState(() => new Date());
+  const [memory] = useState(beginVisit);
+  // Decided once, so the greeting in the transcript doesn't change after the first answer.
+  const [returning] = useState(
+    () => memory.visits > 0 || hasStarted(buildSimpleFlow(schema, answers, prefillMeta), answers, prefillMeta),
+  );
+  const [nudge, setNudge] = useState<Nudge | null>(null);
+  const [resting, setResting] = useState(false);
+  const [ack, setAck] = useState<string | null>(null);
+  const signals = useRef<CompanionSignals>({
+    durations: [],
+    answeredSinceRest: 0,
+    skipsInRow: 0,
+    listens: 0,
+    autoRead: false,
+    shown: [],
+  });
+  const shownAt = useRef(Date.now());
   const liveRef = useRef<HTMLParagraphElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
 
@@ -120,6 +153,11 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     if (typingTimer.current) clearTimeout(typingTimer.current);
   }, []);
 
+  // A nudge appears under the question: bring it into view.
+  useEffect(() => {
+    if (nudge) dockRef.current?.scrollIntoView?.({ block: 'end', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [nudge]);
+
   // The guide "types" briefly before each new message, then the reply dock is focused.
   const advance = (to: number) => {
     voice.stop();
@@ -129,11 +167,13 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     if (reducedMotion()) return;
     setTyping(true);
     if (typingTimer.current) clearTimeout(typingTimer.current);
-    typingTimer.current = setTimeout(() => setTyping(false), TYPING_MS);
+    const d = signals.current.durations;
+    typingTimer.current = setTimeout(() => setTyping(false), typingMs(d.length >= 3 ? paceOf(d) : memory.pace));
   };
 
   useEffect(() => {
     if (typing) return;
+    shownAt.current = Date.now();
     liveRef.current?.focus({ preventScroll: true });
     dockRef.current?.scrollIntoView?.({ block: 'end', behavior: reducedMotion() ? 'auto' : 'smooth' });
   }, [cursor, typing]);
@@ -144,6 +184,38 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     prevAnswered.current = answered;
     if (hit != null) setMilestone(hit);
   }, [answered, total]);
+
+  // Quietly stuck on a tap question? Offer to read it or skip it (typing answers take time, so not those).
+  const tapQuestion = live.kind === 'question' && ['single_choice', 'boolean', 'scale'].includes(live.field.type);
+  useEffect(() => {
+    if (!tapQuestion || typing || editing != null || resting || nudge) return;
+    const id = setTimeout(() => setNudge('stuck'), STUCK_AFTER_MS);
+    return () => clearTimeout(id);
+  }, [cursor, tapQuestion, typing, editing, resting, nudge]);
+
+  /** After a live answer or skip: learn from it, then maybe say something kind. */
+  const afterTurn = (answeredIt: boolean, newlyAnswered: boolean) => {
+    const sig = signals.current;
+    if (answeredIt) {
+      sig.durations = [...sig.durations.slice(-11), (Date.now() - shownAt.current) / 1000];
+      sig.skipsInRow = 0;
+      sig.answeredSinceRest += 1;
+    } else {
+      sig.skipsInRow += 1;
+    }
+    sig.autoRead = autoRead;
+    const n = nudgeAfterTurn(sig);
+    if (n) sig.shown = [...sig.shown, n];
+    setNudge(n);
+    const nextAnswered = answered + (newlyAnswered ? 1 : 0);
+    const ai = n || !newlyAnswered || crossedMilestone(answered, nextAnswered, total) != null ? null : ackIndex(nextAnswered, ACK_COUNT);
+    setAck(ai == null ? null : t(`smartForms.chat.ack.${ai}`, { child: personalize('{crianca}', childName, fallbackName) }));
+    if (sig.durations.length >= 3) saveMemory({ visits: memory.visits + 1, pace: paceOf(sig.durations) });
+  };
+
+  const turnOnAutoRead = () => {
+    if (!autoRead) toggleAutoRead();
+  };
 
   const commit = (field: SmartFormField, value: SmartFormAnswerValue | undefined) => {
     const meta = prefillMeta[field.id];
@@ -166,6 +238,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
       return;
     }
     setMilestone(null);
+    afterTurn(true, !isAnswered(answers[field.id]));
     advance(cursor + 1);
   };
 
@@ -175,11 +248,16 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
       return;
     }
     setMilestone(null);
+    afterTurn(false, false);
     advance(cursor + 1);
   };
 
   const guideText = (st: SimpleStep): string => {
-    if (st.kind === 'intro') return t('smartForms.chat.hello', { child: personalize('{crianca}', childName, fallbackName) });
+    if (st.kind === 'intro')
+      return t(returning ? 'smartForms.chat.helloAgain' : 'smartForms.chat.hello', {
+        greeting: t(`smartForms.chat.greet.${greetingKey(now)}`),
+        child: personalize('{crianca}', childName, fallbackName),
+      });
     if (st.kind === 'scaleIntro')
       return st.group.intro ? personalize(st.group.intro, childName, fallbackName) : t('smartForms.simple.scaleIntroFallback');
     if (st.kind === 'review') return t('smartForms.simple.reviewSummary', { answered, total });
@@ -286,7 +364,11 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
   const listen = voice.supported ? (
     <button
       type="button"
-      onClick={() => (voice.speaking ? voice.stop() : voice.speak(spokenFor(live)))}
+      onClick={() => {
+        if (voice.speaking) return voice.stop();
+        signals.current.listens += 1;
+        voice.speak(spokenFor(live));
+      }}
       style={pillStyle(voice.speaking)}
     >
       {voice.speaking ? <StopIcon aria-hidden="true" /> : <SpeakerLoudIcon aria-hidden="true" />}
@@ -454,6 +536,82 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     );
   };
 
+  // ── The companion speaking up ──────────────────────────────────────────
+  const dismiss = () => setNudge(null);
+  const chip = (label: string, onClick: () => void, primary = false) => (
+    <button key={label} type="button" className="vg-chip" style={chipStyle(primary)} onClick={onClick}>
+      {label}
+    </button>
+  );
+  const renderNudge = (n: Nudge) => {
+    const actions: React.ReactNode[] =
+      n === 'stuck'
+        ? [
+            voice.supported &&
+              chip(t('smartForms.chat.actions.readIt'), () => {
+                dismiss();
+                voice.speak(spokenFor(live));
+              }, true),
+            chip(t('smartForms.chat.actions.skipThis'), () => {
+              dismiss();
+              onSkip();
+            }),
+          ]
+        : n === 'confused'
+          ? [
+              voice.supported &&
+                chip(t('smartForms.chat.actions.readForMe'), () => {
+                  turnOnAutoRead();
+                  dismiss();
+                }, true),
+              chip(t('smartForms.chat.actions.continue'), dismiss, !voice.supported),
+            ]
+          : n === 'offerVoice'
+            ? [
+                chip(t('smartForms.chat.actions.yesRead'), () => {
+                  turnOnAutoRead();
+                  dismiss();
+                }, true),
+                chip(t('smartForms.chat.actions.notNow'), dismiss),
+              ]
+            : [
+                chip(t('smartForms.chat.actions.pause'), () => {
+                  voice.stop();
+                  dismiss();
+                  setResting(true);
+                }, true),
+                chip(t('smartForms.chat.actions.keepGoing'), () => {
+                  signals.current.answeredSinceRest = 0;
+                  dismiss();
+                }),
+              ];
+    return (
+      <>
+        <GuideBubble mood={n === 'rest' ? 'happy' : 'idle'} showAvatar={n !== 'stuck'}>
+          {t(`smartForms.chat.nudge.${n}`, { count: signals.current.answeredSinceRest })}
+        </GuideBubble>
+        <Dock>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'flex-end' }}>{actions}</div>
+        </Dock>
+      </>
+    );
+  };
+
+  const renderResting = () => (
+    <>
+      <GuideBubble emphasis headingRef={liveRef}>
+        {t('smartForms.chat.nudge.resting', { child: personalize('{crianca}', childName, fallbackName) })}
+      </GuideBubble>
+      <Dock>
+        {chip(t('smartForms.chat.actions.resume'), () => {
+          signals.current.answeredSinceRest = 0;
+          setResting(false);
+          advance(cursor);
+        }, true)}
+      </Dock>
+    </>
+  );
+
   const saveLabel =
     saveStatus === 'saving'
       ? t('smartForms.wizard.saving')
@@ -488,16 +646,12 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
             </button>
           )}
         </div>
-        <div
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={pct}
-          aria-label={t('smartForms.simple.progressAria')}
-          style={{ height: '6px', borderRadius: radii.pill, backgroundColor: colors['surface-cream'], overflow: 'hidden' }}
-        >
-          <div style={{ width: `${pct}%`, height: '100%', backgroundColor: colors.accent, transition: 'width 0.3s ease' }} />
-        </div>
+        <SkyVoyage
+          progress={pct}
+          dayPart={dayPart(now)}
+          label={t('smartForms.chat.voyage', { answered, total })}
+          celebrating={milestone != null}
+        />
       </div>
 
       <div role="log" aria-label={t('smartForms.chat.transcript')} style={{ display: 'grid', gap: spacing.sm, paddingTop: spacing.sm }}>
@@ -512,7 +666,19 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
             {t(`smartForms.simple.milestone${milestone}`)}
           </GuideBubble>
         )}
-        {typing ? <TypingDots label={t('smartForms.chat.typing')} /> : renderLive()}
+        {ack && !typing && <GuideBubble mood="happy">{ack}</GuideBubble>}
+        {typing ? (
+          <TypingDots label={t('smartForms.chat.typing')} />
+        ) : resting ? (
+          renderResting()
+        ) : nudge && nudge !== 'stuck' ? (
+          renderNudge(nudge)
+        ) : (
+          <>
+            {renderLive()}
+            {nudge === 'stuck' && renderNudge('stuck')}
+          </>
+        )}
         <div ref={dockRef} style={{ height: '1px' }} />
       </div>
     </div>

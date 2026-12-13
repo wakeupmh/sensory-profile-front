@@ -841,7 +841,7 @@
       "change": "Mudar"
     },
     "chat": {
-      "hello": "Oi! Eu sou a Vela. Vou te fazer umas perguntas sobre {{child}}, uma de cada vez. É só tocar na resposta.",
+      "hello": "{{greeting}} Eu sou a Vela. Vou te fazer umas perguntas sobre {{child}}, uma de cada vez. É só tocar na resposta.",
       "howItWorks": "Se não entender, toque em \"Não entendi\". Pode parar quando quiser: eu guardo tudo.",
       "letsGo": "Vamos lá!",
       "skip": "Pular",
@@ -857,7 +857,38 @@
       "showEarlier_one": "Ver {{count}} mensagem anterior",
       "showEarlier_other": "Ver {{count}} mensagens anteriores",
       "typing": "A Vela está escrevendo…",
-      "transcript": "Conversa com a Vela"
+      "transcript": "Conversa com a Vela",
+      "helloAgain": "{{greeting}} Que bom te ver de novo. Vamos continuar com as perguntas sobre {{child}}? É só tocar na resposta.",
+      "greet": {
+        "morning": "Bom dia!",
+        "afternoon": "Boa tarde!",
+        "evening": "Boa noite!"
+      },
+      "voyage": "Viagem do formulário: {{answered}} de {{total}} respondidas",
+      "ack": {
+        "0": "Obrigada! Está ficando ótimo.",
+        "1": "Cada resposta ajuda a entender melhor {{child}}.",
+        "2": "Você está indo muito bem. Sem pressa.",
+        "3": "Anotado. Você conhece {{child}} como ninguém."
+      },
+      "nudge": {
+        "stuck": "Sem pressa. Se essa estiver difícil, eu leio para você, ou você pode pular.",
+        "confused": "Essas perguntas estão difíceis? Tudo bem pular: o profissional pode ajudar com elas depois.",
+        "offerVoice": "Percebi que você gosta de ouvir. Quer que eu leia todas as perguntas daqui pra frente?",
+        "rest": "Você já respondeu {{count}} perguntas seguidas. Que tal uma pausa? Eu guardo tudo.",
+        "resting": "Descanse um pouco. Pode até fechar o app: quando voltar, eu continuo daqui com {{child}}."
+      },
+      "actions": {
+        "readIt": "Ler para mim",
+        "skipThis": "Pular esta",
+        "readForMe": "Ler as perguntas para mim",
+        "continue": "Continuar",
+        "yesRead": "Sim, leia para mim",
+        "notNow": "Agora não",
+        "pause": "Fazer uma pausa",
+        "keepGoing": "Continuar",
+        "resume": "Continuar agora"
+      }
     },
     "modes": {
       "label": "Como você quer preencher?",

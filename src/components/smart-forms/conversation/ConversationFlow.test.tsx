@@ -5,6 +5,7 @@ import i18n from '../../../i18n';
 import ConversationFlow from './ConversationFlow';
 import FillModeSwitcher from '../FillModeSwitcher';
 import { answerLabel } from '../simpleFlow';
+import { ackIndex, dayPart, greetingKey, nudgeAfterTurn, paceOf, typingMs, type CompanionSignals } from './companion';
 import type { SmartFormAnswerValue, SmartFormPrefillEntry, SmartFormSchema } from '../../../types/smartForms';
 
 vi.mock('../../design-system/DictateButton', () => ({ default: () => null }));
@@ -82,13 +83,15 @@ function Harness({
 
 const flush = () =>
   act(() => {
-    vi.runAllTimers();
+    vi.advanceTimersByTime(1000);
   });
 
 describe('ConversationFlow', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('pt-BR');
     vi.useFakeTimers();
+    localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('chats through every question, keeping answers in the transcript', () => {
@@ -96,12 +99,13 @@ describe('ConversationFlow', () => {
     render(<Harness onComplete={onComplete} />);
     const log = screen.getByRole('log');
 
-    expect(within(log).getByText(/Oi! Eu sou a Vela. Vou te fazer umas perguntas sobre Lucas/)).toBeInTheDocument();
+    expect(within(log).getByText(/(Bom dia|Boa tarde|Boa noite)! Eu sou a Vela. Vou te fazer umas perguntas sobre Lucas/)).toBeInTheDocument();
     expect(screen.getByText(/1 campo é do profissional/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Vamos lá!' }));
     flush();
 
     expect(screen.getByText('Qual é o nome de Lucas?')).toBeInTheDocument();
+    expect(screen.queryByText(/Que bom te ver de novo/)).toBeNull();
     fireEvent.change(screen.getByRole('textbox', { name: 'Qual é o nome de Lucas?' }), { target: { value: 'Lucas' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
     flush();
@@ -151,6 +155,75 @@ describe('ConversationFlow', () => {
     expect(screen.getByText('Perfil da criança')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Corrigir' }));
     expect(screen.getByRole('textbox', { name: 'Qual é o nome de Lucas?' })).toHaveValue('Lucas');
+  });
+});
+
+describe('the companion inside the conversation', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('pt-BR');
+    vi.useFakeTimers();
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('greets a returning caregiver differently', () => {
+    localStorage.setItem('vela.companion', JSON.stringify({ pace: 'steady', visits: 2 }));
+    render(<Harness />);
+    expect(screen.getByText(/Que bom te ver de novo/)).toBeInTheDocument();
+  });
+
+  it('counts a visit once per session, so a remount is not "again"', () => {
+    const first = render(<Harness />);
+    first.unmount();
+    render(<Harness />);
+    expect(screen.queryByText(/Que bom te ver de novo/)).toBeNull();
+    expect(JSON.parse(localStorage.getItem('vela.companion') ?? '{}').visits).toBe(1);
+  });
+
+  it('offers help after a quiet while on a tap question, and reassures after several skips', () => {
+    render(<Harness initialAnswers={{ nome: 'Lucas' }} initialMeta={{}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Entendi, vamos lá' }));
+    flush();
+    act(() => {
+      vi.advanceTimersByTime(26_000);
+    });
+    expect(screen.getByText(/Sem pressa. Se essa estiver difícil/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Pular esta' }));
+    flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Pular' }));
+    flush();
+    // Only two skips in a row here (the name was answered): no "confused" nudge yet.
+    expect(screen.queryByText(/Essas perguntas estão difíceis/)).toBeNull();
+    expect(screen.getByText(/Quase lá!/)).toBeInTheDocument();
+  });
+
+  it('shows the voyage as the progress bar', () => {
+    render(<Harness initialAnswers={{ nome: 'Lucas', a1: 'o0' }} />);
+    expect(screen.getByRole('progressbar', { name: 'Viagem do formulário: 2 de 3 respondidas' })).toHaveAttribute('aria-valuenow', '67');
+  });
+});
+
+describe('companion rules', () => {
+  const base: CompanionSignals = { durations: [], answeredSinceRest: 0, skipsInRow: 0, listens: 0, autoRead: false, shown: [] };
+  it('picks the most caring nudge, each once', () => {
+    expect(nudgeAfterTurn(base)).toBeNull();
+    expect(nudgeAfterTurn({ ...base, skipsInRow: 3 })).toBe('confused');
+    expect(nudgeAfterTurn({ ...base, skipsInRow: 3, shown: ['confused'] })).toBeNull();
+    expect(nudgeAfterTurn({ ...base, answeredSinceRest: 20 })).toBe('rest');
+    expect(nudgeAfterTurn({ ...base, listens: 2 })).toBe('offerVoice');
+    expect(nudgeAfterTurn({ ...base, listens: 2, autoRead: true })).toBeNull();
+  });
+  it('reads the pace and the clock', () => {
+    expect(paceOf([2, 3, 2])).toBe('quick');
+    expect(paceOf([20, 30, 18, 25])).toBe('unhurried');
+    expect(paceOf([2])).toBe('steady');
+    expect(typingMs('quick')).toBeLessThan(typingMs('unhurried'));
+    expect(dayPart(new Date(2026, 0, 1, 6))).toBe('dawn');
+    expect(dayPart(new Date(2026, 0, 1, 22))).toBe('night');
+    expect(greetingKey(new Date(2026, 0, 1, 14))).toBe('afternoon');
+    expect(ackIndex(5, 4)).toBe(0);
+    expect(ackIndex(25, 4)).toBe(0);
+    expect(ackIndex(6, 4)).toBeNull();
   });
 });
 

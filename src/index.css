@@ -788,6 +788,20 @@ a {
 .vg-chip:active { transform: scale(0.96); }
 .vg-dot { display: inline-block; animation: vg-dot 1s ease-in-out infinite; }
 
+/* --- Sky voyage (conversation progress) --- */
+@keyframes vs-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes vs-drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+@keyframes vs-wave { from { background-position-x: 0; } to { background-position-x: 40px; } }
+@keyframes vs-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-2px) rotate(2deg); } }
+@keyframes vs-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px) rotate(-6deg); } }
+.vs-star { animation: vs-twinkle 2.8s ease-in-out infinite; }
+.vs-cloud { animation: vs-drift 9s ease-in-out infinite alternate; }
+.vs-cloud--slow { animation-duration: 14s; }
+.vs-wave { animation: vs-wave 3s linear infinite; }
+.vs-wave--back { animation-duration: 5s; animation-direction: reverse; }
+.vs-boat { animation: vs-bob 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+.vs-boat--hop { animation: vs-hop 0.6s ease-out 3; }
+
 /* --- Reduced motion: OS preference OR explicit user toggle --- */
 @media (prefers-reduced-motion: reduce) {
   *,
