@@ -839,6 +839,31 @@
       "milestone75": "Três quartos prontos! Reta final.",
       "markedAs": "Marcado: {{label}}",
       "change": "Mudar"
+    },
+    "chat": {
+      "hello": "Oi! Eu sou a Vela. Vou te fazer umas perguntas sobre {{child}}, uma de cada vez. É só tocar na resposta.",
+      "howItWorks": "Se não entender, toque em \"Não entendi\". Pode parar quando quiser: eu guardo tudo.",
+      "letsGo": "Vamos lá!",
+      "skip": "Pular",
+      "skipped": "Pulei esta",
+      "send": "Enviar",
+      "signed": "Assinado ✓",
+      "editAnswer": "Mudar resposta",
+      "keepAnswer": "Deixar como estava",
+      "alreadyKnow": "Eu já sei esta: {{value}}. Está certo?",
+      "yesRight": "Sim, está certo",
+      "fix": "Corrigir",
+      "tapToAnswer": "Toque numa delas para responder agora.",
+      "showEarlier_one": "Ver {{count}} mensagem anterior",
+      "showEarlier_other": "Ver {{count}} mensagens anteriores",
+      "typing": "A Vela está escrevendo…",
+      "transcript": "Conversa com a Vela"
+    },
+    "modes": {
+      "label": "Como você quer preencher?",
+      "simple": "Uma por vez",
+      "chat": "Conversa",
+      "classic": "Formulário"
     }
   },
   "instruments": {

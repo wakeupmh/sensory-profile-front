@@ -202,3 +202,31 @@ export function spokenQuestion(
   if (options.length) parts.push(`${optionsIntro} ${options.join('; ')}.`);
   return parts.join(' ');
 }
+
+/** Human-readable label for an answer, used in the conversation transcript. */
+export function answerLabel(
+  field: SmartFormField,
+  schema: SmartFormSchema,
+  value: SmartFormAnswerValue | undefined,
+  words: { yes: string; no: string; na: string; signed: string },
+): string | null {
+  if (!isAnswered(value)) return null;
+  switch (field.type) {
+    case 'single_choice':
+      return choiceOptions(field, schema).find((o) => o.value === value)?.label ?? String(value);
+    case 'multi_choice': {
+      const opts = choiceOptions(field, schema);
+      return (value as string[]).map((v) => opts.find((o) => o.value === v)?.label ?? v).join(', ');
+    }
+    case 'boolean':
+      return value === true ? words.yes : value === false ? words.no : words.na;
+    case 'signature':
+      return words.signed;
+    case 'date': {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : String(value);
+    }
+    default:
+      return String(value);
+  }
+}

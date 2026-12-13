@@ -14,6 +14,9 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import SmartFormWizard from '../components/smart-forms/SmartFormWizard';
 import SimpleFillFlow from '../components/smart-forms/SimpleFillFlow';
 import { hasCompiledFlow } from '../components/smart-forms/simpleFlow';
+import ConversationFlow from '../components/smart-forms/conversation/ConversationFlow';
+import FillModeSwitcher from '../components/smart-forms/FillModeSwitcher';
+import { FILL_MODE_KEY, readSavedFillMode, type FillMode } from '../components/smart-forms/fillMode';
 import PrintNudgeModal from '../components/smart-forms/PrintNudgeModal';
 import { colors, spacing } from '../theme/tokens';
 import type {
@@ -43,18 +46,11 @@ export default function SmartFormFillPage() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [completing, setCompleting] = useState(false);
   const [printOpen, setPrintOpen] = useState(searchParams.get('print') === '1');
-  const [mode, setMode] = useState<'simple' | 'classic' | null>(() => {
-    try {
-      const saved = localStorage.getItem('vela.smartForms.fillMode');
-      return saved === 'simple' || saved === 'classic' ? saved : null;
-    } catch {
-      return null;
-    }
-  });
-  const chooseMode = (next: 'simple' | 'classic') => {
+  const [mode, setMode] = useState<FillMode | null>(readSavedFillMode);
+  const chooseMode = (next: FillMode) => {
     setMode(next);
     try {
-      localStorage.setItem('vela.smartForms.fillMode', next);
+      localStorage.setItem(FILL_MODE_KEY, next);
     } catch {
       /* storage is optional */
     }
@@ -204,6 +200,9 @@ export default function SmartFormFillPage() {
         ? [context.sourceDownloadUrl]
         : [];
 
+  const guided = hasCompiledFlow(context.template.schemaJson);
+  const activeMode: FillMode = guided ? (mode ?? 'simple') : 'classic';
+
   return (
     <Box>
       <Flex align="center" gap="3" mb="4">
@@ -224,7 +223,13 @@ export default function SmartFormFillPage() {
         )}
       </Box>
 
-      {(mode ?? (hasCompiledFlow(context.template.schemaJson) ? 'simple' : 'classic')) === 'simple' ? (
+      {guided && (
+        <Box mb="4">
+          <FillModeSwitcher mode={activeMode} onChange={chooseMode} guidedAvailable={guided} />
+        </Box>
+      )}
+
+      {activeMode === 'simple' ? (
         <SimpleFillFlow
           schema={context.template.schemaJson}
           answers={answers}
@@ -235,29 +240,32 @@ export default function SmartFormFillPage() {
           completing={completing}
           onChangeAnswers={handleChangeAnswers}
           onComplete={handleComplete}
-          onSwitchToClassic={() => chooseMode('classic')}
+        />
+      ) : activeMode === 'chat' ? (
+        <ConversationFlow
+          schema={context.template.schemaJson}
+          answers={answers}
+          prefillMeta={prefillMeta}
+          childName={childName}
+          saveStatus={saveStatus}
+          completing={completing}
+          onChangeAnswers={handleChangeAnswers}
+          onComplete={handleComplete}
         />
       ) : (
-      <>
-      <Flex justify="end" mb="3">
-        <GumroadButton variant="ghost" size="sm" onClick={() => chooseMode('simple')}>
-          {t('smartForms.simple.switchToSimple')}
-        </GumroadButton>
-      </Flex>
-      <SmartFormWizard
-        schema={context.template.schemaJson}
-        answers={answers}
-        prefillMeta={prefillMeta}
-        initialStep={currentStep}
-        pageUrls={effectivePageUrls}
-        saveStatus={saveStatus}
-        completing={completing}
-        onChangeAnswers={handleChangeAnswers}
-        onStepChange={handleStepChange}
-        onComplete={handleComplete}
-        onOpenPrint={() => setPrintOpen(true)}
-      />
-      </>
+        <SmartFormWizard
+          schema={context.template.schemaJson}
+          answers={answers}
+          prefillMeta={prefillMeta}
+          initialStep={currentStep}
+          pageUrls={effectivePageUrls}
+          saveStatus={saveStatus}
+          completing={completing}
+          onChangeAnswers={handleChangeAnswers}
+          onStepChange={handleStepChange}
+          onComplete={handleComplete}
+          onOpenPrint={() => setPrintOpen(true)}
+        />
       )}
 
       <PrintNudgeModal

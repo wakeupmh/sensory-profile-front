@@ -50,7 +50,8 @@ interface SimpleFillFlowProps {
     nextPrefillMeta?: Record<string, SmartFormPrefillEntry>,
   ) => void;
   onComplete: () => void;
-  onSwitchToClassic: () => void;
+  /** Shows a "full form" link when given (the page's mode switcher covers it otherwise). */
+  onSwitchToClassic?: () => void;
 }
 
 const AUTO_ADVANCE_MS = 260;
@@ -334,9 +335,11 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
         ) : (
           <span />
         )}
-        <button type="button" onClick={onSwitchToClassic} style={{ ...linkButtonStyle, fontSize: '14px', whiteSpace: 'nowrap' }}>
-          {t('smartForms.simple.switchToClassic')}
-        </button>
+        {onSwitchToClassic && (
+          <button type="button" onClick={onSwitchToClassic} style={{ ...linkButtonStyle, fontSize: '14px', whiteSpace: 'nowrap' }}>
+            {t('smartForms.simple.switchToClassic')}
+          </button>
+        )}
       </Flex>
     </Box>
   );
