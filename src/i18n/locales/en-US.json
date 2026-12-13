@@ -917,7 +917,8 @@
         "0": "From what you marked, this hardly comes up in {{child}}'s day.",
         "1": "Got it: these things are rare for {{child}}. Noted.",
         "2": "You said this happens little for {{child}}. Thank you."
-      }
+      },
+      "tideHint": "Drag the sail or tap a wave"
     },
     "modes": {
       "label": "How do you want to fill it in?",

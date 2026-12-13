@@ -812,6 +812,14 @@ a {
   .rt-SwitchRoot::after { content: ""; position: absolute; inset: -12px -6px; }
 }
 
+/* --- Tide scale: answering a frequency on the horizon --- */
+@keyframes tide-label { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes tide-wave { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: scale(1); } }
+@keyframes tide-settle { 0% { margin-top: 0; } 40% { margin-top: 5px; } 100% { margin-top: 0; } }
+.tide-label { display: inline-block; animation: tide-label 0.22s ease-out both; }
+.tide-wave { animation: tide-wave 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.tide-sail--set { animation: tide-settle 0.36s ease-out; }
+
 /* --- Reduced motion: OS preference OR explicit user toggle --- */
 @media (prefers-reduced-motion: reduce) {
   *,

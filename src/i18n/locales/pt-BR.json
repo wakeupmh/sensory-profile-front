@@ -917,7 +917,8 @@
         "0": "Pelo que você marcou, isso quase não aparece no dia a dia de {{child}}.",
         "1": "Entendi: essas coisas são raras para {{child}}. Anotado.",
         "2": "Você contou que isso acontece pouco com {{child}}. Obrigada."
-      }
+      },
+      "tideHint": "Arraste a vela ou toque numa onda"
     },
     "modes": {
       "label": "Como você quer preencher?",
