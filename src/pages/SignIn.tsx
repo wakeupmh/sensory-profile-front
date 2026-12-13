@@ -1,3 +1,6 @@
+import { VelaLogo } from '../components/brand/VelaMark';
+import { SKIES, waveSvg } from '../components/smart-forms/conversation/SkyVoyage';
+import { dayPart } from '../components/smart-forms/conversation/companion';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +13,6 @@ import { useAuthContext } from '../context/AuthContext';
 import { useOptionalTheme } from '../context/ThemeContext';
 import { Box, Flex } from '@radix-ui/themes';
 import { colors, radii, shadows, typography } from '../theme/tokens';
-import GumroadHeading from '../components/design-system/GumroadHeading';
 import ThemeToggleButton from '../components/design-system/ThemeToggleButton';
 
 export default function SignIn() {
@@ -39,15 +41,20 @@ export default function SignIn() {
     if (session) navigate(from, { replace: true });
   }, [session, navigate, from]);
 
+  const part = dayPart(new Date());
   return (
     <Flex
       direction="column"
-      style={{ minHeight: '100vh', background: isDark ? '#0A0A1A' : colors.ink }}
+      // The sky at the visitor's own hour, the same one the app opens on.
+      style={{ minHeight: '100vh', position: 'relative', overflow: 'hidden', background: SKIES[isDark ? 'night' : part].sky }}
     >
+      <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '18vh', background: SKIES[isDark ? 'night' : part].sea }}>
+        <div className="vs-wave" style={{ position: 'absolute', left: 0, right: 0, top: -7, height: 8, backgroundImage: waveSvg(SKIES[isDark ? 'night' : part].sea), backgroundRepeat: 'repeat-x' }} />
+      </div>
       <Flex justify="end" style={{ width: '100%', padding: '16px 20px 0' }}>
         <ThemeToggleButton />
       </Flex>
-      <Flex justify="center" align="center" style={{ flex: 1, padding: '16px 0 32px' }}>
+      <Flex justify="center" align="center" style={{ flex: 1, padding: '16px 0 32px', position: 'relative' }}>
       <Box
         className="vela-auth-card"
         style={{
@@ -57,17 +64,13 @@ export default function SignIn() {
           padding: 'clamp(24px, 6vw, 48px)',
           width: '420px',
           maxWidth: '90vw',
-          boxShadow: isDark ? `8px 8px 0px ${colors.ink}` : '8px 8px 0px #FFFFFF',
+          boxShadow: `8px 8px 0px ${colors.ink}`,
         }}
       >
         <div style={{ marginBottom: '32px', textAlign: 'center' }}>
-          <GumroadHeading
-            level="display-sm"
-            as="h1"
-            style={{ marginBottom: '4px' }}
-          >
-            {t('p2SignIn.appName')}
-          </GumroadHeading>
+          <h1 style={{ margin: '0 0 6px', display: 'flex', justifyContent: 'center' }} aria-label={t('p2SignIn.appName')}>
+            <VelaLogo size={40} alive name={t('p2SignIn.appName')} />
+          </h1>
           <div style={{ fontSize: '14px', color: colors['ink-muted'], fontFamily: typography['body-sm'].font }}>
             {t('auth.tagline')}
           </div>

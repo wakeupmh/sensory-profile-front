@@ -6,15 +6,15 @@ import { ArrowLeftIcon, Pencil1Icon, PlusIcon, TrashIcon } from '@radix-ui/react
 import { goalApi, goalProgressApi } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
 import type { Goal, GoalProgressEntry, GoalProgressSummary, CreateGoalPayload, UpdateGoalPayload, CreateGoalProgressPayload } from '../types/goals';
-import { GOAL_STATUS_COLORS } from '../types/goals';
-import { spacing } from '../theme/tokens';
+import { colors, fonts, spacing } from '../theme/tokens';
+import GoalVoyage from '../components/goals/GoalVoyage';
+import { goalPercent, measureOf, reachedButOpen, SUPPORT_MAX } from '../components/goals/goalProgress';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { ErrorState } from '../components/domain/ErrorState';
-import GoalProgressBar from '../components/goals/GoalProgressBar';
 import GoalProgressChart from '../components/goals/GoalProgressChart';
 import GoalProgressForm from '../components/goals/GoalProgressForm';
 import GoalFormPanel from '../components/goals/GoalFormPanel';
@@ -88,7 +88,28 @@ export default function GoalDetailPage() {
     }
   };
 
+  const handleMarkAchieved = async () => {
+    if (!id) return;
+    const token = await getToken();
+    await goalApi.update(token, id, { status: 'achieved' });
+    await fetchAll();
+  };
+
   const isAchieved = goal?.status === 'achieved';
+  const support = goal ? measureOf(goal) === 'support' : false;
+  const valueLabel = (v: number | null) =>
+    v == null ? '—' : support ? t(`goalVoyage.support.${Math.round(v)}`, { defaultValue: String(v) }) : `${v}${goal?.unit ? ` ${goal.unit}` : ''}`;
+  const markFor = (v: number | null) => {
+    if (!goal || v == null) return null;
+    if (support) return (v / SUPPORT_MAX) * 100;
+    if (goal.targetValue == null) return null;
+    const b = goal.baselineValue ?? 0;
+    return goal.targetValue === b ? (v >= b ? 100 : 0) : Math.max(0, Math.min(100, ((v - b) / (goal.targetValue - b)) * 100));
+  };
+  const marks = [...entries]
+    .sort((a, b) => new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime())
+    .map((e) => markFor(e.value))
+    .filter((m): m is number => m != null);
 
   return (
     <Box style={{ maxWidth: '720px', margin: '0 auto' }}>
@@ -106,91 +127,61 @@ export default function GoalDetailPage() {
         <ErrorState message={error} onRetry={fetchAll} retryLabel={t('p1Common.retry')} />
       ) : goal ? (
         <>
-          {isAchieved && (
-            <GumroadCard color="mint" shadow="md" padding="md" style={{ marginBottom: spacing.lg, textAlign: 'center' }}>
-              <GumroadText level="body-lg" as="p" style={{ fontWeight: 700 }}>
-                {t('p1GoalDetail.achieved')}
-              </GumroadText>
-            </GumroadCard>
-          )}
+          <GumroadCard color={isAchieved ? 'mint' : 'white'} shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+            <p style={{ margin: 0, fontFamily: fonts.display, fontSize: '12px', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', color: colors['ink-muted'] }}>
+              {t(`p1Common.goalDomain.${goal.domain}`)}
+              {goal.status !== 'active' && ` · ${t(`p1Common.goalStatus.${goal.status}`)}`}
+            </p>
+            <GumroadHeading level="display-sm" as="h1" style={{ margin: `${spacing.xxs} 0 ${spacing.md}`, wordBreak: 'break-word' }}>
+              {goal.title}
+            </GumroadHeading>
 
-          <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
-            <Flex justify="between" align="start" gap="3" wrap="wrap" mb="3">
-              <Box style={{ flex: 1, minWidth: 0 }}>
-                <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs, wordBreak: 'break-word' }}>
-                  {goal.title}
-                </GumroadHeading>
-                <Flex gap="2" wrap="wrap">
-                  <GumroadBadge color="lavender">{t(`p1Common.goalDomain.${goal.domain}`)}</GumroadBadge>
-                  <GumroadBadge color={GOAL_STATUS_COLORS[goal.status]}>{t(`p1Common.goalStatus.${goal.status}`)}</GumroadBadge>
-                </Flex>
-              </Box>
-              <Flex gap="2">
-                <GumroadButton variant="secondary" size="sm" onClick={() => setEditOpen(true)}>
-                  <Pencil1Icon aria-hidden="true" /> {t('p1GoalDetail.edit')}
+            <GoalVoyage percent={goalPercent(goal, summary)} arrived={isAchieved} marks={marks} large />
+
+            <p style={{ margin: `${spacing.sm} 0 0`, fontSize: '15px', color: colors.ink }}>
+              {isAchieved ? (
+                <strong>🏁 {t('goalVoyage.detail.achieved')}. </strong>
+              ) : null}
+              {isAchieved
+                ? t('goalVoyage.detail.achievedBody')
+                : summary?.latestRecordedAt
+                  ? t('goalVoyage.card.last', { value: valueLabel(summary.latestValue), when: formatDate(summary.latestRecordedAt, i18n.language) })
+                  : t('goalVoyage.card.noEntries')}
+            </p>
+
+            {reachedButOpen(goal, summary) && (
+              <div className="sky-line" style={{ marginTop: spacing.md, padding: spacing.md, borderRadius: '14px', background: colors['accent-soft'], border: `2px solid ${colors.accent}` }}>
+                <p style={{ margin: `0 0 ${spacing.sm}`, fontWeight: 600 }}>{t('goalVoyage.detail.arrivedAsk')}</p>
+                <GumroadButton variant="primary" size="sm" onClick={handleMarkAchieved}>
+                  {t('goalVoyage.detail.markAchieved')}
                 </GumroadButton>
-                <AlertDialog.Root>
-                  <AlertDialog.Trigger>
-                    <GumroadButton variant="danger" size="sm">
-                      <TrashIcon aria-hidden="true" /> {t('p1GoalDetail.delete')}
-                    </GumroadButton>
-                  </AlertDialog.Trigger>
-                  <AlertDialog.Content size="2">
-                    <AlertDialog.Title>{t('p1GoalDetail.deleteTitle')}</AlertDialog.Title>
-                    <AlertDialog.Description size="2">
-                      {t('p1GoalDetail.deleteBody')}
-                    </AlertDialog.Description>
-                    <Flex gap="3" mt="4" justify="end">
-                      <AlertDialog.Cancel>
-                        <GumroadButton variant="secondary" size="sm">{t('p1GoalDetail.cancel')}</GumroadButton>
-                      </AlertDialog.Cancel>
-                      <AlertDialog.Action>
-                        <GumroadButton variant="danger" size="sm" disabled={deleting} onClick={handleDeleteGoal}>
-                          {deleting ? t('p1GoalDetail.deleting') : t('p1GoalDetail.delete')}
-                        </GumroadButton>
-                      </AlertDialog.Action>
-                    </Flex>
-                  </AlertDialog.Content>
-                </AlertDialog.Root>
-              </Flex>
-            </Flex>
+              </div>
+            )}
 
             {goal.masteryCriteria && (
-              <Box style={{ marginBottom: spacing.sm }}>
+              <Box style={{ marginTop: spacing.md }}>
                 <GumroadText level="caption-uppercase" as="p" style={{ opacity: 0.6, marginBottom: '4px' }}>{t('p1GoalDetail.criteria')}</GumroadText>
                 <GumroadText level="body-sm" as="p">{goal.masteryCriteria}</GumroadText>
               </Box>
             )}
             {goal.description && (
-              <Box style={{ marginBottom: spacing.md }}>
-                <GumroadText level="body-sm" as="p" style={{ opacity: 0.8 }}>{goal.description}</GumroadText>
-              </Box>
+              <GumroadText level="body-sm" as="p" style={{ marginTop: spacing.sm, color: colors['ink-muted'] }}>{goal.description}</GumroadText>
             )}
 
-            {goal.targetValue != null && (
-              <GoalProgressBar
-                baseline={goal.baselineValue ?? 0}
-                target={goal.targetValue}
-                current={summary?.latestValue ?? goal.baselineValue ?? 0}
-                unit={goal.unit}
-                height={28}
-              />
-            )}
-            {summary && (
-              <GumroadText level="body-sm" as="p" style={{ marginTop: spacing.xs, opacity: 0.75 }}>
-                {t('p1GoalDetail.lastEntry', { value: summary.latestValue ?? '—', unit: goal.unit ? ` ${goal.unit}` : '' })}
-                {summary.deltaFromBaseline !== null && t('p1GoalDetail.sinceBaseline', { delta: `${summary.deltaFromBaseline >= 0 ? '+' : ''}${summary.deltaFromBaseline}` })}
-              </GumroadText>
-            )}
+            <Flex gap="2" mt="4" wrap="wrap">
+              {goal.status === 'active' && (
+                <GumroadButton variant="primary" size="md" onClick={() => setProgressFormOpen(true)} style={{ flex: 1, minHeight: '48px', whiteSpace: 'nowrap' }}>
+                  <PlusIcon aria-hidden="true" /> {support ? t('goalVoyage.checkIn.title') : t('p1GoalDetail.logProgress')}
+                </GumroadButton>
+              )}
+              <GumroadButton variant="secondary" size="md" onClick={() => setEditOpen(true)}>
+                <Pencil1Icon aria-hidden="true" /> {t('p1GoalDetail.edit')}
+              </GumroadButton>
+            </Flex>
           </GumroadCard>
 
           <GumroadCard color="cream" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
-            <Flex justify="between" align="center" mb="3" wrap="wrap" gap="2">
-              <GumroadHeading level="title-md" as="h2">{t('p1GoalDetail.history')}</GumroadHeading>
-              <GumroadButton variant="primary" size="sm" onClick={() => setProgressFormOpen(true)}>
-                <PlusIcon aria-hidden="true" /> {t('p1GoalDetail.logProgress')}
-              </GumroadButton>
-            </Flex>
+            <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.sm }}>{t('goalVoyage.detail.history')}</GumroadHeading>
             <GoalProgressChart entries={entries} baseline={goal.baselineValue ?? 0} target={goal.targetValue} />
           </GumroadCard>
 
@@ -211,7 +202,7 @@ export default function GoalDetailPage() {
                       <Flex justify="between" align="center" gap="3" wrap="wrap">
                         <Box>
                           <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
-                            {entry.value ?? '—'}{goal.unit ? ` ${goal.unit}` : ''}
+                            {valueLabel(entry.value)}
                           </GumroadText>
                           <GumroadText level="caption" as="p" style={{ opacity: 0.6 }}>
                             {formatDate(entry.recordedAt, i18n.language)}
@@ -230,11 +221,38 @@ export default function GoalDetailPage() {
             )}
           </Box>
 
+          {/* Deleting is rare and final: a quiet link at the end, with a confirmation. */}
+          <Flex justify="center" mt="6">
+            <AlertDialog.Root>
+              <AlertDialog.Trigger>
+                <button type="button" className="sky-link" style={{ color: colors.error, fontWeight: 600 }}>
+                  <TrashIcon aria-hidden="true" style={{ marginRight: 6 }} /> {t('goalVoyage.detail.deleteQuiet')}
+                </button>
+              </AlertDialog.Trigger>
+              <AlertDialog.Content size="2">
+                <AlertDialog.Title>{t('p1GoalDetail.deleteTitle')}</AlertDialog.Title>
+                <AlertDialog.Description size="2">{t('p1GoalDetail.deleteBody')}</AlertDialog.Description>
+                <Flex gap="3" mt="4" justify="end">
+                  <AlertDialog.Cancel>
+                    <GumroadButton variant="secondary" size="sm">{t('p1GoalDetail.cancel')}</GumroadButton>
+                  </AlertDialog.Cancel>
+                  <AlertDialog.Action>
+                    <GumroadButton variant="danger" size="sm" disabled={deleting} onClick={handleDeleteGoal}>
+                      {deleting ? t('p1GoalDetail.deleting') : t('p1GoalDetail.delete')}
+                    </GumroadButton>
+                  </AlertDialog.Action>
+                </Flex>
+              </AlertDialog.Content>
+            </AlertDialog.Root>
+          </Flex>
+
           <GoalProgressForm
             isOpen={progressFormOpen}
             onClose={() => setProgressFormOpen(false)}
             childId={goal.childId}
             unit={goal.unit}
+            measure={measureOf(goal)}
+            goalTitle={goal.title}
             onSubmit={handleAddProgress}
           />
 

@@ -7,7 +7,9 @@ import GumroadModal from '../design-system/GumroadModal';
 import { therapyApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { TherapySessionSummary, TherapyType } from '../../types/therapy';
-import type { CreateGoalProgressPayload } from '../../types/goals';
+import type { CreateGoalProgressPayload, GoalMeasure } from '../../types/goals';
+import TideScale from '../smart-forms/conversation/TideScale';
+import { SUPPORT_LEVELS } from './goalProgress';
 import { todayLocal } from '../../utils/date';
 
 const THERAPY_TYPE_FALLBACK: Record<TherapyType, string> = {
@@ -23,6 +25,10 @@ interface GoalProgressFormProps {
   onClose: () => void;
   childId: string;
   unit?: string | null;
+  /** 'support': answer with the help-needed horizon instead of a number. */
+  measure?: GoalMeasure;
+  /** Shown under the title, so a check-in from the list says which goal. */
+  goalTitle?: string;
   onSubmit: (payload: CreateGoalProgressPayload) => Promise<void>;
 }
 
@@ -51,7 +57,8 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
 };
 
-const GoalProgressForm: React.FC<GoalProgressFormProps> = ({ isOpen, onClose, childId, unit, onSubmit }) => {
+const GoalProgressForm: React.FC<GoalProgressFormProps> = ({ isOpen, onClose, childId, unit, measure = 'number', goalTitle, onSubmit }) => {
+  const support = measure === 'support';
   const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
   const [value, setValue] = useState('');
@@ -111,19 +118,36 @@ const GoalProgressForm: React.FC<GoalProgressFormProps> = ({ isOpen, onClose, ch
     <GumroadModal
       open={isOpen}
       onClose={handleClose}
-      title={t('cGoals.progressForm.title')}
+      title={support ? t('goalVoyage.checkIn.title') : t('cGoals.progressForm.title')}
       variant="center"
       maxWidth="440px"
       closeDisabled={submitting}
     >
       <form onSubmit={handleSubmit}>
           <Flex direction="column" gap="3">
+            {goalTitle && (
+              <p style={{ margin: 0, fontFamily: fonts.display, fontSize: '16px', fontWeight: 600, color: colors.ink }}>{goalTitle}</p>
+            )}
+            {support ? (
+              <div>
+                <p style={{ ...labelStyle, marginBottom: 0 }}>{t('goalVoyage.checkIn.question')}</p>
+                <TideScale
+                  options={SUPPORT_LEVELS.map((l) => ({ value: String(l), label: t(`goalVoyage.support.${l}`), level: l + 1 }))}
+                  value={value === '' ? null : value}
+                  questionLabel={t('goalVoyage.checkIn.question')}
+                  hint={t('goalVoyage.checkIn.hint')}
+                  reselectable
+                  onAnswer={(v) => setValue(v)}
+                />
+              </div>
+            ) : (
             <div>
               <label style={labelStyle} htmlFor="goalprog-valor">
                 {t('cGoals.progressForm.value')} {unit ? `(${unit})` : ''} <span style={{ color: colors.error }} aria-hidden="true">*</span>
               </label>
-              <input id="goalprog-valor" type="number" step="any" value={value} onChange={(e) => setValue(e.target.value)} style={inputStyle} required />
+              <input id="goalprog-valor" type="number" step="any" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} style={inputStyle} required />
             </div>
+            )}
             <div>
               <label style={labelStyle} htmlFor="goalprog-data">{t('cGoals.progressForm.date')} <span style={{ color: colors.error }} aria-hidden="true">*</span></label>
               <input id="goalprog-data" type="date" value={recordedOn} onChange={(e) => setRecordedOn(e.target.value)} style={inputStyle} required />

@@ -11,6 +11,9 @@ export type GoalDomain =
 
 export type GoalStatus = 'active' | 'achieved' | 'paused' | 'discontinued';
 
+/** How progress is followed: numbers (baseline → target) or the help the child needs (0 full help … 4 on their own). */
+export type GoalMeasure = 'number' | 'support';
+
 export interface Goal {
   id: string;
   childId: string;
@@ -21,6 +24,8 @@ export interface Goal {
   baselineValue: number | null;
   targetValue: number | null;
   unit?: string | null;
+  /** Absent on servers before the field existed: treat as 'number'. */
+  measure?: GoalMeasure;
   status: GoalStatus;
   targetDate?: string | null;
   createdAt: string;
@@ -36,6 +41,7 @@ export interface CreateGoalPayload {
   baselineValue?: number | null;
   targetValue?: number | null;
   unit?: string | null;
+  measure?: GoalMeasure;
   targetDate?: string | null;
   status?: GoalStatus;
 }

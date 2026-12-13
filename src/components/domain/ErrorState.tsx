@@ -1,5 +1,5 @@
 import { Flex } from '@radix-ui/themes';
-import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
+import Lighthouse from '../brand/Lighthouse';
 import { useTranslation } from 'react-i18next';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
@@ -24,10 +24,11 @@ interface ErrorStateProps {
 export function ErrorState({ message, onRetry, retryLabel }: ErrorStateProps) {
   const { t } = useTranslation();
   return (
-    <GumroadCard role="alert" color="salmon" shadow="md" padding="lg">
-      <Flex align="center" gap="2" justify="between" wrap="wrap">
-        <Flex align="center" gap="2">
-          <ExclamationTriangleIcon aria-hidden="true" />
+    // A calm card with the lighthouse, not an alarm: the way back is one tap.
+    <GumroadCard role="alert" color="cream" shadow="md" padding="lg">
+      <Flex align="center" gap="3" justify="between" wrap="wrap">
+        <Flex align="center" gap="3">
+          <span style={{ flexShrink: 0 }}><Lighthouse size={44} /></span>
           <GumroadText level="body-md" as="p">
             {message}
           </GumroadText>

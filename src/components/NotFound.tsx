@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Flex } from '@radix-ui/themes';
 import GumroadCard from './design-system/GumroadCard';
+import Lighthouse from './brand/Lighthouse';
 import GumroadButton from './design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from './design-system/GumroadHeading';
 
@@ -30,10 +31,9 @@ const NotFound: React.FC<NotFoundProps> = ({
         py="9"
         px="6"
       >
-        <GumroadHeading level="display-xl" as="h1" style={{ opacity: 0.3 }}>
-          404
-        </GumroadHeading>
-        <GumroadHeading level="display-md" as="h2">
+        <Lighthouse size={110} />
+        <span style={{ fontFamily: 'monospace', fontSize: '13px', letterSpacing: '0.2em', opacity: 0.5 }}>404</span>
+        <GumroadHeading level="display-md" as="h1" style={{ textAlign: 'center' }}>
           {title ?? t('notFound.title')}
         </GumroadHeading>
         <GumroadText level="body-md" as="p" style={{ textAlign: 'center', maxWidth: '400px', opacity: 0.8 }}>
