@@ -618,6 +618,30 @@
         "medical": "Saúde",
         "development": "Desenvolvimento"
       }
+    },
+    "dashboard": {
+      "subtitle": "O que mudou desde sua última visita a cada criança.",
+      "searchPlaceholder": "Buscar pelo nome",
+      "onlyAttention": "Pedem atenção ({{count}})",
+      "noMatch": "Nenhuma criança encontrada com esse filtro.",
+      "sinceVisit": "Desde sua visita em {{date}}",
+      "sinceWeek": "Últimos 7 dias (ainda não aberta)",
+      "nothingNew": "Nada novo",
+      "nextAppointment": "Próxima consulta: {{date}} {{label}}",
+      "attention": {
+        "moreCrises": "Mais crises que o habitual",
+        "newCrises": "Crises novas desde sua visita"
+      },
+      "change": {
+        "logs_one": "{{count}} registro novo",
+        "logs_other": "{{count}} registros novos",
+        "crises_one": "{{count}} crise ou comportamento",
+        "crises_other": "{{count}} crises ou comportamentos",
+        "goals_one": "{{count}} progresso em metas",
+        "goals_other": "{{count}} progressos em metas",
+        "documents_one": "{{count}} documento novo",
+        "documents_other": "{{count}} documentos novos"
+      }
     }
   },
   "oneTapLog": {

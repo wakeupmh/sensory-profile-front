@@ -1,42 +1,49 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Box, Flex } from '@radix-ui/themes';
+import { Box, Flex, TextField } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { ExclamationTriangleIcon, EyeOpenIcon, PersonIcon } from '@radix-ui/react-icons';
+import { ExclamationTriangleIcon, MagnifyingGlassIcon, PersonIcon } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
 import { sharedChildrenApi } from '../services/api';
-import type { SharedChildSummary } from '../types/childSharing';
+import type { ProfessionalDashboardChild } from '../types/childSharing';
 import { colors, spacing, radii } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { formatShortDate } from '../utils/date';
+import QuietTag from '../components/domain/QuietTag';
+import { FilterPill } from '../components/domain/FilterPill';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
+import { formatDateTime, formatShortDate } from '../utils/date';
+import { changeCounts, filterDashboard } from '../utils/proDashboard';
 
-function formatDate(iso: string, lang: string): string {
+function safe(fn: () => string, fallback: string): string {
   try {
-    return formatShortDate(iso, lang);
+    return fn();
   } catch {
-    return iso;
+    return fallback;
   }
 }
 
+/**
+ * Professional landing: every child shared with me, with what changed since
+ * my last visit. Rows needing attention come first (ordered by the API).
+ */
 export default function SharedChildrenList() {
   const { t, i18n } = useTranslation();
   const { getToken, isLoaded, session } = useAuthContext();
-  const [children, setChildren] = useState<SharedChildSummary[]>([]);
+  const [rows, setRows] = useState<ProfessionalDashboardChild[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [onlyAttention, setOnlyAttention] = useState(false);
 
   const fetchAll = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const token = await getToken();
-      const list = await sharedChildrenApi.list(token);
-      setChildren(list);
+      setRows(await sharedChildrenApi.dashboard(token));
     } catch {
       setError(t('p2Share.children.loadError'));
     } finally {
@@ -48,14 +55,17 @@ export default function SharedChildrenList() {
     if (isLoaded && session) fetchAll();
   }, [isLoaded, session, fetchAll]);
 
+  const visible = useMemo(() => filterDashboard(rows, query, onlyAttention), [rows, query, onlyAttention]);
+  const attentionCount = rows.filter((r) => r.needsAttention).length;
+
   return (
     <Box>
-      <Box mb="6">
+      <Box mb="5">
         <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
           {t('p2Share.children.title')}
         </GumroadHeading>
         <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
-          {t('p2Share.children.subtitle')}
+          {t('p2Share.dashboard.subtitle')}
         </GumroadText>
       </Box>
 
@@ -71,7 +81,7 @@ export default function SharedChildrenList() {
             <GumroadButton variant="secondary" size="sm" onClick={fetchAll}>{t('p2Share.retry')}</GumroadButton>
           </Flex>
         </GumroadCard>
-      ) : children.length === 0 ? (
+      ) : rows.length === 0 ? (
         <GumroadCard color="cream" shadow="sm" padding="xl">
           <Flex direction="column" align="center" gap="3">
             <HorizonGlyph size={48} />
@@ -81,41 +91,105 @@ export default function SharedChildrenList() {
           </Flex>
         </GumroadCard>
       ) : (
-        <Flex direction="column" gap="3">
-          {children.map((child) => (
-            <GumroadCard key={child.id} color="white" shadow="sm" padding="md">
-              <Flex justify="between" align={{ initial: 'start', sm: 'center' }} gap="3" direction={{ initial: 'column', sm: 'row' }}>
-                <Flex align="center" gap="3">
-                  <Box
-                    style={{
-                      width: 40, height: 40, borderRadius: radii.full,
-                      backgroundColor: colors['surface-cream'], border: `2px solid ${colors.ink}`,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                    }}
-                  >
-                    <PersonIcon />
-                  </Box>
-                  <Flex direction="column" gap="1">
-                    <GumroadHeading level="title-sm" as="h3">{child.name}</GumroadHeading>
-                    <GumroadText level="caption" as="span" style={{ opacity: 0.65 }}>
-                      {t('p2Share.children.sharedOn', { date: formatDate(child.grantedAt, i18n.language) })}
-                    </GumroadText>
-                  </Flex>
-                </Flex>
-                <Flex gap="2" align="center" wrap="wrap">
-                  {child.scopes.map((scope) => (
-                    <GumroadBadge key={scope} color="cream">{t(`p2Share.scope.${scope}`)}</GumroadBadge>
-                  ))}
-                  <GumroadButton variant="primary" size="sm" asChild>
-                    <Link to={`/shared/children/${child.id}`} aria-label={t('p2Share.children.openAria', { name: child.name })} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      <EyeOpenIcon /> {t('p2Share.children.open')}
-                    </Link>
-                  </GumroadButton>
-                </Flex>
-              </Flex>
-            </GumroadCard>
-          ))}
-        </Flex>
+        <>
+          <Flex gap="2" align="center" wrap="wrap" mb="4">
+            <Box style={{ flex: '1 1 220px' }}>
+              <TextField.Root
+                size="3"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('p2Share.dashboard.searchPlaceholder')}
+                aria-label={t('p2Share.dashboard.searchPlaceholder')}
+              >
+                <TextField.Slot><MagnifyingGlassIcon /></TextField.Slot>
+              </TextField.Root>
+            </Box>
+            {attentionCount > 0 && (
+              <FilterPill
+                active={onlyAttention}
+                label={t('p2Share.dashboard.onlyAttention', { count: attentionCount })}
+                onClick={() => setOnlyAttention((v) => !v)}
+              />
+            )}
+          </Flex>
+
+          {visible.length === 0 ? (
+            <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>{t('p2Share.dashboard.noMatch')}</GumroadText>
+          ) : (
+            <Flex direction="column" gap="3" asChild>
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                {visible.map((child) => {
+                  const changes = changeCounts(child);
+                  return (
+                    <li key={child.childId} data-testid="dashboard-row">
+                      <GumroadCard color="white" shadow="sm" padding="md">
+                        <Flex justify="between" gap="3" direction={{ initial: 'column', sm: 'row' }} align={{ initial: 'start', sm: 'center' }}>
+                          <Flex gap="3" align="start">
+                            <Box
+                              aria-hidden="true"
+                              style={{
+                                width: 40, height: 40, borderRadius: radii.full, flexShrink: 0,
+                                backgroundColor: colors['surface-cream'], border: `2px solid ${colors.ink}`,
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                              }}
+                            >
+                              <PersonIcon />
+                            </Box>
+                            <Flex direction="column" gap="1">
+                              <GumroadHeading level="title-sm" as="h2">{child.name}</GumroadHeading>
+                              {child.needsAttention && (
+                                <QuietTag tone="peach">
+                                  {child.attentionReasons.includes('more_crises_than_usual')
+                                    ? t('p2Share.dashboard.attention.moreCrises')
+                                    : t('p2Share.dashboard.attention.newCrises')}
+                                </QuietTag>
+                              )}
+                              <GumroadText level="caption" as="p" style={{ opacity: 0.7 }}>
+                                {child.lastViewedAt
+                                  ? t('p2Share.dashboard.sinceVisit', {
+                                      date: safe(() => formatShortDate(child.lastViewedAt as string, i18n.language), child.lastViewedAt),
+                                    })
+                                  : t('p2Share.dashboard.sinceWeek')}
+                              </GumroadText>
+                              <Flex gap="2" wrap="wrap">
+                                {changes.length === 0 ? (
+                                  <QuietTag>{t('p2Share.dashboard.nothingNew')}</QuietTag>
+                                ) : (
+                                  changes.map((c) => (
+                                    <QuietTag key={c.key} tone={c.key === 'crises' ? 'salmon' : 'mint'}>
+                                      {t(`p2Share.dashboard.change.${c.key}`, { count: c.count })}
+                                    </QuietTag>
+                                  ))
+                                )}
+                                {child.nextAppointment && (
+                                  <QuietTag tone="lavender">
+                                    {t('p2Share.dashboard.nextAppointment', {
+                                      date: safe(() => formatDateTime(child.nextAppointment!.at, i18n.language), child.nextAppointment.at),
+                                      label: child.nextAppointment.label ?? '',
+                                    }).trim()}
+                                  </QuietTag>
+                                )}
+                              </Flex>
+                            </Flex>
+                          </Flex>
+                          <GumroadButton variant="primary" size="sm" asChild>
+                            <Link
+                              to={`/shared/children/${child.childId}`}
+                              aria-label={t('p2Share.children.openAria', { name: child.name })}
+                              style={{ textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}
+                            >
+                              {t('p2Share.children.open')}
+                            </Link>
+                          </GumroadButton>
+                        </Flex>
+                      </GumroadCard>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Flex>
+          )}
+        </>
       )}
     </Box>
   );

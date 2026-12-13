@@ -618,6 +618,30 @@
         "medical": "Health",
         "development": "Development"
       }
+    },
+    "dashboard": {
+      "subtitle": "What changed since your last visit to each child.",
+      "searchPlaceholder": "Search by name",
+      "onlyAttention": "Need attention ({{count}})",
+      "noMatch": "No children match this filter.",
+      "sinceVisit": "Since your visit on {{date}}",
+      "sinceWeek": "Last 7 days (not opened yet)",
+      "nothingNew": "Nothing new",
+      "nextAppointment": "Next appointment: {{date}} {{label}}",
+      "attention": {
+        "moreCrises": "More crises than usual",
+        "newCrises": "New crises since your visit"
+      },
+      "change": {
+        "logs_one": "{{count}} new log",
+        "logs_other": "{{count}} new logs",
+        "crises_one": "{{count}} crisis or behavior event",
+        "crises_other": "{{count}} crises or behavior events",
+        "goals_one": "{{count}} goal progress update",
+        "goals_other": "{{count}} goal progress updates",
+        "documents_one": "{{count}} new document",
+        "documents_other": "{{count}} new documents"
+      }
     }
   },
   "oneTapLog": {

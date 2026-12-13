@@ -1,6 +1,6 @@
 import type { AppointmentPrep } from '../../types/appointmentPrep';
 import type { AccessLogEntry, AccessLogQueryParams, PaginatedAccessLogs } from '../../types/accessLog';
-import type { ChildShare, GrantChildSharePayload, SharedChildSummary } from '../../types/childSharing';
+import type { ChildShare, GrantChildSharePayload, SharedChildSummary, ProfessionalDashboardChild } from '../../types/childSharing';
 import type {
   ConsolidatedAssessments,
   ConsolidatedDevelopment,
@@ -137,6 +137,12 @@ export const childSharesApi = {
 export const sharedChildrenApi = {
   list: (token: string | null, signal?: AbortSignal): Promise<SharedChildSummary[]> =>
     requestList<SharedChildSummary>('get', token, '/api/shared/children', undefined, signal ? { signal } : undefined),
+
+  dashboard: (token: string | null, signal?: AbortSignal): Promise<ProfessionalDashboardChild[]> =>
+    requestList<ProfessionalDashboardChild>('get', token, '/api/shared/children/dashboard', undefined, signal ? { signal } : undefined),
+
+  markSeen: (token: string | null, childId: string): Promise<void> =>
+    requestVoid('post', token, `/api/shared/children/${childId}/seen`),
 
   getAssessments: (token: string | null, childId: string, signal?: AbortSignal): Promise<ConsolidatedAssessments> =>
     requestData<ConsolidatedAssessments>('get', token, `/api/shared/children/${childId}/assessments`, undefined, signal ? { signal } : undefined),

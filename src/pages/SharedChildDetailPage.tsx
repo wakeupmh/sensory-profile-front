@@ -70,6 +70,8 @@ export default function SharedChildDetailPage() {
         return;
       }
       setChild(match);
+      // Opening the child marks it as seen on the professional dashboard; best-effort.
+      sharedChildrenApi.markSeen(token, childId).catch(() => undefined);
 
       const fetchers: Record<ChildShareScope, () => Promise<unknown>> = {
         assessments: () => sharedChildrenApi.getAssessments(token, childId),
