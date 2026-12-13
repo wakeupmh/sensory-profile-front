@@ -1,11 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import * as ToastPrimitive from '@radix-ui/react-toast';
-import { CheckCircledIcon, CrossCircledIcon, InfoCircledIcon, Cross2Icon } from '@radix-ui/react-icons';
+import { CrossCircledIcon, InfoCircledIcon, Cross2Icon } from '@radix-ui/react-icons';
+import VelaMark from './brand/VelaMark';
 import type { ToastItem, ToastKind } from '../context/ToastContext';
 
 const KIND_ICONS: Record<ToastKind, React.ReactNode> = {
-  success: <CheckCircledIcon width={20} height={20} aria-hidden="true" />,
+  success: <span className="toast-sail" aria-hidden="true"><VelaMark size={20} /></span>,
   error: <CrossCircledIcon width={20} height={20} aria-hidden="true" />,
   info: <InfoCircledIcon width={20} height={20} aria-hidden="true" />,
 };

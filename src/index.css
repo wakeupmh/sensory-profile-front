@@ -977,3 +977,9 @@ a {
   .vela-tide__sea { fill: none; }
   .vela-tide__line, .vela-tide__buoy { stroke: #000; }
 }
+/* swarm-f: details */
+.vela-nav-wave { display: block; margin-top: 1px; color: var(--color-accent); animation: vela-nav-settle 420ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes vela-nav-settle { from { opacity: 0; transform: translateY(3px) scaleX(.6); } to { opacity: 1; transform: none; } }
+.toast-root { box-shadow: 0 8px 28px rgba(20, 30, 50, 0.10); }
+.toast-sail { display: inline-flex; flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) { .vela-nav-wave { animation: none; } }
