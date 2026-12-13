@@ -12,8 +12,7 @@ import { useToast } from '../context/ToastContext';
 import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { ErrorState } from '../components/domain/ErrorState';
-import { colors, spacing, shadows } from '../theme/tokens';
-import GumroadCard from '../components/design-system/GumroadCard';
+import { colors, spacing } from '../theme/tokens';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -183,15 +182,15 @@ export default function DailyReportPage() {
       <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} loading={!childrenLoaded} />
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <section className="vela-paper vela-paper--center">
           <LoadingSpinner size="large" text={t('p1Daily.loadingReports')} />
-        </GumroadCard>
+        </section>
       ) : error ? (
         <ErrorState message={error} onRetry={fetchReports} retryLabel={t('p1Common.retry')} />
       ) : childrenError ? (
         <ErrorState message={childrenError} onRetry={reloadChildren} />
       ) : !childrenLoaded ? null : reports.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <section className="vela-paper vela-paper--center">
           <Flex direction="column" align="center" gap="4">
             <HorizonGlyph size={56} />
             <Box>
@@ -206,7 +205,7 @@ export default function DailyReportPage() {
               {t('p1Daily.recordToday')}
             </GumroadButton>
           </Flex>
-        </GumroadCard>
+        </section>
       ) : (
         <Flex direction="column" gap="3">
           {reports.map((report) => (
@@ -249,6 +248,7 @@ export default function DailyReportPage() {
           type="button"
           onClick={() => setRecorderOpen(true)}
           aria-label={t('p1Daily.recordAria')}
+          className="vela-daily__fab"
           style={{
             position: 'fixed',
             bottom: '80px',
@@ -256,10 +256,9 @@ export default function DailyReportPage() {
             width: '56px',
             height: '56px',
             borderRadius: '9999px',
-            backgroundColor: colors['brand-yellow'],
+            backgroundColor: '#FFFFFF',
             color: colors.ink,
-            border: `2px solid ${colors.ink}`,
-            boxShadow: shadows.card,
+            
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',

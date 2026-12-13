@@ -7,7 +7,7 @@ import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
-import GumroadBadge from '../design-system/GumroadBadge';
+import QuietTag from '../domain/QuietTag';
 import type { MedicalAppointmentSummary } from '../../types/medical';
 
 interface AppointmentCardProps {
@@ -39,7 +39,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment, onEdit, 
     : null;
 
   return (
-    <GumroadCard color="white" padding="md" shadow="md">
+    <GumroadCard color="white" className="vela-paper" padding="md" shadow="md">
       <Flex justify="between" align="start">
         <Flex direction="column" gap="1" style={{ flex: 1, minWidth: 0 }}>
           <GumroadHeading level="title-md" style={{ fontFamily: fonts.display }}>
@@ -54,7 +54,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment, onEdit, 
                 </GumroadText>
               )}
               {appointment.specialty && (
-                <GumroadBadge color="cyan">{appointment.specialty}</GumroadBadge>
+                <QuietTag tone="cyan">{appointment.specialty}</QuietTag>
               )}
             </Flex>
           )}
@@ -80,7 +80,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment, onEdit, 
 
         <Flex gap="2" style={{ marginLeft: '12px', flexShrink: 0 }}>
           <button
-            style={iconBtnStyle}
+            style={iconBtnStyle} className="vela-icon-btn"
             onClick={() => onEdit(appointment)}
             type="button"
             aria-label={t('p2Medical.appts.editAria')}
@@ -88,7 +88,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment, onEdit, 
             <Pencil2Icon />
           </button>
           <button
-            style={iconBtnStyle}
+            style={iconBtnStyle} className="vela-icon-btn quiet-danger"
             onClick={() => onDelete(appointment.id)}
             type="button"
             aria-label={t('p2Medical.appts.removeAria')}

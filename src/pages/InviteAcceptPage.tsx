@@ -1,11 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Flex } from '@radix-ui/themes';
-import { CheckIcon, EnvelopeOpenIcon } from '@radix-ui/react-icons';
+import { EnvelopeOpenIcon } from '@radix-ui/react-icons';
 import { professionalApi } from '../services/api';
+import HarbourArrival from '../components/brand/HarbourArrival';
 import { InvitationAcceptShell } from '../components/invites/InvitationAcceptShell';
-import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 
 const InviteAcceptPage: React.FC = () => {
   const { t } = useTranslation();
@@ -31,20 +29,12 @@ const InviteAcceptPage: React.FC = () => {
         return { professionalName: professional.name };
       }}
       renderSuccess={(success) => (
-        <Flex direction="column" gap="3" align="start">
-          <Flex align="center" gap="2">
-            <CheckIcon width={20} height={20} />
-            <GumroadHeading level="title-md" as="h2">
-              {t('p1Invite.accepted')}
-            </GumroadHeading>
-          </Flex>
-          <GumroadText level="body-md" as="p">
-            {t('p1Invite.acceptedBody', { as: success.professionalName ? t('p1Invite.asName', { name: success.professionalName }) : '' })}
-          </GumroadText>
-          <GumroadButton variant="primary" size="md" onClick={() => navigate('/shared')}>
-            {t('p1Invite.viewShared')}
-          </GumroadButton>
-        </Flex>
+        <HarbourArrival
+          title={t('p1Invite.accepted')}
+          body={t('p1Invite.acceptedBody', { as: success.professionalName ? t('p1Invite.asName', { name: success.professionalName }) : '' })}
+          actionLabel={t('p1Invite.viewShared')}
+          onAction={() => navigate('/shared')}
+        />
       )}
     />
   );

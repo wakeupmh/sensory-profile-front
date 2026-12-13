@@ -1,9 +1,11 @@
 import { useNavigate, Link } from 'react-router-dom';
-import { useState, useEffect, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
-import { borders, colors, shadows, spacing, typography } from '../theme/tokens';
-import GumroadCard from '../components/design-system/GumroadCard';
+import { borders, colors, spacing, typography } from '../theme/tokens';
+import { VelaLogo } from '../components/brand/VelaMark';
+import { SKIES, waveSvg } from '../components/smart-forms/conversation/SkyVoyage';
+import { dayPart } from '../components/smart-forms/conversation/companion';
+import { useTheme } from '../context/ThemeContext';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import ThemeToggleButton from '../components/design-system/ThemeToggleButton';
@@ -25,50 +27,19 @@ const footerLinkStyle: React.CSSProperties = {
   margin: '-8px -4px',
 };
 
-const HUB_EMOJIS = ['🌱', '🎙️', '🧠', '🤝', '📊'];
-const HeroEmoji = memo(() => {
-  const [idx, setIdx] = useState(0);
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    const prefersReduced =
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
-      document.documentElement.dataset.reducedMotion === 'true';
-    if (prefersReduced) return;
-    let swapTimeout: ReturnType<typeof setTimeout> | undefined;
-    const cycle = setInterval(() => {
-      if (document.documentElement.dataset.reducedMotion === 'true') return;
-      setVisible(false);
-      swapTimeout = setTimeout(() => {
-        setIdx(i => (i + 1) % HUB_EMOJIS.length);
-        setVisible(true);
-      }, 300);
-    }, 1600);
-    return () => {
-      clearInterval(cycle);
-      if (swapTimeout) clearTimeout(swapTimeout);
-    };
-  }, []);
-  return (
-    <span
-      aria-hidden="true"
-      style={{
-        fontSize: '56px',
-        lineHeight: 1,
-        display: 'block',
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'scale(1)' : 'scale(0.7)',
-        transition: 'opacity 0.3s ease, transform 0.3s ease',
-      }}
-    >
-      {HUB_EMOJIS[idx]}
-    </span>
-  );
-});
+const FEATURES = [
+  { key: 'assessments', Icon: FileTextIcon },
+  { key: 'anamneses', Icon: ClipboardIcon },
+  { key: 'reports', Icon: FileIcon },
+] as const;
 
 const LandingPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { session } = useAuthContext();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
+  const sky = SKIES[isDark ? 'night' : dayPart(new Date())];
 
   const handleStart = () => {
     if (session) navigate('/dashboard');
@@ -86,7 +57,7 @@ const LandingPage = () => {
     'consolidatedReports',
   ] as const;
 
-  const cardBorder = borders.default;
+  const cardBorder = borders.hairline;
 
   return (
     <Box style={{ backgroundColor: colors.canvas, minHeight: '100vh' }}>
@@ -130,137 +101,58 @@ const LandingPage = () => {
         </header>
       </Box>
 
-      {/* Hero */}
-      <Box
-        px={{ initial: '4', sm: '6', md: '8' }}
-        py={{ initial: '6', md: '9' }}
-        style={{ maxWidth: '1200px', margin: '0 auto' }}
-      >
-        <Flex
-          direction={{ initial: 'column', md: 'row' }}
-          gap="6"
-          align="center"
-          justify="between"
+      {/* Hero: under the sky of the hour */}
+      <section className="vs-landing-hero" style={{ background: sky.sky }}>
+        <Box
+          px={{ initial: '4', sm: '6', md: '8' }}
+          py={{ initial: '7', md: '9' }}
+          style={{ maxWidth: '760px', margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}
         >
-          <Box style={{ flex: 1, maxWidth: '620px' }}>
-            <span
-              style={{
-                display: 'inline-block',
-                padding: '6px 14px',
-                borderRadius: '9999px',
-                backgroundColor: colors['surface-cream'],
-                border: cardBorder,
-                fontFamily: typography['caption-uppercase'].font,
-                fontSize: '12px',
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                color: colors.ink,
-                marginBottom: spacing.md,
-              }}
-            >
-              {t('brand.tagline')}
-            </span>
-            <GumroadHeading level="display-lg" as="h1" style={{ marginBottom: spacing.md }}>
-              {t('landing.hero.title')}
-            </GumroadHeading>
-            <GumroadText
-              level="body-lg"
-              as="p"
-              color={colors['ink-muted']}
-              style={{ marginBottom: spacing.xl }}
-            >
-              {t('landing.hero.description')}
-            </GumroadText>
-            <Flex gap="3" wrap="wrap">
-              <GumroadButton variant="primary" size="lg" onClick={handleStart}>
-                {t('landing.hero.startCta')}
-              </GumroadButton>
-              {!session && (
-                <GumroadButton
-                  variant="secondary"
-                  size="lg"
-                  onClick={() => navigate('/sign-in')}
-                >
-                  {t('nav.signIn')}
-                </GumroadButton>
-              )}
-            </Flex>
-          </Box>
-
-          {/* Stacked cards illustration */}
-          <Box
+          <Flex justify="center" mb="5">
+            <VelaLogo size={40} alive name={t('brand.name')} />
+          </Flex>
+          <span
             style={{
-              position: 'relative',
-              width: '320px',
-              height: '280px',
-              flexShrink: 0,
+              display: 'inline-block',
+              padding: '6px 14px',
+              borderRadius: '9999px',
+              backgroundColor: colors.surface,
+              fontFamily: typography['caption-uppercase'].font,
+              fontSize: '12px',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              color: colors.ink,
+              marginBottom: spacing.md,
             }}
-            display={{ initial: 'none', md: 'block' }}
           >
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '280px',
-                height: '200px',
-                background: colors['brand-yellow'],
-                border: cardBorder,
-                borderRadius: '20px',
-                boxShadow: shadows.card,
-                transform: 'rotate(-6deg)',
-                zIndex: 1,
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                top: '30px',
-                left: '20px',
-                width: '280px',
-                height: '200px',
-                background: colors['brand-lavender'],
-                border: cardBorder,
-                borderRadius: '20px',
-                boxShadow: shadows.card,
-                transform: 'rotate(3deg)',
-                zIndex: 2,
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                top: '60px',
-                left: '40px',
-                width: '280px',
-                height: '200px',
-                background: colors.accent,
-                border: cardBorder,
-                borderRadius: '20px',
-                boxShadow: shadows.card,
-                transform: 'rotate(-2deg)',
-                zIndex: 3,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: typography['display-sm'].font,
-                fontSize: typography['display-sm'].size,
-                fontWeight: 700,
-                color: colors['accent-ink'],
-              }}
-            >
-              <Flex direction="column" align="center" gap="2">
-                <HeroEmoji />
-                <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', opacity: 0.8 }}>
-                  {t('landing.hero.badge')}
-                </span>
-              </Flex>
-            </div>
-          </Box>
-        </Flex>
+            {t('brand.tagline')}
+          </span>
+          <GumroadHeading level="display-lg" as="h1" style={{ marginBottom: spacing.md, color: isDark ? '#F3F0DC' : colors.ink }}>
+            {t('landing.hero.title')}
+          </GumroadHeading>
+          <GumroadText
+            level="body-lg"
+            as="p"
+            color={isDark ? '#D9DCEB' : colors.ink}
+            style={{ marginBottom: spacing.xl }}
+          >
+            {t('landing.hero.description')}
+          </GumroadText>
+          <GumroadButton variant="primary" size="lg" onClick={handleStart}>
+            {t('landing.hero.startCta')}
+          </GumroadButton>
+          <p style={{ marginTop: spacing.md, fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', color: isDark ? '#D9DCEB' : colors.ink, opacity: 0.75 }}>
+            {t('landing.hero.badge')}
+          </p>
+        </Box>
+        <div aria-hidden="true" className="vs-landing-sea" style={{ background: sky.sea }}>
+          <div className="vs-wave" style={{ position: 'absolute', left: 0, right: 0, top: -7, height: 8, backgroundImage: waveSvg(sky.sea), backgroundRepeat: 'repeat-x' }} />
+        </div>
+      </section>
 
-        {/* Capability Highlights Strip */}
-        <Flex gap="2" wrap="wrap" mt="7">
+      {/* Capability highlights */}
+      <Box className="vs-landing-section" style={{ paddingBottom: 0 }}>
+        <Flex gap="2" wrap="wrap" justify="center">
           {highlightKeys.map((key) => (
             <span
               key={key}
@@ -268,7 +160,7 @@ const LandingPage = () => {
                 padding: '6px 14px',
                 borderRadius: '9999px',
                 backgroundColor: colors.surface,
-                border: cardBorder,
+                border: '1px solid var(--color-border-subtle)',
                 fontFamily: typography.caption.font,
                 fontSize: '13px',
                 fontWeight: 600,
@@ -281,128 +173,57 @@ const LandingPage = () => {
         </Flex>
       </Box>
 
-      {/* Feature Cards */}
-      <Box
-        px={{ initial: '4', sm: '6', md: '8' }}
-        py={{ initial: '6', md: '9' }}
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-        }}
-      >
-        <GumroadHeading
-          level="display-sm"
-          as="h2"
-          style={{ textAlign: 'center', marginBottom: spacing.xl }}
-        >
+      {/* Features */}
+      <Box className="vs-landing-section">
+        <GumroadHeading level="display-sm" as="h2" style={{ textAlign: 'center', marginBottom: spacing.xl }}>
           {t('landing.features.title')}
         </GumroadHeading>
-
-        <Flex
-          direction={{ initial: 'column', md: 'row' }}
-          gap="5"
-          justify="center"
-        >
-          <GumroadCard color="cyan" shadow="md" padding="xl" style={{ flex: 1 }}>
-            <Flex direction="column" gap="4">
-              <Box
-                style={{
-                  width: '48px',
-                  height: '48px',
-                  background: colors.canvas,
-                  color: colors.ink,
-                  border: cardBorder,
-                  borderRadius: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <FileTextIcon width={24} height={24} />
-              </Box>
-              <GumroadHeading level="title-lg" as="h3">
-                {t('landing.features.assessments.title')}
-              </GumroadHeading>
-              <GumroadText level="body-md" as="p">
-                {t('landing.features.assessments.description')}
-              </GumroadText>
-            </Flex>
-          </GumroadCard>
-
-          <GumroadCard color="yellow" shadow="md" padding="xl" style={{ flex: 1 }}>
-            <Flex direction="column" gap="4">
-              <Box
-                style={{
-                  width: '48px',
-                  height: '48px',
-                  background: colors.canvas,
-                  color: colors.ink,
-                  border: cardBorder,
-                  borderRadius: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <ClipboardIcon width={24} height={24} />
-              </Box>
-              <GumroadHeading level="title-lg" as="h3">
-                {t('landing.features.anamneses.title')}
-              </GumroadHeading>
-              <GumroadText level="body-md" as="p">
-                {t('landing.features.anamneses.description')}
-              </GumroadText>
-            </Flex>
-          </GumroadCard>
-
-          <GumroadCard color="salmon" shadow="md" padding="xl" style={{ flex: 1 }}>
-            <Flex direction="column" gap="4">
-              <Box
-                style={{
-                  width: '48px',
-                  height: '48px',
-                  background: colors.canvas,
-                  color: colors.ink,
-                  border: cardBorder,
-                  borderRadius: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <FileIcon width={24} height={24} />
-              </Box>
-              <GumroadHeading level="title-lg" as="h3">
-                {t('landing.features.reports.title')}
-              </GumroadHeading>
-              <GumroadText level="body-md" as="p">
-                {t('landing.features.reports.description')}
-              </GumroadText>
-            </Flex>
-          </GumroadCard>
-        </Flex>
+        <div className="vs-landing-features">
+          {FEATURES.map(({ key, Icon }) => (
+            <div key={key} className="vs-calm-card">
+              <Flex direction="column" gap="4">
+                <Box
+                  style={{
+                    width: '48px',
+                    height: '48px',
+                    background: colors['accent-soft'],
+                    color: colors.ink,
+                    borderRadius: '14px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Icon width={24} height={24} />
+                </Box>
+                <GumroadHeading level="title-lg" as="h3">
+                  {t(`landing.features.${key}.title`)}
+                </GumroadHeading>
+                <GumroadText level="body-md" as="p" color={colors['ink-muted']}>
+                  {t(`landing.features.${key}.description`)}
+                </GumroadText>
+              </Flex>
+            </div>
+          ))}
+        </div>
       </Box>
 
-      {/* CTA Band */}
-      <Box
-        px={{ initial: '4', sm: '6', md: '8' }}
-        py={{ initial: '6', md: '9' }}
-        style={{ maxWidth: '1200px', margin: '0 auto' }}
-      >
-        <GumroadCard color="yellow" shadow="lg" padding="xl">
+      {/* Closing invitation */}
+      <Box className="vs-landing-section">
+        <div className="vs-calm-card vs-calm-card--cream" style={{ padding: '48px 24px' }}>
           <Flex direction="column" align="center" gap="4" style={{ textAlign: 'center' }}>
             <GumroadHeading level="display-sm" as="h2">
               {t('landing.cta.title')}
             </GumroadHeading>
-            <GumroadText level="body-md" as="p" style={{ maxWidth: '500px' }}>
+            <GumroadText level="body-md" as="p" color={colors['ink-muted']} style={{ maxWidth: '500px' }}>
               {t('landing.cta.description')}
             </GumroadText>
-            <GumroadButton variant="primary" size="lg" onClick={handleStart}>
+            <GumroadButton variant="secondary" size="lg" onClick={handleStart}>
               <StarIcon aria-hidden="true" />
               {t('landing.cta.button')}
             </GumroadButton>
           </Flex>
-        </GumroadCard>
+        </div>
       </Box>
 
       {/* Footer */}

@@ -25,7 +25,13 @@ interface HubSectionProps {
 const HubSection: React.FC<HubSectionProps> = ({ title, count, onOpen, disabled, tone = 'cyan', children }) => {
   const { t } = useTranslation();
   return (
-    <GumroadCard color="white" shadow="md" padding="md">
+    <GumroadCard
+      color="white"
+      shadow="none"
+      padding="md"
+      // Calm paper: a hairline and a soft lift instead of the heavy outline and offset shadow.
+      style={{ border: `1px solid ${colors['border-subtle']}`, boxShadow: '0 4px 16px rgba(10, 10, 26, 0.06)', borderRadius: radii.xl }}
+    >
       <h2 style={{ margin: 0 }}>
         <button
           type="button"

@@ -21,7 +21,7 @@ import { ErrorState } from '../components/domain/ErrorState';
 import { colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadBadge from '../components/design-system/GumroadBadge';
+import QuietTag from '../components/domain/QuietTag';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import QuickSessionSheet from '../components/therapy/QuickSessionSheet';
 import TherapistsPanel from '../components/therapy/TherapistsPanel';
@@ -161,7 +161,7 @@ export default function TherapyPage() {
       ) : error ? (
         <ErrorState message={error} onRetry={fetchSessions} />
       ) : children.length > 0 && sessions.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="white" className="vela-paper" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
             <HorizonGlyph size={56} />
             <Box>
@@ -183,7 +183,7 @@ export default function TherapyPage() {
           {sessions.map((session) => {
             const therapistName = findTherapistName(session.therapistId);
             return (
-              <GumroadCard key={session.id} color="white" shadow="md" padding="md">
+              <GumroadCard key={session.id} color="white" className="vela-paper" shadow="md" padding="md">
                 <Flex justify="between" align="start" gap="2">
                   <Flex direction="column" gap="1" style={{ flex: 1, minWidth: 0 }}>
                     <GumroadText
@@ -229,9 +229,9 @@ export default function TherapyPage() {
                       </GumroadText>
                     )}
                   </Flex>
-                  <GumroadBadge color={THERAPY_TYPE_COLORS[session.therapyType]}>
+                  <QuietTag tone={THERAPY_TYPE_COLORS[session.therapyType]}>
                     {t(`p2Therapy.types.${session.therapyType}.short`)}
-                  </GumroadBadge>
+                  </QuietTag>
                 </Flex>
               </GumroadCard>
             );

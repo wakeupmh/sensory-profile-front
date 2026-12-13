@@ -9,12 +9,10 @@ import { useDomainResource } from '../hooks/useDomainResource';
 import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { ErrorState } from '../components/domain/ErrorState';
-import { colors, spacing, radii } from '../theme/tokens';
-import GumroadCard from '../components/design-system/GumroadCard';
-import GumroadBadge from '../components/design-system/GumroadBadge';
-import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
-import MoodTrendChart from '../components/recap/MoodTrendChart';
+import MoodTide from '../components/recap/MoodTide';
+import { SKIES, waveSvg } from '../components/smart-forms/conversation/SkyVoyage';
+import { dayPart } from '../components/smart-forms/conversation/companion';
 import type { Goal } from '../types/goals';
 import { getMonthRange, isDateStringInMonth, aggregateLogs, capitalize } from '../utils/monthlyRecap';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
@@ -94,163 +92,123 @@ export default function MonthlyRecapPage() {
   if (childrenLoaded && !childrenError && children.length === 0) {
     return <NoChildrenPage title={t('p2Recap.title')} subtitle={t('p2Recap.subtitle')} />;
   }
+  const childName = children.find((c) => c.id === effectiveChildId)?.name?.trim().split(/\s+/)[0];
+  const part = dayPart(new Date());
+  const sky = SKIES[part];
+  const dark = part === 'dusk' || part === 'night';
+
   return (
-    <Box style={{ maxWidth: '720px', margin: '0 auto' }}>
-      <Box mb="6">
-        <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
-          {t('p2Recap.title')}
-        </GumroadHeading>
-        <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
-          {t('p2Recap.subtitle')}
-        </GumroadText>
-      </Box>
+    <Box className="vela-log" style={{ maxWidth: '720px', margin: '0 auto' }}>
+      <header
+        className={`vela-log__sky${dark ? ' vela-log__sky--dark' : ''}`}
+        style={{ background: sky.sky, ['--vela-wave' as string]: waveSvg(sky.wave) }}
+      >
+        <p className="vela-log__eyebrow">{childName ? t('velaRecap.logOf', { name: childName }) : t('velaRecap.logTitle')}</p>
+        <h1 className="vela-log__title">{t('p2Recap.title')}</h1>
+        <p className="vela-log__sub">{t('p2Recap.subtitle')}</p>
+        <Flex align="center" justify="center" gap="3" mt="3" className="vela-log__nav">
+          <button
+            type="button"
+            className="vela-log__navbtn"
+            onClick={() => setMonthOffset((o) => o - 1)}
+            aria-label={t('p2Recap.prevMonth')}
+          >
+            <ChevronLeftIcon aria-hidden="true" />
+          </button>
+          <span className="vela-log__month" aria-live="polite">{monthLabel}</span>
+          <button
+            type="button"
+            className="vela-log__navbtn"
+            onClick={() => setMonthOffset((o) => Math.min(o + 1, 0))}
+            disabled={monthOffset >= 0}
+            aria-label={t('p2Recap.nextMonth')}
+          >
+            <ChevronRightIcon aria-hidden="true" />
+          </button>
+        </Flex>
+        <span className="vela-log__sea" aria-hidden="true" style={{ backgroundColor: sky.sea }} />
+      </header>
 
       <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} emptyLabel={t('p2Common.allChildren')} loading={!childrenLoaded} />
 
-      <Flex align="center" justify="center" gap="3" mb="5">
-        <button
-          type="button"
-          onClick={() => setMonthOffset((o) => o - 1)}
-          aria-label={t('p2Recap.prevMonth')}
-          className="press-in"
-          style={{
-            width: '36px',
-            height: '36px',
-            border: `2px solid ${colors.ink}`,
-            borderRadius: radii.md,
-            backgroundColor: colors.surface,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <ChevronLeftIcon />
-        </button>
-        <GumroadText level="body-md" as="span" aria-live="polite" style={{ minWidth: '180px', textAlign: 'center', fontWeight: 700 }}>
-          {monthLabel}
-        </GumroadText>
-        <button
-          type="button"
-          onClick={() => setMonthOffset((o) => Math.min(o + 1, 0))}
-          disabled={monthOffset >= 0}
-          aria-label={t('p2Recap.nextMonth')}
-          className="press-in"
-          style={{
-            width: '36px',
-            height: '36px',
-            border: `2px solid ${colors.ink}`,
-            borderRadius: radii.md,
-            backgroundColor: monthOffset >= 0 ? colors['surface-cream'] : colors.surface,
-            cursor: monthOffset >= 0 ? 'default' : 'pointer',
-            opacity: monthOffset >= 0 ? 0.4 : 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <ChevronRightIcon />
-        </button>
-      </Flex>
-
       {children.length === 0 ? null : !effectiveChildId ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
-          <GumroadText level="body-md" as="p" style={{ opacity: 0.7 }}>
-            {t('p2Recap.selectChild')}
-          </GumroadText>
-        </GumroadCard>
+        <section className="vela-paper vela-paper--center">
+          <p className="vela-muted">{t('p2Recap.selectChild')}</p>
+        </section>
       ) : loading ? (
         <Flex justify="center" py="6"><LoadingSpinner size="medium" text={t('p2Recap.loading')} /></Flex>
       ) : error ? (
         <ErrorState message={error} onRetry={fetchRecap} />
       ) : !hasAnyActivity ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <section className="vela-paper vela-paper--center">
           <Flex direction="column" align="center" gap="3">
             <HorizonGlyph size={52} />
-            <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
-              {t('p2Recap.noActivity', { month: monthLabel.toLowerCase() })}
-            </GumroadText>
+            <p className="vela-muted">{t('p2Recap.noActivity', { month: monthLabel.toLowerCase() })}</p>
           </Flex>
-        </GumroadCard>
+        </section>
       ) : (
-        <Flex direction="column" gap="4">
-          <GumroadCard color="white" shadow="md" padding="lg">
-            <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.sm }}>
-              {t('p2Recap.dailyLogs')}
-            </GumroadHeading>
-            <GumroadText level="body-md" as="p" style={{ fontWeight: 700, marginBottom: spacing.sm }}>
-              {t('p2Recap.logCount', { count: totalLogs })}
-            </GumroadText>
-            <Flex gap="2" wrap="wrap">
-              {(Object.entries(countsByType) as [LogType, number][]).map(([type, count]) => (
-                <GumroadBadge key={type} color="cyan">
-                  {t(`p2Logs.types.${type}`)}: {count}
-                </GumroadBadge>
-              ))}
-            </Flex>
-          </GumroadCard>
-
+        <div className="vela-paper">
           {moodByDay.length > 0 && (
-            <GumroadCard color="white" shadow="md" padding="lg">
-              <Flex align="center" justify="between" mb="2">
-                <GumroadHeading level="title-md" as="h2">{t('p2Recap.mood')}</GumroadHeading>
+            <section className="vela-log__section">
+              <Flex align="baseline" justify="between" gap="2">
+                <h2 className="vela-log__h2">{t('velaRecap.tide')}</h2>
                 {moodAverage !== null && (
-                  <GumroadText level="body-sm" as="span" style={{ fontWeight: 700 }}>
-                    {t('p2Recap.average', { value: moodAverage.toFixed(1) })}
-                  </GumroadText>
+                  <span className="vela-muted">{t('p2Recap.average', { value: moodAverage.toFixed(1) })}</span>
                 )}
               </Flex>
-              <MoodTrendChart data={moodByDay} daysInMonth={daysInMonth} />
-            </GumroadCard>
+              <MoodTide data={moodByDay} daysInMonth={daysInMonth} average={moodAverage} />
+            </section>
           )}
 
-          <GumroadCard color="white" shadow="md" padding="lg">
-            <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.sm }}>
-              {t('p2Recap.milestones')}
-            </GumroadHeading>
-            {milestonesAchieved.length === 0 ? (
-              <GumroadText level="body-sm" as="p" style={{ opacity: 0.6, fontStyle: 'italic' }}>
-                {t('p2Recap.noMilestones')}
-              </GumroadText>
-            ) : (
-              <Flex direction="column" gap="2">
-                {milestonesAchieved.map((m) => (
-                  <Flex key={m.id} align="center" gap="2" wrap="wrap">
-                    <GumroadText level="body-sm" as="span" style={{ fontWeight: 600 }}>{m.title}</GumroadText>
-                    <GumroadBadge color="mint">{t(`p2Recap.cat.${m.category}`)}</GumroadBadge>
-                  </Flex>
-                ))}
-              </Flex>
-            )}
-          </GumroadCard>
-
-          <GumroadCard color="white" shadow="md" padding="lg">
-            <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.sm }}>
-              {t('p2Recap.goals')}
-            </GumroadHeading>
+          <section className="vela-log__section">
+            <h2 className="vela-log__h2">{t('velaRecap.goalsForward')}</h2>
             {goalsProgress.length === 0 ? (
-              <GumroadText level="body-sm" as="p" style={{ opacity: 0.6, fontStyle: 'italic' }}>
-                {t('p2Recap.noGoals')}
-              </GumroadText>
+              <p className="vela-muted">{t('p2Recap.noGoals')}</p>
             ) : (
               <>
-                <GumroadText level="body-sm" as="p" style={{ marginBottom: spacing.sm }}>
+                <p className="vela-muted">
                   {t('p2Recap.goalsSummary', { done: goalsWithProgress.length, count: goalsProgress.length })}
-                </GumroadText>
-                <Flex direction="column" gap="2">
+                </p>
+                <ul className="vela-log__list">
                   {goalsWithProgress.map(({ goal, entriesInMonth }) => (
-                    <Flex key={goal.id} align="center" justify="between" gap="2">
-                      <GumroadText level="body-sm" as="span">{goal.title}</GumroadText>
-                      <GumroadBadge color="lavender">
-                        {t('p2Recap.entries', { count: entriesInMonth })}
-                      </GumroadBadge>
-                    </Flex>
+                    <li key={goal.id}>
+                      <span>{goal.title}</span>
+                      <span className="vela-muted">{t('p2Recap.entries', { count: entriesInMonth })}</span>
+                    </li>
                   ))}
-                </Flex>
+                </ul>
               </>
             )}
-          </GumroadCard>
-        </Flex>
+          </section>
+
+          <section className="vela-log__section">
+            <h2 className="vela-log__h2">{t('velaRecap.moments')}</h2>
+            {milestonesAchieved.length === 0 ? (
+              <p className="vela-muted">{t('p2Recap.noMilestones')}</p>
+            ) : (
+              <ul className="vela-log__list">
+                {milestonesAchieved.map((m) => (
+                  <li key={m.id}>
+                    <span>{m.title}</span>
+                    <span className="vela-muted">{t(`p2Recap.cat.${m.category}`)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="vela-log__section">
+            <h2 className="vela-log__h2">{t('velaRecap.logbook')}</h2>
+            <p>{t('p2Recap.logCount', { count: totalLogs })}</p>
+            {totalLogs > 0 && (
+              <p className="vela-muted">
+                {(Object.entries(countsByType) as [LogType, number][])
+                  .map(([type, count]) => `${t(`p2Logs.types.${type}`)}: ${count}`)
+                  .join(' · ')}
+              </p>
+            )}
+          </section>
+        </div>
       )}
     </Box>
   );

@@ -16,7 +16,7 @@ import { useToast } from '../context/ToastContext';
 import { ErrorState } from '../components/domain/ErrorState';
 import type { AnamneseSummary } from '../components/anamnese/types';
 import { colors, spacing } from '../theme/tokens';
-import GumroadCard from '../components/design-system/GumroadCard';
+import QuietCard from '../components/questionnaire/QuietCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -95,13 +95,13 @@ const AnamneseList = () => {
       <Separator size="4" mb="6" />
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <QuietCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <LoadingSpinner size="large" text={t('p1AnamneseList.loading')} />
-        </GumroadCard>
+        </QuietCard>
       ) : error ? (
         <ErrorState message={error} onRetry={fetchList} retryLabel={t('p1Common.retry')} />
       ) : items.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <QuietCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
             <HorizonGlyph size={56} />
             <Box>
@@ -118,7 +118,7 @@ const AnamneseList = () => {
               </Link>
             </GumroadButton>
           </Flex>
-        </GumroadCard>
+        </QuietCard>
       ) : (
         <div
           style={{
@@ -128,7 +128,7 @@ const AnamneseList = () => {
           }}
         >
           {items.map((a) => (
-            <GumroadCard key={a.id} color="white" shadow="md" padding="lg">
+            <QuietCard key={a.id} color="white" shadow="md" padding="lg">
               <Flex direction="column" gap="3" style={{ height: '100%' }}>
                 <Flex justify="between" align="start" gap="2">
                   <GumroadHeading level="title-md" as="h3" style={{ wordBreak: 'break-word', flex: 1 }}>
@@ -234,7 +234,7 @@ const AnamneseList = () => {
                   </AlertDialog.Root>
                 </Flex>
               </Flex>
-            </GumroadCard>
+            </QuietCard>
           ))}
         </div>
       )}

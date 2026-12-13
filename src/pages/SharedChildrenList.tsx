@@ -60,11 +60,11 @@ export default function SharedChildrenList() {
       </Box>
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <LoadingSpinner size="large" text={t('p2Share.loading')} />
         </GumroadCard>
       ) : error ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="md">
+        <GumroadCard role="alert" color="cream" shadow="sm" padding="md">
           <Flex align="center" gap="3" wrap="wrap">
             <ExclamationTriangleIcon />
             <GumroadText level="body-md" as="span">{error}</GumroadText>
@@ -72,7 +72,7 @@ export default function SharedChildrenList() {
           </Flex>
         </GumroadCard>
       ) : children.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl">
+        <GumroadCard color="cream" shadow="sm" padding="xl">
           <Flex direction="column" align="center" gap="3">
             <HorizonGlyph size={48} />
             <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7, textAlign: 'center' }}>
@@ -83,7 +83,7 @@ export default function SharedChildrenList() {
       ) : (
         <Flex direction="column" gap="3">
           {children.map((child) => (
-            <GumroadCard key={child.id} color="white" shadow="md" padding="md">
+            <GumroadCard key={child.id} color="white" shadow="sm" padding="md">
               <Flex justify="between" align={{ initial: 'start', sm: 'center' }} gap="3" direction={{ initial: 'column', sm: 'row' }}>
                 <Flex align="center" gap="3">
                   <Box
@@ -104,7 +104,7 @@ export default function SharedChildrenList() {
                 </Flex>
                 <Flex gap="2" align="center" wrap="wrap">
                   {child.scopes.map((scope) => (
-                    <GumroadBadge key={scope} color="lavender">{t(`p2Share.scope.${scope}`)}</GumroadBadge>
+                    <GumroadBadge key={scope} color="cream">{t(`p2Share.scope.${scope}`)}</GumroadBadge>
                   ))}
                   <GumroadButton variant="primary" size="sm" asChild>
                     <Link to={`/shared/children/${child.id}`} aria-label={t('p2Share.children.openAria', { name: child.name })} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>

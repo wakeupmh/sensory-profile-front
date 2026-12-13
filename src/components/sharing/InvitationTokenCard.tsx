@@ -49,7 +49,7 @@ const InvitationTokenCard: React.FC<InvitationTokenCardProps> = ({ token, profes
   };
 
   return (
-    <GumroadCard color="yellow" shadow="md" padding="md">
+    <GumroadCard color="cream" shadow="none" className="vela-paper" padding="md">
       <Flex direction="column" gap="3">
         <Flex align="center" gap="2">
           <ClipboardIcon width={18} height={18} />

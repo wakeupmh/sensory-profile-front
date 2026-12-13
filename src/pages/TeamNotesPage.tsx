@@ -61,11 +61,11 @@ export default function TeamNotesPage() {
       </Box>
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <LoadingSpinner size="large" text={t('p2Team.loading')} />
         </GumroadCard>
       ) : error ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="lg">
+        <GumroadCard role="alert" color="cream" shadow="sm" padding="lg">
           <Flex align="center" gap="3" wrap="wrap">
             <ExclamationTriangleIcon />
             <GumroadText level="body-md" as="p">{error}</GumroadText>
@@ -73,7 +73,7 @@ export default function TeamNotesPage() {
           </Flex>
         </GumroadCard>
       ) : notes.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="3">
             <HorizonGlyph size={48} />
             <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
@@ -84,7 +84,7 @@ export default function TeamNotesPage() {
       ) : (
         <Flex gap="3" wrap="wrap">
           {notes.map((note) => (
-            <GumroadCard key={note.id} color="yellow" shadow="sm" padding="sm" style={{ width: '260px' }}>
+            <GumroadCard key={note.id} color="cream" shadow="sm" padding="sm" style={{ width: '260px' }}>
               <Flex direction="column" gap="2">
                 <Flex align="center" gap="2">
                   <ChatBubbleIcon width={14} height={14} />

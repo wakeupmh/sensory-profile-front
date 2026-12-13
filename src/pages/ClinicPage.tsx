@@ -1,7 +1,7 @@
 import { FormEvent, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex, AlertDialog } from '@radix-ui/themes';
-import { CheckIcon, CopyIcon, PersonIcon, PlusIcon } from '@radix-ui/react-icons';
+import { CheckIcon, CopyIcon, PlusIcon } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { clinicApi } from '../services/api';
@@ -11,6 +11,7 @@ import { CLINIC_ROLES, CLINIC_ROLE_LABEL_KEYS, getClinicDisplayStatus, type Clin
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadInput from '../components/design-system/GumroadInput';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import FastSelect from '../components/sensory-profile/FastSelect';
@@ -138,7 +139,7 @@ export default function ClinicPage({ clinicId, clinicName }: { clinicId: string;
         {t('clinic.subtitle')}
       </GumroadText>
 
-      <GumroadCard color="cream" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+      <GumroadCard color="cream" shadow="sm" padding="lg" style={{ marginBottom: spacing.lg }}>
         <form onSubmit={handleInvite}>
           <Flex direction={{ initial: 'column', sm: 'row' }} gap="3" align={{ sm: 'end' }}>
             <Box style={{ flex: 1 }}>
@@ -170,7 +171,7 @@ export default function ClinicPage({ clinicId, clinicName }: { clinicId: string;
       </GumroadCard>
 
       {justInvited?.invitationToken && (
-        <GumroadCard color="yellow" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+        <GumroadCard color="cream" shadow="sm" padding="lg" style={{ marginBottom: spacing.lg }}>
           <GumroadText level="body-sm" as="p" style={{ marginBottom: spacing.xs }}>
             <strong>{t('clinic.invite.title', { name: justInvited.memberName })}</strong>
           </GumroadText>
@@ -201,9 +202,9 @@ export default function ClinicPage({ clinicId, clinicName }: { clinicId: string;
       )}
 
       {sorted.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="3">
-            <PersonIcon width={32} height={32} />
+            <HorizonGlyph size={48} />
             <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
               {t('clinic.empty')}
             </GumroadText>

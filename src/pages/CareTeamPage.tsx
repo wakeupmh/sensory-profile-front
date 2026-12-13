@@ -19,6 +19,7 @@ import { CARE_TEAM_ROLES, CARE_TEAM_ROLE_LABEL_KEYS, getCareTeamDisplayStatus, t
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadInput from '../components/design-system/GumroadInput';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import FastSelect from '../components/sensory-profile/FastSelect';
@@ -219,7 +220,7 @@ export default function CareTeamPage() {
         </GumroadText>
       </Box>
 
-      <GumroadCard color="cream" shadow="md" padding="md" style={{ marginBottom: spacing.lg }}>
+      <GumroadCard color="cream" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
         <form onSubmit={handleInvite}>
           <Flex gap="2" align="end" wrap="wrap">
             <Box style={{ flex: 2, minWidth: 220 }}>
@@ -249,7 +250,7 @@ export default function CareTeamPage() {
       </GumroadCard>
 
       {justInvited?.invitationToken && (
-        <GumroadCard color="yellow" shadow="md" padding="md" role="status" style={{ marginBottom: spacing.lg }}>
+        <GumroadCard color="cream" shadow="sm" padding="md" role="status" style={{ marginBottom: spacing.lg }}>
           <Flex direction="column" gap="3">
             <GumroadHeading level="title-md" as="h3">
               {t('careTeam.manage.inviteSuccess.title')}
@@ -301,7 +302,7 @@ export default function CareTeamPage() {
       )}
 
       {error && (
-        <GumroadCard role="alert" color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
+        <GumroadCard role="alert" color="cream" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
           <Flex align="center" gap="2">
             <ExclamationTriangleIcon aria-hidden="true" />
             <GumroadText level="body-sm" as="span">{error}</GumroadText>
@@ -310,12 +311,13 @@ export default function CareTeamPage() {
       )}
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <LoadingSpinner size="large" text={t('p1Common.loading')} />
         </GumroadCard>
       ) : members.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
-          <Flex direction="column" align="center" gap="2">
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
+          <Flex direction="column" align="center" gap="3">
+            <HorizonGlyph size={48} />
             <GumroadHeading level="title-sm" as="h3">
               {t('careTeam.manage.empty.title')}
             </GumroadHeading>
@@ -395,7 +397,7 @@ function CareTeamMemberCard({
   const canRevoke = status === 'active' || status === 'pending';
 
   return (
-    <GumroadCard color={status === 'revoked' ? 'cream' : 'white'} shadow="md" padding="md" style={status === 'revoked' ? { opacity: 0.7 } : undefined}>
+    <GumroadCard color={status === 'revoked' ? 'cream' : 'white'} shadow="sm" padding="md" style={status === 'revoked' ? { opacity: 0.7 } : undefined}>
       <Flex justify="between" align={{ initial: 'start', sm: 'center' }} gap="3" direction={{ initial: 'column', sm: 'row' }}>
         <Flex align="center" gap="3">
           <Box
@@ -442,7 +444,7 @@ function CareTeamMemberCard({
         {canRevoke && (
           <AlertDialog.Root>
             <AlertDialog.Trigger>
-              <GumroadButton variant="danger" size="sm" disabled={revoking}>
+              <GumroadButton variant="ghost" className="quiet-danger" size="sm" disabled={revoking}>
                 {revoking
                   ? t('careTeam.manage.memberCard.revoking')
                   : status === 'pending'

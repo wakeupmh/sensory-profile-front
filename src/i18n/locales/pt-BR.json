@@ -1137,5 +1137,71 @@
   "hub": {
     "open": "Abrir {{title}} ({{count}})",
     "add": "Adicionar"
+  },
+  "velaShared": {
+    "footer": "Compartilhado com cuidado pela Vela"
+  },
+  "velaArrival": {
+    "eyebrow": "Chegamos ao porto",
+    "onward": "Seguir"
+  },
+  "velaRecap": {
+    "logTitle": "Diário de bordo",
+    "logOf": "Diário de bordo de {{name}}",
+    "tide": "A maré do humor",
+    "tideSummary_one": "Humor anotado em {{count}} dia; média {{average}} de 5.",
+    "tideSummary_other": "Humor anotado em {{count}} dias; média {{average}} de 5.",
+    "tideDay": "Dia {{day}}: {{mood}}",
+    "tideCalm": "calmo",
+    "tideRough": "agitado",
+    "goalsForward": "Metas que avançaram",
+    "moments": "Momentos marcantes",
+    "logbook": "Registros do mês",
+    "print": "Imprimir"
+  },
+  "velaTour": {
+    "progress": "{{current}} de {{total}}",
+    "next": "Seguir",
+    "prev": "Voltar",
+    "done": "Zarpar",
+    "close": "Fechar o tour",
+    "replay": "Rever o tour",
+    "steps": {
+      "welcome": {
+        "title": "Bem-vinda à Vela",
+        "body": "Um lugar calmo para acompanhar o dia a dia da criança. Leva meio minuto para conhecer."
+      },
+      "sky": {
+        "title": "Como está o dia?",
+        "body": "Arraste a vela até o humor de agora. Fica anotado na hora, e desfazer é um toque."
+      },
+      "children": {
+        "title": "As crianças",
+        "body": "Cada criança tem seu perfil, com tudo o que você e a equipe registram."
+      },
+      "logs": {
+        "title": "Registros",
+        "body": "Sono, alimentação, crises e o que mais importar. Aos poucos, eles mostram padrões."
+      },
+      "more": {
+        "title": "Todo o resto",
+        "body": "Metas, saúde, terapia, escola e o resumo do mês ficam aqui."
+      },
+      "harbour": {
+        "title": "Boa travessia",
+        "body": "Você pode rever este tour quando quiser, no menu."
+      }
+    }
+  },
+  "velaReport": {
+    "wordmark": "Vela — relatório"
+  },
+  "velaStepper": {
+    "sectionOf": "Seção {{current}} de {{total}} · {{label}}"
+  },
+  "velaCards": {
+    "insightsMore": "Esta semana apareceu um pouco mais: {{count}} ocorrências.",
+    "insightsFewer": "Esta semana foi mais tranquila: {{count}} ocorrências.",
+    "insightsSteady": "{{count}} ocorrências neste período."
   }
 }

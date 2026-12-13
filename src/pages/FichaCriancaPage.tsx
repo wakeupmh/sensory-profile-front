@@ -205,7 +205,7 @@ export default function FichaCriancaPage() {
       </Flex>
 
       {error && (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+        <GumroadCard role="alert" color="white" className="vela-alert" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
           <Flex align="center" gap="2">
             <ExclamationTriangleIcon aria-hidden="true" />
             <GumroadText level="body-md" as="p">{error}</GumroadText>
@@ -298,7 +298,7 @@ export default function FichaCriancaPage() {
             />
           </GumroadCard>
 
-          <GumroadCard color="yellow" shadow="md" padding="lg" style={{ marginBottom: spacing.md }}>
+          <GumroadCard color="cream" shadow="none" className="vela-paper" padding="lg" style={{ marginBottom: spacing.md }}>
             <span style={printLabelStyle}>{t('p1Ficha.emergency')}</span>
             <textarea
               value={notes.emergencyContact}

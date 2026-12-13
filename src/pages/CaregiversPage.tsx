@@ -10,7 +10,6 @@ import type { Caregiver } from '../types/caregivers';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadInput from '../components/design-system/GumroadInput';
-import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import InvitationTokenCard from '../components/sharing/InvitationTokenCard';
@@ -129,7 +128,7 @@ export default function CaregiversPage() {
       </GumroadCard>
 
       {error && (
-        <GumroadCard role="alert" color="salmon" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
+        <GumroadCard role="alert" color="white" className="vela-alert" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
           <Flex align="center" gap="2">
             <ExclamationTriangleIcon aria-hidden="true" />
             <GumroadText level="body-sm" as="span">{error}</GumroadText>
@@ -153,7 +152,7 @@ export default function CaregiversPage() {
       ) : (
         <Flex direction="column" gap="3">
           {caregivers.map((c) => (
-            <GumroadCard key={c.id} color={c.status === 'pending' ? 'yellow' : 'white'} shadow="md" padding="md">
+            <GumroadCard key={c.id} color="white" className="vela-row" shadow="md" padding="md">
               <Flex justify="between" align={{ initial: 'start', sm: 'center' }} gap="3" direction={{ initial: 'column', sm: 'row' }}>
                 <Flex align="center" gap="3">
                   <Box
@@ -168,9 +167,9 @@ export default function CaregiversPage() {
                   </Box>
                   <Flex direction="column" gap="1">
                     <GumroadHeading level="title-sm" as="h3">{c.caregiverName}</GumroadHeading>
-                    <GumroadBadge color={c.status === 'accepted' ? 'mint' : 'yellow'}>
+                    <span className="vela-status" data-tone={c.status === 'accepted' ? 'ok' : 'wait'}><span className="vela-dot" aria-hidden="true" />
                       {c.status === 'accepted' ? t('p1Caregivers.accepted') : t('p1Caregivers.pending')}
-                    </GumroadBadge>
+                    </span>
                   </Flex>
                 </Flex>
 

@@ -1137,5 +1137,71 @@
   "hub": {
     "open": "Open {{title}} ({{count}})",
     "add": "Add"
+  },
+  "velaShared": {
+    "footer": "Shared with care by Vela"
+  },
+  "velaArrival": {
+    "eyebrow": "Safely in harbour",
+    "onward": "Go on"
+  },
+  "velaRecap": {
+    "logTitle": "Ship's log",
+    "logOf": "{{name}}'s ship's log",
+    "tide": "The mood tide",
+    "tideSummary_one": "Mood noted on {{count}} day; average {{average}} of 5.",
+    "tideSummary_other": "Mood noted on {{count}} days; average {{average}} of 5.",
+    "tideDay": "Day {{day}}: {{mood}}",
+    "tideCalm": "calm",
+    "tideRough": "rough",
+    "goalsForward": "Goals that moved forward",
+    "moments": "Notable moments",
+    "logbook": "This month's entries",
+    "print": "Print"
+  },
+  "velaTour": {
+    "progress": "{{current}} of {{total}}",
+    "next": "Next",
+    "prev": "Back",
+    "done": "Set sail",
+    "close": "Close the tour",
+    "replay": "Replay the tour",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to Vela",
+        "body": "A calm place to follow a child's days. It takes half a minute to get to know."
+      },
+      "sky": {
+        "title": "How is today?",
+        "body": "Drag the sail to how things feel right now. It is noted at once, and undo is one tap."
+      },
+      "children": {
+        "title": "The children",
+        "body": "Each child has a profile with everything you and the team record."
+      },
+      "logs": {
+        "title": "Records",
+        "body": "Sleep, food, meltdowns and whatever matters. Over time they show patterns."
+      },
+      "more": {
+        "title": "Everything else",
+        "body": "Goals, health, therapy, school and the month's recap live here."
+      },
+      "harbour": {
+        "title": "Fair winds",
+        "body": "You can replay this tour from the menu at any time."
+      }
+    }
+  },
+  "velaReport": {
+    "wordmark": "Vela — report"
+  },
+  "velaStepper": {
+    "sectionOf": "Section {{current}} of {{total}} · {{label}}"
+  },
+  "velaCards": {
+    "insightsMore": "A little more this period: {{count}} occurrences.",
+    "insightsFewer": "A calmer period: {{count}} occurrences.",
+    "insightsSteady": "{{count}} occurrences in this period."
   }
 }

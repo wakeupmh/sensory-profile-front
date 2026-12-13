@@ -35,10 +35,11 @@ const BottomNav: React.FC = () => {
     justifyContent: 'center',
     gap: '2px',
     textDecoration: 'none',
-    color: active ? colors['accent-ink'] : colors.ink,
+    color: colors.ink,
+    opacity: active ? 1 : 0.72,
     padding: '8px 8px',
     borderRadius: '12px',
-    background: active ? colors.accent : 'transparent',
+    background: 'transparent',
     transition: 'background 0.15s ease, color 0.15s ease',
     minWidth: '52px',
     minHeight: '52px',
@@ -216,6 +217,11 @@ const BottomNav: React.FC = () => {
                 >
                   <Icon width={22} height={22} style={{ flexShrink: 0 }} />
                   <span>{t(tab.labelKey)}</span>
+                  {active && (
+                    <svg className="vela-nav-wave" width="28" height="6" viewBox="0 0 28 6" aria-hidden="true" focusable="false">
+                      <path d="M1 3 Q4.5 0.5 8 3 T15 3 T22 3 T27 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    </svg>
+                  )}
                 </Link>
               );
             })}

@@ -12,9 +12,9 @@ import { useAuthContext } from '../context/AuthContext';
 import { assessmentApi } from '../services/api';
 import { assessmentToFormData } from '../components/sensory-profile/buildSections';
 
-import GumroadCard from '../components/design-system/GumroadCard';
+import ReportSkyBand from '../components/consolidated-report/ReportSkyBand';
 import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
+import { GumroadText } from '../components/design-system/GumroadHeading';
 
 const ReportPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -61,38 +61,30 @@ const ReportPage: React.FC = () => {
   return (
     <Box width="100%">
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl">
+        <div className="vela-report-paper">
           <Flex align="center" justify="center" direction="column" gap="3" py="9">
             <LoadingSpinner size="large" text={t('assessmentForm.loading')} />
           </Flex>
-        </GumroadCard>
+        </div>
       ) : notFound ? (
         <NotFound
           title={t('assessmentForm.notFound.title')}
           message={t('assessmentForm.notFound.message')}
         />
       ) : error ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="xl">
+        <div role="alert" className="vela-report-paper">
           <Flex align="center" justify="center" direction="column" gap="3" py="9">
             <GumroadText level="body-md" as="p">{error}</GumroadText>
             <GumroadButton variant="secondary" size="md" onClick={() => navigate('/dashboard')}>
               {t('assessmentForm.buttons.back')}
             </GumroadButton>
           </Flex>
-        </GumroadCard>
+        </div>
       ) : formData ? (
         <Box>
-          <Flex
-            justify="between"
-            align={{ initial: 'start', sm: 'center' }}
-            mb="6"
-            gap="4"
-            direction={{ initial: 'column', sm: 'row' }}
-          >
-            <GumroadHeading level="display-sm" as="h1">
-              {t('assessmentReport.title')}
-            </GumroadHeading>
-            <Flex gap="3" wrap="wrap">
+          <ReportSkyBand
+            title={t('assessmentReport.title')}
+            actions={<Flex gap="3" wrap="wrap">
               <PDFGenerator formData={formData} assessmentId={id || ''} />
               <GumroadButton variant="secondary" size="sm" onClick={() => navigate(`/assessment/${id}`)}>
                 {t('assessmentReport.page.backToAssessment')}
@@ -100,12 +92,12 @@ const ReportPage: React.FC = () => {
               <GumroadButton variant="secondary" size="sm" onClick={() => navigate('/dashboard')}>
                 {t('assessmentReport.page.backToHome')}
               </GumroadButton>
-            </Flex>
-          </Flex>
+            </Flex>}
+          />
 
-          <GumroadCard color="white" shadow="md" padding="lg">
+          <div className="vela-report-paper">
             <ReportContent formData={formData} assessmentId={id} />
-          </GumroadCard>
+          </div>
         </Box>
       ) : null}
     </Box>

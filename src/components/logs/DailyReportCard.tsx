@@ -15,7 +15,7 @@ import type { DailyReport, SuggestedLog } from '../../types/dailyReports';
 import { colors, spacing, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
-import GumroadBadge from '../design-system/GumroadBadge';
+import QuietTag from '../domain/QuietTag';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import SuggestedLogValuesEditor from './SuggestedLogValuesEditor';
 
@@ -91,7 +91,7 @@ export function DailyReportCard({
   };
 
   return (
-    <GumroadCard color="white" shadow="md" padding="md">
+    <GumroadCard color="white" className="vela-paper" shadow="md" padding="md">
       <Flex justify="between" align="start" gap="2">
         <Box style={{ flex: 1, minWidth: 0 }}>
           <GumroadText level="body-sm" as="p" style={{ opacity: 0.6, fontSize: '12px' }}>
@@ -111,11 +111,11 @@ export function DailyReportCard({
                   : t('p1Daily.transcribingText')}
           </GumroadText>
         </Box>
-        <GumroadBadge
-          color={report.status === 'ready' ? 'mint' : report.status === 'failed' ? 'salmon' : 'yellow'}
+        <QuietTag
+          tone={report.status === 'ready' ? 'mint' : report.status === 'failed' ? 'salmon' : 'yellow'}
         >
           {t(STATUS_KEYS[report.status])}
-        </GumroadBadge>
+        </QuietTag>
       </Flex>
 
       <Flex gap="2" mt="3" wrap="wrap">
@@ -136,7 +136,7 @@ export function DailyReportCard({
             {loadingAudio ? t('p1Daily.loadingAudio') : t('p1Daily.listen')}
           </GumroadButton>
         )}
-        <GumroadButton variant="ghost" size="sm" onClick={onRequestDelete}>
+        <GumroadButton variant="ghost" className="quiet-danger" size="sm" onClick={onRequestDelete}>
           <TrashIcon aria-hidden="true" />
           {t('p1Daily.delete')}
         </GumroadButton>
@@ -203,9 +203,9 @@ export function DailyReportCard({
                     >
                       <Flex justify="between" align="center" gap="2" wrap="wrap">
                         <Flex align="center" gap="2" style={{ flex: 1, minWidth: 0 }}>
-                          <GumroadBadge color="lavender">
+                          <QuietTag tone="lavender">
                             {t(`p1Common.logType.${suggestion.logType}`)}
-                          </GumroadBadge>
+                          </QuietTag>
                           <GumroadText level="body-sm">{suggestion.notes ?? ''}</GumroadText>
                         </Flex>
                         <Flex gap="2">

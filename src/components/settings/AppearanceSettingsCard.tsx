@@ -17,7 +17,7 @@ import {
   type VisualStyle,
 } from '../../context/ThemeContext';
 import { borders, colors, radii, shadows, spacing } from '../../theme/tokens';
-import GumroadCard from '../design-system/GumroadCard';
+import SkyPreview from './SkyPreview';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 
@@ -102,7 +102,7 @@ export default function AppearanceSettingsCard() {
   const isDark = resolvedTheme === 'dark';
 
   return (
-    <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+    <section className="vs-calm-card" style={{ marginBottom: spacing.lg }}>
       <Flex align="start" justify="between" gap="3" wrap="wrap" mb="1">
         <Box>
           <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xxs }}>
@@ -142,6 +142,7 @@ export default function AppearanceSettingsCard() {
         }}
       >
         <Flex align="center" gap="2">
+          <SkyPreview dark={isDark} bold={visualStyle === 'playful'} />
           <span
             aria-hidden="true"
             style={{
@@ -191,7 +192,7 @@ export default function AppearanceSettingsCard() {
               style={{ borderRadius: radii.pill }}
             >
               <Flex align="center" gap="2">
-                {opt.icon}
+                {opt.value === 'system' ? opt.icon : <SkyPreview dark={opt.value === 'dark'} width={28} height={20} />}
                 {t(opt.labelKey)}
               </Flex>
             </GumroadButton>
@@ -278,15 +279,7 @@ export default function AppearanceSettingsCard() {
                       }}
                     />
                   </div>
-                  <span
-                    style={{
-                      width: '24px',
-                      height: '14px',
-                      borderRadius: radii.pill,
-                      backgroundColor: colors.accent,
-                      border: isCalmCard ? 'none' : `1.5px solid ${isDark ? '#050608' : '#0A0A1A'}`,
-                    }}
-                  />
+                  <SkyPreview dark={isDark} bold={!isCalmCard} width={44} height={28} />
                 </div>
 
                 <Flex align="center" justify="between" gap="2">
@@ -359,22 +352,8 @@ export default function AppearanceSettingsCard() {
                   fontWeight: selected ? 700 : 500,
                 }}
               >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    width: '20px',
-                    height: '20px',
-                    borderRadius: radii.full,
-                    backgroundColor: swatchColor,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#0A0A1A',
-                    flexShrink: 0,
-                  }}
-                >
-                  {selected && <CheckIcon width={12} height={12} />}
-                </span>
+                <SkyPreview dark={isDark} accent={swatchColor} width={40} height={26} />
+                {selected && <CheckIcon aria-hidden="true" width={12} height={12} />}
                 <span>{label}</span>
               </button>
             );
@@ -447,6 +426,6 @@ export default function AppearanceSettingsCard() {
           />
         </Flex>
       </Flex>
-    </GumroadCard>
+    </section>
   );
 }

@@ -33,9 +33,8 @@ import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { FilterPill } from '../components/domain/FilterPill';
 import { ErrorState } from '../components/domain/ErrorState';
 import { colors, fonts, radii, shadows, spacing } from '../theme/tokens';
-import GumroadBadge from '../components/design-system/GumroadBadge';
+import QuietTag from '../components/domain/QuietTag';
 import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import GumroadModal from '../components/design-system/GumroadModal';
 import LearningCard from '../components/learnings/LearningCard';
@@ -389,40 +388,23 @@ export default function LearningsPage() {
       )}
 
       {retryAt && retrySeconds > 0 && (
-        <GumroadCard
-          color="yellow"
-          shadow="sm"
-          padding="md"
-          role="status"
-          style={{ marginBottom: spacing.md }}
-        >
+        <div className="vela-notice" role="status" style={{ marginBottom: spacing.md }}>
           <GumroadText level="body-sm" as="p">
             {t('learnings.extract.rateLimitSeconds', { seconds: retrySeconds })}
           </GumroadText>
-        </GumroadCard>
+        </div>
       )}
 
       {extractError && (
-        <GumroadCard
-          color="salmon"
-          shadow="sm"
-          padding="md"
-          role="alert"
-          style={{ marginBottom: spacing.md }}
-        >
+        <div className="vela-notice is-danger" role="alert" style={{ marginBottom: spacing.md }}>
           <GumroadText level="body-sm" as="p">
             {extractError}
           </GumroadText>
-        </GumroadCard>
+        </div>
       )}
 
       {suggestions !== null && (
-        <GumroadCard
-          color="lavender"
-          shadow="md"
-          padding="lg"
-          style={{ marginBottom: spacing.lg }}
-        >
+        <section className="vela-paper" style={{ marginBottom: spacing.lg }}>
           <Flex justify="between" align="start" gap="3" mb="3">
             <Box>
               <GumroadHeading level="title-md" as="h2">
@@ -433,7 +415,7 @@ export default function LearningsPage() {
               </GumroadText>
             </Box>
             <GumroadButton
-              variant="secondary"
+              variant="ghost"
               size="sm"
               onClick={() => setSuggestions(null)}
               aria-label={t('learnings.extract.closePanel')}
@@ -449,15 +431,15 @@ export default function LearningsPage() {
           ) : (
             <Flex direction="column" gap="3">
               {suggestions.map((suggestion, index) => (
-                <GumroadCard key={`${suggestion.title}-${index}`} color="white" shadow="sm" padding="md">
+                <div key={`${suggestion.title}-${index}`} className="vela-learn-suggestion">
                   <Flex direction="column" gap="2">
                     <Flex gap="2" wrap="wrap">
-                      <GumroadBadge color={LEARNING_CATEGORY_COLORS[suggestion.category]}>
+                      <QuietTag tone={LEARNING_CATEGORY_COLORS[suggestion.category]}>
                         {t(`learnings.categories.${suggestion.category}`)}
-                      </GumroadBadge>
-                      <GumroadBadge color={LEARNING_OUTCOME_COLORS[suggestion.outcome]}>
+                      </QuietTag>
+                      <QuietTag tone={LEARNING_OUTCOME_COLORS[suggestion.outcome]}>
                         {t(`learnings.outcomes.${suggestion.outcome}`)}
-                      </GumroadBadge>
+                      </QuietTag>
                     </Flex>
                     <GumroadHeading level="title-sm" as="h3">
                       {suggestion.title}
@@ -482,7 +464,7 @@ export default function LearningsPage() {
                           : t('learnings.extract.saveSuggestion')}
                       </GumroadButton>
                       <GumroadButton
-                        variant="secondary"
+                        variant="ghost"
                         size="sm"
                         onClick={() =>
                           setSuggestions((prev) =>
@@ -494,11 +476,11 @@ export default function LearningsPage() {
                       </GumroadButton>
                     </Flex>
                   </Flex>
-                </GumroadCard>
+                </div>
               ))}
             </Flex>
           )}
-        </GumroadCard>
+        </section>
       )}
 
       <Flex gap="3" align="center" wrap="wrap" mb="4">
@@ -636,16 +618,18 @@ export default function LearningsPage() {
       ) : childrenError ? (
         <ErrorState message={childrenError} onRetry={reloadChildren} />
       ) : !childrenLoaded ? null : learnings.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
-          <Flex direction="column" align="center" gap="4">
+        <div className="vela-learn-empty">
+          <Flex direction="column" align="center" gap="3">
             <HorizonGlyph size={56} />
             <Box>
-              <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
+              <GumroadHeading level="title-sm" as="h3">
                 {t('learnings.empty.title')}
               </GumroadHeading>
-              <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
-                {hasFilters ? t('learnings.empty.filteredBody') : t('learnings.empty.body')}
-              </GumroadText>
+              {hasFilters && (
+                <GumroadText level="body-sm" as="p" style={{ color: colors['ink-muted'], marginTop: spacing.xs }}>
+                  {t('learnings.empty.filteredBody')}
+                </GumroadText>
+              )}
             </Box>
             {effectiveChildId && !hasFilters && (
               <GumroadButton variant="primary" size="md" onClick={handleOpenCreate}>
@@ -654,7 +638,7 @@ export default function LearningsPage() {
               </GumroadButton>
             )}
           </Flex>
-        </GumroadCard>
+        </div>
       ) : (
         <>
           <Flex direction="column" gap="3">

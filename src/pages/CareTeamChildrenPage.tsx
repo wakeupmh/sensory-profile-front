@@ -79,13 +79,13 @@ export default function CareTeamChildrenPage() {
       </Box>
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <LoadingSpinner size="large" text={t('p1Common.loading')} />
         </GumroadCard>
       ) : error ? (
         <ErrorState message={error} onRetry={fetchAll} retryLabel={t('p1Common.retry')} />
       ) : caseload.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl">
+        <GumroadCard color="cream" shadow="sm" padding="xl">
           <Flex direction="column" align="center" gap="3">
             <HorizonGlyph size={48} />
             <GumroadHeading level="title-sm" as="h2">
@@ -99,7 +99,7 @@ export default function CareTeamChildrenPage() {
       ) : (
         <Flex direction="column" gap="3">
           {caseload.map((entry) => (
-            <GumroadCard key={entry.membershipId} color="white" shadow="md" padding="md">
+            <GumroadCard key={entry.membershipId} color="white" shadow="sm" padding="md">
               <Flex justify="between" align={{ initial: 'start', sm: 'center' }} gap="3" direction={{ initial: 'column', sm: 'row' }}>
                 <Flex align="center" gap="3">
                   <Box
@@ -121,7 +121,7 @@ export default function CareTeamChildrenPage() {
                   </Flex>
                 </Flex>
                 <Flex gap="2" align="center" wrap="wrap">
-                  <GumroadBadge color="lavender">{t(CARE_TEAM_ROLE_LABEL_KEYS[entry.role])}</GumroadBadge>
+                  <GumroadBadge color="cream">{t(CARE_TEAM_ROLE_LABEL_KEYS[entry.role])}</GumroadBadge>
                   <GumroadButton variant="primary" size="sm" asChild>
                     <Link to={`/children/${entry.childId}`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                       {t('careTeam.caseload.open')}

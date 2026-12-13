@@ -1,13 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Flex } from '@radix-ui/themes';
-import { CheckIcon, HomeIcon } from '@radix-ui/react-icons';
+import { HomeIcon } from '@radix-ui/react-icons';
 import { clinicApi } from '../services/api';
 import { CLINIC_ROLE_LABEL_KEYS } from '../types/clinic';
 import { resetClinicMembershipCache } from '../hooks/useClinicMembership';
+import HarbourArrival from '../components/brand/HarbourArrival';
 import { InvitationAcceptShell } from '../components/invites/InvitationAcceptShell';
-import GumroadButton from '../components/design-system/GumroadButton';
-import { GumroadText } from '../components/design-system/GumroadHeading';
 
 const ClinicAcceptPage: React.FC = () => {
   const navigate = useNavigate();
@@ -32,20 +30,13 @@ const ClinicAcceptPage: React.FC = () => {
         return t(CLINIC_ROLE_LABEL_KEYS[accepted.role]);
       }}
       renderSuccess={(role) => (
-        <Flex direction="column" gap="3" align="start">
-          <Flex align="center" gap="2">
-            <CheckIcon aria-hidden="true" />
-            <GumroadText level="body-md" as="p">
-              {t('clinic.accept.success', { role })}
-            </GumroadText>
-          </Flex>
-          <GumroadText level="caption" as="p" style={{ opacity: 0.8 }}>
-            {t('clinic.accept.noAccessNote')}
-          </GumroadText>
-          <GumroadButton variant="primary" size="sm" onClick={() => navigate('/clinics')}>
-            {t('clinic.accept.goToClinics')}
-          </GumroadButton>
-        </Flex>
+        <HarbourArrival
+          title={t('clinic.accept.title')}
+          body={t('clinic.accept.success', { role })}
+          note={t('clinic.accept.noAccessNote')}
+          actionLabel={t('clinic.accept.goToClinics')}
+          onAction={() => navigate('/clinics')}
+        />
       )}
     />
   );

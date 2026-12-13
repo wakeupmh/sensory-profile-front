@@ -17,7 +17,6 @@ import { useAuthContext } from '../context/AuthContext';
 import { borders, colors, shadows, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import QuickActionsStrip from '../components/dashboard/QuickActionsStrip';
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
@@ -34,18 +33,6 @@ interface Assessment {
   createdAt: string;
   instrumentId?: string;
 }
-
-type BadgeColor = 'yellow' | 'cyan' | 'salmon' | 'mint' | 'lavender' | 'peach' | 'cream' | 'ink';
-
-const INSTRUMENT_BADGE_COLOR: Record<string, BadgeColor> = {
-  'crianca-3-14': 'cyan',
-  'crianca-pequena': 'mint',
-  'atec': 'lavender',
-  'mchat-r': 'yellow',
-};
-
-const getInstrumentBadgeColor = (instrumentId?: string): BadgeColor =>
-  (instrumentId && INSTRUMENT_BADGE_COLOR[instrumentId]) || 'cream';
 
 const RECENT_LIMIT = 6;
 
@@ -194,7 +181,7 @@ const Home = () => {
       {!isList && !loading && children.length > 0 && <QuickActionsStrip />}
 
       {actionError && (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="md" style={{ marginBottom: spacing.lg }}>
+        <GumroadCard role="alert" color="white" className="vela-alert" shadow="md" padding="md" style={{ marginBottom: spacing.lg }}>
           <Flex align="center" justify="between" gap="3">
             <Flex align="center" gap="2">
               <ExclamationTriangleIcon aria-hidden="true" />
@@ -213,7 +200,7 @@ const Home = () => {
       {(assessmentDraft || anamneseDraft) && (
         <Flex direction="column" gap="3" mb="5">
           {assessmentDraft && (
-            <GumroadCard color="yellow" shadow="md" padding="md">
+            <GumroadCard color="cream" shadow="none" padding="md" className="vela-paper">
               <Flex justify="between" align="center" gap="4" wrap="wrap">
                 <Box>
                   <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
@@ -243,7 +230,7 @@ const Home = () => {
             </GumroadCard>
           )}
           {anamneseDraft && (
-            <GumroadCard color="yellow" shadow="md" padding="md">
+            <GumroadCard color="cream" shadow="none" padding="md" className="vela-paper">
               <Flex justify="between" align="center" gap="4" wrap="wrap">
                 <Box>
                   <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
@@ -333,7 +320,7 @@ const Home = () => {
       {loading ? (
         <DashboardSkeleton />
       ) : error ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="lg">
+        <GumroadCard role="alert" color="white" className="vela-alert" shadow="md" padding="lg">
           <Flex align="center" gap="2">
             <ExclamationTriangleIcon aria-hidden="true" />
             <GumroadText level="body-md" as="p" style={{ flex: 1 }}>
@@ -399,7 +386,7 @@ const Home = () => {
                 color="white"
                 shadow="md"
                 padding="lg"
-                className="stagger-item"
+                className="stagger-item vela-row"
                 style={{ ['--i' as string]: Math.min(i, 8) }}
               >
                 <Flex direction="column" gap="3" style={{ height: '100%' }}>
@@ -412,9 +399,10 @@ const Home = () => {
                     >
                       {assessment.childName}
                     </GumroadHeading>
-                    <GumroadBadge color={getInstrumentBadgeColor(assessment.instrumentId)}>
+                    <span className="vela-status" data-instrument={assessment.instrumentId}>
+                      <span className="vela-dot" aria-hidden="true" />
                       {instrument.shortName}
-                    </GumroadBadge>
+                    </span>
                   </Flex>
 
                   {/* Details */}
@@ -430,17 +418,17 @@ const Home = () => {
 
                   {/* Ações: o relatório é o que se abre o cartão para ver; excluir fica à parte. */}
                   <Flex gap="2" mt="auto" pt="2" align="center" wrap="wrap">
-                    <GumroadButton variant="primary" size="sm" asChild>
+                    <GumroadButton variant="secondary" size="sm" asChild>
                       <Link to={`/assessment/${assessment.id}/report`} style={{ textDecoration: 'none' }}>
                         <FileTextIcon aria-hidden="true" /> {t('dashboard.actions.report')}
                       </Link>
                     </GumroadButton>
-                    <GumroadButton variant="secondary" size="sm" asChild>
+                    <GumroadButton variant="ghost" size="sm" asChild>
                       <Link to={`/assessment/${assessment.id}`} style={{ textDecoration: 'none' }}>
                         <EyeOpenIcon aria-hidden="true" /> {t('dashboard.actions.view')}
                       </Link>
                     </GumroadButton>
-                    <GumroadButton variant="secondary" size="sm" asChild>
+                    <GumroadButton variant="ghost" size="sm" asChild>
                       <Link to={`/assessment/${assessment.id}/edit`} style={{ textDecoration: 'none' }}>
                         <Pencil1Icon aria-hidden="true" /> {t('dashboard.actions.edit')}
                       </Link>
@@ -449,18 +437,12 @@ const Home = () => {
                     <AlertDialog.Root>
                       <AlertDialog.Trigger>
                         <IconButton
-                          variant="soft"
+                          variant="ghost"
                           size="3"
+                          className="quiet-danger"
                           title={t('dashboard.actions.delete')}
                           aria-label={t('dashboard.actions.deleteAssessment')}
-                          style={{
-                            background: colors['brand-salmon'],
-                            color: colors['ink-on-brand'],
-                            border: borders.default,
-                            borderRadius: '10px',
-                            boxShadow: shadows.input,
-                            cursor: 'pointer',
-                          }}
+                          style={{ borderRadius: '10px', cursor: 'pointer' }}
                         >
                           <TrashIcon />
                         </IconButton>
