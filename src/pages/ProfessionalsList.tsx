@@ -96,13 +96,13 @@ const ProfessionalsList: React.FC = () => {
       <Separator size="4" mb="6" />
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl">
+        <GumroadCard color="cream" shadow="sm" padding="xl">
           <Flex direction="column" align="center" gap="4">
             <LoadingSpinner size="large" text={t('p2Pros.loading')} />
           </Flex>
         </GumroadCard>
       ) : error ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="md">
+        <GumroadCard role="alert" color="cream" shadow="sm" padding="md">
           <Flex align="center" gap="3" wrap="wrap">
             <ExclamationTriangleIcon />
             <GumroadText level="body-md" as="span">
@@ -114,7 +114,7 @@ const ProfessionalsList: React.FC = () => {
           </Flex>
         </GumroadCard>
       ) : items.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl">
+        <GumroadCard color="cream" shadow="sm" padding="xl">
           <Flex direction="column" align="center" gap="4">
             <HorizonGlyph size={48} />
             <Box style={{ textAlign: 'center' }}>
@@ -137,7 +137,7 @@ const ProfessionalsList: React.FC = () => {
             <GumroadCard
               key={p.id}
               color={p.status === 'pending' ? 'yellow' : 'white'}
-              shadow="md"
+              shadow="sm"
               padding="md"
             >
               <Flex

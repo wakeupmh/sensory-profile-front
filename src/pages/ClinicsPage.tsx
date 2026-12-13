@@ -86,7 +86,7 @@ export default function ClinicsPage() {
         {t('clinic.pageSubtitle')}
       </GumroadText>
 
-      <GumroadCard color="cream" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+      <GumroadCard color="cream" shadow="sm" padding="lg" style={{ marginBottom: spacing.lg }}>
         <form onSubmit={handleCreate}>
           <Flex direction={{ initial: 'column', sm: 'row' }} gap="3" align={{ sm: 'end' }}>
             <Box style={{ flex: 1 }}>
@@ -108,7 +108,7 @@ export default function ClinicsPage() {
       </GumroadCard>
 
       {memberships.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
             {t('clinic.noneYet')}
           </GumroadText>

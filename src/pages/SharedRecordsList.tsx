@@ -83,13 +83,13 @@ const SharedRecordsList: React.FC = () => {
       <Separator size="4" mb="6" />
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl">
+        <GumroadCard color="cream" shadow="sm" padding="xl">
           <Flex direction="column" align="center" gap="4">
             <LoadingSpinner size="large" text={t('p2Share.loading')} />
           </Flex>
         </GumroadCard>
       ) : error ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="md">
+        <GumroadCard role="alert" color="cream" shadow="sm" padding="md">
           <Flex align="center" gap="3" wrap="wrap">
             <ExclamationTriangleIcon />
             <GumroadText level="body-md" as="span">
@@ -99,7 +99,7 @@ const SharedRecordsList: React.FC = () => {
           </Flex>
         </GumroadCard>
       ) : totalShared === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl">
+        <GumroadCard color="cream" shadow="sm" padding="xl">
           <Flex direction="column" align="center" gap="4">
             <HorizonGlyph size={48} />
             <Box style={{ textAlign: 'center' }}>
@@ -120,7 +120,7 @@ const SharedRecordsList: React.FC = () => {
       ) : (
         <>
         {partialError && (
-          <GumroadCard role="alert" color="yellow" shadow="sm" padding="sm" style={{ marginBottom: spacing.md }}>
+          <GumroadCard role="alert" color="cream" shadow="sm" padding="sm" style={{ marginBottom: spacing.md }}>
             <Flex align="center" gap="3" wrap="wrap">
               <ExclamationTriangleIcon />
               <GumroadText level="body-sm" as="span">{t('p2Share.records.partialError')}</GumroadText>
@@ -217,7 +217,7 @@ const SharedRow: React.FC<{
 }> = ({ title, to, icon, meta, badge }) => {
   const { t } = useTranslation();
   return (
-  <GumroadCard color="white" shadow="md" padding="md">
+  <GumroadCard color="white" shadow="sm" padding="md">
     <Flex
       justify="between"
       align={{ initial: 'start', sm: 'center' }}
@@ -250,7 +250,7 @@ const SharedRow: React.FC<{
         </Flex>
       </Flex>
       <Flex gap="2" align="center" wrap="wrap">
-        {badge && <GumroadBadge color="lavender">{badge}</GumroadBadge>}
+        {badge && <GumroadBadge color="cream">{badge}</GumroadBadge>}
         <GumroadButton variant="primary" size="sm" asChild>
           <Link to={to} aria-label={t('p2Share.records.openAria', { title })} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
             <EyeOpenIcon />

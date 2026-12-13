@@ -105,13 +105,13 @@ export default function AccessLogPage() {
       </Box>
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <LoadingSpinner size="large" text={t('p1AccessLog.loading')} />
         </GumroadCard>
       ) : error ? (
         <ErrorState message={error} onRetry={fetchLogs} retryLabel={t('p1Common.retry')} />
       ) : entries.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="3">
             <HorizonGlyph size={48} />
             <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
@@ -121,7 +121,7 @@ export default function AccessLogPage() {
         </GumroadCard>
       ) : (
         <>
-          <GumroadCard color="white" shadow="md" padding="sm" style={{ overflowX: 'auto' }}>
+          <GumroadCard color="white" shadow="sm" padding="sm" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '520px' }}>
               <thead>
                 <tr>

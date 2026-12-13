@@ -112,11 +112,11 @@ export default function SharedChildDetailPage() {
       </Box>
 
       {loading ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <LoadingSpinner size="large" text={t('p2Share.loading')} />
         </GumroadCard>
       ) : notFound ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+        <GumroadCard color="cream" shadow="sm" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="3">
             <ExclamationTriangleIcon width={32} height={32} />
             <GumroadHeading level="title-md" as="h3">{t('p2Share.detail.notFoundTitle')}</GumroadHeading>
@@ -126,7 +126,7 @@ export default function SharedChildDetailPage() {
           </Flex>
         </GumroadCard>
       ) : error ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="lg">
+        <GumroadCard role="alert" color="cream" shadow="sm" padding="lg">
           <Flex align="center" gap="3" wrap="wrap">
             <ExclamationTriangleIcon />
             <GumroadText level="body-md" as="p">{error}</GumroadText>
@@ -236,7 +236,7 @@ export default function SharedChildDetailPage() {
 function DomainTabContent({ error, children }: { error?: string; children: ReactNode }) {
   if (error) {
     return (
-      <GumroadCard color="salmon" shadow="sm" padding="md">
+      <GumroadCard color="cream" shadow="sm" padding="md">
         <Flex align="center" gap="2">
           <ExclamationTriangleIcon />
           <GumroadText level="body-sm" as="span">{error}</GumroadText>
