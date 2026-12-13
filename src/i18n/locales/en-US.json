@@ -1140,5 +1140,9 @@
   },
   "velaShared": {
     "footer": "Shared with care by Vela"
+  },
+  "velaArrival": {
+    "eyebrow": "Safely in harbour",
+    "onward": "Go on"
   }
 }

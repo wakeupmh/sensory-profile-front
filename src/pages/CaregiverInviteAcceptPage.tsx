@@ -1,13 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Flex } from '@radix-ui/themes';
-import { CheckIcon, GroupIcon } from '@radix-ui/react-icons';
+import { GroupIcon } from '@radix-ui/react-icons';
 import { useDelegation } from '../context/DelegationContext';
 import { caregiverApi } from '../services/api';
 import type { DelegateChild } from '../types/caregivers';
+import HarbourArrival from '../components/brand/HarbourArrival';
 import { InvitationAcceptShell } from '../components/invites/InvitationAcceptShell';
-import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 
 const CaregiverInviteAcceptPage: React.FC = () => {
   const { t } = useTranslation();
@@ -35,34 +33,21 @@ const CaregiverInviteAcceptPage: React.FC = () => {
         if (child) addCaregiverChild(child);
         return { caregiverName: result.caregiver.caregiverName, child };
       }}
-      renderSuccess={(success) => (
-        <Flex direction="column" gap="3" align="start">
-          <Flex align="center" gap="2">
-            <CheckIcon width={20} height={20} />
-            <GumroadHeading level="title-md" as="h2">
-              {t('p1CgInvite.accepted')}
-            </GumroadHeading>
-          </Flex>
-          <GumroadText level="body-md" as="p">
-            {t('p1CgInvite.acceptedBody', { of: success.child ? t('p1CgInvite.ofChild', { name: success.child.name }) : '' })}
-          </GumroadText>
-          {success.child && (
-            <GumroadButton
-              variant="primary"
-              size="md"
-              onClick={() => {
-                if (success.child) startDelegating(success.child);
-                navigate('/dashboard');
-              }}
-            >
-              {t('p1CgInvite.startNow')}
-            </GumroadButton>
-          )}
-          <GumroadButton variant="secondary" size="md" onClick={() => navigate('/dashboard')}>
-            {t('p1CgInvite.goHome')}
-          </GumroadButton>
-        </Flex>
-      )}
+      renderSuccess={(success) => {
+        const child = success.child;
+        return (
+          <HarbourArrival
+            title={t('p1CgInvite.accepted')}
+            body={t('p1CgInvite.acceptedBody', { of: child ? t('p1CgInvite.ofChild', { name: child.name }) : '' })}
+            actionLabel={child ? t('p1CgInvite.startNow') : t('p1CgInvite.goHome')}
+            onAction={() => {
+              if (child) startDelegating(child);
+              navigate('/dashboard');
+            }}
+            quietAction={child ? { label: t('p1CgInvite.goHome'), onClick: () => navigate('/dashboard') } : undefined}
+          />
+        );
+      }}
     />
   );
 };

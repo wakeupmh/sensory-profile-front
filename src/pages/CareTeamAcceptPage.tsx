@@ -1,13 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Flex } from '@radix-ui/themes';
-import { BadgeIcon, CheckIcon } from '@radix-ui/react-icons';
+import { BadgeIcon } from '@radix-ui/react-icons';
 import { careTeamApi } from '../services/api';
 import { resetCareTeamCaseloadCache } from '../hooks/useCareTeamCaseload';
 import { CARE_TEAM_ROLE_LABEL_KEYS } from '../types/careTeam';
+import HarbourArrival from '../components/brand/HarbourArrival';
 import { InvitationAcceptShell } from '../components/invites/InvitationAcceptShell';
-import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 
 interface AcceptSuccess {
   role: string;
@@ -50,27 +48,17 @@ const CareTeamAcceptPage: React.FC = () => {
         return { role: t(CARE_TEAM_ROLE_LABEL_KEYS[accepted.role]), childName };
       }}
       renderSuccess={(success) => (
-        <Flex direction="column" gap="3" align="start">
-          <Flex align="center" gap="2">
-            <CheckIcon width={20} height={20} />
-            <GumroadHeading level="title-md" as="h2">
-              {t('careTeam.accept.success.title')}
-            </GumroadHeading>
-          </Flex>
-          <GumroadText level="body-md" as="p">
-            {success.childName
+        <HarbourArrival
+          title={t('careTeam.accept.success.title')}
+          body={
+            success.childName
               ? t('careTeam.accept.success.bodyWithChild', { name: success.childName, role: success.role })
-              : t('careTeam.accept.success.bodyGeneric', { role: success.role })}
-          </GumroadText>
-          <Flex gap="2" wrap="wrap">
-            <GumroadButton variant="primary" size="md" onClick={() => navigate('/care-team/children')}>
-              {t('careTeam.accept.success.cta')}
-            </GumroadButton>
-            <GumroadButton variant="secondary" size="md" onClick={() => navigate('/dashboard')}>
-              {t('careTeam.accept.success.secondaryCta')}
-            </GumroadButton>
-          </Flex>
-        </Flex>
+              : t('careTeam.accept.success.bodyGeneric', { role: success.role })
+          }
+          actionLabel={t('careTeam.accept.success.cta')}
+          onAction={() => navigate('/care-team/children')}
+          quietAction={{ label: t('careTeam.accept.success.secondaryCta'), onClick: () => navigate('/dashboard') }}
+        />
       )}
     />
   );

@@ -1140,5 +1140,9 @@
   },
   "velaShared": {
     "footer": "Compartilhado com cuidado pela Vela"
+  },
+  "velaArrival": {
+    "eyebrow": "Chegamos ao porto",
+    "onward": "Seguir"
   }
 }
