@@ -12,7 +12,6 @@ import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { ErrorState } from '../components/domain/ErrorState';
 import { colors, spacing } from '../theme/tokens';
-import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import { DocumentsGridSkeleton } from '../components/skeletons/PageSkeletons';
@@ -100,7 +99,7 @@ export default function DocumentsPage() {
           <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
             {t('p1Documents.title')}
           </GumroadHeading>
-          <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
+          <GumroadText level="body-sm" as="p" style={{ color: colors['ink-muted'] }}>
             {t('p1Documents.subtitle')}
           </GumroadText>
         </Box>
@@ -109,30 +108,30 @@ export default function DocumentsPage() {
       <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} loading={!childrenLoaded} />
 
       {expiringCount > 0 && (
-        <GumroadCard role="alert" color="yellow" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
+        <div role="alert" className="vela-notice" style={{ marginBottom: spacing.md }}>
           <Flex align="center" gap="2">
             <ExclamationTriangleIcon aria-hidden="true" />
             <GumroadText level="body-sm" as="p">
               {t('p1Documents.expiring', { count: expiringCount })}
             </GumroadText>
           </Flex>
-        </GumroadCard>
+        </div>
       )}
 
       {childrenError ? (
         <ErrorState message={childrenError} onRetry={reloadChildren} />
       ) : !childrenLoaded ? null : !effectiveChildId ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
-          <GumroadText level="body-md" as="p" style={{ opacity: 0.7 }}>
+        <div className="vela-learn-empty">
+          <GumroadText level="body-md" as="p" style={{ color: colors['ink-muted'] }}>
             {t('p1Documents.selectChild')}
           </GumroadText>
-        </GumroadCard>
+        </div>
       ) : (
         <>
           <Box style={{ marginBottom: spacing.lg }}>
             <UploadDropzone onFileSelected={handleFileSelected} />
             {uploadError && (
-              <GumroadText level="body-sm" as="p" style={{ color: colors['brand-salmon'], marginTop: spacing.xs }}>
+              <GumroadText level="body-sm" as="p" style={{ color: colors.error, marginTop: spacing.xs }}>
                 {uploadError}
               </GumroadText>
             )}
@@ -143,14 +142,14 @@ export default function DocumentsPage() {
           ) : error ? (
             <ErrorState message={error} onRetry={fetchDocuments} retryLabel={t('p1Common.retry')} />
           ) : documents.length === 0 ? (
-            <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
+            <div className="vela-learn-empty">
               <Flex direction="column" align="center" gap="3">
                 <HorizonGlyph size={52} />
-                <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+                <GumroadText level="body-sm" as="p" style={{ color: colors['ink-muted'] }}>
                   {t('p1Documents.empty')}
                 </GumroadText>
               </Flex>
-            </GumroadCard>
+            </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '16px' }}>
               {documents.map((doc) => (

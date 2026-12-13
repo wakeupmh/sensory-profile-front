@@ -2,11 +2,10 @@ import React from 'react';
 import { Box, Flex } from '@radix-ui/themes';
 import { ArchiveIcon, CheckCircledIcon, Pencil1Icon, TrashIcon, UpdateIcon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
-import GumroadCard from '../design-system/GumroadCard';
-import GumroadBadge from '../design-system/GumroadBadge';
+import QuietTag from './QuietTag';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
-import { colors, radii } from '../../theme/tokens';
+import { colors } from '../../theme/tokens';
 import { formatShortDate } from '../../utils/date';
 import {
   LEARNING_CATEGORY_COLORS,
@@ -39,28 +38,23 @@ const LearningCard: React.FC<LearningCardProps> = ({
   const isArchived = learning.status === 'archived';
 
   return (
-    <GumroadCard
-      color={isArchived ? 'cream' : 'white'}
-      shadow="md"
-      padding="lg"
-      style={{ opacity: isArchived ? 0.85 : 1 }}
-    >
+    <article className={`vela-paper vela-learning${isArchived ? ' is-archived' : ''}`}>
       <Flex direction="column" gap="3">
         <Flex justify="between" align="start" gap="2" wrap="wrap">
           <Flex gap="2" wrap="wrap" align="center">
-            <GumroadBadge color={LEARNING_CATEGORY_COLORS[learning.category]}>
+            <QuietTag tone={LEARNING_CATEGORY_COLORS[learning.category]}>
               {t(`learnings.categories.${learning.category}`)}
-            </GumroadBadge>
-            <GumroadBadge color={LEARNING_OUTCOME_COLORS[learning.outcome]}>
+            </QuietTag>
+            <QuietTag tone={LEARNING_OUTCOME_COLORS[learning.outcome]}>
               {t(`learnings.outcomes.${learning.outcome}`)}
-            </GumroadBadge>
+            </QuietTag>
             {isArchived && (
-              <GumroadBadge color="ink">
+              <QuietTag tone="ink">
                 {t('learnings.statuses.archived')}
-              </GumroadBadge>
+              </QuietTag>
             )}
           </Flex>
-          <GumroadText level="caption" as="span" style={{ opacity: 0.7 }}>
+          <GumroadText level="caption" as="span" style={{ color: colors['ink-muted'] }}>
             {childName ? `${childName} · ` : ''}
             {t('learnings.card.learnedOn', {
               date: formatShortDate(learning.learnedAt, i18n.language),
@@ -72,7 +66,7 @@ const LearningCard: React.FC<LearningCardProps> = ({
           <GumroadHeading level="title-sm" as="h3" style={{ wordBreak: 'break-word', marginBottom: '4px' }}>
             {learning.title}
           </GumroadHeading>
-          <GumroadText level="body-md" as="p" style={{ whiteSpace: 'pre-wrap' }}>
+          <GumroadText level="body-md" as="p" style={{ whiteSpace: 'pre-wrap', color: colors['ink-muted'] }}>
             {learning.summary}
           </GumroadText>
         </Box>
@@ -81,12 +75,7 @@ const LearningCard: React.FC<LearningCardProps> = ({
           <Flex
             direction="column"
             gap="2"
-            style={{
-              backgroundColor: colors['surface-cream'],
-              border: `1.5px solid ${colors.ink}`,
-              borderRadius: radii.md,
-              padding: '10px 12px',
-            }}
+            className="vela-learning__notes"
           >
             {learning.context && (
               <GumroadText level="body-sm" as="p">
@@ -104,18 +93,7 @@ const LearningCard: React.FC<LearningCardProps> = ({
         {learning.tags && learning.tags.length > 0 && (
           <Flex gap="1" wrap="wrap">
             {learning.tags.map((tag) => (
-              <span
-                key={tag}
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  padding: '2px 10px',
-                  borderRadius: radii.pill,
-                  border: `1.5px solid ${colors.ink}`,
-                  backgroundColor: colors.canvas,
-                  color: colors.ink,
-                }}
-              >
+              <span key={tag} className="vela-learning__tag">
                 #{tag}
               </span>
             ))}
@@ -124,18 +102,18 @@ const LearningCard: React.FC<LearningCardProps> = ({
 
         <Flex justify="between" align="center" gap="3" wrap="wrap">
           <Flex gap="3" wrap="wrap" align="center">
-            <GumroadText level="caption" as="span" style={{ fontWeight: 600 }}>
+            <GumroadText level="caption" as="span" style={{ fontWeight: 600, color: colors['ink-muted'] }}>
               {learning.appliedCount > 0
                 ? t('learnings.card.appliedCount', { count: learning.appliedCount })
                 : t('learnings.card.appliedCountZero')}
             </GumroadText>
             {learning.confidence != null && (
-              <GumroadText level="caption" as="span" style={{ opacity: 0.75 }}>
+              <GumroadText level="caption" as="span" style={{ color: colors['ink-muted'] }}>
                 {t('learnings.card.confidence', { value: learning.confidence })}
               </GumroadText>
             )}
             {learning.lastAppliedAt && (
-              <GumroadText level="caption" as="span" style={{ opacity: 0.65 }}>
+              <GumroadText level="caption" as="span" style={{ color: colors['ink-muted'] }}>
                 {t('learnings.card.lastApplied', {
                   date: formatShortDate(learning.lastAppliedAt, i18n.language),
                 })}
@@ -145,7 +123,7 @@ const LearningCard: React.FC<LearningCardProps> = ({
 
           <Flex gap="2" wrap="wrap">
             <GumroadButton
-              variant="primary"
+              variant="secondary"
               size="sm"
               loading={applying}
               onClick={() => onApply(learning)}
@@ -155,7 +133,7 @@ const LearningCard: React.FC<LearningCardProps> = ({
             </GumroadButton>
 
             <GumroadButton
-              variant="secondary"
+              variant="ghost"
               size="sm"
               onClick={() => onEdit(learning)}
             >
@@ -164,7 +142,7 @@ const LearningCard: React.FC<LearningCardProps> = ({
             </GumroadButton>
 
             <GumroadButton
-              variant="secondary"
+              variant="ghost"
               size="sm"
               loading={archiving}
               onClick={() => onToggleArchive(learning)}
@@ -188,7 +166,7 @@ const LearningCard: React.FC<LearningCardProps> = ({
           </Flex>
         </Flex>
       </Flex>
-    </GumroadCard>
+    </article>
   );
 };
 

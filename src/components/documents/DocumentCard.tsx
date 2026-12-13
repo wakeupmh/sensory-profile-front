@@ -2,9 +2,9 @@ import React from 'react';
 import { Flex } from '@radix-ui/themes';
 import { TrashIcon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
-import { colors, radii, shadows } from '../../theme/tokens';
+import { colors } from '../../theme/tokens';
 import { GumroadText } from '../design-system/GumroadHeading';
-import GumroadBadge from '../design-system/GumroadBadge';
+import QuietTag from '../learnings/QuietTag';
 import DocumentTypeIcon from './DocumentTypeIcon';
 import type { DocumentRecord } from '../../types/documents';
 import { DOCUMENT_RESOURCE_TYPE_LABELS, formatFileSize, getExpiryStatus } from '../../types/documents';
@@ -24,16 +24,7 @@ const DocumentCard: React.FC<DocumentCardProps> = ({ document, onOpen, onDelete 
   const expiryStatus = getExpiryStatus(document.expiresAt);
 
   return (
-    <div
-      style={{
-        border: `2px solid ${colors.ink}`,
-        borderRadius: radii.lg,
-        boxShadow: shadows.card,
-        backgroundColor: colors.surface,
-        overflow: 'hidden',
-        position: 'relative',
-      }}
-    >
+    <div className="vela-paper vela-doc">
       {/* Abrir é um botão de verdade (foco, Enter e Espaço); o botão de remover
           fica ao lado, e não dentro, para não aninhar controles interativos. */}
       <button
@@ -52,7 +43,7 @@ const DocumentCard: React.FC<DocumentCardProps> = ({ document, onOpen, onDelete 
           align="center"
           justify="center"
           aria-hidden="true"
-          style={{ height: '100px', width: '100%', backgroundColor: colors['surface-cream'], borderBottom: `2px solid ${colors.ink}` }}
+          className="vela-doc__thumb"
         >
           <DocumentTypeIcon mimeType={document.mimeType} size={40} />
         </Flex>
@@ -64,23 +55,23 @@ const DocumentCard: React.FC<DocumentCardProps> = ({ document, onOpen, onDelete 
           >
             {document.title}
           </GumroadText>
-          <GumroadText level="caption" as="span" style={{ opacity: 0.6 }}>
+          <GumroadText level="caption" as="span" style={{ color: colors['ink-muted'] }}>
             {formatFileSize(document.sizeBytes)}
           </GumroadText>
           {document.resourceType && (
-            <GumroadBadge color="lavender" style={{ alignSelf: 'flex-start' }}>
+            <QuietTag tone="lavender">
               {t(`cDocuments.resourceType.${document.resourceType}`, { defaultValue: DOCUMENT_RESOURCE_TYPE_LABELS[document.resourceType] })}
-            </GumroadBadge>
+            </QuietTag>
           )}
           {expiryStatus === 'expired' && (
-            <GumroadBadge color="salmon" style={{ alignSelf: 'flex-start' }}>
+            <QuietTag tone="salmon">
               {t('cDocuments.expiredOn', { date: formatExpiresAt(document.expiresAt!, i18n.language) })}
-            </GumroadBadge>
+            </QuietTag>
           )}
           {expiryStatus === 'expiring-soon' && (
-            <GumroadBadge color="yellow" style={{ alignSelf: 'flex-start' }}>
+            <QuietTag tone="yellow">
               {t('cDocuments.expiresOn', { date: formatExpiresAt(document.expiresAt!, i18n.language) })}
-            </GumroadBadge>
+            </QuietTag>
           )}
         </Flex>
       </button>
@@ -89,20 +80,7 @@ const DocumentCard: React.FC<DocumentCardProps> = ({ document, onOpen, onDelete 
         onClick={() => onDelete(document.id)}
         aria-label={t('cDocuments.removeAria')}
         title={t('cDocuments.removeAria')}
-        style={{
-          position: 'absolute',
-          top: '6px',
-          right: '6px',
-          width: '32px',
-          height: '32px',
-          border: `2px solid ${colors.ink}`,
-          borderRadius: radii.md,
-          backgroundColor: colors.canvas,
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        className="vela-doc__remove"
       >
         <TrashIcon aria-hidden="true" />
       </button>
