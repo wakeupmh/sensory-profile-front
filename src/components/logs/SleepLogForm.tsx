@@ -31,16 +31,18 @@ const QUALITY_OPTIONS: { value: 1|2|3 }[] = [{ value: 1 }, { value: 2 }, { value
 
 interface SleepLogFormProps {
   onSubmit: (data: SleepData) => void;
+  /** Valores de um registro existente ("Adicionar detalhes"). */
+  initial?: SleepData;
   isLoading?: boolean;
 }
 
-export default function SleepLogForm({ onSubmit, isLoading }: SleepLogFormProps) {
+export default function SleepLogForm({ onSubmit, isLoading, initial }: SleepLogFormProps) {
   const { t } = useTranslation();
   const uid = useId();
-  const [bedtime, setBedtime] = useState('');
-  const [waketime, setWaketime] = useState('');
-  const [wakings, setWakings] = useState('');
-  const [quality, setQuality] = useState<1|2|3|null>(null);
+  const [bedtime, setBedtime] = useState(initial?.bedtime ?? '');
+  const [waketime, setWaketime] = useState(initial?.waketime ?? '');
+  const [wakings, setWakings] = useState(initial?.wakings != null ? String(initial.wakings) : '');
+  const [quality, setQuality] = useState<1|2|3|null>(initial?.quality ?? null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

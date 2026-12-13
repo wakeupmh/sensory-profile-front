@@ -10,33 +10,29 @@ test.describe('family journey', () => {
     await expect(page.getByRole('heading', { name: 'Registros Diários', level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Nenhum registro encontrado' })).toBeVisible();
 
+    // "+" opens the one-tap sheet: humor, then the level, saves at once.
     await page.getByRole('button', { name: 'Novo registro' }).click();
-    const sheet = page.getByRole('dialog');
-    await sheet.getByRole('button', { name: /Humor/ }).click();
-    const calm = sheet.getByRole('radio', { name: '🙂 Calmo' });
-    await calm.click();
-    await expect(calm).toBeChecked();
-    await sheet.getByPlaceholder('Anotações adicionais (opcional)...').fill('Dia tranquilo no parque');
+    const sheet = page.getByRole('dialog', { name: 'Registro rápido' });
     const posted = page.waitForRequest((r) => r.url().endsWith('/api/logs') && r.method() === 'POST');
-    // The tide scale commits its value a beat after the tap; if Save lands
-    // first the form asks for the level again, so press until it posts.
-    await expect(async () => {
-      await sheet.getByRole('button', { name: 'Salvar' }).click();
-      expect(api.createdLogs.length).toBeGreaterThan(0);
-    }).toPass({ timeout: 10_000 });
+    await sheet.getByRole('button', { name: /Humor/ }).click();
+    await sheet.getByRole('button', { name: 'Bem', exact: true }).click();
     const req = await posted;
 
     expect(req.headers()['authorization']).toMatch(/^Bearer \S+/);
     expect(api.createdLogs).toHaveLength(1);
-    expect(api.createdLogs[0]).toMatchObject({
-      childId: CHILD.id,
-      logType: 'mood',
-      data: { level: 4 },
-      notes: 'Dia tranquilo no parque',
-    });
+    expect(api.createdLogs[0]).toMatchObject({ childId: CHILD.id, logType: 'mood', data: { level: 4 } });
     expect(Number.isNaN(Date.parse(api.createdLogs[0].occurredAt))).toBe(false);
-
     await expect(sheet).toBeHidden();
+
+    // The toast offers details: the full form opens on that entry and saves a note.
+    await page.getByRole('button', { name: 'Adicionar detalhes' }).click();
+    const form = page.getByRole('dialog');
+    await form.getByPlaceholder('Anotações adicionais (opcional)...').fill('Dia tranquilo no parque');
+    await form.getByRole('button', { name: 'Salvar' }).click();
+    await expect.poll(() => api.updatedLogs.length).toBe(1);
+    expect(api.updatedLogs[0]).toMatchObject({ notes: 'Dia tranquilo no parque' });
+    expect(api.createdLogs).toHaveLength(1);
+    await expect(form).toBeHidden();
     await expect(page.getByText('Dia tranquilo no parque')).toBeVisible();
 
     await page.goto('/monthly-recap');

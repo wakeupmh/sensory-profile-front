@@ -11,7 +11,7 @@ import MoodLogForm from './MoodLogForm';
 import SleepLogForm from './SleepLogForm';
 import FoodLogForm from './FoodLogForm';
 import ToiletingLogForm from './ToiletingLogForm';
-import type { LogType, LogData, CreateLogPayload, DailyLog } from '../../types/logs';
+import type { LogType, LogData, CreateLogPayload, DailyLog, AbcData, MoodData, SleepData, FoodData, ToiletingData } from '../../types/logs';
 
 interface QuickLogSheetProps {
   isOpen: boolean;
@@ -177,11 +177,11 @@ export default function QuickLogSheet({
 
         {step === 'form' && selectedType && (
           <>
-            {selectedType === 'abc' && <AbcLogForm onSubmit={handleDataSubmit} isLoading={isLoading} />}
-            {selectedType === 'mood' && <MoodLogForm onSubmit={handleDataSubmit} isLoading={isLoading} />}
-            {selectedType === 'sleep' && <SleepLogForm onSubmit={handleDataSubmit} isLoading={isLoading} />}
-            {selectedType === 'food' && <FoodLogForm onSubmit={handleDataSubmit} isLoading={isLoading} />}
-            {selectedType === 'toileting' && <ToiletingLogForm onSubmit={handleDataSubmit} isLoading={isLoading} />}
+            {selectedType === 'abc' && <AbcLogForm onSubmit={handleDataSubmit} isLoading={isLoading} initial={editLog?.logType === 'abc' ? (editLog.data as AbcData) : undefined} />}
+            {selectedType === 'mood' && <MoodLogForm onSubmit={handleDataSubmit} isLoading={isLoading} initial={editLog?.logType === 'mood' ? (editLog.data as MoodData) : undefined} />}
+            {selectedType === 'sleep' && <SleepLogForm onSubmit={handleDataSubmit} isLoading={isLoading} initial={editLog?.logType === 'sleep' ? (editLog.data as SleepData) : undefined} />}
+            {selectedType === 'food' && <FoodLogForm onSubmit={handleDataSubmit} isLoading={isLoading} initial={editLog?.logType === 'food' ? (editLog.data as FoodData) : undefined} />}
+            {selectedType === 'toileting' && <ToiletingLogForm onSubmit={handleDataSubmit} isLoading={isLoading} initial={editLog?.logType === 'toileting' ? (editLog.data as ToiletingData) : undefined} />}
             <Box mt="3">
               <Flex align="center" justify="between" mb="1">
                 <label

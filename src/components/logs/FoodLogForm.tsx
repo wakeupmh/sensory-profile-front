@@ -35,15 +35,17 @@ function parseList(raw: string): string[] {
 
 interface FoodLogFormProps {
   onSubmit: (data: FoodData) => void;
+  /** Valores de um registro existente ("Adicionar detalhes"). */
+  initial?: FoodData;
   isLoading?: boolean;
 }
 
-export default function FoodLogForm({ onSubmit, isLoading }: FoodLogFormProps) {
+export default function FoodLogForm({ onSubmit, isLoading, initial }: FoodLogFormProps) {
   const { t } = useTranslation();
   const uid = useId();
-  const [meal, setMeal] = useState<FoodData['meal'] | null>(null);
-  const [accepted, setAccepted] = useState('');
-  const [refused, setRefused] = useState('');
+  const [meal, setMeal] = useState<FoodData['meal'] | null>(initial?.meal ?? null);
+  const [accepted, setAccepted] = useState((initial?.accepted ?? []).join(', '));
+  const [refused, setRefused] = useState((initial?.refused ?? []).join(', '));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

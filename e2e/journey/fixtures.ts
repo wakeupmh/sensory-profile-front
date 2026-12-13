@@ -47,12 +47,13 @@ const ok = (route: Route, body: unknown, status = 200) =>
 export interface MockApi {
   logs: DailyLog[];
   createdLogs: CreateLogPayload[];
+  updatedLogs: Array<Partial<CreateLogPayload>>;
   /** API paths answered by the catch-all (no explicit mock). */
   unmocked: string[];
 }
 
 export async function mockBackend(page: Page): Promise<MockApi> {
-  const state: MockApi = { logs: [], createdLogs: [], unmocked: [] };
+  const state: MockApi = { logs: [], createdLogs: [], updatedLogs: [], unmocked: [] };
 
   // No real network: anything not served by the preview server or mocked below is aborted.
   // Registered first so the specific routes below take precedence.
@@ -91,6 +92,19 @@ export async function mockBackend(page: Page): Promise<MockApi> {
       const log: DailyLog = { id: `log-${state.logs.length + 1}`, ...payload, createdAt: now, updatedAt: now, attachments: [] };
       state.logs.unshift(log);
       return ok(route, { success: true, data: log }, 201);
+    }
+    const one = path.match(/^\/api\/logs\/([^/]+)$/);
+    if (one && method === 'GET') {
+      const log = state.logs.find((l) => l.id === one[1]);
+      return log ? ok(route, { success: true, data: log }) : route.fulfill({ status: 404 });
+    }
+    if (one && method === 'PATCH') {
+      const patch = req.postDataJSON() as Partial<CreateLogPayload>;
+      state.updatedLogs.push(patch);
+      const i = state.logs.findIndex((l) => l.id === one[1]);
+      if (i < 0) return route.fulfill({ status: 404 });
+      state.logs[i] = { ...state.logs[i], ...patch, updatedAt: new Date().toISOString() } as DailyLog;
+      return ok(route, { success: true, data: state.logs[i] });
     }
 
     if (path === '/api/account/consent' && method === 'GET')
