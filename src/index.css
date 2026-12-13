@@ -802,6 +802,16 @@ a {
 .vs-boat { animation: vs-bob 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
 .vs-boat--hop { animation: vs-hop 0.6s ease-out 3; }
 
+/* --- Touch targets: at least 44px on phones and tablets (WCAG 2.5.5) ---
+   Desktop keeps the compact sizes; touch screens get room for a thumb. */
+@media (pointer: coarse) {
+  .gumroad-btn { min-height: 44px; }
+  [role="tablist"] > [role="tab"] { min-height: 44px; }
+  /* Radix switches stay 20px tall visually; the invisible ring widens the hit area. */
+  .rt-SwitchRoot { position: relative; }
+  .rt-SwitchRoot::after { content: ""; position: absolute; inset: -12px -6px; }
+}
+
 /* --- Reduced motion: OS preference OR explicit user toggle --- */
 @media (prefers-reduced-motion: reduce) {
   *,

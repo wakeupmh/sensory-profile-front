@@ -1,0 +1,24 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import i18n from '../../i18n';
+import MoodLogForm from './MoodLogForm';
+
+describe('MoodLogForm', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en-US');
+  });
+
+  it('keeps Save tappable and explains what is missing instead of silently doing nothing', async () => {
+    const onSubmit = vi.fn();
+    render(<MoodLogForm onSubmit={onSubmit} />);
+    const save = screen.getByRole('button', { name: /save/i });
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { pressed: false })[2]);
+    fireEvent.click(save);
+    expect(onSubmit).toHaveBeenCalledWith({ level: 3 });
+  });
+});

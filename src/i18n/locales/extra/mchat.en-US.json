@@ -53,7 +53,7 @@
     },
     "steps": {
       "child": "Child",
-      "examiner": "Examiner",
+      "examiner": "Who applies it",
       "caregiver": "Caregiver",
       "instructions": "Instructions"
     },
@@ -109,7 +109,7 @@
       "noFailedItems": "The source screening has no failed items to investigate in the follow-up interview."
     },
     "picker": {
-      "title": "Instrument",
+      "title": "Questionnaire",
       "help": "Choose the questionnaire suited to the child's age range. Switching resets the answers already filled in for this assessment.",
       "ageRange": "Age range",
       "allAges": "All ages",
@@ -168,11 +168,11 @@
       "otherInfoPlaceholder": "Relevant additional information",
       "childData": "Child Information",
       "age": "Age:",
-      "examinerData": "Examiner Information",
-      "examinerName": "Examiner Name:",
-      "examinerNamePlaceholder": "Examiner name",
-      "profession": "Role/Profession:",
-      "professionPlaceholder": "Role or profession",
+      "examinerData": "Who is applying the questionnaire?",
+      "examinerName": "Name (optional):",
+      "examinerNamePlaceholder": "Your name or the professional's",
+      "profession": "Profession or role (optional):",
+      "professionPlaceholder": "E.g. mother, occupational therapist",
       "contact": "Contact:",
       "contactPlaceholder": "Phone or email",
       "contactPlaceholderCaregiver": "Phone or email",
@@ -183,7 +183,9 @@
       "caregiverData": "Caregiver Information",
       "caregiverName": "Caregiver Name:",
       "caregiverNamePlaceholder": "Caregiver name",
-      "relationship": "Relationship to the Child:"
+      "relationship": "Relationship to the Child:",
+      "examinerHelp": "If a professional is applying it, add their details. If it's you answering at home, you can skip this step.",
+      "examinerDefaultRole": "Caregiver"
     },
     "childPicker": {
       "requiredFields": "Name, date of birth and gender are required.",
