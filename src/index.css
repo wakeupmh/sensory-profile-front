@@ -941,6 +941,8 @@ a {
   .vela-shared-sky { background: none !important; color: #000 !important; }
   .vela-shared-sea, .vela-shared-actions { display: none !important; }
   .vela-shared-paper { border: none !important; padding: 0 !important; }
+}
+
 /* swarm-d: recap */
 .vela-log__sky { position: relative; overflow: hidden; border-radius: 20px; padding: 28px 20px 44px; margin-bottom: 20px; text-align: center; color: #0A0A1A; }
 .vela-log__sky--dark { color: #FFFFFF; }
@@ -977,6 +979,7 @@ a {
   .vela-tide__sea { fill: none; }
   .vela-tide__line, .vela-tide__buoy { stroke: #000; }
 }
+
 /* swarm-f: details */
 .vela-nav-wave { display: block; margin-top: 1px; color: var(--color-accent); animation: vela-nav-settle 420ms cubic-bezier(.22,1,.36,1) both; }
 @keyframes vela-nav-settle { from { opacity: 0; transform: translateY(3px) scaleX(.6); } to { opacity: 1; transform: none; } }
