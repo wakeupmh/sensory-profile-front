@@ -25,6 +25,7 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import LoadingSpinner from '../components/LoadingSpinner';
 import AppearanceSettingsCard from '../components/settings/AppearanceSettingsCard';
 import DeleteAccountModal from '../components/settings/DeleteAccountModal';
+import InstallAppCard from '../components/settings/InstallAppCard';
 
 const LANGUAGE_OPTIONS: { value: SupportedLanguage; labelKey: string }[] = [
   { value: 'pt-BR', labelKey: 'settings.language.ptBR' },
@@ -50,6 +51,8 @@ export default function SettingsPage() {
   const [pushPermission, setPushPermission] = useState<PushPermissionState>('unsupported');
   const [pushSubscribed, setPushSubscribed] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  // null = still checking; false = server has no VAPID keys (push disabled) → hide the section.
+  const [pushServerEnabled, setPushServerEnabled] = useState<boolean | null>(null);
 
   const fetchPreferences = useCallback(async () => {
     try {
@@ -101,6 +104,22 @@ export default function SettingsPage() {
   useEffect(() => {
     refreshPushState();
   }, [refreshPushState]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const token = await getTokenRef.current();
+        await notificationApi.getPushPublicKey(token);
+        if (!cancelled) setPushServerEnabled(true);
+      } catch {
+        if (!cancelled) setPushServerEnabled(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handlePushToggle = async (checked: boolean) => {
     setPushBusy(true);
@@ -240,6 +259,7 @@ export default function SettingsPage() {
         </section>
       ) : null}
 
+      {pushServerEnabled ? (
       <section className="vs-calm-card" style={{ marginTop: spacing.lg }}>
         <Flex align="center" gap="2" mb="3">
           <BellIcon />
@@ -277,6 +297,9 @@ export default function SettingsPage() {
           </Flex>
         )}
       </section>
+      ) : null}
+
+      <InstallAppCard />
 
       <section className="vs-calm-card" style={{ marginTop: spacing.lg }}>
         <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
