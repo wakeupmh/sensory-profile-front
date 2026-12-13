@@ -11,7 +11,6 @@ import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { ErrorState } from '../components/domain/ErrorState';
 import { borders, colors, fonts, radii, spacing } from '../theme/tokens';
-import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -252,15 +251,15 @@ export default function FormsHubPage() {
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: spacing.md }}>
               {filteredSubmissions.map((sub) => (
-                <GumroadCard key={sub.id} color="white" shadow="sm" padding="md">
+                <GumroadCard key={sub.id} color="white" shadow="sm" padding="md" className="vela-row">
                   <Flex direction="column" gap="3">
                     <Flex justify="between" align="start" gap="2">
                       <GumroadHeading level="title-sm" as="h3" style={{ flex: 1 }}>
                         {sub.title}
                       </GumroadHeading>
-                      <GumroadBadge color={sub.status === 'completed' ? 'mint' : 'yellow'}>
+                      <span className="vela-status" data-tone={sub.status === 'completed' ? 'ok' : 'wait'}><span className="vela-dot" aria-hidden="true" />
                         {sub.status === 'completed' ? t('smartForms.hub.statusCompleted') : t('smartForms.hub.statusDraft')}
-                      </GumroadBadge>
+                      </span>
                     </Flex>
 
                     <GumroadText level="caption" as="p" color={colors['ink-muted']}>
@@ -268,14 +267,15 @@ export default function FormsHubPage() {
                     </GumroadText>
 
                     <Flex gap="2" wrap="wrap">
-                      <GumroadButton variant="primary" size="sm" onClick={() => navigate(`/forms/${sub.id}`)}>
+                      <GumroadButton variant="secondary" size="sm" onClick={() => navigate(`/forms/${sub.id}`)}>
                         {sub.status === 'completed' ? t('smartForms.hub.reviewAction') : t('smartForms.hub.continueAction')}
                       </GumroadButton>
-                      <GumroadButton variant="secondary" size="sm" onClick={() => navigate(`/forms/${sub.id}?print=1`)}>
+                      <GumroadButton variant="ghost" size="sm" onClick={() => navigate(`/forms/${sub.id}?print=1`)}>
                         {t('smartForms.hub.printAction')}
                       </GumroadButton>
                       <GumroadButton
                         variant="ghost"
+                        className="quiet-danger"
                         size="sm"
                         aria-label={t('smartForms.hub.deleteAria', {
                           title: sub.title,

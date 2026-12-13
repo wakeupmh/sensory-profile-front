@@ -17,7 +17,6 @@ import {
 import type { Professional, ResourceShare } from '../../types/professionals';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
-import GumroadBadge from '../design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import { colors, spacing, radii, shadows } from '../../theme/tokens';
 
@@ -136,7 +135,7 @@ const ProfessionalSharePanel: React.FC<ProfessionalSharePanelProps> = ({ resourc
           {t('p2Sharing.panel.loading')}
         </GumroadText>
       ) : error ? (
-        <Flex align="center" gap="3" wrap="wrap" role="alert" style={{ color: colors['brand-salmon'] }}>
+        <Flex align="center" gap="3" wrap="wrap" role="alert" style={{ color: colors.error }}>
           <Flex align="center" gap="2">
             <ExclamationTriangleIcon />
             <GumroadText level="body-sm" as="span">
@@ -161,7 +160,7 @@ const ProfessionalSharePanel: React.FC<ProfessionalSharePanelProps> = ({ resourc
       ) : (
         <Flex direction="column" gap="3">
           {actionError && (
-            <Flex align="center" gap="2" role="alert" style={{ color: colors['brand-salmon'] }}>
+            <Flex align="center" gap="2" role="alert" style={{ color: colors.error }}>
               <ExclamationTriangleIcon />
               <GumroadText level="body-sm" as="span">{actionError}</GumroadText>
             </Flex>
@@ -202,13 +201,14 @@ const ProfessionalSharePanel: React.FC<ProfessionalSharePanelProps> = ({ resourc
                         )}
                       </Flex>
                       {pro && (
-                        <GumroadBadge color={pro.status === 'accepted' ? 'mint' : 'yellow'}>
+                        <span className="vela-status" data-tone={pro.status === 'accepted' ? 'ok' : 'wait'}><span className="vela-dot" aria-hidden="true" />
                           {pro.status === 'accepted' ? t('p2Sharing.panel.accepted') : t('p2Sharing.panel.pendingInvite')}
-                        </GumroadBadge>
+                        </span>
                       )}
                     </Flex>
                     <GumroadButton
-                      variant="danger"
+                      variant="ghost"
+                      className="quiet-danger"
                       size="sm"
                       onClick={() => handleRevoke(share.professionalId)}
                       disabled={busyId === share.professionalId}

@@ -11,7 +11,6 @@ import GoalVoyage from '../components/goals/GoalVoyage';
 import { goalPercent, measureOf, reachedButOpen, SUPPORT_MAX } from '../components/goals/goalProgress';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { ErrorState } from '../components/domain/ErrorState';
@@ -127,7 +126,7 @@ export default function GoalDetailPage() {
         <ErrorState message={error} onRetry={fetchAll} retryLabel={t('p1Common.retry')} />
       ) : goal ? (
         <>
-          <GumroadCard color={isAchieved ? 'mint' : 'white'} shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+          <GumroadCard color="white" className={isAchieved ? 'vela-row vela-achieved' : 'vela-row'} shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
             <p style={{ margin: 0, fontFamily: fonts.display, fontSize: '12px', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', color: colors['ink-muted'] }}>
               {t(`p1Common.goalDomain.${goal.domain}`)}
               {goal.status !== 'active' && ` · ${t(`p1Common.goalStatus.${goal.status}`)}`}
@@ -213,7 +212,7 @@ export default function GoalDetailPage() {
                             </GumroadText>
                           )}
                         </Box>
-                        {entry.therapySessionId && <GumroadBadge color="cyan">{t('p1GoalDetail.linkedSession')}</GumroadBadge>}
+                        {entry.therapySessionId && <span className="vela-status"><span className="vela-dot" aria-hidden="true" />{t('p1GoalDetail.linkedSession')}</span>}
                       </Flex>
                     </GumroadCard>
                   ))}

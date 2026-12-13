@@ -11,7 +11,6 @@ import { useToast } from '../context/ToastContext';
 import { colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import GumroadModal from '../components/design-system/GumroadModal';
 import ChildForm, { ChildFormValue } from '../components/sensory-profile/ChildForm';
@@ -63,12 +62,12 @@ const ChildFormModal = ({ open, title, value, onChange, onSave, onCancel, saving
         mt="3"
         style={{
           padding: `${spacing.sm} ${spacing.md}`,
-          backgroundColor: colors['brand-salmon'],
-          border: `2px solid ${colors.ink}`,
+          backgroundColor: colors.surface,
+          border: `1px solid ${colors.error}`,
           borderRadius: '8px',
         }}
       >
-        <GumroadText level="body-sm" as="p" color={colors['ink-on-brand'] ?? colors.ink}>
+        <GumroadText level="body-sm" as="p" color={colors.error}>
           {error}
         </GumroadText>
       </Box>
@@ -289,7 +288,7 @@ const Children = () => {
                 color="white"
                 shadow="md"
                 padding="lg"
-                className="stagger-item"
+                className="stagger-item vela-row vela-stretch"
                 style={{ ['--i' as string]: Math.min(i, 8) }}
               >
                 <Flex direction="column" gap="3" style={{ height: '100%' }}>
@@ -305,9 +304,9 @@ const Children = () => {
                           {child.name}
                         </GumroadHeading>
                         {child.gender && (
-                          <GumroadBadge color="lavender">
+                          <span className="vela-status">
                             {GENDER_KEYS.includes(child.gender) ? t(`p1Children.${child.gender}`) : child.gender}
-                          </GumroadBadge>
+                          </span>
                         )}
                       </Flex>
 
@@ -332,8 +331,9 @@ const Children = () => {
 
                       {/* Actions */}
                       <Flex gap="2" mt="auto" pt="2" wrap="wrap">
-                        <GumroadButton variant="primary" size="sm" asChild style={{ flex: '1 1 auto', whiteSpace: 'nowrap' }}>
+                        <GumroadButton variant="ghost" size="sm" asChild style={{ flex: '1 1 auto', whiteSpace: 'nowrap' }}>
                           <Link
+                            className="vela-stretch-link"
                             to={`/children/${child.id}`}
                             aria-label={t('p1Children.viewProfileFor', { name: child.name })}
                             style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px', whiteSpace: 'nowrap' }}
@@ -342,8 +342,9 @@ const Children = () => {
                           </Link>
                         </GumroadButton>
                         <GumroadButton
-                          variant="secondary"
+                          variant="ghost"
                           size="sm"
+                          className="vela-above"
                           onClick={() => handleStartEdit(child)}
                           aria-label={t('p1Children.editFor', { name: child.name })}
                           style={{ flex: '1 1 auto', whiteSpace: 'nowrap' }}
@@ -354,7 +355,7 @@ const Children = () => {
                         <AlertDialog.Root>
                           <AlertDialog.Trigger>
                             <GumroadButton
-                              variant="ghost" className="quiet-danger"
+                              variant="ghost" className="quiet-danger vela-above"
                               size="sm"
                               disabled={deleteLoading === child.id}
                               aria-label={t('p1Children.deleteFor', { name: child.name })}

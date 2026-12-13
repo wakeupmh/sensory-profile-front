@@ -12,7 +12,6 @@ import { CHILD_SHARE_SCOPES } from '../types/childSharing';
 import { colors, spacing, radii } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ScopePill from '../components/child-profile/ScopePill';
@@ -115,7 +114,7 @@ export default function ShareChildPage() {
           <LoadingSpinner size="large" text={t('p2Share.loading')} />
         </GumroadCard>
       ) : error ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="lg">
+        <GumroadCard role="alert" color="white" className="vela-alert" shadow="md" padding="lg">
           <Flex align="center" gap="3" wrap="wrap">
             <ExclamationTriangleIcon />
             <GumroadText level="body-md" as="p">{error}</GumroadText>
@@ -157,12 +156,12 @@ export default function ShareChildPage() {
                         <GumroadText level="caption" as="span" style={{ opacity: 0.65 }}>{pro.profession}</GumroadText>
                       )}
                     </Flex>
-                    <GumroadBadge color={pro.status === 'accepted' ? 'mint' : 'yellow'}>
+                    <span className="vela-status" data-tone={pro.status === 'accepted' ? 'ok' : 'wait'}><span className="vela-dot" aria-hidden="true" />
                       {pro.status === 'accepted' ? t('p2Share.accepted') : t('p2Share.pending')}
-                    </GumroadBadge>
+                    </span>
                   </Flex>
                   {hasAccess && (
-                    <GumroadButton variant="danger" size="sm" onClick={() => revokeAll(pro.id)} disabled={busyId === pro.id} aria-label={t('p2Share.child.revokeAllAria', { name: pro.name })}>
+                    <GumroadButton variant="ghost" className="quiet-danger" size="sm" onClick={() => revokeAll(pro.id)} disabled={busyId === pro.id} aria-label={t('p2Share.child.revokeAllAria', { name: pro.name })}>
                       {t('p2Share.child.revokeAll')}
                     </GumroadButton>
                   )}

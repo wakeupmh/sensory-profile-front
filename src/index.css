@@ -1063,3 +1063,19 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 @media (max-width: 720px) { .vstep-label { display: none; } }
 @media (max-width: 480px) { .vstep-step--current .vstep-label { display: none; } }
 @media (prefers-reduced-motion: reduce) { .vstep-boat, .vstep-buoy { transition: none; } }
+/* swarm3-home */
+.vela-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-ink-muted); white-space: nowrap; }
+.vela-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-ink-muted); flex-shrink: 0; }
+.vela-status[data-tone="ok"] .vela-dot { background: var(--color-success); }
+.vela-status[data-tone="wait"] .vela-dot { background: var(--color-warning); }
+.vela-stretch { position: relative; }
+.vela-stretch-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.vela-above { position: relative; z-index: 2; }
+:root[data-style="calm"] .vela-row,
+:root[data-style="calm"] .vela-paper,
+:root[data-style="calm"] .vela-alert { border: 1px solid var(--color-border-subtle) !important; box-shadow: none !important; }
+:root[data-style="calm"] .vela-alert { border-color: var(--color-error) !important; }
+:root[data-style="calm"] .vela-achieved { border-color: var(--color-success) !important; }
+:root[data-style="calm"] .vela-stretch:hover { border-color: var(--color-ink-muted) !important; }
+:root[data-style="calm"] .vela-stretch:focus-within { outline: 2px solid var(--color-ink-muted); outline-offset: 2px; }
+.vela-stretch .vela-stretch-link { position: static; transform: none !important; }
