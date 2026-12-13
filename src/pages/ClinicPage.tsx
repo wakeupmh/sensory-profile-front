@@ -232,7 +232,7 @@ export default function ClinicPage({ clinicId, clinicName }: { clinicId: string;
                     {status !== 'revoked' && (
                       <AlertDialog.Root>
                         <AlertDialog.Trigger>
-                          <GumroadButton variant="danger" size="sm" disabled={removingId === member.id}>
+                          <GumroadButton variant="ghost" className="quiet-danger" size="sm" disabled={removingId === member.id}>
                             {t('clinic.remove')}
                           </GumroadButton>
                         </AlertDialog.Trigger>

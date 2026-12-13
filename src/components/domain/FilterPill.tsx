@@ -13,13 +13,13 @@ export const FilterPill = memo(({ active, label, onClick }: FilterPillProps) => 
       style={{
       padding: '4px 14px',
       borderRadius: '9999px',
-      border: `2px solid ${colors.ink}`,
-      background: active ? colors.ink : colors.canvas,
+      border: `1.5px solid ${active ? colors.ink : colors['border-subtle']}`,
+      background: active ? colors.ink : 'transparent',
       color: active ? colors.canvas : colors.ink,
       fontWeight: 600,
-      fontSize: '0.8rem',
+      fontSize: '0.85rem',
       cursor: 'pointer',
-      boxShadow: active ? 'none' : '2px 2px 0px #0A0A1A',
+      transition: 'background var(--dur-quick, 160ms) var(--ease-settle, ease), color var(--dur-quick, 160ms) var(--ease-settle, ease)',
       fontFamily: fonts.display,
       whiteSpace: 'nowrap',
     }}

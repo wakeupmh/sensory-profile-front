@@ -9,9 +9,7 @@ import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { ErrorState } from '../components/domain/ErrorState';
 import { previewItemStyle, emptyStyle } from '../components/domain/previewStyles';
 import { colors, spacing } from '../theme/tokens';
-import GumroadCard from '../components/design-system/GumroadCard';
-import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadBadge from '../components/design-system/GumroadBadge';
+import HubSection from '../components/domain/HubSection';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import MilestonesPanel from '../components/development/MilestonesPanel';
 import CommunicationLogsPanel from '../components/development/CommunicationLogsPanel';
@@ -82,23 +80,13 @@ export default function DevelopmentPage() {
       ) : !childrenLoaded ? null : (
         <Flex direction="column" gap="4">
           {/* Marcos do Desenvolvimento */}
-          <GumroadCard color="cream" shadow="md" padding="lg">
-            <Flex justify="between" align="center" mb="3" gap="2">
-              <Flex align="center" gap="2">
-                <GumroadHeading level="title-md" as="h2">
-                  {t('p1Development.milestones')}
-                </GumroadHeading>
-                <GumroadBadge color="cyan">{milestones.length}</GumroadBadge>
-              </Flex>
-              <GumroadButton
-                variant="secondary"
-                size="sm"
-                onClick={() => effectiveChildId && setMilestonesPanelOpen(true)}
-                disabled={!effectiveChildId}
-              >
-                {t('p1Common.manage')}
-              </GumroadButton>
-            </Flex>
+          <HubSection
+            title={t('p1Development.milestones')}
+            count={milestones.length}
+            tone="cyan"
+            onOpen={() => effectiveChildId && setMilestonesPanelOpen(true)}
+            disabled={!effectiveChildId}
+          >
             {children.length > 0 && milestones.slice(0, 3).length === 0 ? (
               <p style={emptyStyle}>{t('p1Development.empty')}</p>
             ) : (
@@ -118,26 +106,16 @@ export default function DevelopmentPage() {
                 </div>
               ))
             )}
-          </GumroadCard>
+          </HubSection>
 
           {/* Registros de Comunicação */}
-          <GumroadCard color="cream" shadow="md" padding="lg">
-            <Flex justify="between" align="center" mb="3" gap="2">
-              <Flex align="center" gap="2">
-                <GumroadHeading level="title-md" as="h2">
-                  {t('p1Development.commLogs')}
-                </GumroadHeading>
-                <GumroadBadge color="lavender">{commLogs.length}</GumroadBadge>
-              </Flex>
-              <GumroadButton
-                variant="secondary"
-                size="sm"
-                onClick={() => effectiveChildId && setCommLogsPanelOpen(true)}
-                disabled={!effectiveChildId}
-              >
-                {t('p1Common.manage')}
-              </GumroadButton>
-            </Flex>
+          <HubSection
+            title={t('p1Development.commLogs')}
+            count={commLogs.length}
+            tone="lavender"
+            onOpen={() => effectiveChildId && setCommLogsPanelOpen(true)}
+            disabled={!effectiveChildId}
+          >
             {children.length > 0 && commLogs.slice(0, 3).length === 0 ? (
               <p style={emptyStyle}>{t('p1Development.empty')}</p>
             ) : (
@@ -162,7 +140,7 @@ export default function DevelopmentPage() {
                 </div>
               ))
             )}
-          </GumroadCard>
+          </HubSection>
         </Flex>
       )}
 

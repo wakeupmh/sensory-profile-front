@@ -17,9 +17,8 @@ import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { ErrorState } from '../components/domain/ErrorState';
 import { previewItemStyle, emptyStyle } from '../components/domain/previewStyles';
 import { colors, spacing } from '../theme/tokens';
-import GumroadCard from '../components/design-system/GumroadCard';
+import HubSection from '../components/domain/HubSection';
 import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import MedicationsPanel from '../components/medical/MedicationsPanel';
 import ComorbiditiesPanel from '../components/medical/ComorbiditiesPanel';
@@ -198,23 +197,13 @@ export default function MedicalPage() {
       ) : (
         <Flex direction="column" gap="4">
           {/* Medicamentos Ativos */}
-          <GumroadCard color="cream" shadow="md" padding="lg">
-            <Flex justify="between" align="center" mb="3" gap="2">
-              <Flex align="center" gap="2">
-                <GumroadHeading level="title-md" as="h2">
-                  {t('p2Medical.page.activeMeds')}
-                </GumroadHeading>
-                <GumroadBadge color="cyan">{activeMeds.length}</GumroadBadge>
-              </Flex>
-              <GumroadButton
-                variant="secondary"
-                size="sm"
-                onClick={() => effectiveChildId && setMedsPanelOpen(true)}
-                disabled={!effectiveChildId}
-              >
-                {t('p2Medical.page.manage')}
-              </GumroadButton>
-            </Flex>
+          <HubSection
+            title={t('p2Medical.page.activeMeds')}
+            count={activeMeds.length}
+            tone="cyan"
+            onOpen={() => effectiveChildId && setMedsPanelOpen(true)}
+            disabled={!effectiveChildId}
+          >
             {sectionError(meds, fetchMedications) ??
              (children.length > 0 && medications.slice(0, 3).length === 0 ? (
               <p style={emptyStyle}>{t('p2Medical.page.noRecords')}</p>
@@ -225,26 +214,16 @@ export default function MedicalPage() {
                 </div>
               ))
             ))}
-          </GumroadCard>
+          </HubSection>
 
           {/* Diagnósticos */}
-          <GumroadCard color="cream" shadow="md" padding="lg">
-            <Flex justify="between" align="center" mb="3" gap="2">
-              <Flex align="center" gap="2">
-                <GumroadHeading level="title-md" as="h2">
-                  {t('p2Medical.comorb.title')}
-                </GumroadHeading>
-                <GumroadBadge color="lavender">{comorbidities.length}</GumroadBadge>
-              </Flex>
-              <GumroadButton
-                variant="secondary"
-                size="sm"
-                onClick={() => effectiveChildId && setComorbidityPanelOpen(true)}
-                disabled={!effectiveChildId}
-              >
-                {t('p2Medical.page.manage')}
-              </GumroadButton>
-            </Flex>
+          <HubSection
+            title={t('p2Medical.comorb.title')}
+            count={comorbidities.length}
+            tone="lavender"
+            onOpen={() => effectiveChildId && setComorbidityPanelOpen(true)}
+            disabled={!effectiveChildId}
+          >
             {sectionError(comorbs, fetchComorbidities) ??
              (children.length > 0 && comorbidities.slice(0, 3).length === 0 ? (
               <p style={emptyStyle}>{t('p2Medical.page.noRecords')}</p>
@@ -255,26 +234,16 @@ export default function MedicalPage() {
                 </div>
               ))
             ))}
-          </GumroadCard>
+          </HubSection>
 
           {/* Consultas */}
-          <GumroadCard color="cream" shadow="md" padding="lg">
-            <Flex justify="between" align="center" mb="3" gap="2">
-              <Flex align="center" gap="2">
-                <GumroadHeading level="title-md" as="h2">
-                  {t('p2Medical.appts.title')}
-                </GumroadHeading>
-                <GumroadBadge color="yellow">{appointments.length}</GumroadBadge>
-              </Flex>
-              <GumroadButton
-                variant="secondary"
-                size="sm"
-                onClick={() => effectiveChildId && setAppointmentPanelOpen(true)}
-                disabled={!effectiveChildId}
-              >
-                {t('p2Medical.page.manage')}
-              </GumroadButton>
-            </Flex>
+          <HubSection
+            title={t('p2Medical.appts.title')}
+            count={appointments.length}
+            tone="yellow"
+            onOpen={() => effectiveChildId && setAppointmentPanelOpen(true)}
+            disabled={!effectiveChildId}
+          >
             {sectionError(appts, fetchAppointments) ??
              (children.length > 0 && appointments.slice(0, 3).length === 0 ? (
               <p style={emptyStyle}>{t('p2Medical.page.noRecords')}</p>
@@ -286,7 +255,7 @@ export default function MedicalPage() {
                 </div>
               ))
             ))}
-          </GumroadCard>
+          </HubSection>
         </Flex>
       )}
 

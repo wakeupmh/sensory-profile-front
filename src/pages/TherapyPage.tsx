@@ -11,13 +11,14 @@ import type {
   CreateSessionPayload,
   CreateTherapistPayload,
 } from '../types/therapy';
+import AddFab from '../components/domain/AddFab';
 import { useDomainPage } from '../hooks/useDomainPage';
 import { useDomainResource } from '../hooks/useDomainResource';
 import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { FilterPill } from '../components/domain/FilterPill';
 import { ErrorState } from '../components/domain/ErrorState';
-import { colors, spacing, shadows } from '../theme/tokens';
+import { colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
@@ -144,7 +145,7 @@ export default function TherapyPage() {
         loading={!childrenLoaded}
       />
 
-      <Flex align="center" gap="2" mb="5" wrap="wrap">
+      <Flex align="center" gap="2" mb="5" wrap="nowrap" className="filter-row">
         {FILTER_VALUES.map((value) => (
           <FilterPill
             key={value}
@@ -239,46 +240,7 @@ export default function TherapyPage() {
       )}
 
       {children.length > 0 && (
-      <button
-        type="button"
-        onClick={() => setSheetOpen(true)}
-        aria-label={t('p2Therapy.page.newAria')}
-        style={{
-          position: 'fixed',
-          bottom: '80px',
-          right: '20px',
-          width: '56px',
-          height: '56px',
-          borderRadius: '9999px',
-          backgroundColor: colors.ink,
-          color: colors.canvas,
-          border: `2px solid ${colors.ink}`,
-          boxShadow: shadows.card,
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 100,
-          fontSize: '28px',
-          lineHeight: 1,
-          fontWeight: 700,
-          transition: 'transform 0.1s ease, box-shadow 0.1s ease',
-        }}
-        onMouseDown={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.transform = 'translate(2px, 2px)';
-          (e.currentTarget as HTMLButtonElement).style.boxShadow = '2px 2px 0px #0A0A1A';
-        }}
-        onMouseUp={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.transform = 'translate(0, 0)';
-          (e.currentTarget as HTMLButtonElement).style.boxShadow = shadows.card;
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.transform = 'translate(0, 0)';
-          (e.currentTarget as HTMLButtonElement).style.boxShadow = shadows.card;
-        }}
-      >
-        <span aria-hidden="true">+</span>
-      </button>
+      <AddFab label={t('p2Therapy.page.newAria')} onClick={() => setSheetOpen(true)} />
       )}
 
       <QuickSessionSheet

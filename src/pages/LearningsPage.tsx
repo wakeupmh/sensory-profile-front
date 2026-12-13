@@ -574,7 +574,7 @@ export default function LearningsPage() {
         </Box>
       </Flex>
 
-      <Flex align="center" gap="2" mb="3" wrap="wrap">
+      <Flex align="center" gap="2" mb="3" wrap="nowrap" className="filter-row">
         <GumroadText level="body-sm" as="span" style={{ opacity: 0.7, whiteSpace: 'nowrap' }}>
           {t('learnings.filters.category')}
         </GumroadText>
@@ -591,7 +591,7 @@ export default function LearningsPage() {
         ))}
       </Flex>
 
-      <Flex align="center" gap="2" mb="3" wrap="wrap">
+      <Flex align="center" gap="2" mb="3" wrap="nowrap" className="filter-row">
         <GumroadText level="body-sm" as="span" style={{ opacity: 0.7, whiteSpace: 'nowrap' }}>
           {t('learnings.filters.outcome')}
         </GumroadText>
@@ -608,7 +608,7 @@ export default function LearningsPage() {
         ))}
       </Flex>
 
-      <Flex align="center" gap="2" mb="5" wrap="wrap">
+      <Flex align="center" gap="2" mb="5" wrap="nowrap" className="filter-row">
         <GumroadText level="body-sm" as="span" style={{ opacity: 0.7, whiteSpace: 'nowrap' }}>
           {t('learnings.filters.status')}
         </GumroadText>

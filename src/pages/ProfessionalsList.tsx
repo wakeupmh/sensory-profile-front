@@ -212,7 +212,7 @@ const ProfessionalsList: React.FC = () => {
                   </GumroadButton>
                   <AlertDialog.Root>
                     <AlertDialog.Trigger>
-                      <GumroadButton variant="danger" size="sm" aria-label={t('p2Pros.deleteAria', { name: p.name })}>
+                      <GumroadButton variant="ghost" className="quiet-danger" size="sm" aria-label={t('p2Pros.deleteAria', { name: p.name })}>
                         <TrashIcon />
                         {t('p2Pros.delete')}
                       </GumroadButton>
