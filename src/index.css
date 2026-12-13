@@ -941,4 +941,39 @@ a {
   .vela-shared-sky { background: none !important; color: #000 !important; }
   .vela-shared-sea, .vela-shared-actions { display: none !important; }
   .vela-shared-paper { border: none !important; padding: 0 !important; }
+/* swarm-d: recap */
+.vela-log__sky { position: relative; overflow: hidden; border-radius: 20px; padding: 28px 20px 44px; margin-bottom: 20px; text-align: center; color: #0A0A1A; }
+.vela-log__sky--dark { color: #FFFFFF; }
+.vela-log__eyebrow { margin: 0; font-size: 13px; letter-spacing: 0.04em; opacity: 0.75; }
+.vela-log__title { margin: 4px 0 2px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.vela-log__sub { margin: 0; font-size: 14px; opacity: 0.75; }
+.vela-log__month { min-width: 180px; font-weight: 600; }
+.vela-log__navbtn { width: 36px; height: 36px; border-radius: 9999px; border: 1px solid currentColor; background: rgba(255,255,255,0.25); color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity var(--duration-fast) var(--ease-out); }
+.vela-log__navbtn:disabled { opacity: 0.35; cursor: default; }
+.vela-log__navbtn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.vela-log__sea { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; }
+.vela-log__sea::before { content: ''; position: absolute; left: 0; right: 0; top: -7px; height: 8px; background: var(--vela-wave) repeat-x; animation: vela-recap-drift 14s linear infinite; }
+@keyframes vela-recap-drift { from { background-position-x: 0; } to { background-position-x: 40px; } }
+.vela-paper { background: #FFFFFF; border: 1px solid rgba(10,10,26,0.08); border-radius: 16px; padding: 8px 20px; }
+.vela-paper--center { text-align: center; padding: 28px 20px; }
+.vela-log__section { padding: 16px 0; border-bottom: 1px solid rgba(10,10,26,0.06); }
+.vela-log__section:last-child { border-bottom: 0; }
+.vela-log__h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+.vela-log__section p { margin: 0 0 6px; }
+.vela-muted { opacity: 0.65; font-size: 14px; margin: 0; }
+.vela-log__list { list-style: none; margin: 8px 0 0; padding: 0; }
+.vela-log__list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.vela-tide { margin: 8px 0 0; }
+.vela-tide__mid { stroke: rgba(10,10,26,0.12); stroke-dasharray: 3 4; }
+.vela-tide__sea { fill: rgba(63,169,194,0.14); }
+.vela-tide__line { fill: none; stroke: #3FA9C2; stroke-width: 2; stroke-linecap: round; }
+.vela-tide__buoy { fill: #FFFFFF; stroke: #3FA9C2; stroke-width: 1.5; }
+.vela-daily__fab { background: #FFFFFF !important; border: 1px solid rgba(10,10,26,0.15) !important; box-shadow: 0 6px 18px rgba(10,10,26,0.12) !important; }
+@media (prefers-reduced-motion: reduce) { .vela-log__sea::before { animation: none; } }
+@media print {
+  .vela-log__sky { background: none !important; color: #000 !important; padding: 0 0 12px; border-bottom: 1px solid #000; border-radius: 0; }
+  .vela-log__sea, .vela-log__nav button, .vela-daily__fab { display: none !important; }
+  .vela-paper { border: 0; padding: 0; }
+  .vela-tide__sea { fill: none; }
+  .vela-tide__line, .vela-tide__buoy { stroke: #000; }
 }

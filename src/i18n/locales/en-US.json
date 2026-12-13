@@ -1144,5 +1144,19 @@
   "velaArrival": {
     "eyebrow": "Safely in harbour",
     "onward": "Go on"
+  },
+  "velaRecap": {
+    "logTitle": "Ship's log",
+    "logOf": "{{name}}'s ship's log",
+    "tide": "The mood tide",
+    "tideSummary_one": "Mood noted on {{count}} day; average {{average}} of 5.",
+    "tideSummary_other": "Mood noted on {{count}} days; average {{average}} of 5.",
+    "tideDay": "Day {{day}}: {{mood}}",
+    "tideCalm": "calm",
+    "tideRough": "rough",
+    "goalsForward": "Goals that moved forward",
+    "moments": "Notable moments",
+    "logbook": "This month's entries",
+    "print": "Print"
   }
 }

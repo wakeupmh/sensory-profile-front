@@ -1144,5 +1144,19 @@
   "velaArrival": {
     "eyebrow": "Chegamos ao porto",
     "onward": "Seguir"
+  },
+  "velaRecap": {
+    "logTitle": "Diário de bordo",
+    "logOf": "Diário de bordo de {{name}}",
+    "tide": "A maré do humor",
+    "tideSummary_one": "Humor anotado em {{count}} dia; média {{average}} de 5.",
+    "tideSummary_other": "Humor anotado em {{count}} dias; média {{average}} de 5.",
+    "tideDay": "Dia {{day}}: {{mood}}",
+    "tideCalm": "calmo",
+    "tideRough": "agitado",
+    "goalsForward": "Metas que avançaram",
+    "moments": "Momentos marcantes",
+    "logbook": "Registros do mês",
+    "print": "Imprimir"
   }
 }
