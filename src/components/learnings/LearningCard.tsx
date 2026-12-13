@@ -178,7 +178,7 @@ const LearningCard: React.FC<LearningCardProps> = ({
             </GumroadButton>
 
             <GumroadButton
-              variant="danger"
+              variant="ghost" className="quiet-danger"
               size="sm"
               onClick={() => onDelete(learning)}
             >

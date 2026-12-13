@@ -1133,5 +1133,9 @@
       "history": "The way so far",
       "started": "Started on {{date}}"
     }
+  },
+  "hub": {
+    "open": "Open {{title}} ({{count}})",
+    "add": "Add"
   }
 }

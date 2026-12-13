@@ -1133,5 +1133,9 @@
       "history": "Caminho até aqui",
       "started": "Começou em {{date}}"
     }
+  },
+  "hub": {
+    "open": "Abrir {{title}} ({{count}})",
+    "add": "Adicionar"
   }
 }

@@ -176,7 +176,7 @@ export default function CaregiversPage() {
 
                 <AlertDialog.Root>
                   <AlertDialog.Trigger>
-                    <GumroadButton variant="danger" size="sm" disabled={revokingId === c.id} aria-label={t('p1Caregivers.revokeFor', { name: c.caregiverName })}>
+                    <GumroadButton variant="ghost" className="quiet-danger" size="sm" disabled={revokingId === c.id} aria-label={t('p1Caregivers.revokeFor', { name: c.caregiverName })}>
                       {revokingId === c.id ? t('p1Caregivers.revoking') : t('p1Caregivers.revoke')}
                     </GumroadButton>
                   </AlertDialog.Trigger>

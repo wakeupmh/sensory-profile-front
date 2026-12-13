@@ -22,6 +22,8 @@ import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import GumroadModal from '../components/design-system/GumroadModal';
+import { SKIES, waveSvg } from '../components/smart-forms/conversation/SkyVoyage';
+import { dayPart } from '../components/smart-forms/conversation/companion';
 import { ErrorState } from '../components/domain/ErrorState';
 import DomainStatsCard from '../components/child-profile/DomainStatsCard';
 import UnifiedTimeline from '../components/child-profile/UnifiedTimeline';
@@ -50,6 +52,9 @@ const ChildProfilePage = () => {
   const { childId } = useParams<{ childId: string }>();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const [part] = useState(() => dayPart(new Date()));
+  const sky = SKIES[part];
+  const skyInk = part === 'dusk' || part === 'night' ? '#FFFFFF' : '#0A0A1A';
   const { getToken } = useAuthContext();
   const toast = useToast();
   const getTokenRef = useRef(getToken);
@@ -187,7 +192,23 @@ const ChildProfilePage = () => {
       ) : profile && child ? (
         <>
           {/* Header card */}
-          <GumroadCard color="cyan" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+          <GumroadCard
+            color="cream"
+            shadow="md"
+            padding="lg"
+            style={{
+              marginBottom: spacing.lg,
+              // The child's page opens under the caregiver's own sky; editing returns to paper.
+              ...(isEditing
+                ? {}
+                : { background: sky.sky, color: skyInk, position: 'relative', overflow: 'hidden', paddingBottom: 40 }),
+            }}
+          >
+            {!isEditing && (
+              <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 18, background: sky.sea }}>
+                <div className="vs-wave" style={{ position: 'absolute', left: 0, right: 0, top: -7, height: 8, backgroundImage: waveSvg(sky.sea), backgroundRepeat: 'repeat-x' }} />
+              </div>
+            )}
             <Flex justify="between" align="start" gap="3" wrap="wrap">
               <Box style={{ flex: '1 1 220px', minWidth: 'min(220px, 100%)' }}>
                 <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs, wordBreak: 'break-word' }}>
@@ -239,9 +260,10 @@ const ChildProfilePage = () => {
                 style={{
                   marginTop: spacing.sm,
                   padding: spacing.sm,
-                  backgroundColor: 'rgba(255,255,255,0.5)',
-                  borderRadius: '8px',
-                  border: `1.5px solid ${colors.ink}`,
+                  backgroundColor: 'rgba(255,255,255,0.82)',
+                  color: '#0A0A1A',
+                  borderRadius: '12px',
+                  position: 'relative',
                 }}
               >
                 <GumroadText level="body-sm" as="p">{child.notes}</GumroadText>

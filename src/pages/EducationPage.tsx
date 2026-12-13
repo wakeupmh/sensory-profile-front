@@ -11,8 +11,7 @@ import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { previewItemStyle, emptyStyle } from '../components/domain/previewStyles';
 import { colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
-import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadBadge from '../components/design-system/GumroadBadge';
+import HubSection from '../components/domain/HubSection';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import EducationPlansPanel from '../components/education/EducationPlansPanel';
 import SchoolCommsPanel from '../components/education/SchoolCommsPanel';
@@ -97,23 +96,13 @@ export default function EducationPage() {
       ) : !childrenLoaded ? null : (
         <Flex direction="column" gap="4">
           {/* Planos Educacionais */}
-          <GumroadCard color="cream" shadow="md" padding="lg">
-            <Flex justify="between" align="center" mb="3" gap="2">
-              <Flex align="center" gap="2">
-                <GumroadHeading level="title-md" as="h2">
-                  {t('p1Education.plans')}
-                </GumroadHeading>
-                <GumroadBadge color="cyan">{plans.length}</GumroadBadge>
-              </Flex>
-              <GumroadButton
-                variant="secondary"
-                size="sm"
-                onClick={() => effectiveChildId && setPlansPanelOpen(true)}
-                disabled={!effectiveChildId}
-              >
-                {t('p1Common.manage')}
-              </GumroadButton>
-            </Flex>
+          <HubSection
+            title={t('p1Education.plans')}
+            count={plans.length}
+            tone="cyan"
+            onOpen={() => effectiveChildId && setPlansPanelOpen(true)}
+            disabled={!effectiveChildId}
+          >
             {children.length > 0 && plans.slice(0, 3).length === 0 ? (
               <p style={emptyStyle}>{t('p1Education.noPlans')}</p>
             ) : (
@@ -152,26 +141,16 @@ export default function EducationPage() {
                 );
               })
             )}
-          </GumroadCard>
+          </HubSection>
 
           {/* Comunicações com a Escola */}
-          <GumroadCard color="cream" shadow="md" padding="lg">
-            <Flex justify="between" align="center" mb="3" gap="2">
-              <Flex align="center" gap="2">
-                <GumroadHeading level="title-md" as="h2">
-                  {t('p1Education.comms')}
-                </GumroadHeading>
-                <GumroadBadge color="lavender">{commsTotal}</GumroadBadge>
-              </Flex>
-              <GumroadButton
-                variant="secondary"
-                size="sm"
-                onClick={() => effectiveChildId && setCommsPanelOpen(true)}
-                disabled={!effectiveChildId}
-              >
-                {t('p1Common.manage')}
-              </GumroadButton>
-            </Flex>
+          <HubSection
+            title={t('p1Education.comms')}
+            count={commsTotal}
+            tone="lavender"
+            onOpen={() => effectiveChildId && setCommsPanelOpen(true)}
+            disabled={!effectiveChildId}
+          >
             {children.length > 0 && comms.slice(0, 3).length === 0 ? (
               <p style={emptyStyle}>{t('p1Education.noComms')}</p>
             ) : (
@@ -203,7 +182,7 @@ export default function EducationPage() {
                 );
               })
             )}
-          </GumroadCard>
+          </HubSection>
         </Flex>
       )}
 

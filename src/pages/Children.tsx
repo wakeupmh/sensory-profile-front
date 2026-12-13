@@ -354,7 +354,7 @@ const Children = () => {
                         <AlertDialog.Root>
                           <AlertDialog.Trigger>
                             <GumroadButton
-                              variant="danger"
+                              variant="ghost" className="quiet-danger"
                               size="sm"
                               disabled={deleteLoading === child.id}
                               aria-label={t('p1Children.deleteFor', { name: child.name })}
