@@ -12,6 +12,11 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import SmartFormWizard from '../components/smart-forms/SmartFormWizard';
+import SimpleFillFlow from '../components/smart-forms/SimpleFillFlow';
+import { hasCompiledFlow } from '../components/smart-forms/simpleFlow';
+import ConversationFlow from '../components/smart-forms/conversation/ConversationFlow';
+import FillModeSwitcher from '../components/smart-forms/FillModeSwitcher';
+import { FILL_MODE_KEY, readSavedFillMode, type FillMode } from '../components/smart-forms/fillMode';
 import PrintNudgeModal from '../components/smart-forms/PrintNudgeModal';
 import { colors, spacing } from '../theme/tokens';
 import type {
@@ -41,6 +46,15 @@ export default function SmartFormFillPage() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [completing, setCompleting] = useState(false);
   const [printOpen, setPrintOpen] = useState(searchParams.get('print') === '1');
+  const [mode, setMode] = useState<FillMode | null>(readSavedFillMode);
+  const chooseMode = (next: FillMode) => {
+    setMode(next);
+    try {
+      localStorage.setItem(FILL_MODE_KEY, next);
+    } catch {
+      /* storage is optional */
+    }
+  };
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedRef = useRef(false);
@@ -186,6 +200,9 @@ export default function SmartFormFillPage() {
         ? [context.sourceDownloadUrl]
         : [];
 
+  const guided = hasCompiledFlow(context.template.schemaJson);
+  const activeMode: FillMode = guided ? (mode ?? 'simple') : 'classic';
+
   return (
     <Box>
       <Flex align="center" gap="3" mb="4">
@@ -206,19 +223,50 @@ export default function SmartFormFillPage() {
         )}
       </Box>
 
-      <SmartFormWizard
-        schema={context.template.schemaJson}
-        answers={answers}
-        prefillMeta={prefillMeta}
-        initialStep={currentStep}
-        pageUrls={effectivePageUrls}
-        saveStatus={saveStatus}
-        completing={completing}
-        onChangeAnswers={handleChangeAnswers}
-        onStepChange={handleStepChange}
-        onComplete={handleComplete}
-        onOpenPrint={() => setPrintOpen(true)}
-      />
+      {guided && (
+        <Box mb="4">
+          <FillModeSwitcher mode={activeMode} onChange={chooseMode} guidedAvailable={guided} />
+        </Box>
+      )}
+
+      {activeMode === 'simple' ? (
+        <SimpleFillFlow
+          schema={context.template.schemaJson}
+          answers={answers}
+          prefillMeta={prefillMeta}
+          childName={childName}
+          pageUrls={effectivePageUrls}
+          saveStatus={saveStatus}
+          completing={completing}
+          onChangeAnswers={handleChangeAnswers}
+          onComplete={handleComplete}
+        />
+      ) : activeMode === 'chat' ? (
+        <ConversationFlow
+          schema={context.template.schemaJson}
+          answers={answers}
+          prefillMeta={prefillMeta}
+          childName={childName}
+          saveStatus={saveStatus}
+          completing={completing}
+          onChangeAnswers={handleChangeAnswers}
+          onComplete={handleComplete}
+        />
+      ) : (
+        <SmartFormWizard
+          schema={context.template.schemaJson}
+          answers={answers}
+          prefillMeta={prefillMeta}
+          initialStep={currentStep}
+          pageUrls={effectivePageUrls}
+          saveStatus={saveStatus}
+          completing={completing}
+          onChangeAnswers={handleChangeAnswers}
+          onStepChange={handleStepChange}
+          onComplete={handleComplete}
+          onOpenPrint={() => setPrintOpen(true)}
+        />
+      )}
 
       <PrintNudgeModal
         open={printOpen}

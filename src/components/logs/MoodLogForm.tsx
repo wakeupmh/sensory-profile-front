@@ -1,5 +1,5 @@
 import { MOOD_EMOJI } from '../../utils/logSummary';
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
 import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
@@ -29,6 +29,8 @@ export default function MoodLogForm({ onSubmit, isLoading }: MoodLogFormProps) {
   const uid = useId();
   const [level, setLevel] = useState<1|2|3|4|5|null>(null);
   const [tags, setTags] = useState<string[]>([]);
+  const [missingLevel, setMissingLevel] = useState(false);
+  const levelsRef = useRef<HTMLDivElement>(null);
 
   const toggleTag = (tag: string) => {
     setTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);
@@ -36,7 +38,12 @@ export default function MoodLogForm({ onSubmit, isLoading }: MoodLogFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (level === null) return;
+    if (level === null) {
+      // Save stays tappable (a faded disabled button reads as broken); explain what's missing instead.
+      setMissingLevel(true);
+      levelsRef.current?.querySelector('button')?.focus();
+      return;
+    }
     const data: MoodData = { level, ...(tags.length > 0 ? { tags } : {}) };
     onSubmit(data);
   };
@@ -46,14 +53,23 @@ export default function MoodLogForm({ onSubmit, isLoading }: MoodLogFormProps) {
       <Flex direction="column" gap="4">
         <Box>
           <div id={`${uid}-l`} style={labelStyle}>{t('p2Logs.mood.how')} <span style={{ color: colors.error }} aria-hidden="true">*</span></div>
-          <Flex gap="2" role="group" aria-labelledby={`${uid}-l`}>
+          <Flex
+            ref={levelsRef}
+            gap="2"
+            role="group"
+            aria-labelledby={`${uid}-l`}
+            aria-describedby={missingLevel ? `${uid}-err` : undefined}
+          >
             {MOOD_LEVELS.map(({ value, emoji }) => {
               const label = t(`p2Logs.mood.l${value}`);
               return (
               <button className="press-in"
                 key={value}
                 type="button"
-                onClick={() => setLevel(value)}
+                onClick={() => {
+                  setLevel(value);
+                  setMissingLevel(false);
+                }}
                 title={label}
                 aria-pressed={level === value}
                 style={{
@@ -115,14 +131,24 @@ export default function MoodLogForm({ onSubmit, isLoading }: MoodLogFormProps) {
           </Flex>
         </Box>
 
-        <GumroadButton type="submit" variant="primary" size="lg" disabled={isLoading || level === null}>
-          {isLoading ? t('p2Logs.saving') : t('p2Logs.save')}
-        </GumroadButton>
         {level === null && (
-          <p style={{ margin: 0, fontFamily: fonts.display, fontSize: '12px', color: colors['ink-muted'] }}>
+          <p
+            id={`${uid}-err`}
+            role={missingLevel ? 'alert' : undefined}
+            style={{
+              margin: 0,
+              fontFamily: fonts.display,
+              fontSize: '14px',
+              fontWeight: missingLevel ? 700 : 500,
+              color: missingLevel ? colors.error : colors.ink,
+            }}
+          >
             {t('p2Logs.mood.pickLevel')}
           </p>
         )}
+        <GumroadButton type="submit" variant="primary" size="lg" loading={isLoading}>
+          {isLoading ? t('p2Logs.saving') : t('p2Logs.save')}
+        </GumroadButton>
       </Flex>
     </form>
   );

@@ -1,0 +1,280 @@
+import React, { useState } from 'react';
+import { ArrowRightIcon, CheckIcon } from '@radix-ui/react-icons';
+import { useTranslation } from 'react-i18next';
+import { borders, colors, fonts, radii, spacing } from '../../../theme/tokens';
+import type { SmartFormAnswerValue, SmartFormField, SmartFormSchema } from '../../../types/smartForms';
+import DictateButton from '../../design-system/DictateButton';
+import SignaturePadInput from '../SignaturePadInput';
+import { choiceOptions } from '../simpleFlow';
+import { chipStyle } from './chipStyle';
+
+interface QuickRepliesProps {
+  field: SmartFormField;
+  schema: SmartFormSchema;
+  value: SmartFormAnswerValue | undefined;
+  questionLabel: string;
+  /** `label` is what the transcript shows for this answer. */
+  onAnswer: (value: SmartFormAnswerValue, label: string) => void;
+  onSkip: () => void;
+}
+
+const skipStyle: React.CSSProperties = {
+  ...chipStyle(false),
+  border: '1.5px dashed var(--color-border)',
+  backgroundColor: 'transparent',
+  color: colors['ink-muted'],
+  fontWeight: 600,
+};
+
+const Dots: React.FC<{ level?: number | null }> = ({ level }) =>
+  level == null ? null : (
+    <span aria-hidden="true" style={{ display: 'flex', gap: '3px' }}>
+      {[1, 2, 3, 4, 5].map((d) => (
+        <span
+          key={d}
+          style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: radii.pill,
+            backgroundColor: d <= level ? colors.accent : 'transparent',
+            border: `1.5px solid ${d <= level ? colors.accent : colors['ink-muted']}`,
+            opacity: d <= level ? 1 : 0.5,
+          }}
+        />
+      ))}
+    </span>
+  );
+
+/**
+ * The reply area under the guide's question: tap chips for choices,
+ * a composer (type or dictate) for text, a date picker or signature pad.
+ */
+const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, questionLabel, onAnswer, onSkip }) => {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState(typeof value === 'string' || typeof value === 'number' ? String(value) : '');
+  const [multi, setMulti] = useState<string[]>(Array.isArray(value) ? value.map(String) : []);
+
+  const skip = (
+    <button type="button" onClick={onSkip} style={skipStyle}>
+      {t('smartForms.chat.skip')}
+    </button>
+  );
+
+  const wrap = (children: React.ReactNode, role?: string) => (
+    <div
+     
+      role={role}
+      aria-label={role ? questionLabel : undefined}
+      style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'flex-end' }}
+    >
+      {children}
+    </div>
+  );
+
+  if (field.type === 'single_choice') {
+    return wrap(
+      <>
+        {choiceOptions(field, schema).map((o, i) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            onClick={() => onAnswer(o.value, o.label)}
+            style={{ ...chipStyle(value === o.value), animationDelay: `${i * 40}ms` }}
+            className="vg-chip"
+          >
+            {o.label}
+            <Dots level={o.level} />
+          </button>
+        ))}
+        {skip}
+      </>,
+      'radiogroup',
+    );
+  }
+
+  if (field.type === 'boolean') {
+    const opts: Array<[SmartFormAnswerValue, string]> = [
+      [true, t('smartForms.wizard.yes')],
+      [false, t('smartForms.wizard.no')],
+      ['na', t('smartForms.wizard.na')],
+    ];
+    return wrap(
+      <>
+        {opts.map(([v, label], i) => (
+          <button
+            key={String(v)}
+            type="button"
+            role="radio"
+            aria-checked={value === v}
+            onClick={() => onAnswer(v, label)}
+            style={{ ...chipStyle(value === v), animationDelay: `${i * 40}ms` }}
+            className="vg-chip"
+          >
+            {label}
+          </button>
+        ))}
+        {skip}
+      </>,
+      'radiogroup',
+    );
+  }
+
+  if (field.type === 'scale') {
+    const min = field.scaleMin ?? 1;
+    const max = field.scaleMax ?? 5;
+    const nums = Array.from({ length: Math.max(2, max - min + 1) }, (_, i) => min + i);
+    return wrap(
+      <>
+        {nums.map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={Number(value) === n}
+            onClick={() => onAnswer(n, String(n))}
+            style={{ ...chipStyle(Number(value) === n), minWidth: '52px', alignItems: 'center' }}
+            className="vg-chip"
+          >
+            {n}
+          </button>
+        ))}
+        {skip}
+      </>,
+      'radiogroup',
+    );
+  }
+
+  if (field.type === 'multi_choice') {
+    const opts = choiceOptions(field, schema);
+    return wrap(
+      <>
+        {opts.map((o) => {
+          const on = multi.includes(o.value);
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="checkbox"
+              aria-checked={on}
+              onClick={() => setMulti(on ? multi.filter((v) => v !== o.value) : [...multi, o.value])}
+              style={chipStyle(on)}
+              className="vg-chip"
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                {on && <CheckIcon aria-hidden="true" />}
+                {o.label}
+              </span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          disabled={multi.length === 0}
+          onClick={() => onAnswer(multi, opts.filter((o) => multi.includes(o.value)).map((o) => o.label).join(', '))}
+          style={{ ...chipStyle(true), opacity: multi.length === 0 ? 0.5 : 1 }}
+        >
+          {t('smartForms.chat.send')}
+        </button>
+        {skip}
+      </>,
+    );
+  }
+
+  if (field.type === 'signature') {
+    return (
+      <div style={{ display: 'grid', gap: spacing.xs }}>
+        <SignaturePadInput value={typeof value === 'string' ? value : ''} onChange={(v) => setDraft(v)} fieldLabel={questionLabel} />
+        <div style={{ display: 'flex', gap: spacing.xs, justifyContent: 'flex-end' }}>
+          {skip}
+          <button type="button" disabled={!draft} onClick={() => onAnswer(draft, t('smartForms.chat.signed'))} style={chipStyle(true)}>
+            {t('smartForms.chat.send')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // text, textarea, date: a composer
+  const isDate = field.type === 'date';
+  const submit = () => {
+    const v = draft.trim();
+    if (!v) return onSkip();
+    const label = isDate && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('/') : v;
+    onAnswer(v, label);
+  };
+  const inputStyle: React.CSSProperties = {
+    flex: 1,
+    minWidth: 0,
+    minHeight: '52px',
+    padding: '12px 16px',
+    borderRadius: radii.lg,
+    border: borders.default,
+    backgroundColor: colors.canvas,
+    color: colors.ink,
+    fontFamily: fonts.body,
+    fontSize: '17px',
+    boxSizing: 'border-box',
+  };
+  return (
+    <div style={{ display: 'grid', gap: spacing.xs }}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+        style={{ display: 'flex', gap: spacing.xs, alignItems: 'stretch' }}
+      >
+        {field.type === 'textarea' ? (
+          <textarea
+            aria-label={questionLabel}
+            rows={2}
+            value={draft}
+            placeholder={t('smartForms.simple.speakOrType')}
+            onChange={(e) => setDraft(e.target.value)}
+            style={{ ...inputStyle, resize: 'vertical' }}
+          />
+        ) : (
+          <input
+            aria-label={questionLabel}
+            type={isDate ? 'date' : 'text'}
+            value={draft}
+            placeholder={isDate ? undefined : t('smartForms.simple.speakOrType')}
+            onChange={(e) => setDraft(e.target.value)}
+            style={inputStyle}
+          />
+        )}
+        <button
+          type="submit"
+          aria-label={t('smartForms.chat.send')}
+          style={{
+            width: '52px',
+            flexShrink: 0,
+            borderRadius: radii.pill,
+            border: 'none',
+            backgroundColor: colors.ink,
+            color: colors.canvas,
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <ArrowRightIcon width={20} height={20} aria-hidden="true" />
+        </button>
+      </form>
+      <div style={{ display: 'flex', gap: spacing.xs, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+        {!isDate && (
+          <DictateButton
+            fieldLabel={questionLabel}
+            onText={(text) => setDraft((d) => (d.trim() ? `${d.trim()} ${text.trim()}` : text.trim()))}
+          />
+        )}
+        {skip}
+      </div>
+    </div>
+  );
+};
+
+export default QuickReplies;

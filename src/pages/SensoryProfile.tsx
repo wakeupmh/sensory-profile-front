@@ -255,8 +255,7 @@ const SensoryProfileForm: React.FC = () => {
     if (step === 0) {
       if (!formData.child?.selectedChildId) return fail(t('assessmentForm.validation.child'));
     } else if (step === 1) {
-      if (!formData.examiner?.name) return fail(t('assessmentForm.validation.examinerName'));
-      if (!formData.examiner?.profession) return fail(t('assessmentForm.validation.examinerProfession'));
+      // Optional: a caregiver answering at home has no examiner.
     } else if (step === 2) {
       if (!formData.caregiver?.name) return fail(t('assessmentForm.validation.caregiverName'));
       if (!formData.caregiver?.relationship) return fail(t('assessmentForm.validation.caregiverRelationship'));
@@ -346,9 +345,6 @@ const SensoryProfileForm: React.FC = () => {
     if (!formData.child?.birthDate) return fail(t('assessmentForm.validation.childBirthDate'));
     if (!formData.child?.gender) return fail(t('assessmentForm.validation.childGender'));
 
-    if (!formData.examiner?.name) return fail(t('assessmentForm.validation.examinerName'));
-    if (!formData.examiner?.profession) return fail(t('assessmentForm.validation.examinerProfession'));
-
     if (!formData.caregiver?.name) return fail(t('assessmentForm.validation.caregiverName'));
     if (!formData.caregiver?.relationship) return fail(t('assessmentForm.validation.caregiverRelationship'));
 
@@ -391,7 +387,7 @@ const SensoryProfileForm: React.FC = () => {
     return {
       instrumentId: formData.instrumentId,
       child: childPayload(formData.child),
-      examiner: formData.examiner,
+      examiner: examinerPayload(formData.examiner, t('assessmentForm.fields.examinerDefaultRole')),
       caregiver: formData.caregiver,
       responses,
       sectionComments,
@@ -839,5 +835,16 @@ const SensoryProfileForm: React.FC = () => {
     </Box>
   );
 };
+
+/** The examiner is optional; a name without a role gets a neutral one so the API accepts it. */
+function examinerPayload(
+  examiner: { name?: string; profession?: string; contact?: string } | undefined,
+  defaultRole: string,
+) {
+  const name = examiner?.name?.trim();
+  if (!name) return undefined;
+  const contact = examiner?.contact?.trim();
+  return { name, profession: examiner?.profession?.trim() || defaultRole, ...(contact ? { contact } : {}) };
+}
 
 export default SensoryProfileForm;

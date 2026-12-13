@@ -3,7 +3,7 @@ import { FormData } from './types';
 import { memo } from 'react';
 import { Flex, Box } from '@radix-ui/themes';
 import FastTextField from './FastTextField';
-import GumroadHeading from '../design-system/GumroadHeading';
+import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 
 interface ExaminerDataSectionProps {
   formData: FormData;
@@ -22,6 +22,11 @@ const ExaminerDataSection: React.FC<ExaminerDataSectionProps> = memo(({ formData
       <GumroadHeading level="title-lg" as="h2" style={{ marginBottom: '12px' }}>
         {t('assessmentForm.fields.examinerData')}
       </GumroadHeading>
+      {!disabled && (
+        <GumroadText level="body-sm" as="p" style={{ marginBottom: '12px' }}>
+          {t('assessmentForm.fields.examinerHelp')}
+        </GumroadText>
+      )}
       <Flex gap="4" direction={{ initial: 'column', sm: 'row' }} mb="3">
         <Box style={{ flex: 1 }}>
           <FastTextField
@@ -31,7 +36,7 @@ const ExaminerDataSection: React.FC<ExaminerDataSectionProps> = memo(({ formData
             initialValue={formData.examiner?.name}
             onValueChange={handleValueChange}
             disabled={disabled}
-            required={true}
+            required={false}
           />
         </Box>
         <Box style={{ flex: 1 }}>
@@ -42,7 +47,7 @@ const ExaminerDataSection: React.FC<ExaminerDataSectionProps> = memo(({ formData
             initialValue={formData.examiner?.profession}
             onValueChange={handleValueChange}
             disabled={disabled}
-            required={true}
+            required={false}
           />
         </Box>
       </Flex>

@@ -53,7 +53,7 @@
     },
     "steps": {
       "child": "Criança",
-      "examiner": "Examinador",
+      "examiner": "Quem aplica",
       "caregiver": "Responsável",
       "instructions": "Instruções"
     },
@@ -109,7 +109,7 @@
       "noFailedItems": "A triagem de origem não tem itens reprovados para investigar na entrevista de acompanhamento."
     },
     "picker": {
-      "title": "Instrumento",
+      "title": "Questionário",
       "help": "Escolha o questionário adequado à faixa etária. Ao trocar, as respostas já preenchidas desta avaliação serão reiniciadas.",
       "ageRange": "Faixa etária",
       "allAges": "Todas as idades",
@@ -168,11 +168,11 @@
       "otherInfoPlaceholder": "Informações adicionais relevantes",
       "childData": "Dados da Criança",
       "age": "Idade:",
-      "examinerData": "Dados do Examinador",
-      "examinerName": "Nome do Examinador:",
-      "examinerNamePlaceholder": "Nome do examinador",
-      "profession": "Cargo/Função:",
-      "professionPlaceholder": "Cargo ou função",
+      "examinerData": "Quem está aplicando o questionário?",
+      "examinerName": "Nome (opcional):",
+      "examinerNamePlaceholder": "Seu nome ou o do profissional",
+      "profession": "Profissão ou papel (opcional):",
+      "professionPlaceholder": "Ex.: mãe, terapeuta ocupacional",
       "contact": "Contato:",
       "contactPlaceholder": "Telefone ou email",
       "contactPlaceholderCaregiver": "Telefone ou e-mail",
@@ -183,7 +183,9 @@
       "caregiverData": "Dados do Cuidador",
       "caregiverName": "Nome do Cuidador:",
       "caregiverNamePlaceholder": "Nome do cuidador",
-      "relationship": "Relação com a Criança:"
+      "relationship": "Relação com a Criança:",
+      "examinerHelp": "Se um profissional está aplicando, coloque os dados dele. Se é você respondendo em casa, pode pular esta etapa.",
+      "examinerDefaultRole": "Responsável"
     },
     "childPicker": {
       "requiredFields": "Nome, data de nascimento e gênero são obrigatórios.",
