@@ -204,7 +204,20 @@
     "sectionSummary": "{{answered}} de {{total}} respondidas",
     "sectionScore": "pontuação {{score}}",
     "draftRestored": "Você continua de onde parou: etapa {{step}} de {{total}}.",
-    "startOver": "Começar do zero"
+    "startOver": "Começar do zero",
+    "oneQuestion": {
+      "modeLabel": "Modo de resposta",
+      "listMode": "Lista completa",
+      "oneMode": "Uma pergunta por vez",
+      "progress": "{{section}} · {{n}} de {{total}}",
+      "back": "Voltar",
+      "next": "Próxima",
+      "skip": "Pular",
+      "firstUnanswered": "Ir para a primeira sem resposta",
+      "allAnswered": "Todas as perguntas foram respondidas.",
+      "keyboardHint": "Dica: use as teclas 1–{{max}} para responder e as setas para navegar.",
+      "answersLabel": "Respostas"
+    }
   },
   "assessmentReport": {
     "title": "Relatório de Avaliação",

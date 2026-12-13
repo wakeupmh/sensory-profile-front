@@ -11,7 +11,7 @@ import ChildPicker from '../components/sensory-profile/ChildPicker';
 import ExaminerDataSection from '../components/sensory-profile/ExaminerDataSection';
 import CaregiverDataSection from '../components/sensory-profile/CaregiverDataSection';
 import InstructionsSection from '../components/sensory-profile/InstructionsSection';
-import SensoryProcessingSection, { SensorySection } from '../components/sensory-profile/SensoryProcessingSection';
+import SensoryAnswerModes from '../components/sensory-profile/OneQuestionFlow';
 import InstrumentPicker from '../components/sensory-profile/InstrumentPicker';
 import { calculateAgeMonths } from '../utils/date';
 import { apiErrorDetail } from '../utils/apiError';
@@ -528,20 +528,14 @@ const SensoryProfileForm: React.FC = () => {
         const sectionIndex = currentStep - PRELUDE_COUNT;
         const section = effectiveSections[sectionIndex];
         if (!section) return null;
-        const sectionData = formData.sections?.[section.key];
-        const items = sectionData?.items || [];
-        const comments = sectionData?.comments || '';
         return (
           <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
-            <SensorySection
-              title={section.title}
-              sectionKey={section.key}
-              items={items}
-              comments={comments}
-              scale={instrument.scale}
-              allowedValues={section.allowedValues}
+            <SensoryAnswerModes
+              key={section.key}
+              formData={formData}
+              sections={[section]}
               updateItemResponse={updateItemResponse}
-              updateComments={(sectionKey, value) => updateFormData(`sections.${sectionKey}.comments`, value)}
+              updateFormData={updateFormData}
               disabled={false}
             />
           </QuietCard>
@@ -797,7 +791,7 @@ const SensoryProfileForm: React.FC = () => {
               </QuietCard>
 
               <QuietCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
-                <SensoryProcessingSection
+                <SensoryAnswerModes
                   formData={formData}
                   sections={effectiveSections}
                   updateItemResponse={updateItemResponse}
