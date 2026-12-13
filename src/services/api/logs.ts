@@ -1,4 +1,5 @@
 import type { BehaviorInsights, BehaviorOccurrence } from '../../types/behaviorInsights';
+import type { ChildPatterns } from '../../types/patterns';
 import type {
   CreateDailyReportPayload,
   CreateDailyReportResponse,
@@ -163,6 +164,29 @@ export const behaviorInsightsApi = {
       topAntecedents: raw.topAntecedents ?? [],
       topBehaviors: raw.topBehaviors ?? [],
       recent: raw.recent ?? raw.recentIncidents ?? raw.recentOccurrences ?? [],
+    };
+  },
+};
+
+export const patternsApi = {
+  /** Associações (nunca causas) entre comportamento e sono/humor/dia/período. */
+  get: async (token: string | null, childId: string, days = 60, signal?: AbortSignal): Promise<ChildPatterns> => {
+    const raw = await requestData<Partial<ChildPatterns> | null>(
+      'get',
+      token,
+      `/api/children/${encodeURIComponent(childId)}/patterns`,
+      undefined,
+      { params: { days, tzOffset: new Date().getTimezoneOffset() }, signal },
+    );
+    return {
+      childId,
+      status: raw?.status ?? 'insufficient_data',
+      periodDays: raw?.periodDays ?? days,
+      loggedDays: raw?.loggedDays ?? 0,
+      totalEvents: raw?.totalEvents ?? 0,
+      findings: raw?.findings ?? [],
+      insufficient: raw?.insufficient ?? [],
+      noAssociation: raw?.noAssociation ?? [],
     };
   },
 };

@@ -680,5 +680,61 @@
     "sensoryProfile": "Sensory Profile",
     "ficha": "Child record",
     "brief": "Consultation brief"
+  },
+  "patterns": {
+    "title": "Triggers and patterns",
+    "loading": "Looking for patterns...",
+    "error": "Could not load patterns.",
+    "subtitle": "Over the last {{days}} days, from what you logged on {{loggedDays}} days.",
+    "caution": "This is an association, not a cause. Use it as a clue to talk over with the care team, not as a conclusion.",
+    "noPatterns": "No clear difference showed up in the last {{days}} days. That is useful to know too.",
+    "insufficientTitle": "Not enough data for patterns yet",
+    "insufficientDesc": "A few more entries will let us compare days carefully. To unlock this, keep logging:",
+    "moreComparisons": "To see more comparisons, keep logging:",
+    "goLog": "Log now",
+    "sleepThreshold": "A short night here means {{hours}}h of sleep or less, or a night marked as poor.",
+    "detailDays": "{{exposedRate}} episode(s) per day over {{exposedSample}} days {{exposedLabel}} · {{comparisonRate}} per day over {{comparisonSample}} {{comparisonLabel}}",
+    "detailEvents": "{{events}} of {{total}} logged episodes happened in this part of the day.",
+    "confidence": {
+      "low": "Low confidence (few days)",
+      "medium": "Medium confidence",
+      "high": "High confidence"
+    },
+    "period": {
+      "night": "overnight (0–6h)",
+      "morning": "in the morning (6–12h)",
+      "afternoon": "in the afternoon (12–18h)",
+      "evening": "in the evening (18–24h)"
+    },
+    "kinds": {
+      "sleep_short": {
+        "more": "Behavior episodes tend to happen more on days after a short or poor night.",
+        "less": "Behavior episodes tend to happen less on days after a short or poor night.",
+        "exposed": "after a short night",
+        "comparison": "other days"
+      },
+      "mood_low": {
+        "more": "Behavior episodes tend to happen more on lower-mood days.",
+        "less": "Behavior episodes tend to happen less on lower-mood days.",
+        "exposed": "with low mood",
+        "comparison": "other days"
+      },
+      "weekend": {
+        "more": "Behavior episodes tend to happen more on weekends than on weekdays.",
+        "less": "Behavior episodes tend to happen less on weekends than on weekdays.",
+        "exposed": "on weekends",
+        "comparison": "weekdays"
+      },
+      "time_of_day": {
+        "more": "Behavior episodes tend to cluster {{period}}.",
+        "less": "Behavior episodes tend to happen less {{period}}."
+      }
+    },
+    "need": {
+      "behavior": "behavior episodes (ABC): {{have}} of at least {{required}}",
+      "sleep": "each night's sleep: we need {{required}} days after short nights and {{required}} after normal nights (the smaller group has {{have}})",
+      "mood": "each day's mood: we need {{required}} low-mood days and {{required}} other days (the smaller group has {{have}})",
+      "more_days": "entries on more days, including weekends ({{have}} of {{required}} in the smaller group)"
+    }
   }
 }

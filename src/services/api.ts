@@ -24,6 +24,7 @@ export {
   voiceNoteApi,
   dailyReportApi,
   behaviorInsightsApi,
+  patternsApi,
 } from './api/logs';
 export type { PaginatedLogs, LogQueryParams } from './api/logs';
 
