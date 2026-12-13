@@ -1195,5 +1195,8 @@
   },
   "velaReport": {
     "wordmark": "Vela — relatório"
+  },
+  "velaStepper": {
+    "sectionOf": "Seção {{current}} de {{total}} · {{label}}"
   }
 }
