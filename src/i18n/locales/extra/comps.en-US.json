@@ -657,5 +657,28 @@
       "generating": "Generating...",
       "generate": "Generate sharing link"
     }
+  },
+  "confirmRevoke": {
+    "title": "Revoke {{who}}'s access?",
+    "description": "{{who}} will no longer see {{what}}. You can share again any time.",
+    "cancel": "Cancel",
+    "confirm": "Revoke access",
+    "childFallback": "this child",
+    "childData": "{{name}}'s information",
+    "anamnese": "this intake form",
+    "assessment": "this assessment",
+    "linkTitle": "Turn off the share link?",
+    "linkDescription": "Anyone with the link will no longer see this intake form. You can create a new link any time."
+  },
+  "printBrand": {
+    "generated": "Generated on {{date}}",
+    "page": "Page",
+    "of": "of",
+    "child": "Child: {{name}}",
+    "period": "Period: {{period}}",
+    "consolidated": "Consolidated report",
+    "sensoryProfile": "Sensory Profile",
+    "ficha": "Child record",
+    "brief": "Consultation brief"
   }
 }

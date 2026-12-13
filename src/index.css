@@ -1155,3 +1155,12 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 }
 :root[data-style="calm"] .vela-doc__remove:hover,
 :root[data-style="calm"] .vela-doc__remove:focus-visible { opacity: 1; color: var(--color-error); }
+/* swarm4-print-brand: cabeçalho Vela só na impressão */
+.vela-print-header { display: none; }
+@media print {
+  .vela-print-header { display: flex !important; justify-content: space-between; align-items: center; gap: 16px; padding: 0 0 10px; margin: 0 0 16px; border-bottom: 1px solid #ccc; background: #fff !important; color: #0A0A1A !important; font-family: sans-serif; break-inside: avoid; }
+  .vela-print-header__brand { display: inline-flex; align-items: center; gap: 8px; }
+  .vela-print-header__name { font-size: 18pt; font-weight: 700; letter-spacing: -0.02em; }
+  .vela-print-header__meta { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-size: 9pt; line-height: 1.4; }
+  .vela-print-header__meta strong { font-size: 11pt; }
+}

@@ -657,5 +657,28 @@
       "generating": "Gerando...",
       "generate": "Gerar link de compartilhamento"
     }
+  },
+  "confirmRevoke": {
+    "title": "Revogar o acesso de {{who}}?",
+    "description": "{{who}} deixará de ver {{what}}. Você pode compartilhar de novo quando quiser.",
+    "cancel": "Cancelar",
+    "confirm": "Revogar acesso",
+    "childFallback": "esta criança",
+    "childData": "as informações de {{name}}",
+    "anamnese": "esta anamnese",
+    "assessment": "esta avaliação",
+    "linkTitle": "Desativar o link de compartilhamento?",
+    "linkDescription": "Quem tem o link deixará de ver esta anamnese. Você pode gerar um novo link quando quiser."
+  },
+  "printBrand": {
+    "generated": "Gerado em {{date}}",
+    "page": "Página",
+    "of": "de",
+    "child": "Criança: {{name}}",
+    "period": "Período: {{period}}",
+    "consolidated": "Relatório consolidado",
+    "sensoryProfile": "Perfil Sensorial",
+    "ficha": "Ficha da criança",
+    "brief": "Resumo para consulta"
   }
 }

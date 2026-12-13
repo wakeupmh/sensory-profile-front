@@ -8,6 +8,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import type { ConsultationBrief } from '../../types/consultationBrief';
 import { colors, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import PrintBrandHeader from '../brand/PrintBrandHeader';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import GumroadModal from '../design-system/GumroadModal';
 import { AI_RATE_LIMIT_PER_HOUR } from '../../types/aiSummaries';
@@ -30,6 +31,13 @@ function useCountdown(retryAt: number | null) {
   }, [retryAt]);
   if (!retryAt) return 0;
   return Math.max(0, Math.ceil((retryAt - now) / 1000));
+}
+
+/** "dd/mm/aaaa – dd/mm/aaaa" dos últimos `days` dias, para o cabeçalho impresso. */
+function lastDaysLabel(days: number, lang: string): string {
+  const to = new Date();
+  const from = new Date(to.getTime() - days * 86_400_000);
+  return `${from.toLocaleDateString(lang)} – ${to.toLocaleDateString(lang)}`;
 }
 
 function buildPlainText(brief: ConsultationBrief, t: TFunction, childName?: string): string {
@@ -58,7 +66,7 @@ const sectionTitleStyle: React.CSSProperties = {
 };
 
 const ConsultationBriefModal: React.FC<ConsultationBriefModalProps> = ({ isOpen, onClose, childId, childName }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
   const [periodDays, setPeriodDays] = useState(60);
   const [generating, setGenerating] = useState(false);
@@ -220,6 +228,11 @@ const ConsultationBriefModal: React.FC<ConsultationBriefModalProps> = ({ isOpen,
                 fontFamily: "'Space Mono', ui-monospace, monospace",
               }}
             >
+              <PrintBrandHeader
+                title={t('printBrand.brief')}
+                childName={childName}
+                period={lastDaysLabel(periodDays, i18n.language)}
+              />
               <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.md, fontFamily: 'inherit' }}>
                 {childName ? t('cConsolidated.brief.titleWithName', { name: childName }) : t('cConsolidated.brief.title')}
               </GumroadHeading>

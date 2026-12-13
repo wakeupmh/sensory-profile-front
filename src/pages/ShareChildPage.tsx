@@ -15,6 +15,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ScopePill from '../components/child-profile/ScopePill';
+import ConfirmRevokeDialog from '../components/sharing/ConfirmRevokeDialog';
 
 export default function ShareChildPage() {
   const { childId } = useParams<{ childId: string }>();
@@ -161,9 +162,16 @@ export default function ShareChildPage() {
                     </span>
                   </Flex>
                   {hasAccess && (
-                    <GumroadButton variant="ghost" className="quiet-danger" size="sm" onClick={() => revokeAll(pro.id)} disabled={busyId === pro.id} aria-label={t('p2Share.child.revokeAllAria', { name: pro.name })}>
-                      {t('p2Share.child.revokeAll')}
-                    </GumroadButton>
+                    <ConfirmRevokeDialog
+                      who={pro.name}
+                      what={t('confirmRevoke.childData', { name: childName || t('confirmRevoke.childFallback') })}
+                      onConfirm={() => revokeAll(pro.id)}
+                      trigger={
+                        <GumroadButton variant="ghost" className="quiet-danger" size="sm" disabled={busyId === pro.id} aria-label={t('p2Share.child.revokeAllAria', { name: pro.name })}>
+                          {t('p2Share.child.revokeAll')}
+                        </GumroadButton>
+                      }
+                    />
                   )}
                 </Flex>
 

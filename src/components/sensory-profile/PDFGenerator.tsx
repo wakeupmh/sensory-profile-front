@@ -4,6 +4,7 @@ import { DownloadIcon } from "@radix-ui/react-icons";
 import ReportContent from "./ReportContent";
 import { FormData } from "./types";
 import GumroadButton from "../design-system/GumroadButton";
+import PrintBrandHeader from "../brand/PrintBrandHeader";
 
 interface PDFGeneratorProps {
   formData: FormData;
@@ -160,6 +161,7 @@ const PDFGenerator: React.FC<PDFGeneratorProps> = ({ formData, assessmentId }) =
           margin: "0 auto"
         }}
       >
+        <PrintBrandHeader title={t('printBrand.sensoryProfile')} childName={formData.child?.name || undefined} />
         <ReportContent formData={formData} assessmentId={assessmentId} />
       </div>
     </div>
