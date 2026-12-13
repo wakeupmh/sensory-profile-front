@@ -19,6 +19,7 @@ import FillModeSwitcher from '../components/smart-forms/FillModeSwitcher';
 import { FILL_MODE_KEY, readSavedFillMode, type FillMode } from '../components/smart-forms/fillMode';
 import PrintNudgeModal from '../components/smart-forms/PrintNudgeModal';
 import { colors, spacing } from '../theme/tokens';
+import ArrivalScene from '../components/smart-forms/conversation/ArrivalScene';
 import type {
   SmartFormAnswerValue,
   SmartFormLayoutOverride,
@@ -46,6 +47,7 @@ export default function SmartFormFillPage() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [completing, setCompleting] = useState(false);
   const [printOpen, setPrintOpen] = useState(searchParams.get('print') === '1');
+  const [arrived, setArrived] = useState(false);
   const [mode, setMode] = useState<FillMode | null>(readSavedFillMode);
   const chooseMode = (next: FillMode) => {
     setMode(next);
@@ -143,7 +145,8 @@ export default function SmartFormFillPage() {
     void persistPatch({ layoutOverridesJson: next });
   };
 
-  const handleComplete = async () => {
+  /** `harbour`: guided modes end on the arrival scene instead of a toast and the print dialog. */
+  const handleComplete = async (harbour = false) => {
     if (!submissionId) return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     setCompleting(true);
@@ -157,8 +160,14 @@ export default function SmartFormFillPage() {
       });
       await smartFormApi.completeSubmission(token, submissionId);
       setSaveStatus('saved');
-      toast.success(t('smartForms.fill.completedToast'));
-      setPrintOpen(true);
+      if (!harbour) {
+        toast.success(t('smartForms.fill.completedToast'));
+        setPrintOpen(true);
+      } else {
+        // Guided modes end in harbour: the scene is the confirmation.
+        setArrived(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } catch {
       toast.error(t('smartForms.fill.completeFail'));
     } finally {
@@ -229,7 +238,9 @@ export default function SmartFormFillPage() {
         </Box>
       )}
 
-      {activeMode === 'simple' ? (
+      {arrived ? (
+        <ArrivalScene childName={childName} onPrint={() => setPrintOpen(true)} onReview={() => setArrived(false)} />
+      ) : activeMode === 'simple' ? (
         <SimpleFillFlow
           schema={context.template.schemaJson}
           answers={answers}
@@ -239,7 +250,7 @@ export default function SmartFormFillPage() {
           saveStatus={saveStatus}
           completing={completing}
           onChangeAnswers={handleChangeAnswers}
-          onComplete={handleComplete}
+          onComplete={() => handleComplete(true)}
         />
       ) : activeMode === 'chat' ? (
         <ConversationFlow
@@ -250,7 +261,7 @@ export default function SmartFormFillPage() {
           saveStatus={saveStatus}
           completing={completing}
           onChangeAnswers={handleChangeAnswers}
-          onComplete={handleComplete}
+          onComplete={() => handleComplete(true)}
         />
       ) : (
         <SmartFormWizard
@@ -263,7 +274,7 @@ export default function SmartFormFillPage() {
           completing={completing}
           onChangeAnswers={handleChangeAnswers}
           onStepChange={handleStepChange}
-          onComplete={handleComplete}
+          onComplete={() => handleComplete(false)}
           onOpenPrint={() => setPrintOpen(true)}
         />
       )}

@@ -10,18 +10,18 @@ interface SkyVoyageProps {
   celebrating?: boolean;
 }
 
-const SKIES: Record<DayPart, { sky: string; sea: string; wave: string; sun: string; glow: string }> = {
+export const SKIES: Record<DayPart, { sky: string; sea: string; wave: string; sun: string; glow: string }> = {
   dawn: { sky: 'linear-gradient(180deg, #F6C6B8 0%, #FBE3C4 55%, #D3EAF0 100%)', sea: '#7CC3CF', wave: '#A6DAE2', sun: '#FFB86B', glow: 'rgba(255,184,107,0.45)' },
   day: { sky: 'linear-gradient(180deg, #7FCBEF 0%, #BFE6F7 60%, #E4F6FB 100%)', sea: '#3FA9C2', wave: '#7CCBDC', sun: '#FFD45C', glow: 'rgba(255,212,92,0.5)' },
   dusk: { sky: 'linear-gradient(180deg, #5E4E9C 0%, #C9779A 50%, #F6B27C 100%)', sea: '#4D5F99', wave: '#7484BB', sun: '#FF9466', glow: 'rgba(255,148,102,0.5)' },
   night: { sky: 'linear-gradient(180deg, #0C1634 0%, #1C2757 70%, #2B3772 100%)', sea: '#16234B', wave: '#2C3C73', sun: '#F3F0DC', glow: 'rgba(243,240,220,0.35)' },
 };
 
-const STARS = [
+export const STARS = [
   [8, 18], [17, 40], [26, 12], [38, 30], [47, 10], [58, 36], [66, 16], [77, 28], [86, 9], [93, 34],
 ] as const;
 
-const waveSvg = (color: string) =>
+export const waveSvg = (color: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'><path d='M0 4 Q10 0 20 4 T40 4 V8 H0 Z' fill='${color}'/></svg>`,
   )}")`;
@@ -101,7 +101,7 @@ const SkyVoyage: React.FC<SkyVoyageProps> = ({ progress, dayPart, label, celebra
   );
 };
 
-const cloudStyle = (top: number, left: number, scale: number): React.CSSProperties => ({
+export const cloudStyle = (top: number, left: number, scale: number): React.CSSProperties => ({
   position: 'absolute',
   top: `${top}px`,
   left: `${left}%`,

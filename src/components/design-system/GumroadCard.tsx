@@ -59,7 +59,7 @@ const GumroadCard = React.forwardRef<HTMLDivElement, GumroadCardProps>(
     // Hover/focus lift via CSS (.gumroad-card-interactive) — responde
     // também ao foco de teclado, ao contrário do antigo onMouseEnter
     const interactiveClass = onClick && shadow !== 'none' ? 'gumroad-card-interactive' : '';
-    const mergedClassName = [interactiveClass, className].filter(Boolean).join(' ') || undefined;
+    const mergedClassName = ['gumroad-card', interactiveClass, className].filter(Boolean).join(' ');
 
     return (
       <Box

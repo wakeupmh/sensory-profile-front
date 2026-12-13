@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Box, Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeftIcon, ChevronRightIcon, InfoCircledIcon } from '@radix-ui/react-icons';
+import { ChevronLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons';
 import { logApi, milestoneApi, goalApi, goalProgressApi } from '../services/api';
 import type { DailyLog, LogType } from '../types/logs';
 import { useDomainPage } from '../hooks/useDomainPage';
@@ -17,6 +17,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import MoodTrendChart from '../components/recap/MoodTrendChart';
 import type { Goal } from '../types/goals';
 import { getMonthRange, isDateStringInMonth, aggregateLogs, capitalize } from '../utils/monthlyRecap';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 interface GoalWithMonthProgress {
   goal: Goal;
@@ -165,7 +166,7 @@ export default function MonthlyRecapPage() {
       ) : !hasAnyActivity ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="3">
-            <InfoCircledIcon width={36} height={36} />
+            <HorizonGlyph size={52} />
             <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
               {t('p2Recap.noActivity', { month: monthLabel.toLowerCase() })}
             </GumroadText>

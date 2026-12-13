@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex, AlertDialog } from '@radix-ui/themes';
-import { ExclamationTriangleIcon, InfoCircledIcon } from '@radix-ui/react-icons';
+import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 import { documentApi } from '../services/api';
 import type { DocumentRecord } from '../types/documents';
 import { getExpiryStatus } from '../types/documents';
@@ -20,6 +20,7 @@ import UploadDropzone from '../components/documents/UploadDropzone';
 import DocumentUploadModal from '../components/documents/DocumentUploadModal';
 import DocumentCard from '../components/documents/DocumentCard';
 import DocumentPreviewModal from '../components/documents/DocumentPreviewModal';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
 const ACCEPTED_PREFIXES = ['application/pdf', 'image/', 'video/'];
@@ -144,7 +145,7 @@ export default function DocumentsPage() {
           ) : documents.length === 0 ? (
             <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
               <Flex direction="column" align="center" gap="3">
-                <InfoCircledIcon width={36} height={36} aria-hidden="true" />
+                <HorizonGlyph size={52} />
                 <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
                   {t('p1Documents.empty')}
                 </GumroadText>

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
-import { InfoCircledIcon, PlusIcon } from '@radix-ui/react-icons';
+import { PlusIcon } from '@radix-ui/react-icons';
 import { goalApi, goalProgressApi } from '../services/api';
 import type { Goal, GoalProgressSummary, CreateGoalPayload, GoalDomain, GoalStatus } from '../types/goals';
 import { GOAL_DOMAIN_LABELS, GOAL_STATUS_LABELS } from '../types/goals';
@@ -18,6 +18,7 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import GoalCard from '../components/goals/GoalCard';
 import GoalFormPanel from '../components/goals/GoalFormPanel';
 import { GoalsListSkeleton } from '../components/skeletons/PageSkeletons';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 type DomainFilter = 'all' | GoalDomain;
 type StatusFilter = 'all' | GoalStatus;
@@ -114,7 +115,7 @@ export default function GoalsPage() {
       ) : !childrenLoaded ? null : goals.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={40} height={40} aria-hidden="true" />
+            <HorizonGlyph size={56} />
             <Box>
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('p1Goals.emptyTitle')}

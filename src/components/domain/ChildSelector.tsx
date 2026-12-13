@@ -25,6 +25,27 @@ export function ChildSelector({ children, selectedChildId, onChange, emptyLabel,
   const selectId = useId();
   if (loading) return null;
   if (children.length === 0) return <NoChildrenPrompt />;
+  // One child: nothing to choose. Show whose page this is, quietly, instead
+  // of a filter that only ever has one answer.
+  if (children.length === 1) {
+    const only = children[0];
+    return (
+      <Box mb="4">
+        <p
+          className="child-presence"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', margin: 0, fontFamily: fonts.display, fontSize: '15px', fontWeight: 600, color: colors.ink }}
+        >
+          <span
+            aria-hidden="true"
+            style={{ width: 30, height: 30, borderRadius: '50%', background: colors['accent-soft'], border: `2px solid ${colors.accent}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 700 }}
+          >
+            {only.name.trim().charAt(0).toUpperCase()}
+          </span>
+          {only.name}
+        </p>
+      </Box>
+    );
+  }
   return (
     <Box mb="4">
       {/* Visível apenas para leitores de tela: o filtro por criança é o

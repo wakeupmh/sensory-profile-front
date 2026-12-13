@@ -29,7 +29,7 @@ describe('ChildSelector — nome acessível', () => {
   it('associa o rótulo ao select via id/htmlFor (não depende só de aria-label)', () => {
     render(
       <ChildSelector
-        children={[childFixture('ana', 'Ana')]}
+        children={[childFixture('ana', 'Ana'), childFixture('bruno', 'Bruno')]}
         selectedChildId=""
         onChange={vi.fn()}
       />,
@@ -39,6 +39,12 @@ describe('ChildSelector — nome acessível', () => {
     expect(label.tagName).toBe('LABEL');
     expect(label).toHaveAttribute('for', select.id);
     expect(select.id).toBeTruthy();
+  });
+
+  it('com uma só criança, mostra de quem é a página em vez de um filtro', () => {
+    render(<ChildSelector children={[childFixture('ana', 'Ana Souza')]} selectedChildId="" onChange={vi.fn()} />);
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByText('Ana Souza')).toBeInTheDocument();
   });
 
   it('chama onChange com o id da criança escolhida', async () => {

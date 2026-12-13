@@ -7,7 +7,6 @@ import {
   ArrowUpIcon,
   ArrowDownIcon,
   Cross2Icon,
-  InfoCircledIcon,
   PlusIcon,
 } from '@radix-ui/react-icons';
 import { behaviorInsightsApi } from '../../services/api';
@@ -21,6 +20,7 @@ import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import LoadingSpinner from '../LoadingSpinner';
 import { ErrorState } from '../domain/ErrorState';
 import SimpleBarChart, { type BarDatum } from './SimpleBarChart';
+import HorizonGlyph from '../domain/HorizonGlyph';
 
 interface BehaviorInsightsPanelProps {
   childId: string;
@@ -235,7 +235,7 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
       ) : !insights || insights.totalCount === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={36} height={36} aria-hidden="true" />
+            <HorizonGlyph size={52} />
             <Box>
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('cInsights.emptyTitle')}

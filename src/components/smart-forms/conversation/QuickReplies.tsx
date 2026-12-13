@@ -7,6 +7,7 @@ import DictateButton from '../../design-system/DictateButton';
 import SignaturePadInput from '../SignaturePadInput';
 import { choiceOptions } from '../simpleFlow';
 import { chipStyle } from './chipStyle';
+import TideScale from './TideScale';
 
 interface QuickRepliesProps {
   field: SmartFormField;
@@ -72,6 +73,31 @@ const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, quest
   );
 
   if (field.type === 'single_choice') {
+    const all = choiceOptions(field, schema);
+    const rated = all.filter((o): o is typeof o & { level: number } => o.level != null);
+    // A frequency scale is answered on the horizon; anything off the scale ("não se aplica") stays a chip.
+    if (rated.length >= 3) {
+      const offScale = all.filter((o) => o.level == null);
+      return (
+        <div style={{ display: 'grid', gap: spacing.sm, width: '100%' }}>
+          <TideScale
+            options={[...rated].sort((a, b) => a.level - b.level)}
+            value={typeof value === 'string' ? value : null}
+            questionLabel={questionLabel}
+            hint={t('smartForms.chat.tideHint')}
+            onAnswer={onAnswer}
+          />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'flex-end' }}>
+            {offScale.map((o) => (
+              <button key={o.value} type="button" className="vg-chip" style={chipStyle(value === o.value)} onClick={() => onAnswer(o.value, o.label)}>
+                {o.label}
+              </button>
+            ))}
+            {skip}
+          </div>
+        </div>
+      );
+    }
     return wrap(
       <>
         {choiceOptions(field, schema).map((o, i) => (

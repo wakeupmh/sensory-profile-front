@@ -9,7 +9,6 @@ import {
   TrashIcon,
   PersonIcon,
   EnvelopeClosedIcon,
-  InfoCircledIcon,
   ExclamationTriangleIcon,
   ClipboardIcon,
 } from '@radix-ui/react-icons';
@@ -22,6 +21,7 @@ import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { colors, spacing, radii, shadows } from '../theme/tokens';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 const ProfessionalsList: React.FC = () => {
   const { t } = useTranslation();
@@ -116,7 +116,7 @@ const ProfessionalsList: React.FC = () => {
       ) : items.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl">
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={32} height={32} />
+            <HorizonGlyph size={48} />
             <Box style={{ textAlign: 'center' }}>
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('p2Pros.emptyTitle')}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Box, Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeftIcon, ChatBubbleIcon, ExclamationTriangleIcon, InfoCircledIcon } from '@radix-ui/react-icons';
+import { ArrowLeftIcon, ChatBubbleIcon, ExclamationTriangleIcon } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
 import { childNotesApi } from '../services/api';
 import type { ProfessionalNote } from '../types/professionalNotes';
@@ -12,6 +12,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { formatDateTime as formatDate } from '../utils/date';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 export default function TeamNotesPage() {
   const { t, i18n } = useTranslation();
@@ -74,7 +75,7 @@ export default function TeamNotesPage() {
       ) : notes.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="3">
-            <InfoCircledIcon width={32} height={32} />
+            <HorizonGlyph size={48} />
             <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
               {t('p2Team.empty')}
             </GumroadText>

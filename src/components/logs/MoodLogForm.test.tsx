@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import i18n from '../../i18n';
 import MoodLogForm from './MoodLogForm';
 
@@ -17,7 +17,9 @@ describe('MoodLogForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
     expect(await screen.findByRole('alert')).toBeInTheDocument();
 
-    fireEvent.click(screen.getAllByRole('button', { pressed: false })[2]);
+    fireEvent.click(screen.getAllByRole('radio')[2]);
+    // The sail settles before the answer counts.
+    await act(() => new Promise((r) => setTimeout(r, 400)));
     fireEvent.click(save);
     expect(onSubmit).toHaveBeenCalledWith({ level: 3 });
   });

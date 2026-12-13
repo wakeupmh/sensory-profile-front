@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Container } from '@radix-ui/themes';
 import Menu from './Menu';
@@ -8,6 +8,7 @@ import { colors } from '../theme/tokens';
 
 const Layout = () => {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   return (
     <Box style={{ minHeight: '100vh', backgroundColor: colors.canvas }}>
       <a href="#main-content" className="skip-link">
@@ -27,7 +28,10 @@ const Layout = () => {
         {/* outline suprimido: o alvo do skip link recebe foco programático,
             não precisa de anel em volta do conteúdo inteiro */}
         <main id="main-content" tabIndex={-1} style={{ paddingBottom: '80px', outline: 'none' }}>
-          <Outlet />
+          {/* Each screen arrives (soft rise) instead of snapping in. */}
+          <div key={pathname} className="vela-page">
+            <Outlet />
+          </div>
         </main>
       </Container>
       <BottomNav />

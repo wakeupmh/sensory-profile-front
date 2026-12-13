@@ -58,6 +58,7 @@ export const logApi = {
       options?.idempotencyKey ? { headers: { 'Idempotency-Key': options.idempotencyKey } } : undefined,
     ),
   updateLog: logResource.update,
+  deleteLog: (token: string | null, id: string): Promise<void> => requestVoid('delete', token, `/api/logs/${id}`),
 
   requestAttachmentUpload: (
     token: string | null,

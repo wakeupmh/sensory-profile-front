@@ -917,13 +917,21 @@
         "0": "From what you marked, this hardly comes up in {{child}}'s day.",
         "1": "Got it: these things are rare for {{child}}. Noted.",
         "2": "You said this happens little for {{child}}. Thank you."
-      }
+      },
+      "tideHint": "Drag the sail or tap a wave"
     },
     "modes": {
       "label": "How do you want to fill it in?",
       "simple": "One at a time",
       "chat": "Chat",
       "classic": "Full form"
+    },
+    "arrival": {
+      "title": "We made it.",
+      "body": "{{child}}'s form is ready. Thank you for the care in every answer.",
+      "print": "Print or keep",
+      "review": "Review answers",
+      "home": "Back to home"
     }
   },
   "instruments": {
@@ -1022,5 +1030,25 @@
       "s9Title": "9. Contact",
       "s9Body": "Questions about these terms may be sent to"
     }
+  },
+  "sky": {
+    "greet": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "ask": "How is {{name}} right now?",
+    "scaleLabel": "{{name}}'s mood right now",
+    "hint": "Drag the sail or tap the sea",
+    "saving": "Saving…",
+    "saved": "Noted at {{time}}.",
+    "undo": "Undo",
+    "undone": "Undone. Nothing was kept.",
+    "more": "Tell more",
+    "error": "I couldn't save that just now.",
+    "retry": "Try again",
+    "earlier": "Today at {{time}}: {{mood}}",
+    "whichChild": "Which child?",
+    "otherThings": "Other things for today"
   }
 }

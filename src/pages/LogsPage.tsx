@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
-import { InfoCircledIcon, PlusIcon, UpdateIcon } from '@radix-ui/react-icons';
+import { PlusIcon, UpdateIcon } from '@radix-ui/react-icons';
 import { logApi } from '../services/api';
 import { LOG_TYPES } from '../types/logs';
 import type { CreateLogPayload, DailyLog, LogType } from '../types/logs';
@@ -23,6 +23,7 @@ import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import QuickLogSheet from '../components/logs/QuickLogSheet';
 import { LogsListSkeleton } from '../components/skeletons/PageSkeletons';
+import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 type BadgeColor = 'salmon' | 'yellow' | 'lavender' | 'mint' | 'cyan';
 
@@ -196,7 +197,7 @@ export default function LogsPage() {
       ) : !childrenLoaded || children.length === 0 ? null : logs.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
           <Flex direction="column" align="center" gap="4">
-            <InfoCircledIcon width={40} height={40} aria-hidden="true" />
+            <HorizonGlyph size={56} />
             <Box>
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('p1Logs.emptyTitle')}

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import i18n from '../../../i18n';
 import ConversationFlow from './ConversationFlow';
 import FillModeSwitcher from '../FillModeSwitcher';
+import TideScale from './TideScale';
 import { answerLabel, buildSimpleFlow, endsSection, sectionStarts, sectionTilt } from '../simpleFlow';
 import { dayPart, isAckTurn, nextVariant, greetingKey, nudgeAfterTurn, paceOf, typingMs, type CompanionSignals } from './companion';
 import type { SmartFormAnswerValue, SmartFormPrefillEntry, SmartFormSchema } from '../../../types/smartForms';
@@ -126,6 +127,7 @@ describe('ConversationFlow', () => {
     // Answer the skipped one from the review chips, inline.
     fireEvent.click(screen.getByRole('button', { name: 'Lucas tapa os ouvidos?' }));
     fireEvent.click(screen.getByRole('radio', { name: /Às vezes/ }));
+    flush();
     expect(screen.getByRole('button', { name: 'Mudar resposta: Às vezes' })).toBeInTheDocument();
     expect(screen.getByText(/Pronto! Tudo respondido./)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Concluir e ver o papel preenchido' }));
@@ -138,6 +140,7 @@ describe('ConversationFlow', () => {
     expect(screen.getByText('Lucas tapa os ouvidos?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mudar resposta: Quase todo dia' }));
     fireEvent.click(screen.getAllByRole('radio', { name: /Muitas vezes/ })[0]);
+    flush();
     expect(screen.getByRole('button', { name: 'Mudar resposta: Muitas vezes' })).toBeInTheDocument();
     // Still on the same live question.
     expect(screen.getByText('Lucas tapa os ouvidos?')).toBeInTheDocument();
@@ -303,6 +306,44 @@ describe('content-aware guide', () => {
       flush();
     }
     expect(screen.getByText('Pelo que você contou, sons aparecem muito para Lucas.')).toBeInTheDocument();
+  });
+});
+
+describe('TideScale', () => {
+  const opts = [
+    { value: 'r', label: 'Quase nunca', level: 1 },
+    { value: 'm', label: 'Às vezes', level: 2 },
+    { value: 'f', label: 'Quase todo dia', level: 5 },
+  ];
+  it('answers by dragging the sail along the horizon, settling on the nearest stop', () => {
+    vi.useFakeTimers();
+    const onAnswer = vi.fn();
+    render(<TideScale options={opts} questionLabel="Q" hint="Arraste" onAnswer={onAnswer} />);
+    const track = screen.getByRole('radiogroup', { name: 'Q' });
+    track.getBoundingClientRect = () => ({ left: 0, width: 200, top: 0, height: 100, right: 200, bottom: 100, x: 0, y: 0, toJSON: () => ({}) });
+    fireEvent.pointerDown(track, { clientX: 10, pointerId: 1 });
+    fireEvent.pointerMove(track, { clientX: 190, pointerId: 1 });
+    expect(screen.getByText('Quase todo dia', { selector: '.tide-label' })).toBeInTheDocument();
+    fireEvent.pointerUp(track, { clientX: 180, pointerId: 1 });
+    expect(onAnswer).not.toHaveBeenCalled(); // lets the sail settle first
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(onAnswer).toHaveBeenCalledWith('f', 'Quase todo dia');
+  });
+
+  it('keeps every stop a plain radio for taps, keyboards and screen readers', () => {
+    vi.useFakeTimers();
+    const onAnswer = vi.fn();
+    render(<TideScale options={opts} questionLabel="Q" hint="Arraste" onAnswer={onAnswer} />);
+    expect(screen.getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual(['Quase nunca', 'Às vezes', 'Quase todo dia']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Às vezes' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Quase nunca' })); // a second tap while settling is ignored
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledWith('m', 'Às vezes');
   });
 });
 

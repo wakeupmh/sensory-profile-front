@@ -5,6 +5,7 @@ import { Flex, Box } from '@radix-ui/themes';
 import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import type { MoodData } from '../../types/logs';
+import TideScale from '../smart-forms/conversation/TideScale';
 
 const MOOD_LEVELS = ([1, 2, 3, 4, 5] as const).map((value) => ({ value, emoji: MOOD_EMOJI[value] }));
 
@@ -53,49 +54,26 @@ export default function MoodLogForm({ onSubmit, isLoading }: MoodLogFormProps) {
       <Flex direction="column" gap="4">
         <Box>
           <div id={`${uid}-l`} style={labelStyle}>{t('p2Logs.mood.how')} <span style={{ color: colors.error }} aria-hidden="true">*</span></div>
-          <Flex
+          {/* One gesture, the same horizon as the home: rough sea for agitated, still water for calm. */}
+          <div
             ref={levelsRef}
-            gap="2"
             role="group"
             aria-labelledby={`${uid}-l`}
             aria-describedby={missingLevel ? `${uid}-err` : undefined}
           >
-            {MOOD_LEVELS.map(({ value, emoji }) => {
-              const label = t(`p2Logs.mood.l${value}`);
-              return (
-              <button className="press-in"
-                key={value}
-                type="button"
-                onClick={() => {
-                  setLevel(value);
-                  setMissingLevel(false);
-                }}
-                title={label}
-                aria-pressed={level === value}
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '4px',
-                  padding: '10px 4px',
-                  backgroundColor: level === value ? colors['brand-cyan'] : colors.surface,
-                  border: `2px solid ${colors.ink}`,
-                  borderRadius: radii.md,
-                  boxShadow: level === value ? shadows['button-active'] : shadows.button,
-                  cursor: 'pointer',
-                  transform: level === value ? 'translate(2px, 2px)' : 'translate(0, 0)',
-                  transition: 'transform 0.1s ease, background-color 0.1s ease',
-                }}
-              >
-                <span style={{ fontSize: '24px', lineHeight: 1 }} aria-hidden="true">{emoji}</span>
-                <span style={{ fontFamily: fonts.display, fontSize: '10px', fontWeight: 600, color: colors.ink, textAlign: 'center', lineHeight: 1.2 }}>
-                  {label}
-                </span>
-              </button>
-              );
-            })}
-          </Flex>
+            <TideScale
+              options={MOOD_LEVELS.map(({ value, emoji }) => ({ value: String(value), label: `${emoji} ${t(`p2Logs.mood.l${value}`)}`, level: value }))}
+              value={level ? String(level) : null}
+              questionLabel={t('p2Logs.mood.how')}
+              hint={t('sky.hint')}
+              waves="calming"
+              reselectable
+              onAnswer={(v) => {
+                setLevel(Number(v) as 1 | 2 | 3 | 4 | 5);
+                setMissingLevel(false);
+              }}
+            />
+          </div>
         </Box>
 
         <Box>
