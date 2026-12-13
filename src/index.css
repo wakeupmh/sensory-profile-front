@@ -1028,3 +1028,16 @@ a {
   .vela-report-sea, .vela-report-band .screen-only, .vela-report-aside, .vela-report-periods, button { display: none !important; }
   .vela-report-paper { border: none; padding: 0; }
 }
+/* swarm2-settings */
+.vs-sky-preview { position: relative; display: inline-block; flex-shrink: 0; overflow: hidden; border-radius: 10px; box-shadow: 0 1px 4px rgba(10,10,26,0.12); }
+.vs-sky-preview--bold { outline: 1.5px solid var(--color-ink); box-shadow: 3px 3px 0 var(--color-ink); }
+.vs-sky-preview__sea { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; }
+.vs-sky-preview__wave { position: absolute; left: 0; right: 0; top: -4px; height: 5px; background-repeat: repeat-x; background-size: 20px 5px; }
+.vs-sky-preview__sail { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); }
+.vs-calm-card { background: var(--color-surface); border: 1px solid var(--color-border-subtle, rgba(10,10,26,0.08)); border-radius: 20px; box-shadow: 0 2px 12px rgba(10,10,26,0.06); padding: 24px; }
+.vs-calm-card--cream { background: var(--color-surface-cream, var(--color-surface)); }
+[data-theme="dark"] .vs-calm-card, .dark .vs-calm-card { box-shadow: 0 3px 14px rgba(0,0,0,0.3); }
+.vs-landing-hero { position: relative; overflow: hidden; padding-bottom: 96px; }
+.vs-landing-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; }
+.vs-landing-section { max-width: 1100px; margin: 0 auto; padding: 72px 24px; }
+.vs-landing-features { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }

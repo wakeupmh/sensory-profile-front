@@ -20,7 +20,6 @@ import {
   type PushPermissionState,
 } from '../services/pushNotifications';
 import { borders, colors, radii, spacing } from '../theme/tokens';
-import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -149,7 +148,7 @@ export default function SettingsPage() {
 
       <AppearanceSettingsCard />
 
-      <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
+      <section className="vs-calm-card" style={{ marginBottom: spacing.lg }}>
         <Flex align="center" gap="2" mb="1">
           <GlobeIcon />
           <GumroadHeading level="title-md" as="h2">{t('settings.language.title')}</GumroadHeading>
@@ -186,12 +185,12 @@ export default function SettingsPage() {
             </GumroadButton>
           ))}
         </Flex>
-      </GumroadCard>
+      </section>
 
       {loading ? (
         <Flex justify="center" py="6"><LoadingSpinner size="medium" text={t('settings.loading')} /></Flex>
       ) : error ? (
-        <GumroadCard role="alert" color="salmon" shadow="md" padding="lg">
+        <section role="alert" className="vs-calm-card vs-calm-card--cream">
           <Flex align="center" gap="2" wrap="wrap">
             <ExclamationTriangleIcon />
             <GumroadText level="body-md" as="p">{error}</GumroadText>
@@ -199,9 +198,9 @@ export default function SettingsPage() {
               {t('p2Settings.retry')}
             </GumroadButton>
           </Flex>
-        </GumroadCard>
+        </section>
       ) : preferences ? (
-        <GumroadCard color="white" shadow="md" padding="lg">
+        <section className="vs-calm-card">
           <Flex align="center" gap="2" mb="3">
             <EnvelopeClosedIcon />
             <GumroadHeading level="title-md" as="h2">{t('settings.emailReminders.title')}</GumroadHeading>
@@ -238,10 +237,10 @@ export default function SettingsPage() {
               aria-label={t('settings.emailReminders.toggleLabel')}
             />
           </Flex>
-        </GumroadCard>
+        </section>
       ) : null}
 
-      <GumroadCard color="white" shadow="md" padding="lg" style={{ marginTop: spacing.lg }}>
+      <section className="vs-calm-card" style={{ marginTop: spacing.lg }}>
         <Flex align="center" gap="2" mb="3">
           <BellIcon />
           <GumroadHeading level="title-md" as="h2">{t('settings.push.title')}</GumroadHeading>
@@ -277,9 +276,9 @@ export default function SettingsPage() {
             />
           </Flex>
         )}
-      </GumroadCard>
+      </section>
 
-      <GumroadCard color="white" shadow="md" padding="lg" style={{ marginTop: spacing.lg }}>
+      <section className="vs-calm-card" style={{ marginTop: spacing.lg }}>
         <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
           {t('p2Settings.privacy.title')}
         </GumroadHeading>
@@ -294,13 +293,11 @@ export default function SettingsPage() {
           <Link to="/privacidade" style={{ color: colors.ink, fontSize: '14px' }}>{t('p2Settings.privacy.policy')}</Link>
           <Link to="/termos" style={{ color: colors.ink, fontSize: '14px' }}>{t('p2Settings.privacy.terms')}</Link>
         </Flex>
-      </GumroadCard>
+      </section>
 
-      <GumroadCard
-        color="white"
-        shadow="md"
-        padding="lg"
-        style={{ marginTop: spacing.lg, border: `2px solid ${colors.error}` }}
+      <section
+        className="vs-calm-card"
+        style={{ marginTop: spacing.lg, border: `1px solid ${colors.error}` }}
       >
         <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
           {t('p2Settings.danger.title')}
@@ -316,7 +313,7 @@ export default function SettingsPage() {
         >
           {t('p2Settings.danger.button')}
         </GumroadButton>
-      </GumroadCard>
+      </section>
 
       <DeleteAccountModal open={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} />
     </Box>
