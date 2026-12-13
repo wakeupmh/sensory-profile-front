@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '../../i18n';
 import OneTapLogSheet, { ONE_TAP_CHILD_KEY } from './OneTapLogSheet';
+import { clearLogQueue, getQueuedLogs } from '../../services/offlineLogQueue';
 
 const createLog = vi.fn();
 const deleteLog = vi.fn();
@@ -18,7 +19,7 @@ vi.mock('../../services/api', () => ({
   },
 }));
 vi.mock('../../context/AuthContext', () => ({
-  useAuthContext: () => ({ getToken: async () => 'tok' }),
+  useAuthContext: () => ({ getToken: async () => 'tok', session: { user: { id: 'u1' } } }),
 }));
 vi.mock('../../context/ToastContext', () => ({
   useToast: () => ({ success, info, error }),
@@ -67,6 +68,19 @@ describe('OneTapLogSheet', () => {
     expect(at).toBeGreaterThanOrEqual(before);
     expect(at).toBeLessThanOrEqual(Date.now());
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('offline: keeps the tap in the outbox instead of failing', async () => {
+    clearLogQueue();
+    createLog.mockRejectedValue(new TypeError('Failed to fetch'));
+    const { onClose } = renderSheet();
+    fireEvent.click(screen.getByRole('button', { name: /Sono/ }));
+    await waitFor(() => expect(info).toHaveBeenCalledWith(expect.stringMatching(/guardado no aparelho/)));
+    expect(error).not.toHaveBeenCalled();
+    expect(success).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+    expect(getQueuedLogs().map((q) => q.payload)).toEqual([expect.objectContaining({ childId: 'c1', logType: 'sleep' })]);
+    clearLogQueue();
   });
 
   it('maps a crisis to a complete ABC entry', async () => {

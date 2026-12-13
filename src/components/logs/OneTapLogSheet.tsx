@@ -5,6 +5,8 @@ import GumroadModal from '../design-system/GumroadModal';
 import { useAuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { logApi } from '../../services/api';
+import { useOutbox } from '../../hooks/useOfflineLogQueue';
+import { LOG_KIND } from '../../services/offlineLogQueue';
 import type { CreateLogPayload, LogData, LogType, MoodData } from '../../types/logs';
 
 /** Onde a última criança escolhida no registro rápido fica lembrada. */
@@ -84,6 +86,7 @@ export default function OneTapLogSheet({ open, onClose, childrenList, preferredC
   const navigate = useNavigate();
   const toast = useToast();
   const { getToken } = useAuthContext();
+  const { submit } = useOutbox();
   const [childId, setChildId] = useState<string>('');
   const [step, setStep] = useState<'kind' | 'mood'>('kind');
   const [saving, setSaving] = useState(false);
@@ -117,8 +120,15 @@ export default function OneTapLogSheet({ open, onClose, childrenList, preferredC
       moodLevel,
     );
     try {
-      const token = await getToken();
-      const log = await logApi.createLog(token, payload);
+      const outcome = await submit(LOG_KIND, payload, (token) => logApi.createLog(token, payload));
+      if (outcome.queued) {
+        // Sem rede: fica na caixa de saída e sobe sozinho quando a conexão voltar.
+        onClose();
+        onChanged?.();
+        toast.info(t('oneTapLog.savedOffline', { kind: t(`oneTapLog.kinds.${kind}`) }));
+        return;
+      }
+      const log = outcome.result;
       onClose();
       onChanged?.();
       toast.success(t('oneTapLog.saved', { kind: t(`oneTapLog.kinds.${kind}`) }), undefined, {

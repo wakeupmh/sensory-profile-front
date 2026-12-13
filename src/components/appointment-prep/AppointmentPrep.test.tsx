@@ -89,12 +89,12 @@ describe('goalProgressText', () => {
 });
 
 describe('upcomingFromShared', () => {
-  it('aceita a forma crua (snake_case) da rota compartilhada e só guarda as futuras', () => {
+  it('lê upcomingAppointments da rota compartilhada e só guarda as futuras, em ordem', () => {
     const now = Date.parse('2026-12-13T00:00:00Z');
     const out = upcomingFromShared({
-      appointments: [
-        { id: 'past', occurred_at: '2026-12-01T10:00:00Z', doctor_name: 'A', specialty: null },
-        { id: 'later', occurred_at: '2026-12-20T10:00:00Z', doctor_name: null, specialty: 'Fono' },
+      upcomingAppointments: [
+        { id: 'past', occurredAt: '2026-12-01T10:00:00Z', doctorName: 'A', specialty: null },
+        { id: 'later', occurredAt: '2026-12-20T10:00:00Z', doctorName: null, specialty: 'Fono' },
         { id: 'soon', occurredAt: '2026-12-14T10:00:00Z', doctorName: 'Dra. Ana', specialty: 'Neuro' },
       ],
     }, now);

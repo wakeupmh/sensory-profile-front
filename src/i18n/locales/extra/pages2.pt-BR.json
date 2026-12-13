@@ -675,7 +675,8 @@
     "fab": "Registro rápido",
     "editTitle": "Adicionar detalhes",
     "editLoadError": "Não foi possível abrir o registro",
-    "updated": "Detalhes salvos"
+    "updated": "Detalhes salvos",
+    "savedOffline": "{{kind}} guardado no aparelho — envia sozinho quando a conexão voltar."
   },
   "goalNotes": {
     "title": "Conversa sobre esta meta",

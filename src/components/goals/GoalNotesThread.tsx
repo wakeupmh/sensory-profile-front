@@ -167,12 +167,14 @@ const GoalNotesThread: React.FC<GoalNotesThreadProps> = ({ client, entries = [] 
                 <GumroadCard color="white" className="vela-paper" shadow="sm" padding="md">
                   <Flex align="center" gap="2" wrap="wrap" mb="1">
                     <GumroadText level="body-sm" as="span" style={{ fontWeight: 700 }}>
-                      {c.isMine ? t('goalNotes.you') : c.authorName ?? t('goalNotes.unknownAuthor')}
+                      {c.isMine
+                        ? t('goalNotes.you')
+                        : c.authorName ?? (c.authorRole === 'family' ? t('goalNotes.roleFamily') : t('goalNotes.unknownAuthor'))}
                     </GumroadText>
-                    <QuietTag tone={c.authorRole === 'professional' ? 'lavender' : 'peach'}>
+                    {(c.authorName || c.isMine || c.authorRole !== 'family') && <QuietTag tone={c.authorRole === 'professional' ? 'lavender' : 'peach'}>
                       {c.authorRole === 'professional' ? t('goalNotes.roleProfessional') : t('goalNotes.roleFamily')}
                       {specialty ? ` · ${specialty}` : ''}
-                    </QuietTag>
+                    </QuietTag>}
                   </Flex>
                   {c.progressEntryId && (
                     <GumroadText level="caption" as="p" style={{ color: colors['ink-muted'], marginBottom: '4px' }}>

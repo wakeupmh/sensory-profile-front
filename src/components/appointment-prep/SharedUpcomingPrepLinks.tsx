@@ -3,23 +3,22 @@ import { useTranslation } from 'react-i18next';
 import { colors, spacing } from '../../theme/tokens';
 import { formatDateTime } from '../../utils/date';
 
-interface RawAppointment {
+/** `upcomingAppointments` from GET /api/shared/children/:id/medical. */
+interface UpcomingAppointment {
   id: string;
-  occurred_at?: string;
-  occurredAt?: string;
-  doctor_name?: string | null;
-  doctorName?: string | null;
-  specialty?: string | null;
+  occurredAt: string;
+  doctorName: string | null;
+  specialty: string | null;
 }
 
 /** Upcoming appointments for a professional's shared child, each linking to its prep sheet. */
 export function upcomingFromShared(medical: unknown, now = Date.now()): Array<{ id: string; occurredAt: string; who: string }> {
-  const raw = ((medical as { appointments?: RawAppointment[] } | null)?.appointments ?? []) as RawAppointment[];
+  const raw = (medical as { upcomingAppointments?: UpcomingAppointment[] } | null)?.upcomingAppointments ?? [];
   return raw
     .map((a) => ({
       id: a.id,
-      occurredAt: String(a.occurredAt ?? a.occurred_at ?? ''),
-      who: [a.doctorName ?? a.doctor_name, a.specialty].filter(Boolean).join(' · '),
+      occurredAt: a.occurredAt,
+      who: [a.doctorName, a.specialty].filter(Boolean).join(' · '),
     }))
     .filter((a) => a.occurredAt && new Date(a.occurredAt).getTime() > now)
     .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt));

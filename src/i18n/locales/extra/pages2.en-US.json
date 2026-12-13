@@ -675,7 +675,8 @@
     "fab": "Quick log",
     "editTitle": "Add details",
     "editLoadError": "Could not open the log",
-    "updated": "Details saved"
+    "updated": "Details saved",
+    "savedOffline": "{{kind}} saved on this device — it will send itself when you are back online."
   },
   "goalNotes": {
     "title": "Conversation about this goal",
