@@ -28,10 +28,15 @@ const isVisible = (el: Element): el is HTMLElement => {
   return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
 };
 
+export interface ResolvedStop {
+  stop: TourStop;
+  element?: HTMLElement;
+}
+
 /** Resolve each stop to a visible element now; stops with no visible target are dropped. */
-export function resolveStops(stops: TourStop[], root: ParentNode = document) {
-  return stops.flatMap((stop) => {
-    if (!stop.target) return [{ stop, element: undefined }];
+export function resolveStops(stops: TourStop[], root: ParentNode = document): ResolvedStop[] {
+  return stops.flatMap((stop): ResolvedStop[] => {
+    if (!stop.target) return [{ stop }];
     for (const selector of stop.target) {
       const el = Array.from(root.querySelectorAll(selector)).find(isVisible);
       if (el) return [{ stop, element: el }];
