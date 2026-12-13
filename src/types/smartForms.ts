@@ -106,6 +106,15 @@ export interface SmartFormSection {
   description?: string | null;
   pageStart?: number;
   fields: SmartFormField[];
+  /** Compiler output: what the conversational guide says around this block. */
+  guide?: SmartFormSectionGuide | null;
+}
+
+/** Lines the guide says around a block; reactions describe answers without judging them. */
+export interface SmartFormSectionGuide {
+  intro?: string | null;
+  reactionHigh?: string | null;
+  reactionLow?: string | null;
 }
 
 export interface AcroformFieldDescriptor {

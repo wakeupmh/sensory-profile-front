@@ -12,6 +12,9 @@ import GumroadButton from '../../design-system/GumroadButton';
 import {
   answerLabel,
   buildSimpleFlow,
+  endsSection,
+  sectionStarts,
+  sectionTilt,
   choiceOptions,
   crossedMilestone,
   firstPendingStepIndex,
@@ -30,7 +33,8 @@ import { chipStyle } from './chipStyle';
 import SkyVoyage from './SkyVoyage';
 import {
   STUCK_AFTER_MS,
-  ackIndex,
+  isAckTurn,
+  nextVariant,
   dayPart,
   greetingKey,
   beginVisit,
@@ -61,7 +65,11 @@ const reducedMotion = () =>
   (Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.dataset.reducedMotion === 'true');
 
-const ACK_COUNT = 4;
+// Sizes of the phrase pools in smartForms.chat.* (keep in sync with the locales).
+const ACK_COUNT = 12;
+const SECTION_INTRO_COUNT = 5;
+const REACTION_COUNT = 3;
+const STUCK_COUNT = 3;
 const RECENT_TURNS = 6;
 const READ_ALOUD_KEY = 'vela.smartForms.readAloud';
 
@@ -135,6 +143,9 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     shown: [],
   });
   const shownAt = useRef(Date.now());
+  const phraseHistory = useRef<Record<string, number[]>>({});
+  const stuckCount = useRef(0);
+  const [stuckLine, setStuckLine] = useState(0);
   const liveRef = useRef<HTMLParagraphElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
 
@@ -189,12 +200,41 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
   const tapQuestion = live.kind === 'question' && ['single_choice', 'boolean', 'scale'].includes(live.field.type);
   useEffect(() => {
     if (!tapQuestion || typing || editing != null || resting || nudge) return;
-    const id = setTimeout(() => setNudge('stuck'), STUCK_AFTER_MS);
+    const id = setTimeout(() => {
+      setStuckLine(stuckCount.current % STUCK_COUNT);
+      stuckCount.current += 1;
+      setNudge('stuck');
+    }, STUCK_AFTER_MS);
     return () => clearTimeout(id);
   }, [cursor, tapQuestion, typing, editing, resting, nudge]);
 
   /** After a live answer or skip: learn from it, then maybe say something kind. */
-  const afterTurn = (answeredIt: boolean, newlyAnswered: boolean) => {
+  const childFirst = personalize('{crianca}', childName, fallbackName);
+  const pick = (pool: string, count: number) => {
+    const history = phraseHistory.current[pool] ?? [];
+    const v = nextVariant(count, history);
+    phraseHistory.current[pool] = [...history.slice(-8), v];
+    return v;
+  };
+
+  /** Closing a block: describe what the caregiver marked, without judging it. */
+  const reactionFor = (stepIndex: number, nextAnswers: Record<string, SmartFormAnswerValue>): string | null => {
+    const st = flow.steps[stepIndex];
+    if (st?.kind !== 'question' || !endsSection(flow, stepIndex)) return null;
+    const tilt = sectionTilt(schema, st.sectionId, nextAnswers);
+    if (!tilt) return null;
+    const own = schema.sections.find((s) => s.id === st.sectionId)?.guide;
+    const line = tilt === 'high' ? own?.reactionHigh : own?.reactionLow;
+    if (line) return personalize(line, childName, fallbackName);
+    const pool = tilt === 'high' ? 'reactionHigh' : 'reactionLow';
+    return t(`smartForms.chat.${pool}.${pick(pool, REACTION_COUNT)}`, { child: childFirst });
+  };
+
+  const afterTurn = (
+    answeredIt: boolean,
+    newlyAnswered: boolean,
+    nextAnswers: Record<string, SmartFormAnswerValue> = answers,
+  ) => {
     const sig = signals.current;
     if (answeredIt) {
       sig.durations = [...sig.durations.slice(-11), (Date.now() - shownAt.current) / 1000];
@@ -208,8 +248,14 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     if (n) sig.shown = [...sig.shown, n];
     setNudge(n);
     const nextAnswered = answered + (newlyAnswered ? 1 : 0);
-    const ai = n || !newlyAnswered || crossedMilestone(answered, nextAnswered, total) != null ? null : ackIndex(nextAnswered, ACK_COUNT);
-    setAck(ai == null ? null : t(`smartForms.chat.ack.${ai}`, { child: personalize('{crianca}', childName, fallbackName) }));
+    // A nudge silences everything; a block's reaction still shows next to a milestone cheer,
+    // but the generic ack gives way to both.
+    const reaction = n ? null : reactionFor(cursor, nextAnswers);
+    const ackLine =
+      n || reaction || crossedMilestone(answered, nextAnswered, total) != null || !newlyAnswered || !isAckTurn(nextAnswered)
+        ? null
+        : t(`smartForms.chat.ack.${pick('ack', ACK_COUNT)}`, { child: childFirst });
+    setAck(reaction ?? ackLine);
     if (sig.durations.length >= 3) saveMemory({ visits: memory.visits + 1, pace: paceOf(sig.durations) });
   };
 
@@ -238,7 +284,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
       return;
     }
     setMilestone(null);
-    afterTurn(true, !isAnswered(answers[field.id]));
+    afterTurn(true, !isAnswered(answers[field.id]), { ...answers, [field.id]: value });
     advance(cursor + 1);
   };
 
@@ -317,10 +363,24 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
   const hiddenCount = showAll ? 0 : Math.max(0, pastTurns.length - RECENT_TURNS);
   const visibleTurns = pastTurns.slice(hiddenCount);
 
+  // Opening line for each block of the form, fixed per block so the transcript reads the same on return.
+  const starts = sectionStarts(flow);
+  const sectionIntro = (i: number) => {
+    const id = starts.get(i);
+    if (!id) return null;
+    const idx = schema.sections.findIndex((s) => s.id === id);
+    const section = schema.sections[idx];
+    const text = section?.guide?.intro
+      ? personalize(section.guide.intro, childName, fallbackName)
+      : t(`smartForms.chat.sectionIntro.${idx % SECTION_INTRO_COUNT}`, { section: section?.title ?? '' });
+    return <GuideBubble key={`sec-${i}`}>{text}</GuideBubble>;
+  };
+
   const renderPast = ({ st, i }: { st: SimpleStep; i: number }) => {
     if (st.kind === 'intro' || st.kind === 'scaleIntro') {
       return (
         <React.Fragment key={i}>
+          {sectionIntro(i)}
           <GuideBubble>{guideText(st)}</GuideBubble>
           <AnswerBubble>{st.kind === 'intro' ? t('smartForms.chat.letsGo') : t('smartForms.simple.gotIt')}</AnswerBubble>
         </React.Fragment>
@@ -330,6 +390,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     const label = answerLabel(st.field, schema, answers[st.field.id], words);
     return (
       <React.Fragment key={i}>
+        {sectionIntro(i)}
         <GuideBubble>{guideText(st)}</GuideBubble>
         {editing === i ? (
           editDock(st.field, i)
@@ -588,7 +649,9 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     return (
       <>
         <GuideBubble mood={n === 'rest' ? 'happy' : 'idle'} showAvatar={n !== 'stuck'}>
-          {t(`smartForms.chat.nudge.${n}`, { count: signals.current.answeredSinceRest })}
+          {n === 'stuck'
+            ? t(`smartForms.chat.nudge.stuckLines.${stuckLine}`)
+            : t(`smartForms.chat.nudge.${n}`, { count: signals.current.answeredSinceRest })}
         </GuideBubble>
         <Dock>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'flex-end' }}>{actions}</div>
@@ -661,12 +724,12 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
           </button>
         )}
         {visibleTurns.map(renderPast)}
+        {ack && !typing && <GuideBubble mood="happy">{ack}</GuideBubble>}
         {milestone != null && (
           <GuideBubble mood="happy">
             {t(`smartForms.simple.milestone${milestone}`)}
           </GuideBubble>
         )}
-        {ack && !typing && <GuideBubble mood="happy">{ack}</GuideBubble>}
         {typing ? (
           <TypingDots label={t('smartForms.chat.typing')} />
         ) : resting ? (
@@ -675,6 +738,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
           renderNudge(nudge)
         ) : (
           <>
+            {sectionIntro(cursor)}
             {renderLive()}
             {nudge === 'stuck' && renderNudge('stuck')}
           </>

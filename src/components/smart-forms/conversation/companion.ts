@@ -69,9 +69,19 @@ export function typingMs(pace: Pace): number {
 
 /** A short, warm acknowledgement every few answers, so the guide feels present. */
 export const ACK_EVERY = 5;
-export function ackIndex(answered: number, count: number): number | null {
-  if (answered <= 0 || answered % ACK_EVERY !== 0) return null;
-  return (answered / ACK_EVERY - 1) % count;
+export function isAckTurn(answered: number): boolean {
+  return answered > 0 && answered % ACK_EVERY === 0;
+}
+
+/**
+ * Picks one of `count` phrasings, avoiding the ones used most recently, so a
+ * long questionnaire doesn't hear the same line twice in a row.
+ */
+export function nextVariant(count: number, history: number[], rand: () => number = Math.random): number {
+  if (count <= 1) return 0;
+  const recent = new Set(history.slice(-Math.min(count - 1, 6)));
+  const options = Array.from({ length: count }, (_, i) => i).filter((i) => !recent.has(i));
+  return options[Math.min(options.length - 1, Math.floor(rand() * options.length))];
 }
 
 export interface CompanionMemory {
