@@ -127,9 +127,9 @@ export const test = base.extend<Fixtures>({
     // Midday, local time: the Home's night tone (21:00–05:59) hides the child
     // cards, so a run at night must not change what the journey sees.
     // setFixedTime only pins Date; timers keep running.
-    const noon = new Date();
-    noon.setHours(12, 0, 0, 0);
-    await page.clock.setFixedTime(noon);
+    // The browser runs in America/Sao_Paulo (playwright.config), UTC-3.
+    const today = new Date().toISOString().slice(0, 10);
+    await page.clock.setFixedTime(new Date(`${today}T12:00:00-03:00`));
     const session = fakeSession();
     await page.addInitScript(
       ([key, s, done]) => {
