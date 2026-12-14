@@ -1,0 +1,28 @@
+{
+  "moments": {
+    "dismiss": "Close",
+    "win": {
+      "calm": {
+        "3": "Three days without a crisis. Fair wind for {{name}}.",
+        "7": "A week without a crisis. What a crossing.",
+        "14": "Two weeks without a crisis. Calm seas for {{name}}.",
+        "30": "A month without a crisis. What a lovely crossing, {{name}}."
+      },
+      "goal": "{{name}} got closer to the goal: {{title}}.",
+      "milestone": "{{name}} reached: {{title}}. So good to see.",
+      "firstLog": "First {{type}} entry. Every note helps show the way."
+    },
+    "logType": {
+      "mood": "mood",
+      "sleep": "sleep",
+      "food": "food",
+      "toileting": "toileting",
+      "abc": "behavior"
+    },
+    "memory": {
+      "yearAgo": "A year ago, on {{date}}",
+      "halfYearAgo": "Six months ago, on {{date}}",
+      "open": "See entry"
+    }
+  }
+}

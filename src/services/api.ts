@@ -25,6 +25,7 @@ export {
   dailyReportApi,
   behaviorInsightsApi,
   patternsApi,
+  momentsApi,
 } from './api/logs';
 export type { PaginatedLogs, LogQueryParams } from './api/logs';
 
