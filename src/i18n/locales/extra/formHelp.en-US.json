@@ -1,0 +1,109 @@
+{
+  "formHelp": {
+    "notes": {
+      "title": "Already noted in Vela",
+      "add": "Use: {{text}}",
+      "added": "Used",
+      "sleep": "Usually falls asleep around {{bed}} and wakes at {{wake}}.",
+      "wakings_one": "Wakes about {{count}} time at night.",
+      "wakings_other": "Wakes about {{count}} times at night.",
+      "eats": "Usually eats: {{items}}.",
+      "refuses": "Usually refuses: {{items}}.",
+      "crises_one": "{{count}} crisis logged in the last 30 days.",
+      "crises_other": "{{count}} crises logged in the last 30 days.",
+      "triggers": "What often comes before: {{items}}.",
+      "worked": "What usually helps: {{items}}.",
+      "meds": "Current medicines: {{items}}.",
+      "toileting": "Used the toilet without help in {{alone}} of {{total}} logs."
+    },
+    "previous": {
+      "bannerTitle": "You've filled in a similar form before",
+      "bannerBody_one": "{{count}} answer from “{{title}}” fits here. You just check it.",
+      "bannerBody_other": "{{count}} answers from “{{title}}” fit here. You just check each one.",
+      "useAll": "Use last time's answers",
+      "applied_one": "{{count}} answer brought over. Check it with “Looks right”.",
+      "applied_other": "{{count}} answers brought over. Check them with “Looks right”.",
+      "lastTime": "Last time: {{value}}",
+      "use": "Use",
+      "source": "Last time ({{title}})",
+      "summary": "Compared with last time: {{same}} same, {{changed}} changed."
+    },
+    "helper": {
+      "source": "Answered by {{name}}"
+    },
+    "doctor": {
+      "ask": "Not sure, ask the doctor",
+      "asked": "Going to the {{date}} appointment",
+      "undo": "Undo",
+      "error": "Couldn't add it to the appointment. Try again.",
+      "undoError": "Couldn't undo. Try again.",
+      "tag": "for the appointment"
+    },
+    "share": {
+      "ask": "Ask someone else",
+      "title": "Ask someone else",
+      "intro": "Send only these questions to whoever knows the answer. They don't need an account and won't see the rest of the form.",
+      "who": "Who is it for?",
+      "whoPh": "E.g. Ms. Ana (teacher)",
+      "whoChips": [
+        "School",
+        "Teacher",
+        "Dad",
+        "Mom",
+        "Therapist"
+      ],
+      "pick": "Which questions?",
+      "create": "Create link",
+      "creating": "Creating…",
+      "ready": "Link ready",
+      "readyBody": "Send it by message or email. It lasts 14 days. The answers come back for you to check.",
+      "send": "Send",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "error": "Couldn't create the link. Try again.",
+      "needWho": "Say who it's for.",
+      "needPick": "Pick at least one question.",
+      "shareText": "Could you help me with a few questions about {{child}}? It's quick:",
+      "listTitle": "Sent to other people",
+      "waiting": "waiting",
+      "answered": "answered",
+      "remove": "Cancel request",
+      "count_one": "{{count}} question",
+      "count_other": "{{count}} questions"
+    },
+    "pause": {
+      "button": "Finish later",
+      "title": "It's fine to stop here",
+      "body_one": "{{count}} question left, {{time}}. Everything is saved.",
+      "body_other": "{{count}} questions left, {{time}}. Everything is saved.",
+      "remindToday": "Remind me today at 8 pm",
+      "remindTomorrow": "Remind me tomorrow at 8 pm",
+      "noReminder": "Leave without a reminder",
+      "stay": "Keep going",
+      "reminderTitle": "Finish: {{title}}",
+      "reminderNotes": "It's in Forms, saved where you stopped.",
+      "reminded": "Done. We'll remind you {{when}}.",
+      "today": "today at 8 pm",
+      "tomorrow": "tomorrow at 8 pm",
+      "error": "Couldn't create the reminder."
+    },
+    "public": {
+      "kicker": "A request for help",
+      "title": "Questions about {{child}}",
+      "intro": "{{form}}. Answer what you know; leave blank what you don't.",
+      "for": "For: {{name}}",
+      "send": "Send answers",
+      "sending": "Sending…",
+      "thanks": "Thank you!",
+      "thanksBody": "Your answers were sent to the family.",
+      "already": "This request was already answered. Thank you!",
+      "gone": "This link has expired or was cancelled.",
+      "error": "Couldn't send. Try again.",
+      "needOne": "Answer at least one question.",
+      "yes": "Yes",
+      "no": "No",
+      "na": "Doesn't apply",
+      "privacy": "Only the family sees these answers."
+    }
+  }
+}

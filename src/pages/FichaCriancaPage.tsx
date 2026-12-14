@@ -13,6 +13,7 @@ import { useAuthContext } from '../context/AuthContext';
 import { colors, spacing, radii, fonts } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
+import DictateButton from '../components/design-system/DictateButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 
@@ -287,6 +288,7 @@ export default function FichaCriancaPage() {
               style={textareaStyle}
               aria-label={t('p1Ficha.triggers')}
             />
+            <DictateButton onText={(text) => updateNotes({ sensoryTriggers: (notes.sensoryTriggers ? `${notes.sensoryTriggers.trimEnd()} ${text.trim()}` : text.trim()) })} fieldLabel={t('p1Ficha.triggers')} />
           </GumroadCard>
 
           <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.md }}>
@@ -298,6 +300,7 @@ export default function FichaCriancaPage() {
               style={textareaStyle}
               aria-label={t('p1Ficha.calming')}
             />
+            <DictateButton onText={(text) => updateNotes({ calmingStrategies: (notes.calmingStrategies ? `${notes.calmingStrategies.trimEnd()} ${text.trim()}` : text.trim()) })} fieldLabel={t('p1Ficha.calming')} />
           </GumroadCard>
 
           <GumroadCard color="cream" shadow="none" className="vela-paper" padding="lg" style={{ marginBottom: spacing.md }}>
@@ -309,6 +312,7 @@ export default function FichaCriancaPage() {
               style={{ ...textareaStyle, minHeight: '40px', backgroundColor: colors.canvas }}
               aria-label={t('p1Ficha.emergency')}
             />
+            <DictateButton onText={(text) => updateNotes({ emergencyContact: (notes.emergencyContact ? `${notes.emergencyContact.trimEnd()} ${text.trim()}` : text.trim()) })} fieldLabel={t('p1Ficha.emergency')} />
           </GumroadCard>
 
           {saveStatus !== 'idle' && (

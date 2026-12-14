@@ -3,6 +3,7 @@ import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import type {
   CreateEducationPlanPayload,
   UpdateEducationPlanPayload,
@@ -200,6 +201,7 @@ const EducationPlanForm: React.FC<EducationPlanFormProps> = ({
             placeholder={t('cEducation.form.goalsPh')}
             style={textareaStyle}
           />
+          <DictateButton onText={(text) => setGoals((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 5000))} fieldLabel={t('cEducation.form.goals')} />
         </div>
 
         <div>
@@ -217,6 +219,7 @@ const EducationPlanForm: React.FC<EducationPlanFormProps> = ({
             placeholder={t('cEducation.form.accommodationsPh')}
             style={textareaStyle}
           />
+          <DictateButton onText={(text) => setAccommodations((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 5000))} fieldLabel={t('cEducation.form.accommodations')} />
         </div>
 
         <div>
@@ -234,6 +237,7 @@ const EducationPlanForm: React.FC<EducationPlanFormProps> = ({
             placeholder={t('cEducation.form.notesPh')}
             style={textareaStyle}
           />
+          <DictateButton onText={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 2000))} fieldLabel={t('cEducation.form.notes')} />
         </div>
 
         <Flex gap="2" mt="2">

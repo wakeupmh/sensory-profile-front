@@ -3,6 +3,7 @@ import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import type { Comorbidity, CreateComorbidityPayload } from '../../types/medical';
 
 interface ComorbidityFormProps {
@@ -148,6 +149,7 @@ const ComorbidityForm: React.FC<ComorbidityFormProps> = ({
             placeholder={t('p2Medical.comorb.form.notesPh')}
             style={textareaStyle}
           />
+          <DictateButton onText={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 2000))} fieldLabel={t('p2Medical.comorb.form.notes')} />
         </div>
 
         <Flex gap="2" mt="2">

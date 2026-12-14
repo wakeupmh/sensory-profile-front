@@ -3,6 +3,9 @@ import type {
   CreateSmartFormTemplatePayload,
   CreateSmartFormTemplateResponse,
   ListSmartFormSubmissionsParams,
+  PublicSmartFormPart,
+  SmartFormPart,
+  SmartFormPartAnswer,
   SmartFormSubmission,
   SmartFormSubmissionContext,
   SmartFormTemplate,
@@ -10,6 +13,8 @@ import type {
   UpdateSmartFormSubmissionPayload,
 } from '../../types/smartForms';
 import {
+  api,
+  publicRequestData,
   putPresignedBlob,
   putPresignedFile,
   requestData,
@@ -76,4 +81,29 @@ export const smartFormApi = {
 
   deleteSubmission: (token: string | null, id: string): Promise<void> =>
     requestVoid('delete', token, `/api/smart-forms/submissions/${id}`),
+};
+
+const partsBase = (submissionId: string) => `/api/smart-forms/parts/submissions/${encodeURIComponent(submissionId)}`;
+
+/** "Pedir a outra pessoa": a link with only some questions of a form. */
+export const smartFormPartApi = {
+  list: (token: string | null, submissionId: string, signal?: AbortSignal): Promise<SmartFormPart[]> =>
+    requestList<SmartFormPart>('get', token, partsBase(submissionId), undefined, signal ? { signal } : undefined),
+
+  create: (
+    token: string | null,
+    submissionId: string,
+    payload: { fieldIds: string[]; recipientLabel: string },
+  ): Promise<SmartFormPart & { token: string }> =>
+    requestData<SmartFormPart & { token: string }>('post', token, partsBase(submissionId), payload),
+
+  remove: (token: string | null, submissionId: string, id: string): Promise<void> =>
+    requestVoid('delete', token, `${partsBase(submissionId)}/${encodeURIComponent(id)}`),
+
+  /** Public: the link itself is the credential. */
+  getPublic: (linkToken: string, signal?: AbortSignal): Promise<PublicSmartFormPart> =>
+    publicRequestData<PublicSmartFormPart>(`/api/smart-forms/parts/public/${encodeURIComponent(linkToken)}`, signal),
+
+  answerPublic: async (linkToken: string, answers: Record<string, SmartFormPartAnswer>): Promise<{ answered: number }> =>
+    (await api.post<{ data: { answered: number } }>(`/api/smart-forms/parts/public/${encodeURIComponent(linkToken)}`, { answers })).data.data,
 };

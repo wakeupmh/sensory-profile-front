@@ -31,7 +31,11 @@ export type VelaPrefillKey =
   | 'sensory.highlights'
   | 'learnings.summary'
   | 'form.today'
-  | 'assessment.item';
+  | 'assessment.item'
+  /** Copied from the last time a similar form was filled. */
+  | 'form.previous'
+  /** Answered by someone else through a part link; sourceLabel is who. */
+  | 'form.helper';
 
 export interface NormalizedBox {
   /** Normalized 0..1 from left edge of the page */
@@ -234,4 +238,39 @@ export interface ListSmartFormSubmissionsParams {
   childId?: string;
   templateId?: string;
   status?: SmartFormSubmissionStatus;
+}
+
+// ─── "Pedir a outra pessoa" ─────────────────────────────────────────
+
+export type SmartFormPartAnswer = string | string[] | number | boolean;
+
+export interface SmartFormPart {
+  id: string;
+  recipientLabel: string;
+  questionIds: string[];
+  answeredAt: string | null;
+  expiresAt: string;
+  createdAt: string;
+  answers: Record<string, SmartFormPartAnswer> | null;
+}
+
+export interface SmartFormPartQuestion {
+  id: string;
+  question: string;
+  example: string | null;
+  type: SmartFormFieldType;
+  options: Array<{ value: string; label: string }>;
+  scaleMin: number | null;
+  scaleMax: number | null;
+  scaleMinLabel: string | null;
+  scaleMaxLabel: string | null;
+}
+
+export interface PublicSmartFormPart {
+  formTitle: string;
+  childFirstName: string;
+  recipientLabel: string;
+  questions: SmartFormPartQuestion[];
+  answered: boolean;
+  expiresAt: string;
 }

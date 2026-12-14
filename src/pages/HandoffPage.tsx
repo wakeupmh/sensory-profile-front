@@ -9,6 +9,7 @@ import { childApi, handoffApi } from '../services/api';
 import type { CareHandoff, HandoffDraft } from '../types/handoff';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
+import DictateButton from '../components/design-system/DictateButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { handoffItemText, handoffPlainText } from '../components/handoff/handoffText';
@@ -198,6 +199,7 @@ export default function HandoffPage() {
             onChange={(e) => setNote(e.target.value)}
             style={textareaStyle}
           />
+          <DictateButton onText={(text) => setNote((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 1000))} fieldLabel={t('handoff.noteLabel')} />
 
           {saveError && (
             <p role="alert" style={{ margin: `${spacing.sm} 0 0`, color: colors.ink }}>{t('handoff.saveError')}</p>

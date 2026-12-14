@@ -79,7 +79,7 @@ export { aboutApi, aboutShareUrl } from './api/about';
 export { handoffApi } from './api/handoff';
 export { medicationDoseApi } from './api/medicationDoses';
 
-export { smartFormApi } from './api/smartForms';
+export { smartFormApi, smartFormPartApi } from './api/smartForms';
 
 export {
   toUpcomingReminder,

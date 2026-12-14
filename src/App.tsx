@@ -51,6 +51,7 @@ const HandoffPage = lazy(page(() => import('./pages/HandoffPage')));
 const CloseDayPage = lazy(page(() => import('./pages/CloseDayPage')));
 const ChildShortcutPage = lazy(page(() => import('./pages/ChildShortcutPage')));
 const AboutSharedView = lazy(page(() => import('./pages/AboutSharedView')));
+const FormPartPublicPage = lazy(page(() => import('./pages/FormPartPublicPage')));
 const SettingsPage = lazy(page(() => import('./pages/SettingsPage')));
 const ShareChildPage = lazy(page(() => import('./pages/ShareChildPage')));
 const CaregiversPage = lazy(page(() => import('./pages/CaregiversPage')));
@@ -104,6 +105,7 @@ function App() {
             <Route path="/anamnese/shared/:token" element={<AnamneseSharedView />} />
             <Route path="/consolidated/shared/:token" element={<ConsolidatedReportSharedView />} />
             <Route path="/about/:token" element={<AboutSharedView />} />
+            <Route path="/f/:token" element={<FormPartPublicPage />} />
 
             <Route path="/" element={<Layout />}>
               <Route path="/dashboard" element={<ProtectedRoute><Home /></ProtectedRoute>} />

@@ -36,6 +36,12 @@ import {
   spokenQuestion,
 } from './simpleFlow';
 import { useReadAloud } from './useReadAloud';
+import type { FillHelpers } from './helpers/useFillHelpers';
+import FieldAssist, { delegable } from './helpers/FieldAssist';
+import ShareQuestionsSheet from './helpers/ShareQuestionsSheet';
+import PauseSheet from './helpers/PauseSheet';
+import { applyPrevious, compareWithPrevious } from './helpers/previousAnswers';
+import { prefillSource } from './helpers/velaNotes';
 
 interface SimpleFillFlowProps {
   schema: SmartFormSchema;
@@ -52,6 +58,11 @@ interface SimpleFillFlowProps {
   onComplete: () => void;
   /** Shows a "full form" link when given (the page's mode switcher covers it otherwise). */
   onSwitchToClassic?: () => void;
+  /** Vela's notes, last time's answers, ask the doctor, ask someone else, remind me. */
+  helpers?: FillHelpers;
+  formTitle?: string;
+  /** "Continuar depois": leaves the form (everything is already saved). */
+  onLeave?: () => void;
 }
 
 const AUTO_ADVANCE_MS = 260;
@@ -109,6 +120,9 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
   onChangeAnswers,
   onComplete,
   onSwitchToClassic,
+  helpers,
+  formTitle,
+  onLeave,
 }) => {
   const { t, i18n } = useTranslation();
   const fallbackName = t('smartForms.simple.theChild');
@@ -131,6 +145,9 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
   const [helpOpen, setHelpOpen] = useState(false);
   const [paperOpen, setPaperOpen] = useState(false);
   const [previewPage, setPreviewPage] = useState(1);
+  const [shareFor, setShareFor] = useState<string | null>(null);
+  const [pauseOpen, setPauseOpen] = useState(false);
+  const [previousApplied, setPreviousApplied] = useState<number | null>(null);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -335,6 +352,11 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
         ) : (
           <span />
         )}
+        {helpers && onLeave && flow.stats.remainingCount > 0 && step?.kind !== 'review' && (
+          <button type="button" onClick={() => setPauseOpen(true)} style={{ ...linkButtonStyle, fontSize: '14px', whiteSpace: 'nowrap' }}>
+            {t('formHelp.pause.button')}
+          </button>
+        )}
         {onSwitchToClassic && (
           <button type="button" onClick={onSwitchToClassic} style={{ ...linkButtonStyle, fontSize: '14px', whiteSpace: 'nowrap' }}>
             {t('smartForms.simple.switchToClassic')}
@@ -343,6 +365,32 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
       </Flex>
     </Box>
   );
+
+  /** Unanswered questions someone else could answer: the chosen one, its section, then the rest. */
+  const shareCandidates = (firstId: string | null) => {
+    const qs = flow.steps.filter(
+      (s): s is Extract<typeof s, { kind: 'question' }> =>
+        s.kind === 'question' && delegable(s.field) && (s.field.id === firstId || !isAnswered(answers[s.field.id])),
+    );
+    const first = qs.find((s) => s.field.id === firstId);
+    const rank = (s: (typeof qs)[number]) => (s.field.id === firstId ? 0 : first && s.sectionTitle === first.sectionTitle ? 1 : 2);
+    return [...qs]
+      .sort((a, b) => rank(a) - rank(b))
+      .slice(0, 30)
+      .map((s) => ({ id: s.field.id, text: questionText(s.field, childName, fallbackName) }));
+  };
+
+  const previousPending = helpers?.previous
+    ? Object.keys(helpers.previous.answers).filter((id) => !isAnswered(answers[id])).length
+    : 0;
+  const usePrevious = () => {
+    if (!helpers?.previous) return;
+    const date = helpers.previous.completedAt ? new Date(helpers.previous.completedAt).toLocaleDateString(i18n.language) : '';
+    const source = t('formHelp.previous.source', { title: [helpers.previous.title, date].filter(Boolean).join(', ') });
+    const res = applyPrevious(answers, prefillMeta, helpers.previous.answers, source);
+    onChangeAnswers(res.answers, res.meta);
+    setPreviousApplied(res.count);
+  };
 
   if (!step) return null;
 
@@ -376,6 +424,29 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
       <div key={index} className={direction === 'fwd' ? 'sf-enter-fwd' : 'sf-enter-back'}>
         {body}
       </div>
+      {helpers && (
+        <>
+          <ShareQuestionsSheet
+            open={shareFor !== null}
+            onClose={() => setShareFor(null)}
+            childName={childName}
+            candidates={shareCandidates(shareFor)}
+            initialIds={shareFor ? [shareFor] : []}
+            onCreate={helpers.createPart}
+          />
+          {onLeave && (
+            <PauseSheet
+              open={pauseOpen}
+              onClose={() => setPauseOpen(false)}
+              formTitle={formTitle ?? ''}
+              remaining={flow.stats.remainingCount}
+              minutes={flow.stats.estimatedMinutes}
+              onRemind={helpers.remindLater}
+              onLeave={onLeave}
+            />
+          )}
+        </>
+      )}
     </Box>
   );
 
@@ -425,6 +496,22 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
               </li>
             ))}
           </ul>
+          {helpers?.previous && previousPending > 0 && previousApplied === null && (
+            <div className="sf-previous" role="region" aria-label={t('formHelp.previous.bannerTitle')}>
+              <p className="sf-previous__title">{t('formHelp.previous.bannerTitle')}</p>
+              <p className="sf-previous__body">
+                {t('formHelp.previous.bannerBody', { count: previousPending, title: helpers.previous.title })}
+              </p>
+              <GumroadButton variant="secondary" onClick={usePrevious} style={{ width: '100%' }}>
+                {t('formHelp.previous.useAll')}
+              </GumroadButton>
+            </div>
+          )}
+          {previousApplied !== null && previousApplied > 0 && (
+            <p className="sf-previous__done" role="status">
+              <CheckIcon aria-hidden="true" /> {t('formHelp.previous.applied', { count: previousApplied })}
+            </p>
+          )}
           <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginBottom: spacing.md }}>
             {t('smartForms.simple.introReassure')}
           </GumroadText>
@@ -478,6 +565,7 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
       (s): s is Extract<typeof s, { kind: 'question' }> => s.kind === 'question' && !isAnswered(answers[s.field.id]),
     );
     const requiredMissing = skipped.filter((s) => s.field.required);
+    const comparison = helpers?.previous ? compareWithPrevious(answers, prefillMeta, helpers.previous.answers) : null;
     return frame(
         <GumroadCard color="cream" shadow="md" padding="lg">
           {skipped.length === 0 && <DoneCheck />}
@@ -487,6 +575,11 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
           <GumroadText level="body-md" as="p" style={{ marginTop: spacing.xs }}>
             {t('smartForms.simple.reviewSummary', { answered: answeredQuestions, total: questionSteps })}
           </GumroadText>
+          {comparison && comparison.same + comparison.changed > 0 && (
+            <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginTop: spacing.xs }}>
+              {t('formHelp.previous.summary', comparison)}
+            </GumroadText>
+          )}
 
           {skipped.length > 0 && (
             <Box mt="4">
@@ -501,9 +594,28 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
                   >
                     {questionText(s.field, childName, fallbackName)}
                     {s.field.required ? ` · ${t('smartForms.simple.required')}` : ''}
+                    {helpers?.asked[s.field.id] ? ` · ${t('formHelp.doctor.tag')}` : ''}
                   </button>
                 ))}
               </Flex>
+            </Box>
+          )}
+
+          {helpers && helpers.parts.length > 0 && (
+            <Box mt="4">
+              <GumroadHeading level="title-sm" as="h3">{t('formHelp.share.listTitle')}</GumroadHeading>
+              <ul className="sf-parts">
+                {helpers.parts.map((p) => (
+                  <li key={p.id} className="sf-parts__item">
+                    <span>
+                      <strong>{p.recipientLabel}</strong> · {t('formHelp.share.count', { count: p.questionIds.length })}
+                    </span>
+                    <span className={p.answeredAt ? 'sf-parts__done' : 'sf-parts__wait'}>
+                      {p.answeredAt ? t('formHelp.share.answered') : t('formHelp.share.waiting')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </Box>
           )}
 
@@ -815,7 +927,7 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
             style={{ padding: '10px 14px', borderRadius: radii.md, backgroundColor: colors['accent-soft'] }}
           >
             <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
-              {t('smartForms.simple.prefilledFrom', { source: meta.sourceLabel })}
+              {prefillSource(meta, t)}
             </GumroadText>
             <GumroadButton variant="primary" size="sm" onClick={() => confirmPrefill(field)}>
               <CheckIcon aria-hidden="true" /> {t('smartForms.simple.looksRight')}
@@ -824,6 +936,19 @@ const SimpleFillFlow: React.FC<SimpleFillFlowProps> = ({
         )}
 
         <Box mt="4">{renderAnswer()}</Box>
+
+        {helpers && (
+          <FieldAssist
+            field={field}
+            schema={schema}
+            value={value}
+            questionText={questionText(field, childName, fallbackName)}
+            helpers={helpers}
+            onAnswer={(v) => setAnswer(field, v)}
+            onAskedDoctor={next}
+            onShare={() => setShareFor(field.id)}
+          />
+        )}
 
         <Flex justify="between" align="center" gap="3" mt="5" wrap="wrap">
           <GumroadButton variant="secondary" onClick={back} aria-label={t('smartForms.simple.back')}>

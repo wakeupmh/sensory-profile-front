@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
 import { colors, shadows, radii, typography } from '../../theme/tokens';
+import DictateButton from '../design-system/DictateButton';
 
 export interface ChildFormValue {
   name: string;
@@ -130,6 +131,12 @@ const ChildForm: React.FC<ChildFormProps> = ({ value, onChange, disabled }) => {
           disabled={disabled}
           style={{ ...textareaStyle, opacity: disabled ? 0.6 : 1 }}
         />
+        {!disabled && (
+          <DictateButton
+            onText={(text) => onChange('otherInfo', (value.otherInfo ?? '').trimEnd() ? `${(value.otherInfo ?? '').trimEnd()} ${text.trim()}` : text.trim())}
+            fieldLabel={t('assessmentForm.fields.otherInfo')}
+          />
+        )}
       </Box>
     </Flex>
   );

@@ -9,6 +9,7 @@ import type { RecentSession } from '../../types/consolidatedReport';
 import { colors, radii, shadows, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import LoadingSpinner from '../LoadingSpinner';
 import { formatDateTime as formatDate, formatShortDate } from '../../utils/date';
@@ -138,6 +139,7 @@ const MyNotesPanel: React.FC<MyNotesPanelProps> = ({ childId, therapySessions = 
             style={textareaStyle}
             maxLength={4000}
           />
+          <DictateButton onText={(text) => setContent((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 4000))} fieldLabel={t('p2Notes.newNoteLabel')} />
           <Flex justify="between" align="center" wrap="wrap" gap="2">
             <GumroadText level="caption" as="span" style={{ opacity: 0.5 }}>{content.length}/4000</GumroadText>
             {therapySessions.length > 0 && (
@@ -195,6 +197,7 @@ const MyNotesPanel: React.FC<MyNotesPanelProps> = ({ childId, therapySessions = 
                     style={{ ...textareaStyle, minHeight: '60px', backgroundColor: colors.canvas }}
                     maxLength={4000}
                   />
+                  <DictateButton onText={(text) => setEditContent((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 4000))} fieldLabel={t('p2Notes.editLabel')} />
                   <Flex gap="2">
                     <GumroadButton variant="primary" size="sm" onClick={() => handleSaveEdit(note.id)} disabled={savingEditId === note.id}>
                       {savingEditId === note.id ? t('p2Notes.saving') : t('p2Notes.save')}

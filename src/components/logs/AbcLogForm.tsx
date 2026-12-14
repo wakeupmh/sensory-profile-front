@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
 import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import type { AbcData } from '../../types/logs';
 
 const inputStyle: React.CSSProperties = {
@@ -69,6 +70,10 @@ export default function AbcLogForm({ onSubmit, isLoading, initial }: AbcLogFormP
             placeholder={t('p2Logs.abc.antecedentPh')}
             required
           />
+          <DictateButton
+            onText={(text) => setAntecedent((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()))}
+            fieldLabel={t('p2Logs.abc.antecedent')}
+          />
         </Box>
 
         <Box>
@@ -81,6 +86,10 @@ export default function AbcLogForm({ onSubmit, isLoading, initial }: AbcLogFormP
             placeholder={t('p2Logs.abc.behaviorPh')}
             required
           />
+          <DictateButton
+            onText={(text) => setBehavior((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()))}
+            fieldLabel={t('p2Logs.abc.behavior')}
+          />
         </Box>
 
         <Box>
@@ -92,6 +101,10 @@ export default function AbcLogForm({ onSubmit, isLoading, initial }: AbcLogFormP
             onChange={e => setConsequence(e.target.value)}
             placeholder={t('p2Logs.abc.consequencePh')}
             required
+          />
+          <DictateButton
+            onText={(text) => setConsequence((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()))}
+            fieldLabel={t('p2Logs.abc.consequence')}
           />
         </Box>
 

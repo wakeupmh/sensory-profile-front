@@ -12,7 +12,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import SmartFormWizard from '../components/smart-forms/SmartFormWizard';
-import SimpleFillFlow from '../components/smart-forms/SimpleFillFlow';
+import SimpleFillWithHelpers from '../components/smart-forms/helpers/SimpleFillWithHelpers';
 import { hasCompiledFlow } from '../components/smart-forms/simpleFlow';
 import ConversationFlow from '../components/smart-forms/conversation/ConversationFlow';
 import FillModeSwitcher from '../components/smart-forms/FillModeSwitcher';
@@ -140,6 +140,16 @@ export default function SmartFormFillPage() {
     });
   };
 
+  /** "Continuar depois": the pending autosave goes out now, then back to the forms list. */
+  const saveAndLeave = async () => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+      await persistPatch({ answersJson: answers, prefillMetaJson: prefillMeta, currentStep });
+    }
+    navigate('/forms');
+  };
+
   const handleChangeLayoutOverrides = (next: Record<string, SmartFormLayoutOverride>) => {
     setLayoutOverrides(next);
     void persistPatch({ layoutOverridesJson: next });
@@ -241,7 +251,9 @@ export default function SmartFormFillPage() {
       {arrived ? (
         <ArrivalScene childName={childName} onPrint={() => setPrintOpen(true)} onReview={() => setArrived(false)} />
       ) : activeMode === 'simple' ? (
-        <SimpleFillFlow
+        <SimpleFillWithHelpers
+          submission={context.submission}
+          onLeave={() => void saveAndLeave()}
           schema={context.template.schemaJson}
           answers={answers}
           prefillMeta={prefillMeta}

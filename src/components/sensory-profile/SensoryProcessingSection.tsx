@@ -6,6 +6,7 @@ import { Box, TextArea } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { colors, shadows, radii, typography } from '../../theme/tokens';
 import GumroadHeading from '../design-system/GumroadHeading';
+import DictateButton from '../design-system/DictateButton';
 import type { InstrumentSection, ResponseScale } from '../../instruments/types';
 
 interface SensoryProcessingSectionProps {
@@ -89,6 +90,12 @@ const SensorySection = memo(({
             fontSize: typography['body-md'].size,
           }}
         />
+        {!disabled && (
+          <DictateButton
+            onText={(text) => updateComments(sectionKey, (comments || '').trimEnd() ? `${(comments || '').trimEnd()} ${text.trim()}` : text.trim())}
+            fieldLabel={t('assessmentForm.comments.label')}
+          />
+        )}
       </Box>
       </details>
     </Box>
