@@ -6,13 +6,17 @@ import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import DictateButton from '../design-system/DictateButton';
 import GumroadModal from '../design-system/GumroadModal';
-import type { CreateReminderPayload } from '../../types/reminders';
+import { GumroadText } from '../design-system/GumroadHeading';
+import type { CreateReminderPayload, ReminderPerson } from '../../types/reminders';
+import '../../styles/tasks.css';
 
 interface CreateReminderModalProps {
   isOpen: boolean;
   onClose: () => void;
   childId: string;
   onSubmit: (payload: CreateReminderPayload) => Promise<void>;
+  /** Quem pode cuidar disso (GET /api/reminders/people). Sem lista, o campo não aparece. */
+  people?: ReminderPerson[];
 }
 
 const inputStyle: React.CSSProperties = {
@@ -46,19 +50,26 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
 };
 
-const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClose, childId, onSubmit }) => {
+const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClose, childId, onSubmit, people = [] }) => {
   const { t } = useTranslation();
   const toast = useToast();
   const [title, setTitle] = useState('');
   const [dueAt, setDueAt] = useState('');
   const [notes, setNotes] = useState('');
+  const [assigneeUserId, setAssigneeUserId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const reset = () => {
     setTitle('');
     setDueAt('');
     setNotes('');
+    setAssigneeUserId(null);
   };
+
+  const chipLabel = (p: ReminderPerson) =>
+    p.isMe ? t('tasks.assign.me') : p.role === 'owner' ? t('tasks.assign.owner') : (p.name ?? '');
+
+  const assignee = people.find((p) => p.userId === assigneeUserId) ?? null;
 
   const handleClose = () => {
     reset();
@@ -75,6 +86,12 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
         title: title.trim(),
         dueAt: new Date(dueAt).toISOString(),
         notes: notes.trim() || undefined,
+        ...(people.length > 0
+          ? {
+              assigneeUserId,
+              assigneeName: assignee && assignee.role === 'caregiver' && !assignee.isMe ? assignee.name : null,
+            }
+          : {}),
       });
       reset();
       onClose();
@@ -138,6 +155,31 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
               />
               <DictateButton onText={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 500))} fieldLabel={t('p2Reminders.modal.notes')} />
             </div>
+            {people.length > 0 && (
+              <fieldset className="tasks-assign" style={{ border: 'none', padding: 0, margin: 0 }}>
+                <legend style={labelStyle}>{t('tasks.assign.label')}</legend>
+                <GumroadText level="caption" as="p" style={{ opacity: 0.65, marginBottom: 6 }}>
+                  {t('tasks.assign.hint')}
+                </GumroadText>
+                <Flex gap="2" wrap="wrap">
+                  {people.map((p) => {
+                    const on = assigneeUserId === p.userId;
+                    return (
+                      <button
+                        key={p.userId}
+                        type="button"
+                        aria-pressed={on}
+                        className="tasks-chip"
+                        data-on={on ? 'true' : 'false'}
+                        onClick={() => setAssigneeUserId(on ? null : p.userId)}
+                      >
+                        {chipLabel(p)}
+                      </button>
+                    );
+                  })}
+                </Flex>
+              </fieldset>
+            )}
             <Flex gap="2" mt="2">
               <GumroadButton variant="primary" size="md" type="submit" disabled={submitting || !title.trim() || !dueAt}>
                 {submitting ? t('p2Reminders.modal.saving') : t('p2Reminders.modal.save')}

@@ -13,12 +13,39 @@ import enUS from './locales/en-US.json';
 type Dict = Record<string, unknown>;
 const extras = import.meta.glob<Dict>('./locales/extra/*.json', { import: 'default' });
 const loaded = new Map<string, Promise<void>>();
+// Os extras já carregados por idioma: o modo "linguagem literal" precisa
+// devolver os textos originais sem recarregar a página.
+const loadedExtras = new Map<string, Dict[]>();
+// i18next guarda os objetos importados por referência e os altera ao acrescentar
+// textos. Estas cópias ficam intocadas: são a fonte dos textos originais.
+const snapshot = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+const PRISTINE: Record<string, Dict> = { 'pt-BR': snapshot(ptBR as Dict), 'en-US': snapshot(enUS as Dict) };
+
+function deepMerge(target: Dict, source: Dict): Dict {
+  for (const [key, value] of Object.entries(source)) {
+    const current = target[key];
+    if (value && typeof value === 'object' && !Array.isArray(value) && current && typeof current === 'object' && !Array.isArray(current)) {
+      deepMerge(current as Dict, value as Dict);
+    } else {
+      target[key] = JSON.parse(JSON.stringify(value));
+    }
+  }
+  return target;
+}
+
+/** Os textos originais de um idioma (arquivo principal + extras já carregados). */
+export function baseTranslations(lang: string): Dict {
+  const merged = deepMerge({}, PRISTINE[lang] ?? PRISTINE['pt-BR']);
+  for (const dict of loadedExtras.get(lang) ?? []) deepMerge(merged, dict);
+  return merged;
+}
 
 function loadExtras(lang: string): Promise<void> {
   let done = loaded.get(lang);
   if (!done) {
     const files = Object.entries(extras).filter(([path]) => path.endsWith(`.${lang}.json`));
     done = Promise.all(files.map(([, load]) => load())).then((dicts) => {
+      loadedExtras.set(lang, [...(loadedExtras.get(lang) ?? []), ...dicts.map(snapshot)]);
       for (const dict of dicts) i18n.addResourceBundle(lang, 'translation', dict, true, true);
     });
     loaded.set(lang, done);

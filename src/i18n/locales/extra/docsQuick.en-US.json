@@ -1,0 +1,41 @@
+{
+  "docsQuick": {
+    "chips": {
+      "label": "Document type (helps suggest the expiry date)",
+      "hint": "Suggests an expiry date. You can change the date."
+    },
+    "types": {
+      "controlled_prescription": {
+        "label": "Controlled medicine prescription",
+        "hint": "Suggests 30 days. You can change the date."
+      },
+      "report": {
+        "label": "Medical report",
+        "hint": "Schools and health plans often ask for a recent report."
+      },
+      "therapy_report": {
+        "label": "Therapy report",
+        "hint": "Suggests 6 months. You can change the date."
+      },
+      "ciptea": {
+        "label": "CIPTEA card",
+        "hint": "Suggests 5 years. You can change the date."
+      }
+    },
+    "request": {
+      "title": "Did someone ask for a document?",
+      "intro": "Choose the document. Send the file, or copy the ready sentence.",
+      "docLabel": "Document",
+      "share": "Send the file",
+      "sharing": "Preparing the file…",
+      "copy": "Copy the sentence",
+      "copied": "Sentence copied.",
+      "copyError": "Could not copy. Select the sentence and copy it.",
+      "downloaded": "This device cannot send files. I downloaded it for you.",
+      "shareError": "Could not send the file. Please try again.",
+      "empty": "There are no documents to send yet.",
+      "readyLabel": "Ready sentence",
+      "message": "Here is the {{document}} for {{child}}."
+    }
+  }
+}

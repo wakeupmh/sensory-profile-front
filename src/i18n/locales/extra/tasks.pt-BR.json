@@ -1,0 +1,32 @@
+{
+  "tasks": {
+    "assign": {
+      "label": "Quem cuida disso?",
+      "hint": "Opcional. Escolha quem vai cuidar deste lembrete.",
+      "me": "Eu",
+      "owner": "Responsável principal"
+    },
+    "with": {
+      "me": "com você",
+      "other": "com {{name}}",
+      "owner": "com o responsável principal"
+    },
+    "filter": {
+      "mine": "Comigo",
+      "mineAria": "Mostrar só os lembretes que estão com você",
+      "mineEmpty": "Nada combinado com você neste período."
+    },
+    "mine": {
+      "title": "Combinado com você",
+      "intro": "Coisas que ficaram com você, de qualquer criança que você acompanha.",
+      "loading": "Carregando…",
+      "empty": "Nada combinado com você agora.",
+      "loadError": "Não consegui carregar o que está com você.",
+      "retry": "Tentar de novo",
+      "childAndDate": "{{child}} · {{date}}",
+      "done": "Feito",
+      "doneAria": "Feito: marca \"{{title}}\" como concluído",
+      "doneError": "Não deu para marcar. Tente de novo."
+    }
+  }
+}

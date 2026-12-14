@@ -7,6 +7,7 @@ import DelegationBanner from './DelegationBanner';
 import OfflineIndicator from './OfflineIndicator';
 import VelaTour from './tour/VelaTour';
 import HardDayMoment from './carer/HardDayMoment';
+import CalmBanner from './calm/CalmBanner';
 import { colors } from '../theme/tokens';
 
 const Layout = () => {
@@ -17,6 +18,7 @@ const Layout = () => {
       <a href="#main-content" className="skip-link">
         {t('navExtra.skipToContent')}
       </a>
+      <CalmBanner />
       <DelegationBanner />
       <Menu />
       <OfflineIndicator />

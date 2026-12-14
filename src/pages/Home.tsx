@@ -31,6 +31,12 @@ import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { formatDateTime, formatShortDate } from '../utils/date';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
 import { useNightTone } from '../hooks/useNightTone';
+import { useCalmMode } from '../components/calm/useCalmMode';
+import CalmHome from '../components/calm/CalmHome';
+import CalmReturnCard from '../components/calm/CalmReturnCard';
+import QuietCalmEntry from '../components/calm/QuietCalmEntry';
+import CarerHeavyCard from '../components/carer/CarerHeavyCard';
+import AssignedToMeCard from '../components/reminders/AssignedToMeCard';
 
 interface Assessment {
   id: string;
@@ -65,6 +71,8 @@ const Home = () => {
   // o resto some atrás de "Mostrar mais".
   const night = useNightTone();
   const quietHidden = !isList && night.collapsed;
+  // "Modo dia difícil": a Home só com três cartões, até o dia acabar.
+  const calm = useCalmMode();
 
   const fetchAssessments = useCallback(async () => {
     try {
@@ -145,6 +153,10 @@ const Home = () => {
   const visibleAssessments = isList ? filteredAssessments : filteredAssessments.slice(0, HOME_RECENT_LIMIT);
   const homeMore = !isList && !loading && children.length > 0 && !quietHidden;
 
+  if (!isList && calm.active && children.length > 0) {
+    return <CalmHome childrenList={children} />;
+  }
+
   // Sem criança não há avaliação a fazer: o único passo é cadastrar uma.
   if (!loading && !error && children.length === 0) {
     return (
@@ -161,6 +173,9 @@ const Home = () => {
       {/* Home: the sky at this hour, and at most one moment under it. The list keeps its header. */}
       {!isList && !loading && children.length > 0 && <TodaySky childrenList={children} quiet={night.isNight} />}
       {/* At night, the ritual first: close the day in three taps. */}
+      {!isList && calm.expired && <CalmReturnCard />}
+      {homeMore && <CarerHeavyCard childId={children[0]?.id} />}
+      {!isList && !loading && children.length > 0 && <AssignedToMeCard quiet />}
       {!isList && !loading && children.length > 0 && <CloseDayCard childrenList={children} />}
       {!isList && !loading && children.length > 0 && <HomeMoments childrenList={children} />}
       {!isList && !loading && children.length > 0 && night.isNight && (
@@ -227,6 +242,8 @@ const Home = () => {
       {homeMore && (
         <UpcomingConsultPrompt childNames={Object.fromEntries(children.map((c) => [c.id, c.name]))} />
       )}
+
+      {!isList && !loading && children.length > 0 && !quietHidden && <QuietCalmEntry />}
 
       {/* Draft Banners */}
       {!quietHidden && (assessmentDraft || anamneseDraft) && (

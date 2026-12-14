@@ -24,6 +24,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import AppearanceSettingsCard from '../components/settings/AppearanceSettingsCard';
+import ComfortSettingsCard from '../components/settings/ComfortSettingsCard';
 import DeleteAccountModal from '../components/settings/DeleteAccountModal';
 import InstallAppCard from '../components/settings/InstallAppCard';
 
@@ -166,6 +167,7 @@ export default function SettingsPage() {
       </Box>
 
       <AppearanceSettingsCard />
+      <ComfortSettingsCard />
 
       <section className="vs-calm-card" style={{ marginBottom: spacing.lg }}>
         <Flex align="center" gap="2" mb="1">

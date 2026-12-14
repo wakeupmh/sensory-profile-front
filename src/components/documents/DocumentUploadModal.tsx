@@ -7,6 +7,7 @@ import GumroadButton from '../design-system/GumroadButton';
 import { GumroadText } from '../design-system/GumroadHeading';
 import GumroadModal from '../design-system/GumroadModal';
 import DocumentTypeIcon from './DocumentTypeIcon';
+import DocumentTypeChips from './DocumentTypeChips';
 import { documentApi, appointmentApi, therapyApi, educationPlanApi, schoolCommApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -208,6 +209,8 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
               )}
             </div>
           )}
+
+          <DocumentTypeChips disabled={uploading} onPick={(date) => setExpiresAt(date)} />
 
           <div>
             <label style={labelStyle} htmlFor="docupload-validade">{t('cDocuments.expiryOptional')}</label>

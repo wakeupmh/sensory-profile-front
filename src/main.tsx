@@ -8,8 +8,12 @@ import { DelegationProvider } from "./context/DelegationContext.tsx";
 import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { ToastProvider } from "./context/ToastContext.tsx";
 import { initErrorTracking } from "./lib/errorTracking";
+import { applyComfort } from "./utils/comfort";
+import "./styles/comfort.css";
 
 initErrorTracking();
+// Conforto (cores, silêncio, linguagem literal) vale desde o primeiro desenho.
+applyComfort();
 
 if ('serviceWorker' in navigator) {
   document.addEventListener('visibilitychange', () => {

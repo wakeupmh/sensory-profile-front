@@ -11,6 +11,9 @@ export interface UpcomingReminder {
   notes?: string | null;
   origin: ReminderOrigin;
   status: ReminderStatus;
+  /** Quem cuida disso. Null/ausente = sem responsável. */
+  assigneeUserId?: string | null;
+  assigneeName?: string | null;
 }
 
 export interface Reminder {
@@ -20,8 +23,24 @@ export interface Reminder {
   dueAt: string;
   notes: string | null;
   status: ReminderStatus;
+  assigneeUserId: string | null;
+  assigneeName: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Reminder de quem cuida, com o primeiro nome da criança (GET /api/reminders/assigned-to-me). */
+export interface AssignedReminder extends Reminder {
+  childFirstName: string;
+}
+
+/** Pessoa que pode receber um lembrete (GET /api/reminders/people). */
+export interface ReminderPerson {
+  userId: string;
+  /** Null para o dono da criança. */
+  name: string | null;
+  role: 'owner' | 'caregiver';
+  isMe: boolean;
 }
 
 export interface CreateReminderPayload {
@@ -29,6 +48,8 @@ export interface CreateReminderPayload {
   title: string;
   dueAt: string;
   notes?: string | null;
+  assigneeUserId?: string | null;
+  assigneeName?: string | null;
 }
 
 export interface UpdateReminderPayload {
@@ -36,6 +57,8 @@ export interface UpdateReminderPayload {
   dueAt?: string;
   notes?: string | null;
   status?: ReminderStatus;
+  assigneeUserId?: string | null;
+  assigneeName?: string | null;
 }
 
 export const REMINDER_ORIGIN_LABELS: Record<ReminderOrigin, string> = {

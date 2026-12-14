@@ -1,0 +1,59 @@
+{
+  "afterVisit": {
+    "open": "Anotar o que o médico disse",
+    "title": "Depois da consulta",
+    "intro": "Escreva ou dite o que o médico disse. Depois você confere o que anotar. Nada é salvo antes do botão Salvar.",
+    "textLabel": "O que o médico disse",
+    "textPlaceholder": "Ex.: Fazer hemograma. Retorno em 3 meses. Aumentar a risperidona para 1 mg.",
+    "dictateField": "o que o médico disse",
+    "findButton": "Procurar pedidos no texto",
+    "noneFound": "Não achei pedidos no texto. Você pode escrever ou ditar mais.",
+    "suggestionsTitle": "O que eu encontrei",
+    "suggestionsHint": "Confira. Desmarque o que não quer. Você pode mudar o texto e a data.",
+    "kind": {
+      "exam": "Exame",
+      "return": "Retorno",
+      "medication": "Remédio",
+      "other": "Outro"
+    },
+    "include": "Incluir este item",
+    "textField": "Texto",
+    "dateReminder": "Lembrar em",
+    "dateReturn": "Data do retorno",
+    "currentDose": "Dose atual: {{dose}}",
+    "noDose": "sem dose cadastrada",
+    "newDose": "Nova dose",
+    "newDosePlaceholder": "Ex.: 1 mg",
+    "newDoseHint": "Só muda se você preencher. O texto citou {{dose}}.",
+    "questionsTitle": "Perguntas que você levou",
+    "questionsHint": "Escreva a resposta do médico para cada pergunta. Pode deixar em branco.",
+    "questionsEmpty": "Esta consulta não tem perguntas anotadas.",
+    "answerLabel": "Resposta do médico",
+    "answerPlaceholder": "Escreva a resposta",
+    "planTitle": "O que será feito ao salvar",
+    "planEmpty": "Nada para salvar ainda.",
+    "plan": {
+      "summary": "Acrescentar o texto ao resumo da consulta",
+      "followUp": "Marcar o retorno para {{date}}",
+      "reminder": "Criar lembrete: {{title}} ({{date}})",
+      "dose": "Trocar a dose de {{name}} para {{dose}}",
+      "answers": "Salvar {{count}} resposta(s)"
+    },
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "loadError": "Não consegui carregar os dados desta consulta. Você ainda pode anotar o texto.",
+    "saveError": "Não deu para salvar. Tente de novo.",
+    "done": {
+      "title": "Pronto. Veja o que ficou salvo.",
+      "summary": "Resumo da consulta salvo.",
+      "followUp": "Retorno marcado.",
+      "reminders": "Lembretes criados: {{count}}.",
+      "doses": "Doses atualizadas: {{count}}.",
+      "answers": "Respostas salvas: {{count}}.",
+      "nothing": "Nada foi salvo.",
+      "failed": "Não deu para salvar {{count}} item(ns). Tente de novo."
+    }
+  }
+}

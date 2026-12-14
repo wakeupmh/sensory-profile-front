@@ -1,0 +1,41 @@
+{
+  "docsQuick": {
+    "chips": {
+      "label": "Tipo de documento (ajuda a sugerir a validade)",
+      "hint": "Sugere uma data de validade. Você pode mudar a data."
+    },
+    "types": {
+      "controlled_prescription": {
+        "label": "Receita de remédio controlado",
+        "hint": "Sugere 30 dias. Você pode mudar a data."
+      },
+      "report": {
+        "label": "Laudo",
+        "hint": "Escolas e planos costumam pedir laudo recente."
+      },
+      "therapy_report": {
+        "label": "Relatório de terapia",
+        "hint": "Sugere 6 meses. Você pode mudar a data."
+      },
+      "ciptea": {
+        "label": "Carteira CIPTEA",
+        "hint": "Sugere 5 anos. Você pode mudar a data."
+      }
+    },
+    "request": {
+      "title": "Alguém pediu um documento?",
+      "intro": "Escolha o documento. Você envia o arquivo ou copia a frase pronta.",
+      "docLabel": "Documento",
+      "share": "Enviar o arquivo",
+      "sharing": "Preparando o arquivo…",
+      "copy": "Copiar a frase",
+      "copied": "Frase copiada.",
+      "copyError": "Não deu para copiar. Selecione a frase e copie.",
+      "downloaded": "O aparelho não envia arquivos. Baixei o arquivo para você.",
+      "shareError": "Não deu para enviar o arquivo. Tente de novo.",
+      "empty": "Ainda não há documentos para enviar.",
+      "readyLabel": "Frase pronta",
+      "message": "Segue o {{document}} de {{child}}."
+    }
+  }
+}

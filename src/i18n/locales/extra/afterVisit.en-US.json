@@ -1,0 +1,59 @@
+{
+  "afterVisit": {
+    "open": "Note what the doctor said",
+    "title": "After the appointment",
+    "intro": "Type or dictate what the doctor said. Then check what to note. Nothing is saved until you press Save.",
+    "textLabel": "What the doctor said",
+    "textPlaceholder": "E.g.: Do a blood count. Return in 3 months. Increase risperidone to 1 mg.",
+    "dictateField": "what the doctor said",
+    "findButton": "Find requests in the text",
+    "noneFound": "I did not find requests in the text. You can type or dictate more.",
+    "suggestionsTitle": "What I found",
+    "suggestionsHint": "Check it. Untick what you do not want. You can change the text and the date.",
+    "kind": {
+      "exam": "Exam",
+      "return": "Return visit",
+      "medication": "Medicine",
+      "other": "Other"
+    },
+    "include": "Include this item",
+    "textField": "Text",
+    "dateReminder": "Remind me on",
+    "dateReturn": "Return date",
+    "currentDose": "Current dose: {{dose}}",
+    "noDose": "no dose on record",
+    "newDose": "New dose",
+    "newDosePlaceholder": "E.g.: 1 mg",
+    "newDoseHint": "It only changes if you fill it in. The text mentioned {{dose}}.",
+    "questionsTitle": "Questions you brought",
+    "questionsHint": "Write the doctor's answer to each question. You can leave it blank.",
+    "questionsEmpty": "This appointment has no questions noted.",
+    "answerLabel": "Doctor's answer",
+    "answerPlaceholder": "Write the answer",
+    "planTitle": "What will be done when you save",
+    "planEmpty": "Nothing to save yet.",
+    "plan": {
+      "summary": "Add the text to the appointment summary",
+      "followUp": "Set the return visit for {{date}}",
+      "reminder": "Create reminder: {{title}} ({{date}})",
+      "dose": "Change the dose of {{name}} to {{dose}}",
+      "answers": "Save {{count}} answer(s)"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "loadError": "I could not load this appointment's details. You can still type the text.",
+    "saveError": "Could not save. Please try again.",
+    "done": {
+      "title": "Done. Here is what was saved.",
+      "summary": "Appointment summary saved.",
+      "followUp": "Return visit set.",
+      "reminders": "Reminders created: {{count}}.",
+      "doses": "Doses updated: {{count}}.",
+      "answers": "Answers saved: {{count}}.",
+      "nothing": "Nothing was saved.",
+      "failed": "Could not save {{count}} item(s). Please try again."
+    }
+  }
+}

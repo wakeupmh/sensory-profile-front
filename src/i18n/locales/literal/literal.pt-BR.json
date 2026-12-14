@@ -1,0 +1,102 @@
+{
+  "brand": {
+    "tagline": "Acompanhamento da criança, em um só lugar."
+  },
+  "smartForms": {
+    "chat": {
+      "tideHint": "Arraste o controle ou toque numa opção",
+      "voyage": "Progresso: {{answered}} de {{total}} respondidas",
+      "ack": {
+        "9": "Pode responder quando quiser. Eu espero."
+      }
+    },
+    "simple": {
+      "milestone50": "Metade feita. Faltam poucas perguntas."
+    },
+    "arrival": {
+      "title": "Pronto."
+    }
+  },
+  "sky": {
+    "hint": "Arraste o controle ou toque numa opção",
+    "sea": {
+      "label": "Como foi a semana: {{state}}",
+      "calm": "tranquila",
+      "choppy": "com altos e baixos",
+      "rough": "difícil"
+    }
+  },
+  "goalVoyage": {
+    "subtitleOne": "O que {{name}} está aprendendo agora, uma meta por vez",
+    "subtitleMany": "O que cada criança está aprendendo, uma meta por vez",
+    "checkIn": {
+      "hint": "Arraste o controle ou toque numa opção"
+    }
+  },
+  "velaArrival": {
+    "eyebrow": "Concluído",
+    "onward": "Continuar"
+  },
+  "velaRecap": {
+    "logTitle": "Registro do período",
+    "logOf": "Registro do período de {{name}}",
+    "tide": "Humor ao longo do período",
+    "tideCalm": "tranquilo",
+    "tideRough": "difícil"
+  },
+  "velaTour": {
+    "done": "Começar",
+    "steps": {
+      "sky": {
+        "body": "Arraste o controle até o humor de agora. Fica anotado na hora, e desfazer é um toque."
+      }
+    }
+  },
+  "hints": {
+    "goals": "Metas pequenas. Uma de cada vez. A equipe pode comentar e você agradecer.",
+    "about": "Descreva quem é a criança, com as palavras que você preferir. Você escolhe o que compartilhar."
+  },
+  "carer": {
+    "hint": "Arraste o controle ou toque numa opção",
+    "levels": {
+      "l1": "Dia muito difícil",
+      "l2": "Difícil",
+      "l3": "Regular",
+      "l4": "Bem",
+      "l5": "Dia bom"
+    }
+  },
+  "carerTide": {
+    "settingsDescription": "Seu histórico de humor, só para você. Pode apagar quando quiser.",
+    "open": "Ver meu histórico"
+  },
+  "hardDay": {
+    "breathe": "Mostrar exercício de respiração"
+  },
+  "moments": {
+    "win": {
+      "calm": {
+        "3": "Três dias sem crise para {{name}}.",
+        "14": "Duas semanas sem crise para {{name}}."
+      }
+    }
+  },
+  "selfCare": {
+    "tips": {
+      "small": {
+        "title": "Hoje, uma coisa só"
+      }
+    }
+  },
+  "notFound": {
+    "title": "Página não encontrada"
+  },
+  "noticed": {
+    "pattern": {
+      "sleep_short": "Noites mais curtas e crises costumam aparecer juntas. Vale conferir com atenção.",
+      "mood_low": "Dias de humor mais baixo costumam vir juntos. Vale conferir com atenção.",
+      "weekend": "Os registros se concentram em certos dias da semana. Vale conferir com atenção.",
+      "time_of_day": "Os registros de crise se concentram em um período do dia. Vale conferir com atenção."
+    }
+  }
+}

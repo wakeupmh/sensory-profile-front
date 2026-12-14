@@ -91,3 +91,11 @@ export {
   accountApi,
 } from './api/account';
 export type { ConsentStatus, RawUpcomingReminderItem } from './api/account';
+
+export { insuranceDenialApi } from './api/insuranceDenials';
+export type {
+  InsuranceDenial,
+  InsuranceDenialStatus,
+  CreateInsuranceDenialPayload,
+  UpdateInsuranceDenialPayload,
+} from '../types/rights';

@@ -1,0 +1,102 @@
+{
+  "brand": {
+    "tagline": "Clear, simple tracking for your child's care."
+  },
+  "smartForms": {
+    "simple": {
+      "milestone50": "Halfway there. Not much left."
+    },
+    "chat": {
+      "voyage": "Progress: {{answered}} of {{total}} answered",
+      "ack": {
+        "9": "Answer when you're ready. I'll wait."
+      },
+      "tideHint": "Drag the control or tap an option"
+    },
+    "arrival": {
+      "title": "Done."
+    }
+  },
+  "sky": {
+    "hint": "Drag the control or tap an option",
+    "sea": {
+      "label": "How the week went: {{state}}",
+      "calm": "good",
+      "choppy": "up and down",
+      "rough": "hard"
+    }
+  },
+  "goalVoyage": {
+    "subtitleOne": "What {{name}} is learning now, one goal at a time",
+    "subtitleMany": "What each child is learning, one goal at a time",
+    "checkIn": {
+      "hint": "Drag the control or tap an option"
+    }
+  },
+  "velaArrival": {
+    "eyebrow": "Complete",
+    "onward": "Continue"
+  },
+  "velaRecap": {
+    "logTitle": "Period record",
+    "logOf": "{{name}}'s period record",
+    "tide": "Mood over the period",
+    "tideCalm": "good",
+    "tideRough": "hard"
+  },
+  "velaTour": {
+    "done": "Start",
+    "steps": {
+      "sky": {
+        "body": "Drag the control to how things feel right now. It is noted at once, and undo is one tap."
+      }
+    }
+  },
+  "hints": {
+    "goals": "Small goals. One at a time. Your team can comment, and you can say thanks.",
+    "about": "Describe who the child is, in the words you prefer. You choose what to share."
+  },
+  "carer": {
+    "hint": "Drag the control or tap an option",
+    "levels": {
+      "l1": "Very hard day",
+      "l2": "Hard",
+      "l3": "So-so",
+      "l4": "Good",
+      "l5": "Good day"
+    }
+  },
+  "carerTide": {
+    "settingsDescription": "Your own mood history, just for you. Delete entries whenever you like.",
+    "open": "See my history"
+  },
+  "hardDay": {
+    "breathe": "Show breathing exercise"
+  },
+  "moments": {
+    "win": {
+      "calm": {
+        "3": "Three days without a crisis for {{name}}.",
+        "14": "Two weeks without a crisis for {{name}}."
+      }
+    }
+  },
+  "selfCare": {
+    "tips": {
+      "small": {
+        "title": "One thing for today"
+      }
+    }
+  },
+  "notFound": {
+    "title": "Page not found"
+  },
+  "noticed": {
+    "pattern": {
+      "sleep_short": "Shorter nights and crises tend to show up together. Worth a careful look.",
+      "mood_low": "Lower-mood days tend to come together. Worth a careful look.",
+      "weekend": "Entries cluster on certain days of the week. Worth a careful look.",
+      "time_of_day": "Crisis entries cluster in one part of the day. Worth a careful look."
+    }
+  }
+}

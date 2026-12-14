@@ -12,6 +12,7 @@ import { useCareTeamCaseload } from '../hooks/useCareTeamCaseload';
 import { useClinicMembership } from '../hooks/useClinicMembership';
 import { PRIMARY_ITEMS, buildMoreGroups, isNavItemActive } from './navConfig';
 import type { NavItem } from './navConfig';
+import { useCalmMode } from './calm/useCalmMode';
 
 const BottomNav: React.FC = () => {
   const { t } = useTranslation();
@@ -19,12 +20,16 @@ const BottomNav: React.FC = () => {
   const { session } = useAuthContext();
   const hasCareTeamCaseload = useCareTeamCaseload();
   const belongsToClinic = useClinicMembership();
+  const calm = useCalmMode();
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   const isActive = (item: NavItem) => isNavItemActive(location.pathname, item);
 
   const moreGroups = buildMoreGroups({ careTeam: hasCareTeamCaseload, clinics: belongsToClinic });
+
+  // "Modo dia difícil": só Início e Mais.
+  const tabs = calm.active ? PRIMARY_ITEMS.filter((item) => item.path === '/dashboard') : PRIMARY_ITEMS;
 
   const handleSignOut = useSignOut();
 
@@ -205,7 +210,7 @@ const BottomNav: React.FC = () => {
               margin: '0 auto',
             }}
           >
-            {PRIMARY_ITEMS.map((tab) => {
+            {tabs.map((tab) => {
               const active = isActive(tab);
               const Icon = tab.icon;
               return (

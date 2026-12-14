@@ -1,0 +1,13 @@
+/*
+ * Conforto · "Cores calmas": error, danger and warning become neutral ink
+ * tones, so nothing reads as an alarm. Meaning stays in the text and icons.
+ */
+:root[data-comfort-calm-colors] {
+  --color-error: #3d4658;
+  --color-warning: #5b5a4f;
+}
+
+:root[data-comfort-calm-colors][data-theme="dark"] {
+  --color-error: #c3cad8;
+  --color-warning: #d2cdbd;
+}

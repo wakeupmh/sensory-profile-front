@@ -1,0 +1,32 @@
+{
+  "tasks": {
+    "assign": {
+      "label": "Who takes care of this?",
+      "hint": "Optional. Choose who will take care of this reminder.",
+      "me": "Me",
+      "owner": "Main caregiver"
+    },
+    "with": {
+      "me": "with you",
+      "other": "with {{name}}",
+      "owner": "with the main caregiver"
+    },
+    "filter": {
+      "mine": "With me",
+      "mineAria": "Show only reminders that are with you",
+      "mineEmpty": "Nothing agreed with you in this period."
+    },
+    "mine": {
+      "title": "Agreed with you",
+      "intro": "Things that were left with you, for any child you look after.",
+      "loading": "Loading…",
+      "empty": "Nothing agreed with you right now.",
+      "loadError": "I could not load what is with you.",
+      "retry": "Try again",
+      "childAndDate": "{{child}} · {{date}}",
+      "done": "Done",
+      "doneAria": "Done: marks \"{{title}}\" as complete",
+      "doneError": "Could not mark it. Please try again."
+    }
+  }
+}

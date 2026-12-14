@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Flex } from '@radix-ui/themes';
+import { Box, Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { DownloadIcon, ExclamationTriangleIcon } from '@radix-ui/react-icons';
 import { colors, radii, fonts, spacing } from '../../theme/tokens';
@@ -7,6 +7,7 @@ import GumroadButton from '../design-system/GumroadButton';
 import { GumroadText } from '../design-system/GumroadHeading';
 import GumroadModal from '../design-system/GumroadModal';
 import LoadingSpinner from '../LoadingSpinner';
+import DocumentTypeChips from './DocumentTypeChips';
 import { documentApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -94,6 +95,10 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({ document, o
             <DownloadIcon aria-hidden="true" /> {t('cDocuments.download')}
           </GumroadButton>
         </Flex>
+
+        <Box mb="3">
+          <DocumentTypeChips disabled={savingExpiry} onPick={(date) => setExpiresAtDraft(date)} />
+        </Box>
 
         <Flex
           align="end"

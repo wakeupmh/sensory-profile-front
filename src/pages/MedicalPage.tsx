@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
 import { medicationApi, comorbidityApi, appointmentApi } from '../services/api';
+import type { MedicalAppointmentSummary } from '../types/medical';
 import type {
   CreateMedicationPayload,
   UpdateMedicationPayload,
@@ -21,6 +22,7 @@ import HubSection from '../components/domain/HubSection';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import MedicationsPanel from '../components/medical/MedicationsPanel';
+import AfterVisitSheet from '../components/medical/AfterVisitSheet';
 import ComorbiditiesPanel from '../components/medical/ComorbiditiesPanel';
 import AppointmentsPanel from '../components/medical/AppointmentsPanel';
 import { formatShortDate } from '../utils/date';
@@ -33,6 +35,7 @@ export default function MedicalPage() {
   const [medsPanelOpen, setMedsPanelOpen] = useState(false);
   const [comorbidityPanelOpen, setComorbidityPanelOpen] = useState(false);
   const [appointmentPanelOpen, setAppointmentPanelOpen] = useState(false);
+  const [afterVisitAppt, setAfterVisitAppt] = useState<MedicalAppointmentSummary | null>(null);
 
   // Três recursos independentes, e não um só: cada mutação nesta página
   // rebusca apenas a sua seção (são nove pontos de mutação). Juntar tudo num
@@ -288,7 +291,24 @@ export default function MedicalPage() {
         onAdd={handleAddAppointment}
         onEdit={handleEditAppointment}
         onDelete={handleDeleteAppointment}
+        onAfterVisit={(appt) => {
+          setAppointmentPanelOpen(false);
+          setAfterVisitAppt(appt);
+        }}
       />
+
+      {afterVisitAppt && (
+        <AfterVisitSheet
+          key={afterVisitAppt.id}
+          appointment={afterVisitAppt}
+          activeMeds={activeMeds}
+          onClose={() => setAfterVisitAppt(null)}
+          onSaved={() => {
+            fetchAppointments();
+            fetchMedications();
+          }}
+        />
+      )}
     </Box>
   );
 }

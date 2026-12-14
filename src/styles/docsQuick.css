@@ -1,0 +1,28 @@
+/* Documentos: chips de tipo e cartão "Alguém pediu um documento?". */
+.docs-quick__chip {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.docs-quick__chip[aria-pressed='true'] {
+  box-shadow: 2px 2px 0 currentColor;
+}
+
+.docs-quick__chip:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.docs-quick__ready {
+  width: 100%;
+  min-height: 72px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid currentColor;
+  border-radius: 12px;
+  font: inherit;
+  background: transparent;
+}
