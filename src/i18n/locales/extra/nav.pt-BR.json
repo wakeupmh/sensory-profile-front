@@ -10,7 +10,7 @@
     }
   },
   "home": {
-    "more": "Mais",
+    "shortcuts": "Atalhos",
     "subtitle": "Resumo das suas avaliações recentes e atalhos",
     "recent": "Avaliações recentes",
     "viewAll": "Ver todas as avaliações ({{count}})",

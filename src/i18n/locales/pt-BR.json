@@ -189,12 +189,12 @@
     "hub": {
       "title": "Central de Cuidado",
       "subtitle": "Capture o dia em um toque e acompanhe cada criança em um só lugar",
-      "quickActionsTitle": "Ações rápidas",
+      "quickActionsTitle": "Atalhos",
       "quickActions": {
         "dailyLog": "Registro diário",
         "dailyLogHint": "Anotar rotina, humor ou evento",
-        "voiceReport": "Relato do dia",
-        "voiceReportHint": "Falar o resumo do dia por voz",
+        "voiceReport": "Contar por voz",
+        "voiceReportHint": "Fale como foi o dia",
         "newLearning": "Novo aprendizado",
         "newLearningHint": "Salvar estratégia que funcionou",
         "newAssessment": "Nova avaliação",

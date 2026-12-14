@@ -63,8 +63,8 @@ describe('CarerCheckIn on Home', () => {
     renderIt();
     const radio = await screen.findByRole('radio', { name: /Mar bravo/ });
     fireEvent.click(radio, { detail: 0 });
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar' })).not.toBeDisabled());
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Salvar' })).not.toBeDisabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     await waitFor(() => expect(create).toHaveBeenCalledWith('tok', { level: 1, note: null }));
     expect(await screen.findByTestId('carer-nudge')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ideias para se cuidar' })).toHaveAttribute('href', '/cuidar-de-voce');
