@@ -41,6 +41,9 @@ const GoalsPage = lazy(page(() => import('./pages/GoalsPage')));
 const PapeisPage = lazy(page(() => import('./pages/PapeisPage')));
 const DiarioPage = lazy(page(() => import('./pages/DiarioPage')));
 const EvolucaoPage = lazy(page(() => import('./pages/EvolucaoPage')));
+const PacotePage = lazy(page(() => import('./pages/PacotePage')));
+const PapeladaPage = lazy(page(() => import('./pages/PapeladaPage')));
+const CrisePage = lazy(page(() => import('./pages/CrisePage')));
 const GoalDetailPage = lazy(page(() => import('./pages/GoalDetailPage')));
 const LearningsPage = lazy(page(() => import('./pages/LearningsPage')));
 const DocumentsPage = lazy(page(() => import('./pages/DocumentsPage')));
@@ -143,6 +146,9 @@ function App() {
               <Route path="/development" element={<ProtectedRoute><DevelopmentPage /></ProtectedRoute>} />
               <Route path="/education" element={<ProtectedRoute><EducationPage /></ProtectedRoute>} />
               <Route path="/papeis" element={<ProtectedRoute><PapeisPage /></ProtectedRoute>} />
+              <Route path="/papeis/pacote" element={<ProtectedRoute><PacotePage /></ProtectedRoute>} />
+              <Route path="/papeis/papelada" element={<ProtectedRoute><PapeladaPage /></ProtectedRoute>} />
+              <Route path="/crise" element={<ProtectedRoute><CrisePage /></ProtectedRoute>} />
               <Route path="/diario" element={<ProtectedRoute><DiarioPage /></ProtectedRoute>} />
               <Route path="/evolucao" element={<ProtectedRoute><EvolucaoPage /></ProtectedRoute>} />
               <Route path="/goals" element={<ProtectedRoute><GoalsPage /></ProtectedRoute>} />
