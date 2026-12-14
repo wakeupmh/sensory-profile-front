@@ -8,7 +8,7 @@ import {
   BookmarkIcon,
   PlusIcon,
 } from '@radix-ui/react-icons';
-import { borders, colors, radii, shadows, spacing, typography } from '../../theme/tokens';
+import { borders, colors, radii, shadows, typography } from '../../theme/tokens';
 import { GumroadText } from '../design-system/GumroadHeading';
 
 interface QuickActionItem {
@@ -56,22 +56,6 @@ const QuickActionsStrip: React.FC = () => {
   return (
     <Box asChild mb="6">
       <section aria-label={t('dashboard.hub.quickActionsTitle')}>
-        <h2
-          style={{
-            fontFamily: typography['caption-uppercase'].font,
-            fontSize: typography['caption-uppercase'].size,
-            fontWeight: typography['caption-uppercase'].weight,
-            lineHeight: typography['caption-uppercase'].lh,
-            letterSpacing: typography['caption-uppercase'].ls,
-            textTransform: 'uppercase',
-            color: colors['ink-muted'],
-            margin: 0,
-            marginBottom: spacing.sm,
-          }}
-        >
-          {t('dashboard.hub.quickActionsTitle')}
-        </h2>
-
         <div
           style={{
             display: 'grid',
