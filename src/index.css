@@ -4,6 +4,9 @@
  * customizable accent palettes, text scaling, and reduced motion.
  */
 
+/* Browsers give textarea a monospace font; form fields use the app's type. */
+textarea, input, select, button { font-family: inherit; }
+
 :root {
   /* Surfaces & Ink (Light) */
   --color-canvas: #FFFEF5;
