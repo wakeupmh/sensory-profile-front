@@ -1,0 +1,28 @@
+{
+  "moments": {
+    "dismiss": "Fechar",
+    "win": {
+      "calm": {
+        "3": "Três dias sem crise. Vento a favor para {{name}}.",
+        "7": "Uma semana sem crise. Que travessia.",
+        "14": "Duas semanas sem crise. Mar calmo para {{name}}.",
+        "30": "Um mês sem crise. Que travessia bonita, {{name}}."
+      },
+      "goal": "{{name}} chegou mais perto da meta: {{title}}.",
+      "milestone": "{{name}} alcançou: {{title}}. Que bom ver isso.",
+      "firstLog": "Primeiro registro de {{type}}. Cada anotação ajuda a ver o caminho."
+    },
+    "logType": {
+      "mood": "humor",
+      "sleep": "sono",
+      "food": "alimentação",
+      "toileting": "banheiro",
+      "abc": "comportamento"
+    },
+    "memory": {
+      "yearAgo": "Há um ano, em {{date}}",
+      "halfYearAgo": "Há seis meses, em {{date}}",
+      "open": "Ver registro"
+    }
+  }
+}

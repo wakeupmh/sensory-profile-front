@@ -81,6 +81,7 @@ describe('ChildProfilePage', () => {
       ['Notas da equipe', '/children/a/team-notes'],
       ['Histórico de acesso', '/children/a/access-log'],
       ['Ficha da criança', '/children/a/ficha'],
+      ['Quem eu sou', '/children/a/about'],
     ]);
     for (const item of items) expect(item.style.minHeight).toBe('44px');
   });

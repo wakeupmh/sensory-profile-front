@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { announceHardDay } from '../../utils/hardDay';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import GumroadModal from '../design-system/GumroadModal';
@@ -126,11 +127,14 @@ export default function OneTapLogSheet({ open, onClose, childrenList, preferredC
         onClose();
         onChanged?.();
         toast.info(t('oneTapLog.savedOffline', { kind: t(`oneTapLog.kinds.${kind}`) }));
+        if (kind === 'crisis') announceHardDay();
         return;
       }
       const log = outcome.result;
       onClose();
       onChanged?.();
+      // Already saved: the calm moment comes after, never in the way.
+      if (kind === 'crisis') announceHardDay({ logId: log.id });
       toast.success(t('oneTapLog.saved', { kind: t(`oneTapLog.kinds.${kind}`) }), undefined, {
         actions: [
           {

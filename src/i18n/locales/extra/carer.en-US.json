@@ -1,0 +1,59 @@
+{
+  "carer": {
+    "question": "And you, how are you today?",
+    "private": "Only you see this. It never goes into reports or to the team.",
+    "hint": "Drag the sail or tap the sea",
+    "levels": { "l1": "Rough sea", "l2": "Choppy", "l3": "Getting by", "l4": "Calm", "l5": "Smooth sailing" },
+    "noteLabel": "Want to leave a word? (optional)",
+    "save": "Save",
+    "notNow": "Not now",
+    "saved": "Saved. Thank you for checking on yourself too.",
+    "saveError": "Couldn't save right now. That's okay, another time.",
+    "nudge": {
+      "label": "A note for you",
+      "text": "The last few days seem to have been heavy. You don't have to carry it all alone. How about a moment for yourself?",
+      "link": "Ideas for looking after yourself",
+      "close": "Close"
+    }
+  },
+  "carerTide": {
+    "title": "How you've been",
+    "private": "Your last 30 days. Only you see this; nobody on the team or in shares has access.",
+    "settingsDescription": "Your own tide, just for you. Delete entries whenever you like.",
+    "open": "See my tide",
+    "empty": "Nothing here yet. Whenever you like, answer \"And you, how are you today?\" on Home.",
+    "loadError": "Couldn't load right now.",
+    "delete": "Delete",
+    "deleteTitle": "Delete this entry?",
+    "cancel": "Cancel",
+    "deleted": "Deleted.",
+    "deleteError": "Couldn't delete right now.",
+    "selfCareLink": "Ideas for looking after yourself"
+  },
+  "selfCare": {
+    "title": "Looking after you",
+    "intro": "Carers need care too. A few simple ideas, for when you can.",
+    "tips": {
+      "pause": { "title": "A small pause counts", "text": "Five minutes without a screen, a glass of water, an open window. It doesn't have to be big to help." },
+      "breathe": { "title": "Breathe slowly", "text": "Breathe in for 4, hold 4, out for 4, wait 4. Repeat a few times." },
+      "ask": { "title": "Ask your support network", "text": "Family, friends, other parents. Saying \"I'm not coping today\" is a step, not a failure." },
+      "small": { "title": "One day at a time", "text": "Pick just one thing for today. The rest can wait." },
+      "cvv": { "title": "If you need to talk", "text": "In Brazil, CVV offers free, confidential emotional support 24 hours a day by calling 188 or on its website.", "call": "Call 188" }
+    },
+    "note": "These are general ideas, not medical advice. If something isn't right, please reach out to a health professional.",
+    "tideLink": "See how you've been"
+  },
+  "hardDay": {
+    "title": "Breathe",
+    "line": "You did what you could. Breathe.",
+    "breathe": "Breathe with me",
+    "breathLabel": "A circle that slowly grows and shrinks, in time with your breath",
+    "breathSteps": "In 4 · hold 4 · out 4 · wait 4",
+    "later": "Add details later",
+    "back": "Back",
+    "reminderSaved": "Got it. I left a reminder on Home.",
+    "reminderText": "You left a crisis entry to finish when you can.",
+    "reminderOpen": "Finish now",
+    "reminderDismiss": "Dismiss"
+  }
+}

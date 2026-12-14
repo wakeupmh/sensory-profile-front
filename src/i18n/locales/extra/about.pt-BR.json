@@ -1,0 +1,81 @@
+{
+  "about": {
+    "menu": "Quem eu sou",
+    "title": "Quem eu sou",
+    "docTitle": "Quem eu sou: {{name}}",
+    "hello": "Oi, eu sou {{name}}",
+    "helloNoName": "Oi!",
+    "lead": "Uma página na voz da criança, para entregar à escola ou a quem vai cuidar dela.",
+    "back": "Voltar",
+    "intro": "Um jeito de me apresentar",
+    "introPlaceholder": "Ex.: Tenho 6 anos e adoro desenhar.",
+    "sections": {
+      "likes": "Do que eu gosto",
+      "calms": "O que me acalma",
+      "bothers": "O que me incomoda",
+      "communication": "Como eu peço ajuda e me comunico",
+      "helps": "O que me ajuda na escola e em lugares novos",
+      "important": "Coisas importantes sobre mim"
+    },
+    "hints": {
+      "likes": "Ex.: Dinossauros, música, balanço",
+      "calms": "Ex.: Um canto quieto, um abraço apertado",
+      "bothers": "Ex.: Barulho alto, etiqueta na roupa",
+      "communication": "Ex.: Eu aponto ou uso figuras",
+      "helps": "Ex.: Saber antes o que vai acontecer",
+      "important": "Ex.: Alergia a amendoim"
+    },
+    "addItem": "Adicionar",
+    "addLabel": "Adicionar em \"{{section}}\"",
+    "removeItem": "Tirar \"{{item}}\"",
+    "suggestTitle": "Ideias do que você já registrou",
+    "suggestHint": "Toque para trazer para a página. Nada é salvo ou compartilhado sem você.",
+    "suggestAdd": "Trazer \"{{text}}\"",
+    "suggest": {
+      "sensory": {
+        "auditory": "Barulho alto me incomoda",
+        "visual": "Luz forte ou muita coisa para olhar me cansa",
+        "tactile": "Alguns toques e texturas me incomodam",
+        "movement": "Movimento demais (ou de menos) mexe comigo",
+        "oral": "Sou cuidadoso com gostos e texturas de comida"
+      },
+      "source": {
+        "sensory_profile": "do perfil sensorial",
+        "learning": "do que funcionou",
+        "care_notes": "da ficha"
+      }
+    },
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "saved": "Página salva",
+    "saveError": "Não deu para salvar agora. Tente de novo.",
+    "loadError": "Não foi possível abrir esta página.",
+    "preview": "Ver como fica",
+    "edit": "Voltar a editar",
+    "print": "Imprimir ou salvar PDF",
+    "empty": "Ainda não há nada aqui.",
+    "updated": "Atualizado em {{date}}",
+    "share": {
+      "title": "Link para a escola",
+      "hint": "Quem tiver o link vê só esta página, sem login. Você pode tirar o acesso quando quiser.",
+      "create": "Criar link",
+      "expiry": "Validade",
+      "never": "Sem prazo",
+      "days": "{{count}} dias",
+      "copy": "Copiar link",
+      "copied": "Link copiado",
+      "revoke": "Tirar acesso",
+      "who": "quem tem este link",
+      "what": "a página Quem eu sou",
+      "until": "Até {{date}}",
+      "noExpiry": "Sem prazo",
+      "createdAt": "Criado em {{date}}",
+      "error": "Não deu para mexer no link agora."
+    },
+    "public": {
+      "notFound": "Este link não está mais disponível.",
+      "notFoundHint": "Peça um link novo à família."
+    },
+    "sharedTitle": "Quem eu sou"
+  }
+}

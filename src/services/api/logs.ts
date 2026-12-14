@@ -1,5 +1,6 @@
 import type { BehaviorInsights, BehaviorOccurrence } from '../../types/behaviorInsights';
 import type { ChildPatterns } from '../../types/patterns';
+import type { ChildMoments } from '../../types/moments';
 import type {
   CreateDailyReportPayload,
   CreateDailyReportResponse,
@@ -188,5 +189,19 @@ export const patternsApi = {
       insufficient: raw?.insufficient ?? [],
       noAssociation: raw?.noAssociation ?? [],
     };
+  },
+};
+
+export const momentsApi = {
+  /** Pequenas vitórias recentes e uma lembrança de ~1 ano (ou 6 meses). */
+  get: async (token: string | null, childId: string, signal?: AbortSignal): Promise<ChildMoments> => {
+    const raw = await requestData<Partial<ChildMoments> | null>(
+      'get',
+      token,
+      `/api/children/${encodeURIComponent(childId)}/moments`,
+      undefined,
+      { signal },
+    );
+    return { childId, wins: raw?.wins ?? [], memory: raw?.memory ?? null };
   },
 };

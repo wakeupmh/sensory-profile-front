@@ -11,7 +11,7 @@ import {
   ChatBubbleIcon,
   ActivityLogIcon,
   DownloadIcon,
-  IdCardIcon,
+  FaceIcon, IdCardIcon,
   DotsHorizontalIcon,
 } from '@radix-ui/react-icons';
 import { childApi, dataExportApi } from '../services/api';
@@ -242,6 +242,7 @@ const ChildProfilePage = () => {
                         { to: 'team-notes', icon: <ChatBubbleIcon aria-hidden="true" />, label: t('p1Profile.teamNotes') },
                         { to: 'access-log', icon: <ActivityLogIcon aria-hidden="true" />, label: t('p1Profile.accessLog') },
                         { to: 'ficha', icon: <IdCardIcon aria-hidden="true" />, label: t('p1Profile.ficha') },
+                        { to: 'about', icon: <FaceIcon aria-hidden="true" />, label: t('about.menu') },
                       ].map((item) => (
                         <DropdownMenu.Item key={item.to} asChild style={{ minHeight: 44, gap: 8, fontSize: 15 }}>
                           <Link to={`/children/${childId}/${item.to}`}>

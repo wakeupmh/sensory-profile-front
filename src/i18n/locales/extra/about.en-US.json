@@ -1,0 +1,81 @@
+{
+  "about": {
+    "menu": "About me",
+    "title": "About me",
+    "docTitle": "About me: {{name}}",
+    "hello": "Hi, I'm {{name}}",
+    "helloNoName": "Hi!",
+    "lead": "A page in your child's voice, to hand to school or a new caregiver.",
+    "back": "Back",
+    "intro": "A way to introduce me",
+    "introPlaceholder": "E.g.: I'm 6 and I love drawing.",
+    "sections": {
+      "likes": "Things I like",
+      "calms": "What calms me",
+      "bothers": "What bothers me",
+      "communication": "How I ask for help and communicate",
+      "helps": "What helps me at school and in new places",
+      "important": "Important things about me"
+    },
+    "hints": {
+      "likes": "E.g.: Dinosaurs, music, swings",
+      "calms": "E.g.: A quiet corner, a tight hug",
+      "bothers": "E.g.: Loud noise, clothing tags",
+      "communication": "E.g.: I point or use pictures",
+      "helps": "E.g.: Knowing ahead what will happen",
+      "important": "E.g.: Peanut allergy"
+    },
+    "addItem": "Add",
+    "addLabel": "Add to \"{{section}}\"",
+    "removeItem": "Remove \"{{item}}\"",
+    "suggestTitle": "Ideas from what you've already recorded",
+    "suggestHint": "Tap to bring it into the page. Nothing is saved or shared without you.",
+    "suggestAdd": "Bring in \"{{text}}\"",
+    "suggest": {
+      "sensory": {
+        "auditory": "Loud noise bothers me",
+        "visual": "Bright light or lots to look at tires me",
+        "tactile": "Some touches and textures bother me",
+        "movement": "Too much (or too little) movement affects me",
+        "oral": "I'm careful with food tastes and textures"
+      },
+      "source": {
+        "sensory_profile": "from the sensory profile",
+        "learning": "from what worked",
+        "care_notes": "from the care sheet"
+      }
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Page saved",
+    "saveError": "Couldn't save right now. Please try again.",
+    "loadError": "Couldn't open this page.",
+    "preview": "See how it looks",
+    "edit": "Back to editing",
+    "print": "Print or save PDF",
+    "empty": "Nothing here yet.",
+    "updated": "Updated {{date}}",
+    "share": {
+      "title": "Link for school",
+      "hint": "Anyone with the link sees only this page, no login. You can remove access anytime.",
+      "create": "Create link",
+      "expiry": "Valid for",
+      "never": "No end date",
+      "days": "{{count}} days",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "revoke": "Remove access",
+      "who": "anyone with this link",
+      "what": "the About me page",
+      "until": "Until {{date}}",
+      "noExpiry": "No end date",
+      "createdAt": "Created {{date}}",
+      "error": "Couldn't change the link right now."
+    },
+    "public": {
+      "notFound": "This link is no longer available.",
+      "notFoundHint": "Ask the family for a new link."
+    },
+    "sharedTitle": "About me"
+  }
+}

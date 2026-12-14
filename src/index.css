@@ -4,6 +4,9 @@
  * customizable accent palettes, text scaling, and reduced motion.
  */
 
+/* Browsers give textarea a monospace font; form fields use the app's type. */
+textarea, input, select, button { font-family: inherit; }
+
 :root {
   /* Surfaces & Ink (Light) */
   --color-canvas: #FFFEF5;
@@ -1243,3 +1246,21 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
   .onetap-chip { transition: none; }
   .onetap-chip:active { transform: none; }
 }
+
+/* Modo dia difícil: box breathing, 4s in, 4s hold, 4s out, 4s hold. */
+.hard-day__breath { display: grid; justify-items: center; gap: 12px; margin-bottom: 16px; }
+.hard-day__circle {
+  width: 96px; height: 96px; border-radius: 50%;
+  background: var(--color-accent-soft); border: 2px solid var(--color-accent);
+  animation: hard-day-box 16s ease-in-out infinite;
+}
+.hard-day__steps { text-align: center; opacity: 0.8; }
+@keyframes hard-day-box {
+  0% { transform: scale(0.7); }
+  25% { transform: scale(1); }
+  50% { transform: scale(1); }
+  75% { transform: scale(0.7); }
+  100% { transform: scale(0.7); }
+}
+@media (prefers-reduced-motion: reduce) { .hard-day__circle { animation: none; transform: none; } }
+:root[data-reduced-motion="true"] .hard-day__circle { animation: none; transform: none; }

@@ -25,6 +25,7 @@ export {
   dailyReportApi,
   behaviorInsightsApi,
   patternsApi,
+  momentsApi,
 } from './api/logs';
 export type { PaginatedLogs, LogQueryParams } from './api/logs';
 
@@ -71,6 +72,8 @@ export {
 } from './api/ai';
 
 export { learningApi } from './api/learnings';
+
+export { aboutApi, aboutShareUrl } from './api/about';
 
 export { smartFormApi } from './api/smartForms';
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Box, Flex, Tabs } from '@radix-ui/themes';
+import SharedAboutCard from '../components/about/SharedAboutCard';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeftIcon, ExclamationTriangleIcon, EyeOpenIcon } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
@@ -166,6 +167,8 @@ export default function SharedChildDetailPage() {
               </GumroadText>
             </Flex>
           </GumroadCard>
+
+          {childId && <SharedAboutCard childId={childId} />}
 
           <Tabs.Root defaultValue={child.scopes[0]}>
             <Tabs.List>

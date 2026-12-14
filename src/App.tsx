@@ -21,6 +21,8 @@ const page = <T,>(load: () => Promise<T>) => () => Promise.all([load(), loadAppS
 const SignIn = lazy(() => Promise.all([import('./pages/SignIn'), loadSupabase()]).then(([m]) => m));
 const Layout = lazy(page(() => import('./components/Layout')));
 const Home = lazy(page(() => import('./pages/Home')));
+const CarerTidePage = lazy(page(() => import('./pages/CarerTidePage')));
+const SelfCarePage = lazy(page(() => import('./pages/SelfCarePage')));
 const SensoryProfileForm = lazy(page(() => import('./pages/SensoryProfile')));
 const ReportPage = lazy(page(() => import('./pages/ReportPage')));
 const AnamneseList = lazy(page(() => import('./pages/AnamneseList')));
@@ -44,6 +46,8 @@ const SmartFormNewPage = lazy(page(() => import('./pages/SmartFormNewPage')));
 const SmartFormFillPage = lazy(page(() => import('./pages/SmartFormFillPage')));
 const MonthlyRecapPage = lazy(page(() => import('./pages/MonthlyRecapPage')));
 const FichaCriancaPage = lazy(page(() => import('./pages/FichaCriancaPage')));
+const AboutMePage = lazy(page(() => import('./pages/AboutMePage')));
+const AboutSharedView = lazy(page(() => import('./pages/AboutSharedView')));
 const SettingsPage = lazy(page(() => import('./pages/SettingsPage')));
 const ShareChildPage = lazy(page(() => import('./pages/ShareChildPage')));
 const CaregiversPage = lazy(page(() => import('./pages/CaregiversPage')));
@@ -96,6 +100,7 @@ function App() {
             <Route path="/termos" element={<TermsOfServicePage />} />
             <Route path="/anamnese/shared/:token" element={<AnamneseSharedView />} />
             <Route path="/consolidated/shared/:token" element={<ConsolidatedReportSharedView />} />
+            <Route path="/about/:token" element={<AboutSharedView />} />
 
             <Route path="/" element={<Layout />}>
               <Route path="/dashboard" element={<ProtectedRoute><Home /></ProtectedRoute>} />
@@ -116,6 +121,7 @@ function App() {
               <Route path="/children/:childId/team-notes" element={<ProtectedRoute><TeamNotesPage /></ProtectedRoute>} />
               <Route path="/children/:childId/access-log" element={<ProtectedRoute><AccessLogPage /></ProtectedRoute>} />
               <Route path="/children/:childId/ficha" element={<ProtectedRoute><FichaCriancaPage /></ProtectedRoute>} />
+              <Route path="/children/:childId/about" element={<ProtectedRoute><AboutMePage /></ProtectedRoute>} />
               <Route path="/logs" element={<ProtectedRoute><LogsPage /></ProtectedRoute>} />
               <Route path="/relato-do-dia" element={<ProtectedRoute><DailyReportPage /></ProtectedRoute>} />
               <Route path="/therapy" element={<ProtectedRoute><TherapyPage /></ProtectedRoute>} />
@@ -132,6 +138,8 @@ function App() {
               <Route path="/forms/:submissionId" element={<ProtectedRoute><SmartFormFillPage /></ProtectedRoute>} />
               <Route path="/monthly-recap" element={<ProtectedRoute><MonthlyRecapPage /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+              <Route path="/settings/como-voce-esta" element={<ProtectedRoute><CarerTidePage /></ProtectedRoute>} />
+              <Route path="/cuidar-de-voce" element={<ProtectedRoute><SelfCarePage /></ProtectedRoute>} />
               <Route path="/consolidated/:childId" element={<ProtectedRoute><ConsolidatedReportPage /></ProtectedRoute>} />
 
               {/* Professional directory (owner manages people who can be granted access) */}
