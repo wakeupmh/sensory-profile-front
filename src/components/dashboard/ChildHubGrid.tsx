@@ -79,17 +79,7 @@ const ChildHubGrid: React.FC<ChildHubGridProps> = ({ childrenList }) => {
           >
             {t('dashboard.hub.childrenTitle')}
           </GumroadHeading>
-          <Link
-            to="/children"
-            style={{
-              fontFamily: typography['nav-link'].font,
-              fontSize: '13px',
-              fontWeight: 600,
-              color: colors['ink-muted'],
-              textDecoration: 'underline',
-              textUnderlineOffset: '3px',
-            }}
-          >
+          <Link to="/children" className="vela-text-action">
             {t('dashboard.hub.manageChildren')}
           </Link>
         </Flex>

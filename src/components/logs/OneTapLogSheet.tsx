@@ -234,7 +234,8 @@ export default function OneTapLogSheet({ open, onClose, childrenList, preferredC
           <button
             type="button"
             onClick={() => setStep('kind')}
-            style={{ marginTop: 12, minHeight: 44, background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer', color: 'inherit', padding: 0 }}
+            className="vela-text-action"
+            style={{ marginTop: 12 }}
           >
             {t('p2Logs.quick.back')}
           </button>

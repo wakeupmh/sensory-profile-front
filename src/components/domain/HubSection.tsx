@@ -62,7 +62,7 @@ const HubSection: React.FC<HubSectionProps> = ({ title, count, onOpen, disabled,
       </h2>
       <div style={{ marginTop: spacing.xs }}>{children}</div>
       {count === 0 && !disabled && (
-        <button type="button" onClick={onOpen} className="sky-link" style={{ marginTop: spacing.xxs, gap: 6, fontSize: '15px' }}>
+        <button type="button" onClick={onOpen} className="vela-text-action" style={{ marginTop: spacing.xxs }}>
           <PlusIcon aria-hidden="true" /> {t('hub.add')}
         </button>
       )}

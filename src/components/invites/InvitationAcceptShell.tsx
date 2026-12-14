@@ -164,7 +164,7 @@ export function InvitationAcceptShell<TSuccess>({
                 </GumroadButton>
                 {cancelLabel && (
                   <Flex justify="center">
-                    <button type="button" className="sky-link" onClick={() => navigate('/dashboard')}>
+                    <button type="button" className="vela-text-action" onClick={() => navigate('/dashboard')}>
                       {cancelLabel}
                     </button>
                   </Flex>

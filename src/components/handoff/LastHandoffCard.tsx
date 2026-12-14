@@ -95,10 +95,7 @@ export default function LastHandoffCard({ child, active = true, onAvailability }
             <strong>{t('handoff.last.note')}:</strong> {handoff.note}
           </p>
         )}
-        <Link
-          to={`/children/${encodeURIComponent(child.id)}/turno`}
-          style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: colors.ink, fontWeight: 600 }}
-        >
+        <Link to={`/children/${encodeURIComponent(child.id)}/turno`} className="vela-text-action">
           {t('handoff.last.seeAll')}
         </Link>
       </GumroadCard>

@@ -227,7 +227,7 @@ const GoalNotesThread: React.FC<GoalNotesThreadProps> = ({ client, entries = [] 
                       {!c.isMine && (
                         <button
                           type="button"
-                          className="sky-link"
+                          className="vela-text-action"
                           aria-pressed={c.thankedByMe}
                           aria-label={t('goalNotes.thank')}
                           onClick={() => handleThank(c)}
@@ -251,7 +251,7 @@ const GoalNotesThread: React.FC<GoalNotesThreadProps> = ({ client, entries = [] 
                       <Flex gap="1">
                         <button
                           type="button"
-                          className="sky-link"
+                          className="vela-text-action"
                           style={{ ...touch, minWidth: '44px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                           onClick={() => {
                             setEditingId(c.id);
@@ -264,7 +264,7 @@ const GoalNotesThread: React.FC<GoalNotesThreadProps> = ({ client, entries = [] 
                           <AlertDialog.Trigger>
                             <button
                               type="button"
-                              className="sky-link"
+                              className="vela-text-action"
                               disabled={busyId === c.id}
                               style={{ ...touch, minWidth: '44px', display: 'inline-flex', alignItems: 'center', gap: 4, color: colors.error }}
                             >

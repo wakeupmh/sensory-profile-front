@@ -184,7 +184,7 @@ const SmallMoments: React.FC<{ childrenList: ChildData[] } & MomentSlotProps> = 
                 <GumroadText level="body-md" as="p" style={{ margin: 0, fontWeight: 600 }}>{memory.item.title}</GumroadText>
               )}
               <GumroadText level="body-md" as="p" style={{ margin: 0 }}>{memory.item.text}</GumroadText>
-              <Link to={memoryLink(memory.item)} style={{ color: colors.ink, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+              <Link to={memoryLink(memory.item)} className="vela-text-action" style={{ paddingLeft: 0 }}>
                 {t('moments.memory.open')}
               </Link>
             </Flex>

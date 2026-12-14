@@ -36,9 +36,9 @@ export default function HardDayReminders({ active = true, onAvailability }: Mome
         <GumroadButton variant="secondary" size="md" asChild>
           <Link to={to} onClick={done} style={{ textDecoration: 'none' }}>{t('hardDay.reminderOpen')}</Link>
         </GumroadButton>
-        <GumroadButton variant="ghost" size="md" onClick={done}>
+        <button type="button" className="vela-text-action" onClick={done}>
           {t('hardDay.reminderDismiss')}
-        </GumroadButton>
+        </button>
       </Flex>
     </section>
   );

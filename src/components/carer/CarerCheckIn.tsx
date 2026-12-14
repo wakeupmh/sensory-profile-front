@@ -89,9 +89,9 @@ export default function CarerCheckIn({ active = true, onAvailability }: MomentSl
           <GumroadButton variant="secondary" size="md" asChild>
             <Link to="/cuidar-de-voce" style={{ textDecoration: 'none' }}>{t('carer.nudge.link')}</Link>
           </GumroadButton>
-          <GumroadButton variant="ghost" size="md" onClick={() => setMode('hidden')}>
+          <button type="button" className="vela-text-action" onClick={() => setMode('hidden')}>
             {t('carer.nudge.close')}
-          </GumroadButton>
+          </button>
         </Flex>
       </section>
     );
@@ -147,16 +147,16 @@ export default function CarerCheckIn({ active = true, onAvailability }: MomentSl
         <GumroadButton variant="primary" size="md" onClick={save} disabled={level == null} loading={saving}>
           {t('carer.save')}
         </GumroadButton>
-        <GumroadButton
-          variant="ghost"
-          size="md"
+        <button
+          type="button"
+          className="vela-text-action"
           onClick={() => {
             snoozeCarer(new Date());
             setMode('hidden');
           }}
         >
           {t('carer.notNow')}
-        </GumroadButton>
+        </button>
       </Flex>
     </section>
   );

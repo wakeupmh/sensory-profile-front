@@ -305,21 +305,7 @@ export default function QuickLogSheet({
 
         {step === 'form' && !editLog && (
           <Box mt="3">
-            <button
-              type="button"
-              onClick={() => setStep('type')}
-              style={{
-                background: 'none',
-                border: 'none',
-                fontFamily: fonts.display,
-                fontSize: '13px',
-                fontWeight: 600,
-                color: colors.ink,
-                cursor: 'pointer',
-                textDecoration: 'underline',
-                padding: 0,
-              }}
-            >
+            <button type="button" className="vela-text-action" onClick={() => setStep('type')}>
               {t('p2Logs.quick.back')}
             </button>
           </Box>
