@@ -1,0 +1,102 @@
+{
+  "papeis": {
+    "pacote": {
+      "title": "Build a package",
+      "subtitle": "Choose who it is for. The right documents are already ticked.",
+      "destinationLegend": "Who is the package for?",
+      "destinations": {
+        "escola": "School",
+        "medico": "Doctor",
+        "terapeuta": "Therapist",
+        "plano": "Health plan",
+        "inss": "INSS/BPC"
+      },
+      "purpose": {
+        "escola": " for the school",
+        "medico": " for the doctor",
+        "terapeuta": " for therapy",
+        "plano": " for the health plan",
+        "inss": " for INSS"
+      },
+      "pickFirst": "Choose who the package is for. The documents appear next.",
+      "docsTitle": "Documents",
+      "docsHint": "The ones that match the destination are already ticked. Tick or untick what you want.",
+      "docsEmpty": "There are no documents saved for this child yet.",
+      "docsLink": "Open Documents",
+      "messageHeading": "Message",
+      "messageTitle": "Document package",
+      "send": "Send the files",
+      "sending": "Preparing {{done}} of {{total}}…",
+      "noneSelected": "Tick at least one document to send.",
+      "downloaded": "I downloaded the files. Now just attach them in the conversation.",
+      "shareError": "I could not prepare the files. Check the connection and try again.",
+      "message": {
+        "withChild": "Hello. Here are the documents for {{child}}",
+        "noChild": "Hello. Here are the documents",
+        "list": ": {{names}}",
+        "separator": ", "
+      }
+    },
+    "papelada": {
+      "title": "Paperwork: what expires and what to do",
+      "subtitle": "Documents with an expiry date and medications with an end date, for all children.",
+      "groups": {
+        "overdue": "Expired",
+        "soon": "Next 30 days",
+        "later": "Later"
+      },
+      "days": {
+        "overdue_one": "Expired {{count}} day ago",
+        "overdue_other": "Expired {{count}} days ago",
+        "today": "Expires today",
+        "tomorrow": "Expires tomorrow",
+        "inDays_one": "Expires in {{count}} day",
+        "inDays_other": "Expires in {{count}} days"
+      },
+      "kind": {
+        "document": "Document",
+        "medication": "Medication"
+      },
+      "nextLabel": "Next step",
+      "next": {
+        "receita": "Ask the doctor for a new prescription before it runs out.",
+        "laudo": "Ask for an updated report at the next appointment.",
+        "ciptea": "Renew the CIPTEA card.",
+        "relatorio": "Ask the therapist for a new report.",
+        "medicacao": "Check with the doctor whether to continue.",
+        "generico": "Check whether it needs renewing."
+      },
+      "openDocument": "Open the document",
+      "openMedication": "Open medications",
+      "empty": "Nothing expiring. When you add an expiry date, it shows up here.",
+      "loadError": "I could not load the paperwork.",
+      "retry": "Try again",
+      "loading": "Loading…"
+    },
+    "crise": {
+      "title": "Meltdown moment",
+      "intro": "Stay with the child. Use only what is here.",
+      "pickChild": "Who is melting down?",
+      "strategiesTitle": "What usually calms",
+      "triggersTitle": "What usually makes it worse",
+      "emptyStrategies": "You have not written down what calms yet. You can do it later in the profile.",
+      "profileLink": "Open the profile",
+      "timerLabel": "Time since it started",
+      "announce_one": "1 minute has passed",
+      "announce_other": "{{count}} minutes have passed",
+      "done": "Done",
+      "saving": "Saving…",
+      "saved": "Saved. You can complete it later in Logs.",
+      "logsLink": "Open Logs",
+      "backHome": "Back to home",
+      "duration_one": "Lasted about {{count}} minute.",
+      "duration_other": "Lasted about {{count}} minutes.",
+      "saveError": "I could not save it now. The duration is kept here: try again.",
+      "retry": "Try saving again",
+      "askHelp": "Ask for help",
+      "noChildren": "You have no child added yet.",
+      "addChild": "Add a child",
+      "loadError": "I could not load it. Try again."
+    }
+  }
+}

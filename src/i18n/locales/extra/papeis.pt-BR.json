@@ -1,0 +1,102 @@
+{
+  "papeis": {
+    "pacote": {
+      "title": "Montar pacote",
+      "subtitle": "Escolha para quem é. Os documentos certos já vêm marcados.",
+      "destinationLegend": "Para quem é o pacote?",
+      "destinations": {
+        "escola": "Escola",
+        "medico": "Médico",
+        "terapeuta": "Terapeuta",
+        "plano": "Plano de saúde",
+        "inss": "INSS/BPC"
+      },
+      "purpose": {
+        "escola": " para a escola",
+        "medico": " para o médico",
+        "terapeuta": " para a terapia",
+        "plano": " para o plano de saúde",
+        "inss": " para o INSS"
+      },
+      "pickFirst": "Escolha para quem é o pacote. Depois aparecem os documentos.",
+      "docsTitle": "Documentos",
+      "docsHint": "Os que combinam com o destino já vêm marcados. Marque ou desmarque o que quiser.",
+      "docsEmpty": "Ainda não há documentos guardados para esta criança.",
+      "docsLink": "Abrir Documentos",
+      "messageHeading": "Mensagem",
+      "messageTitle": "Pacote de documentos",
+      "send": "Enviar os arquivos",
+      "sending": "Preparando {{done}} de {{total}}…",
+      "noneSelected": "Marque pelo menos um documento para enviar.",
+      "downloaded": "Baixei os arquivos. Agora é só anexar na conversa.",
+      "shareError": "Não consegui preparar os arquivos. Confira a conexão e tente de novo.",
+      "message": {
+        "withChild": "Olá. Seguem os documentos de {{child}}",
+        "noChild": "Olá. Seguem os documentos",
+        "list": ": {{names}}",
+        "separator": ", "
+      }
+    },
+    "papelada": {
+      "title": "Papelada: o que vence e o que fazer",
+      "subtitle": "Documentos com validade e remédios com data de fim, de todas as crianças.",
+      "groups": {
+        "overdue": "Vencido",
+        "soon": "Próximos 30 dias",
+        "later": "Mais adiante"
+      },
+      "days": {
+        "overdue_one": "Vencido há {{count}} dia",
+        "overdue_other": "Vencido há {{count}} dias",
+        "today": "Vence hoje",
+        "tomorrow": "Vence amanhã",
+        "inDays_one": "Vence em {{count}} dia",
+        "inDays_other": "Vence em {{count}} dias"
+      },
+      "kind": {
+        "document": "Documento",
+        "medication": "Remédio"
+      },
+      "nextLabel": "Próximo passo",
+      "next": {
+        "receita": "Pedir receita nova ao médico antes de acabar.",
+        "laudo": "Pedir laudo atualizado na próxima consulta.",
+        "ciptea": "Renovar a carteirinha (CIPTEA).",
+        "relatorio": "Pedir relatório novo ao terapeuta.",
+        "medicacao": "Ver com o médico se continua.",
+        "generico": "Ver se precisa renovar."
+      },
+      "openDocument": "Abrir o documento",
+      "openMedication": "Abrir remédios",
+      "empty": "Nada vencendo. Quando você cadastrar uma data de validade, ela aparece aqui.",
+      "loadError": "Não consegui carregar a papelada.",
+      "retry": "Tentar de novo",
+      "loading": "Carregando…"
+    },
+    "crise": {
+      "title": "Momento de crise",
+      "intro": "Fique com a criança. Use só o que está aqui.",
+      "pickChild": "Quem está em crise?",
+      "strategiesTitle": "O que costuma acalmar",
+      "triggersTitle": "O que costuma piorar",
+      "emptyStrategies": "Você ainda não anotou o que acalma. Dá para fazer isso depois no perfil.",
+      "profileLink": "Abrir o perfil",
+      "timerLabel": "Tempo desde o começo",
+      "announce_one": "Passou 1 minuto",
+      "announce_other": "Passaram {{count}} minutos",
+      "done": "Acabou",
+      "saving": "Anotando…",
+      "saved": "Anotado. Você pode completar depois em Registros.",
+      "logsLink": "Abrir Registros",
+      "backHome": "Voltar ao início",
+      "duration_one": "Durou cerca de {{count}} minuto.",
+      "duration_other": "Durou cerca de {{count}} minutos.",
+      "saveError": "Não consegui anotar agora. A duração ficou guardada: tente de novo.",
+      "retry": "Tentar anotar de novo",
+      "askHelp": "Pedir ajuda",
+      "noChildren": "Você ainda não tem uma criança cadastrada.",
+      "addChild": "Cadastrar criança",
+      "loadError": "Não consegui carregar. Tente de novo."
+    }
+  }
+}

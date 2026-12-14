@@ -1,0 +1,74 @@
+{
+  "situations": {
+    "nav": {
+      "child": "Criança",
+      "log": "Registrar",
+      "papers": "Papéis",
+      "evolution": "Evolução"
+    },
+    "sheet": {
+      "needNow": "O que você precisa agora?",
+      "allScreens": "Todas as telas"
+    },
+    "items": {
+      "school": {
+        "title": "A escola pediu um documento",
+        "hint": "Monte o pacote com o que foi pedido."
+      },
+      "appointment": {
+        "title": "Vou a uma consulta",
+        "hint": "Veja o que levar e o que perguntar."
+      },
+      "denial": {
+        "title": "O plano negou algo",
+        "hint": "Veja seus direitos e como pedir de novo."
+      },
+      "crisis": {
+        "title": "Uma crise agora",
+        "hint": "Passos curtos para o momento da crise."
+      },
+      "handoff": {
+        "title": "Passar o turno para alguém",
+        "hint": "Escreva o que a pessoa precisa saber agora."
+      },
+      "expiring": {
+        "title": "Algo vai vencer?",
+        "hint": "Veja prazos e laudos que estão terminando."
+      },
+      "hardDay": {
+        "title": "Hoje está difícil",
+        "hint": "Deixa o app mais simples até amanhã de manhã."
+      }
+    },
+    "papers": {
+      "page": {
+        "title": "Papéis",
+        "subtitle": "Documentos, prazos e textos prontos, num lugar só."
+      },
+      "pack": {
+        "title": "Montar pacote",
+        "hint": "Junte o que a escola, o médico ou o plano pediu."
+      },
+      "expiring": {
+        "title": "Papelada",
+        "hint": "O que vence e o que fazer."
+      },
+      "documents": {
+        "title": "Documentos",
+        "hint": "Laudos e arquivos guardados num só lugar."
+      },
+      "forms": {
+        "title": "Formulários",
+        "hint": "Preencha modelos prontos, sem começar do zero."
+      },
+      "messages": {
+        "title": "Mensagens prontas",
+        "hint": "Textos para a escola, o médico e o plano."
+      },
+      "rights": {
+        "title": "Direitos",
+        "hint": "O que a lei garante e como pedir."
+      }
+    }
+  }
+}

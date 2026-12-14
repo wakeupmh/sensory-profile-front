@@ -1,0 +1,40 @@
+{
+  "diario": {
+    "title": "Journal",
+    "subtitle": "Write down how it went, however you can right now.",
+    "register": "Log now",
+    "registerHint": "One tap for mood, sleep, food or a hard moment.",
+    "modesTitle": "Or pick another way to write",
+    "needChild": "Choose a child to use this option.",
+    "modes": {
+      "talk": {
+        "title": "Tell how it went",
+        "hint": "Tell the day in sentences, your way."
+      },
+      "closeDay": {
+        "title": "Close the day",
+        "hint": "A few quick questions for the end of the day."
+      },
+      "handoff": {
+        "title": "Hand over the shift",
+        "hint": "Leave a note for whoever comes next."
+      },
+      "logs": {
+        "title": "See all logs",
+        "hint": "The full list, with filters."
+      }
+    },
+    "recent": {
+      "title": "Latest logs",
+      "empty": "Nothing logged yet.",
+      "error": "Could not load the latest logs.",
+      "types": {
+        "abc": "Behaviour",
+        "mood": "Mood",
+        "sleep": "Sleep",
+        "food": "Food",
+        "toileting": "Toileting"
+      }
+    }
+  }
+}

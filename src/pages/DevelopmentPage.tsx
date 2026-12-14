@@ -16,7 +16,7 @@ import CommunicationLogsPanel from '../components/development/CommunicationLogsP
 import { formatDateTime } from '../utils/date';
 import { DomainListSkeleton } from '../components/skeletons/PageSkeletons';
 
-export default function DevelopmentPage() {
+export default function DevelopmentPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { t, i18n } = useTranslation();
   const { children, childrenLoaded, childrenError, reloadChildren, selectedChildId, setSelectedChildId, effectiveChildId, getTokenRef } = useDomainPage();
 
@@ -52,14 +52,16 @@ export default function DevelopmentPage() {
         gap="4"
         direction={{ initial: 'column', sm: 'row' }}
       >
-        <Box>
-          <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
-            {t('p1Development.title')}
-          </GumroadHeading>
-          <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
-            {t('p1Development.subtitle')}
-          </GumroadText>
-        </Box>
+        {!embedded && (
+          <Box>
+            <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
+              {t('p1Development.title')}
+            </GumroadHeading>
+            <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
+              {t('p1Development.subtitle')}
+            </GumroadText>
+          </Box>
+        )}
       </Flex>
 
       {/* Child filter */}

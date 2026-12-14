@@ -6,7 +6,9 @@ test.describe('family journey', () => {
     const children = page.getByRole('region', { name: 'Suas crianças' });
     await expect(children.getByRole('heading', { name: CHILD.name })).toBeVisible();
 
-    await page.getByRole('navigation', { name: 'Navegação inferior' }).getByRole('link', { name: 'Registros' }).click();
+    await page.getByRole('navigation', { name: 'Navegação inferior' }).getByRole('link', { name: 'Registrar' }).click();
+    await expect(page.getByRole('heading', { name: 'Diário', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: /Ver todos os registros/ }).click();
     await expect(page.getByRole('heading', { name: 'Registros', level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Nenhum registro ainda' })).toBeVisible();
 

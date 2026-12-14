@@ -5,7 +5,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useAuthContext } from '../context/AuthContext';
 import { useSignOut } from '../hooks/useSignOut';
 import { Box } from '@radix-ui/themes';
-import { ExitIcon, DotsHorizontalIcon, Cross2Icon, MagnifyingGlassIcon } from '@radix-ui/react-icons';
+import { ExitIcon, DotsHorizontalIcon, Cross2Icon, MagnifyingGlassIcon, ChevronDownIcon } from '@radix-ui/react-icons';
 import { borders, colors, zIndex, typography, shadows } from '../theme/tokens';
 import GlobalSearch from './GlobalSearch';
 import { useCareTeamCaseload } from '../hooks/useCareTeamCaseload';
@@ -13,6 +13,7 @@ import { useClinicMembership } from '../hooks/useClinicMembership';
 import { PRIMARY_ITEMS, buildMoreGroups, isNavItemActive } from './navConfig';
 import type { NavItem } from './navConfig';
 import { useCalmMode } from './calm/useCalmMode';
+import SituationsList from './nav/SituationsList';
 
 const BottomNav: React.FC = () => {
   const { t } = useTranslation();
@@ -23,6 +24,7 @@ const BottomNav: React.FC = () => {
   const calm = useCalmMode();
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [allScreensOpen, setAllScreensOpen] = useState(false);
 
   const isActive = (item: NavItem) => isNavItemActive(location.pathname, item);
 
@@ -119,55 +121,95 @@ const BottomNav: React.FC = () => {
                 </button>
               </Dialog.Close>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setMoreOpen(false);
-                setSearchOpen(true);
-              }}
-              style={moreItemStyle}
-            >
-              <MagnifyingGlassIcon width={20} height={20} />
-              <span>{t('navExtra.search')}</span>
-            </button>
-            {moreGroups.map((group) => (
-              <div key={group.id} role="group" aria-labelledby={`more-${group.id}`}>
-                <div
-                  id={`more-${group.id}`}
-                  style={{
-                    fontFamily: typography.caption.font,
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    letterSpacing: '0.06em',
-                    textTransform: 'uppercase',
-                    color: colors['ink-muted'],
-                    padding: '8px 20px 2px',
+            <SituationsList onNavigate={() => setMoreOpen(false)} />
+
+            <h3 style={{ margin: 0 }}>
+              <button
+                type="button"
+                onClick={() => setAllScreensOpen((v) => !v)}
+                aria-expanded={allScreensOpen}
+                aria-controls="more-all-screens"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  width: '100%',
+                  minHeight: '44px',
+                  padding: '8px 20px 2px',
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  fontFamily: typography.caption.font,
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  color: colors['ink-muted'],
+                }}
+              >
+                <span>{t('situations.sheet.allScreens')}</span>
+                <ChevronDownIcon
+                  width={16}
+                  height={16}
+                  aria-hidden="true"
+                  style={{ transform: allScreensOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }}
+                />
+              </button>
+            </h3>
+
+            {allScreensOpen && (
+              <div id="more-all-screens">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    setSearchOpen(true);
                   }}
+                  style={moreItemStyle}
                 >
-                  {t(group.labelKey)}
-                </div>
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item);
-                  return (
-                    <Link
-                      key={item.path}
-                      to={item.path}
+                  <MagnifyingGlassIcon width={20} height={20} />
+                  <span>{t('navExtra.search')}</span>
+                </button>
+                {moreGroups.map((group) => (
+                  <div key={group.id} role="group" aria-labelledby={`more-${group.id}`}>
+                    <div
+                      id={`more-${group.id}`}
                       style={{
-                        ...moreItemStyle,
-                        background: active ? colors.accent : 'transparent',
-                        color: active ? colors['accent-ink'] : colors.ink,
+                        fontFamily: typography.caption.font,
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        letterSpacing: '0.06em',
+                        textTransform: 'uppercase',
+                        color: colors['ink-muted'],
+                        padding: '8px 20px 2px',
                       }}
-                      aria-current={active ? 'page' : undefined}
-                      onClick={() => setMoreOpen(false)}
                     >
-                      <Icon width={20} height={20} />
-                      <span>{t(item.labelKey)}</span>
-                    </Link>
-                  );
-                })}
+                      {t(group.labelKey)}
+                    </div>
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const active = isActive(item);
+                      return (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          style={{
+                            ...moreItemStyle,
+                            background: active ? colors.accent : 'transparent',
+                            color: active ? colors['accent-ink'] : colors.ink,
+                          }}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => setMoreOpen(false)}
+                        >
+                          <Icon width={20} height={20} />
+                          <span>{t(item.labelKey)}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
             {session && (
               <button
                 type="button"
