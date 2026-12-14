@@ -65,7 +65,7 @@ describe('AppointmentPrepView', () => {
     expect(screen.queryByText('Registros')).not.toBeInTheDocument();
     expect(screen.queryByText('Metas')).not.toBeInTheDocument();
     expect(screen.queryByText('Terapias')).not.toBeInTheDocument();
-    expect(screen.getByText('Medicações')).toBeInTheDocument();
+    expect(screen.getByText('Medicamentos')).toBeInTheDocument();
     expect(screen.getByText('Ajustar a dose?')).toBeInTheDocument();
   });
 

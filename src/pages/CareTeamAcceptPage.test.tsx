@@ -71,7 +71,7 @@ describe('CareTeamAcceptPage', () => {
     acceptInviteMock.mockRejectedValue({ response: { status: 400 } });
     renderAt('/care-team/accept?token=tok_expired');
 
-    expect(await screen.findByText('Convite inválido, expirado ou já utilizado.')).toBeInTheDocument();
+    expect(await screen.findByText('Convite inválido, expirado ou já usado. Peça um novo convite a quem enviou.')).toBeInTheDocument();
     expect(acceptInviteMock).toHaveBeenCalledWith('fake-token', 'tok_expired');
   });
 
@@ -79,8 +79,8 @@ describe('CareTeamAcceptPage', () => {
     acceptInviteMock.mockRejectedValue({ response: { status: 500 } });
     renderAt('/care-team/accept?token=tok_x');
 
-    expect(await screen.findByText('Não foi possível aceitar o convite. Tente novamente.')).toBeInTheDocument();
-    expect(screen.queryByText('Convite inválido, expirado ou já utilizado.')).not.toBeInTheDocument();
+    expect(await screen.findByText('Não foi possível aceitar o convite. Tente de novo.')).toBeInTheDocument();
+    expect(screen.queryByText('Convite inválido, expirado ou já usado. Peça um novo convite a quem enviou.')).not.toBeInTheDocument();
   });
 
   it('on success, enriches the message with the child name resolved from the caseload', async () => {

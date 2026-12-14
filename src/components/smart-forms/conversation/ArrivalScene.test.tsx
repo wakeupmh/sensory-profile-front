@@ -20,7 +20,7 @@ describe('ArrivalScene — chegada ao porto', () => {
     const title = screen.getByRole('heading', { name: 'Chegamos.' });
     expect(title).toHaveFocus();
     expect(screen.getByText(/O formulário de Lucas está pronto/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Imprimir ou guardar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Imprimir ou salvar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Rever respostas' }));
     expect(onPrint).toHaveBeenCalledOnce();
     expect(onReview).toHaveBeenCalledOnce();

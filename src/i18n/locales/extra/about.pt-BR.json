@@ -70,7 +70,7 @@
       "until": "Até {{date}}",
       "noExpiry": "Sem prazo",
       "createdAt": "Criado em {{date}}",
-      "error": "Não deu para mexer no link agora."
+      "error": "Não foi possível alterar o link. Tente de novo."
     },
     "public": {
       "notFound": "Este link não está mais disponível.",

@@ -35,9 +35,9 @@ describe('Modo dia difícil', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Crise/ }));
     await waitFor(() => expect(createLog).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText('Você fez o que dava. Respira.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Você fez o que dava. Respire.')).not.toBeInTheDocument();
     await act(async () => resolve({ id: 'log-9' }));
-    expect(await screen.findByText('Você fez o que dava. Respira.')).toBeInTheDocument();
+    expect(await screen.findByText('Você fez o que dava. Respire.')).toBeInTheDocument();
   });
 
   it('does not open for a non-crisis tap', async () => {
@@ -50,7 +50,7 @@ describe('Modo dia difícil', () => {
     fireEvent.click(screen.getByRole('button', { name: /Sono/ }));
     await waitFor(() => expect(createLog).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 10));
-    expect(screen.queryByText('Você fez o que dava. Respira.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Você fez o que dava. Respire.')).not.toBeInTheDocument();
   });
 
   it('"Anotar detalhes depois" keeps a local reminder for that entry', async () => {
@@ -58,7 +58,7 @@ describe('Modo dia difícil', () => {
     act(() => announceHardDay({ logId: 'log-9' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Anotar detalhes depois' }));
     expect(readHardDayReminders()).toEqual([expect.objectContaining({ logId: 'log-9' })]);
-    await waitFor(() => expect(screen.queryByText('Você fez o que dava. Respira.')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText('Você fez o que dava. Respire.')).not.toBeInTheDocument());
   });
 
   it('offers breathing on request, and "Voltar" just closes', async () => {
@@ -67,7 +67,7 @@ describe('Modo dia difícil', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Respirar junto' }));
     expect(screen.getByRole('img', { name: /círculo/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
-    await waitFor(() => expect(screen.queryByText('Você fez o que dava. Respira.')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText('Você fez o que dava. Respire.')).not.toBeInTheDocument());
     expect(readHardDayReminders()).toEqual([]);
   });
 });

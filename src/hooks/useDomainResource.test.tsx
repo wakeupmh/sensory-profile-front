@@ -114,7 +114,7 @@ describe('useDomainResource — ciclo básico', () => {
     const load = vi.fn().mockRejectedValue(new Error('falhou'));
     render(<Probe childId="a" load={load} />);
     await act(async () => {});
-    expect(screen.getByTestId('error')).toHaveTextContent('Erro ao carregar dados');
+    expect(screen.getByTestId('error')).toHaveTextContent('Não foi possível carregar os dados');
     expect(screen.getByTestId('loading')).toHaveTextContent('false');
   });
 
@@ -126,7 +126,7 @@ describe('useDomainResource — ciclo básico', () => {
 
     const view = render(<Probe childId="a" load={load} />);
     await act(async () => {});
-    expect(screen.getByTestId('error')).toHaveTextContent('Erro ao carregar dados');
+    expect(screen.getByTestId('error')).toHaveTextContent('Não foi possível carregar os dados');
 
     view.rerender(<Probe childId="b" load={load} />);
     await act(async () => {});

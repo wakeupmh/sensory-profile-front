@@ -1,7 +1,7 @@
 {
   "consultPrep": {
     "cta": "Preparar consulta",
-    "title": "Preparar a consulta",
+    "title": "Preparo da consulta",
     "back": "Voltar",
     "print": "Imprimir ou salvar PDF",
     "cancel": "Cancelar",
@@ -23,8 +23,8 @@
       "previous": "O que ficou da última consulta",
       "logs": "Registros",
       "goals": "Metas",
-      "medications": "Medicações",
-      "noMedChanges": "Nenhuma mudança de medicação no período.",
+      "medications": "Medicamentos",
+      "noMedChanges": "Nenhuma mudança de medicamento no período.",
       "activeMeds": "Em uso:",
       "therapy": "Terapias",
       "sessions_one": "{{count}} sessão no período",

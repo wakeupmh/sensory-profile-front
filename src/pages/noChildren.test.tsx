@@ -63,12 +63,12 @@ describe('a page with no child shows only the add-a-child card', () => {
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
     expect(screen.queryAllByRole('button')).toEqual([]);
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Adicionar Criança']);
+    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Adicionar criança']);
   });
 
   it.each([['/dashboard'], ['/assessments']])('Home at %s leads with adding a child, not a new assessment', async (path) => {
     renderAt(Home, path);
-    expect(await screen.findByRole('link', { name: 'Adicionar Criança' })).toHaveAttribute('href', '/children');
-    expect(screen.queryByRole('link', { name: /Nova Avaliação/ })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Adicionar criança' })).toHaveAttribute('href', '/children');
+    expect(screen.queryByRole('link', { name: /Nova avaliação/ })).not.toBeInTheDocument();
   });
 });

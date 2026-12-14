@@ -119,7 +119,7 @@
       "not_yet": "Not yet",
       "in_progress": "In progress",
       "achieved": "Achieved",
-      "regressed": "Regressed"
+      "regressed": "Went back"
     },
     "commType": {
       "vocabulary": "Vocabulary",

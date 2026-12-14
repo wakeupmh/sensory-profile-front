@@ -33,9 +33,9 @@ describe('handoffItemText', () => {
   });
 
   it('comportamento com e sem intensidade', () => {
-    expect(handoffItemText(item('handoff.item.behavior', { behavior: 'Gritou' }, 'behavior'), t)).toBe('Momento difícil: Gritou');
+    expect(handoffItemText(item('handoff.item.behavior', { behavior: 'Gritou' }, 'behavior'), t)).toBe('Crise: Gritou');
     expect(handoffItemText(item('handoff.item.behavior', { behavior: 'Gritou', intensity: 3 }, 'behavior'), t))
-      .toBe('Momento difícil (intensidade 3): Gritou');
+      .toBe('Crise (intensidade 3): Gritou');
   });
 
   it('anotação', () => {
