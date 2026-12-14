@@ -169,5 +169,7 @@ export const goalCommentApi = {
     update: (token, commentId, content) =>
       requestData('patch', token, `/api/goals/${goalId}/comments/${commentId}`, { content }),
     remove: (token, commentId) => requestVoid('delete', token, `/api/goals/${goalId}/comments/${commentId}`),
+    setThanked: (token, commentId, thanked) =>
+      requestVoid(thanked ? 'put' : 'delete', token, `/api/goals/${goalId}/comments/${commentId}/thanks`),
   }),
 };

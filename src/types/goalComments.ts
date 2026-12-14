@@ -15,6 +15,10 @@ export interface GoalComment {
   updatedAt: string;
   edited: boolean;
   isMine: boolean;
+  /** How many other people said "Obrigado" to this note. Never who. */
+  thanksCount: number;
+  /** Whether the caller said "Obrigado" to it. */
+  thankedByMe: boolean;
 }
 
 export interface CreateGoalCommentPayload {
@@ -28,6 +32,8 @@ export interface GoalCommentsClient {
   create: (token: string | null, payload: CreateGoalCommentPayload) => Promise<GoalComment>;
   update: (token: string | null, commentId: string, content: string) => Promise<GoalComment>;
   remove: (token: string | null, commentId: string) => Promise<void>;
+  /** "Obrigado" on someone else's note: `true` says it, `false` takes it back. */
+  setThanked: (token: string | null, commentId: string, thanked: boolean) => Promise<void>;
 }
 
 /** Goal as served to a shared professional, with its progress entries (newest first). */

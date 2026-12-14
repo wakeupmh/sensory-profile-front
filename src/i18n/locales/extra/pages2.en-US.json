@@ -713,6 +713,9 @@
     "openThread": "Notes",
     "closeThread": "Close notes",
     "lastEntry": "Last entry: {{date}}",
-    "noEntries": "No entries yet"
+    "noEntries": "No entries yet",
+    "thank": "Thank",
+    "thanked": "Thanks · {{count}}",
+    "thankError": "Could not record your thanks. Please try again."
   }
 }
