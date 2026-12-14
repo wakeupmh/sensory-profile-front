@@ -2,14 +2,17 @@
   "noticed": {
     "title": "Você reparou?",
     "dismiss": "Fechar",
-    "fewer_crises": "Essa semana foram {{thisWeek}} crises; na anterior, {{lastWeek}}. Algo ajudou?",
-    "calm_days": "Essa semana foram {{thisWeek}} dias calmos; na anterior, {{lastWeek}}. Algo ajudou?",
     "longer_sleep": "Em média, {{name}} dormiu {{gainMinutes}} minutos a mais por noite essa semana. Algo ajudou?",
     "pattern": {
       "sleep_short": "Noites mais curtas e crises costumam aparecer juntas. Vale olhar com calma.",
       "mood_low": "Dias de humor mais baixo costumam vir juntos. Vale olhar com calma.",
       "weekend": "Os registros se concentram em certos dias da semana. Vale olhar com calma.",
       "time_of_day": "Os registros de crise se concentram em um período do dia. Vale olhar com calma."
-    }
+    },
+    "fewer_crises_one": "Essa semana foi {{thisWeek}} crise; na anterior, {{lastWeek}}. Algo ajudou?",
+    "fewer_crises_other": "Essa semana foram {{thisWeek}} crises; na anterior, {{lastWeek}}. Algo ajudou?",
+    "fewer_crises_zero": "Essa semana não teve crise; na anterior, foram {{lastWeek}}. Algo ajudou?",
+    "calm_days_one": "Essa semana teve {{thisWeek}} dia calmo; na anterior, {{lastWeek}}. Algo ajudou?",
+    "calm_days_other": "Essa semana foram {{thisWeek}} dias calmos; na anterior, {{lastWeek}}. Algo ajudou?"
   }
 }

@@ -37,6 +37,15 @@ describe('NoticedCard', () => {
     expect(screen.getByText('Essa semana foram 2 crises; na anterior, 5. Algo ajudou?')).toBeTruthy();
   });
 
+  it.each([
+    [1, 'Essa semana foi 1 crise; na anterior, 4. Algo ajudou?'],
+    [0, 'Essa semana não teve crise; na anterior, foram 4. Algo ajudou?'],
+  ])('words %i crises this week naturally', async (thisWeek, text) => {
+    getNoticed.mockResolvedValue(notice('c1', { params: { thisWeek, lastWeek: 4 } }));
+    render(<NoticedCard childrenList={[kid('c1')]} />);
+    expect(await screen.findByText(text)).toBeTruthy();
+  });
+
   it('renders nothing when no child has an observation', async () => {
     getNoticed.mockResolvedValue({ childId: 'c1', noticed: null });
     const { container } = render(<NoticedCard childrenList={[kid('c1')]} />);

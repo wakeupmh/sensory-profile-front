@@ -65,7 +65,9 @@ const NoticedCard: React.FC<{ childrenList: ChildData[] }> = ({ childrenList }) 
   if (!picked) return null;
 
   const { noticed, name, childId } = picked;
-  const params = { ...noticed.params, name };
+  // `count` picks the singular/plural (and "zero") wording for this week's number.
+  const thisWeek = noticed.params.thisWeek;
+  const params = { ...noticed.params, name, ...(typeof thisWeek === 'number' ? { count: thisWeek } : {}) };
   const text = t(noticed.key, params);
 
   const dismiss = () => {
