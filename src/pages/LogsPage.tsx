@@ -281,7 +281,7 @@ export default function LogsPage() {
                 {t('p1Logs.emptyBody')}
               </GumroadText>
             </Box>
-            <GumroadButton variant="primary" size="md" onClick={() => setSheetOpen(true)}>
+            <GumroadButton variant="primary" size="md" onClick={() => setOneTapOpen(true)}>
               <PlusIcon aria-hidden="true" />
               {t('p1Logs.logNow')}
             </GumroadButton>
