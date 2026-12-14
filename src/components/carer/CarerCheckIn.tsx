@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Flex } from '@radix-ui/themes';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import TideScale from '../smart-forms/conversation/TideScale';
 import { carerApi } from '../../services/api/carer';
@@ -132,16 +133,22 @@ export default function CarerCheckIn({ active = true, onAvailability }: MomentSl
         onAnswer={(v) => setLevel(Number(v))}
       />
       {level != null && (
-        <label style={{ display: 'block', marginTop: spacing.sm }}>
-          <GumroadText level="body-sm" as="span">{t('carer.noteLabel')}</GumroadText>
-          <textarea
-            value={note}
-            maxLength={NOTE_MAX}
-            rows={2}
-            onChange={(e) => setNote(e.target.value)}
-            style={{ width: '100%', marginTop: spacing.xxs, borderRadius: radii.md, padding: spacing.xs, font: 'inherit' }}
+        <>
+          <label style={{ display: 'block', marginTop: spacing.sm }}>
+            <GumroadText level="body-sm" as="span">{t('carer.noteLabel')}</GumroadText>
+            <textarea
+              value={note}
+              maxLength={NOTE_MAX}
+              rows={2}
+              onChange={(e) => setNote(e.target.value)}
+              style={{ width: '100%', marginTop: spacing.xxs, borderRadius: radii.md, padding: spacing.xs, font: 'inherit' }}
+            />
+          </label>
+          <DictateButton
+            onText={(text) => setNote((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, NOTE_MAX))}
+            fieldLabel={t('carer.noteLabel')}
           />
-        </label>
+        </>
       )}
       <Flex gap="2" mt="3" wrap="wrap">
         <GumroadButton variant="primary" size="md" onClick={save} disabled={level == null} loading={saving}>

@@ -3,6 +3,7 @@ import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import type {
   CreateSchoolCommPayload,
   UpdateSchoolCommPayload,
@@ -170,6 +171,7 @@ const SchoolCommForm: React.FC<SchoolCommFormProps> = ({
             placeholder={t('cEducation.form.descriptionPh')}
             style={textareaStyle}
           />
+          <DictateButton onText={(text) => setDescription((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 5000))} fieldLabel={t('cEducation.form.description')} />
         </div>
 
         <div>
@@ -209,6 +211,7 @@ const SchoolCommForm: React.FC<SchoolCommFormProps> = ({
             placeholder={t('cEducation.form.notesPh')}
             style={textareaStyle}
           />
+          <DictateButton onText={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 2000))} fieldLabel={t('cEducation.form.notes')} />
         </div>
 
         <Flex gap="2" mt="2">

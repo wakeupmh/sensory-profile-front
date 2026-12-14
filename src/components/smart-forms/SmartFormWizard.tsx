@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Flex } from '@radix-ui/themes';
 import { CheckIcon, EyeOpenIcon, InfoCircledIcon, ReaderIcon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
+import { shortSource } from './helpers/velaNotes';
 import { borders, colors, fonts, radii, shadows, spacing, typography } from '../../theme/tokens';
 import type {
   SmartFormAnswerValue,
@@ -301,7 +302,7 @@ const SmartFormWizard: React.FC<SmartFormWizardProps> = ({
                               {isPrefilledUnverified
                                 ? t('smartForms.wizard.prefillVerify')
                                 : t('smartForms.wizard.prefillVerified')}
-                              {meta?.sourceLabel ? ` · ${meta.sourceLabel}` : ''}
+                              {meta?.sourceLabel ? ` · ${shortSource(meta, t)}` : ''}
                             </span>
                             {isPrefilledUnverified && (
                               <button

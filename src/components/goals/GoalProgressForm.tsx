@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadModal from '../design-system/GumroadModal';
+import DictateButton from '../design-system/DictateButton';
 import { therapyApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { TherapySessionSummary, TherapyType } from '../../types/therapy';
@@ -171,6 +172,7 @@ const GoalProgressForm: React.FC<GoalProgressFormProps> = ({ isOpen, onClose, ch
                 <span style={{ fontWeight: 400, color: colors['ink-muted'], marginLeft: '6px' }}>({notes.length}/500)</span>
               </label>
               <textarea id="goalprog-observacao-500" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('cGoals.progressForm.notesPh')} style={textareaStyle} />
+              <DictateButton onText={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 500))} fieldLabel={t('cGoals.progressForm.notes')} />
             </div>
             <Flex gap="2" mt="2">
               <GumroadButton variant="primary" size="md" type="submit" disabled={submitting || value === ''} loading={submitting}>

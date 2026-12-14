@@ -3,6 +3,7 @@ import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import type { Goal, CreateGoalPayload, UpdateGoalPayload, GoalDomain, GoalMeasure, GoalStatus } from '../../types/goals';
 import { SUPPORT_MAX, measureOf } from './goalProgress';
 import { GOAL_DOMAIN_LABELS, GOAL_STATUS_LABELS } from '../../types/goals';
@@ -192,10 +193,12 @@ const GoalForm: React.FC<GoalFormProps> = ({ childId, initialValues = {}, onSubm
             <div>
               <label style={labelStyle} htmlFor="goal-criterio-de">{t('cGoals.form.criteria')}</label>
               <textarea id="goal-criterio-de" maxLength={1000} value={criteria} onChange={(e) => setCriteria(e.target.value)} placeholder={t('cGoals.form.criteriaPh')} style={textareaStyle} />
+              <DictateButton onText={(text) => setCriteria((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 1000))} fieldLabel={t('cGoals.form.criteria')} />
             </div>
             <div>
               <label style={labelStyle} htmlFor="goal-descricao">{t('cGoals.form.description')}</label>
               <textarea id="goal-descricao" maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('cGoals.form.descriptionPh')} style={textareaStyle} />
+              <DictateButton onText={(text) => setDescription((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 1000))} fieldLabel={t('cGoals.form.description')} />
             </div>
             <Flex gap="3" direction={{ initial: 'column', sm: 'row' }}>
               <div style={{ flex: 1 }}>

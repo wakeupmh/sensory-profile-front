@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../../context/ToastContext';
 import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import GumroadModal from '../design-system/GumroadModal';
 import TherapyTypeSelector from './TherapyTypeSelector';
 import type { TherapyType, Therapist, CreateSessionPayload } from '../../types/therapy';
@@ -193,6 +194,7 @@ const QuickSessionSheet: React.FC<QuickSessionSheetProps> = ({
                   resize: 'vertical',
                 }}
               />
+              <DictateButton onText={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 500))} fieldLabel={t('p2Therapy.session.notes')} />
               <div style={{ fontFamily: fonts.body, fontSize: '11px', color: colors['ink-muted'], textAlign: 'right' }}>
                 {notes.length}/500
               </div>

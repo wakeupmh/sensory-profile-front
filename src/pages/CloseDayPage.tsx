@@ -11,6 +11,7 @@ import { markDayClosed, todayAt } from '../services/closeDay';
 import type { CreateLogPayload, MoodData, SleepData } from '../types/logs';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
+import DictateButton from '../components/design-system/DictateButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import TideScale from '../components/smart-forms/conversation/TideScale';
@@ -283,6 +284,7 @@ export default function CloseDayPage() {
             onChange={(e) => setGood(e.target.value)}
             style={{ width: '100%', minHeight: 88, padding: '10px 12px', borderRadius: radii.md, border: `1px solid ${colors['border-subtle']}`, background: colors.surface, color: colors.ink, fontSize: 16, fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical' }}
           />
+          <DictateButton onText={(text) => setGood((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 200))} fieldLabel={t('closeday.good.label')} />
           {saveError && (
             <p role="alert" style={{ margin: `${spacing.sm} 0 0`, color: colors.ink }}>{t('closeday.error.save')}</p>
           )}

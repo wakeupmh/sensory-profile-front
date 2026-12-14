@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SpeakerLoudIcon, SpeakerOffIcon, StopIcon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
+import { shortSource } from '../helpers/velaNotes';
 import { borders, colors, fonts, radii, spacing } from '../../../theme/tokens';
 import type {
   SmartFormAnswerValue,
@@ -567,7 +568,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
           {guideText(live)}
         </GuideBubble>
         {needsConfirm && (
-          <GuideBubble showAvatar={false} aside={meta?.sourceLabel ?? undefined}>
+          <GuideBubble showAvatar={false} aside={meta?.sourceLabel ? shortSource(meta, t) : undefined}>
             {t('smartForms.chat.alreadyKnow', { value: answerLabel(field, schema, value, words) })}
           </GuideBubble>
         )}

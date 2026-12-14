@@ -6,6 +6,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import type { GoalComment, GoalCommentsClient } from '../../types/goalComments';
 import { colors, fonts, radii, spacing } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
+import DictateButton from '../design-system/DictateButton';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import LoadingSpinner from '../LoadingSpinner';
@@ -206,6 +207,10 @@ const GoalNotesThread: React.FC<GoalNotesThreadProps> = ({ client, entries = [] 
                         maxLength={MAX}
                         style={textareaStyle}
                       />
+                      <DictateButton
+                        onText={(text) => setEditContent((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, MAX))}
+                        fieldLabel={t('goalNotes.editLabel')}
+                      />
                       <Flex gap="2">
                         <GumroadButton variant="primary" size="sm" style={touch} disabled={busyId === c.id || !editContent.trim()} onClick={() => handleSaveEdit(c.id)}>
                           {busyId === c.id ? t('goalNotes.saving') : t('goalNotes.save')}
@@ -313,6 +318,10 @@ const GoalNotesThread: React.FC<GoalNotesThreadProps> = ({ client, entries = [] 
               aria-label={t('goalNotes.composerLabel')}
               maxLength={MAX}
               style={textareaStyle}
+            />
+            <DictateButton
+              onText={(text) => setContent((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, MAX))}
+              fieldLabel={t('goalNotes.composerLabel')}
             />
             <Flex justify="between" align="center" gap="2" wrap="wrap">
               {entries.length > 0 ? (

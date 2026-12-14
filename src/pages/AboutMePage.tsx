@@ -12,6 +12,7 @@ import AboutView from '../components/about/AboutView';
 import AboutSharePanel from '../components/about/AboutSharePanel';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
+import DictateButton from '../components/design-system/DictateButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import QuietTag from '../components/domain/QuietTag';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -229,6 +230,7 @@ export default function AboutMePage() {
               onChange={(e) => change({ ...content, intro: e.target.value })}
               style={{ ...inputStyle, width: '100%', minHeight: 80, resize: 'vertical' }}
             />
+            <DictateButton onText={(text) => change({ ...content, intro: (content.intro ? `${content.intro.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 600) })} fieldLabel={t('about.intro')} />
           </GumroadCard>
 
           {ABOUT_SECTIONS.map((s) => (

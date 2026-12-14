@@ -1,0 +1,109 @@
+{
+  "formHelp": {
+    "notes": {
+      "title": "Já anotado na Vela",
+      "add": "Usar: {{text}}",
+      "added": "Usado",
+      "sleep": "Costuma dormir por volta das {{bed}} e acordar às {{wake}}.",
+      "wakings_one": "Acorda cerca de {{count}} vez à noite.",
+      "wakings_other": "Acorda cerca de {{count}} vezes à noite.",
+      "eats": "Costuma comer: {{items}}.",
+      "refuses": "Costuma recusar: {{items}}.",
+      "crises_one": "{{count}} crise registrada nos últimos 30 dias.",
+      "crises_other": "{{count}} crises registradas nos últimos 30 dias.",
+      "triggers": "O que costuma vir antes: {{items}}.",
+      "worked": "O que costuma ajudar: {{items}}.",
+      "meds": "Remédios em uso: {{items}}.",
+      "toileting": "Foi ao banheiro sem ajuda em {{alone}} de {{total}} registros."
+    },
+    "previous": {
+      "bannerTitle": "Você já preencheu um formulário parecido",
+      "bannerBody_one": "{{count}} resposta de “{{title}}” serve aqui. Você só confere cada uma.",
+      "bannerBody_other": "{{count}} respostas de “{{title}}” servem aqui. Você só confere cada uma.",
+      "useAll": "Usar as respostas da última vez",
+      "applied_one": "{{count}} resposta trazida. Confira com “Está certo”.",
+      "applied_other": "{{count}} respostas trazidas. Confira com “Está certo”.",
+      "lastTime": "Da última vez: {{value}}",
+      "use": "Usar",
+      "source": "Da última vez ({{title}})",
+      "summary": "Da última vez: {{same}} iguais, {{changed}} mudaram."
+    },
+    "helper": {
+      "source": "Respondido por {{name}}"
+    },
+    "doctor": {
+      "ask": "Não sei, perguntar ao médico",
+      "asked": "Vai para a consulta de {{date}}",
+      "undo": "Desfazer",
+      "error": "Não foi possível mandar para a consulta. Tente de novo.",
+      "undoError": "Não foi possível desfazer. Tente de novo.",
+      "tag": "na consulta"
+    },
+    "share": {
+      "ask": "Pedir a outra pessoa",
+      "title": "Pedir a outra pessoa",
+      "intro": "Mande só estas perguntas para quem sabe responder. A pessoa não precisa de conta e não vê o resto do formulário.",
+      "who": "Para quem?",
+      "whoPh": "Ex.: Professora Ana",
+      "whoChips": [
+        "Escola",
+        "Professora",
+        "Pai",
+        "Mãe",
+        "Terapeuta"
+      ],
+      "pick": "Quais perguntas?",
+      "create": "Criar link",
+      "creating": "Criando…",
+      "ready": "Link pronto",
+      "readyBody": "Mande pelo WhatsApp ou e-mail. Vale por 14 dias. As respostas voltam para você conferir.",
+      "send": "Enviar",
+      "copy": "Copiar link",
+      "copied": "Link copiado",
+      "error": "Não foi possível criar o link. Tente de novo.",
+      "needWho": "Diga para quem é.",
+      "needPick": "Escolha pelo menos uma pergunta.",
+      "shareText": "Pode me ajudar com algumas perguntas sobre {{child}}? É rapidinho:",
+      "listTitle": "Pedidos para outras pessoas",
+      "waiting": "esperando",
+      "answered": "respondeu",
+      "remove": "Cancelar pedido",
+      "count_one": "{{count}} pergunta",
+      "count_other": "{{count}} perguntas"
+    },
+    "pause": {
+      "button": "Continuar depois",
+      "title": "Tudo bem parar aqui",
+      "body_one": "Falta {{count}} pergunta, {{time}}. Já está tudo salvo.",
+      "body_other": "Faltam {{count}} perguntas, {{time}}. Já está tudo salvo.",
+      "remindToday": "Me lembre hoje às 20h",
+      "remindTomorrow": "Me lembre amanhã às 20h",
+      "noReminder": "Sair sem lembrete",
+      "stay": "Continuar agora",
+      "reminderTitle": "Continuar: {{title}}",
+      "reminderNotes": "Está em Formulários, salvo de onde você parou.",
+      "reminded": "Combinado. Te lembramos {{when}}.",
+      "today": "hoje às 20h",
+      "tomorrow": "amanhã às 20h",
+      "error": "Não foi possível criar o lembrete."
+    },
+    "public": {
+      "kicker": "Pedido de ajuda",
+      "title": "Perguntas sobre {{child}}",
+      "intro": "{{form}}. Responda o que souber; pode deixar em branco o que não souber.",
+      "for": "Para: {{name}}",
+      "send": "Enviar respostas",
+      "sending": "Enviando…",
+      "thanks": "Obrigado!",
+      "thanksBody": "As respostas foram enviadas para a família.",
+      "already": "Este pedido já foi respondido. Obrigado!",
+      "gone": "Este link venceu ou foi cancelado.",
+      "error": "Não foi possível enviar. Tente de novo.",
+      "needOne": "Responda pelo menos uma pergunta.",
+      "yes": "Sim",
+      "no": "Não",
+      "na": "Não se aplica",
+      "privacy": "Só a família vê estas respostas."
+    }
+  }
+}

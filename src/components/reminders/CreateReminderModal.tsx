@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../../context/ToastContext';
 import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import GumroadModal from '../design-system/GumroadModal';
 import type { CreateReminderPayload } from '../../types/reminders';
 
@@ -135,6 +136,7 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
                 placeholder={t('p2Reminders.modal.notesPh')}
                 style={textareaStyle}
               />
+              <DictateButton onText={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 500))} fieldLabel={t('p2Reminders.modal.notes')} />
             </div>
             <Flex gap="2" mt="2">
               <GumroadButton variant="primary" size="md" type="submit" disabled={submitting || !title.trim() || !dueAt}>

@@ -3,6 +3,7 @@ import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import type { TherapyType, CreateTherapistPayload } from '../../types/therapy';
 
 interface TherapistFormProps {
@@ -161,6 +162,7 @@ const TherapistForm: React.FC<TherapistFormProps> = ({
             placeholder={t('p2Therapy.form.notesPh')}
             style={textareaStyle}
           />
+          <DictateButton onText={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 500))} fieldLabel={t('p2Therapy.form.notes')} />
         </div>
 
         {/* Buttons */}

@@ -1,9 +1,12 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import '../../i18n';
 import SensoryAnswerModes, { ANSWER_MODE_KEY, readAnswerMode } from './OneQuestionFlow';
 import useFormData from './useFormData';
 import type { FormData } from './types';
+
+// Dictation needs the auth session; not what this test is about.
+vi.mock('../design-system/DictateButton', () => ({ default: () => null }));
 
 const setup = () => {
   const { result } = renderHook(() => useFormData());

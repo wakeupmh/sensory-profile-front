@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Flex } from '@radix-ui/themes';
 import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
+import DictateButton from '../design-system/DictateButton';
 import type { CreateMilestonePayload, UpdateMilestonePayload } from '../../types/development';
 import {
   MILESTONE_CATEGORY_LABELS,
@@ -184,6 +185,7 @@ const MilestoneForm: React.FC<MilestoneFormProps> = ({
             placeholder={t('cDevelopment.form.milestoneNotesPh')}
             style={textareaStyle}
           />
+          <DictateButton onText={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()).slice(0, 2000))} fieldLabel={t('cDevelopment.form.milestoneNotes')} />
         </div>
 
         <Flex gap="2" mt="2">
