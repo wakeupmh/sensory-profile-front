@@ -4,7 +4,6 @@ import {
   FileTextIcon,
   ClipboardIcon,
   PersonIcon,
-  ActivityLogIcon,
   PlusCircledIcon,
   HeartIcon,
   BarChartIcon,
@@ -12,18 +11,13 @@ import {
   Share1Icon,
   EnvelopeOpenIcon,
   EyeOpenIcon,
-  TargetIcon,
-  ArchiveIcon,
   GroupIcon,
   CalendarIcon,
   GearIcon,
-  SpeakerLoudIcon,
   BadgeIcon,
-  BookmarkIcon,
-  FilePlusIcon,
   QuestionMarkCircledIcon,
-  ChatBubbleIcon,
-  IdCardIcon,
+  Pencil1Icon,
+  FileIcon,
 } from '@radix-ui/react-icons';
 
 export type NavIcon = React.ComponentType<{ width?: number; height?: number; style?: React.CSSProperties; 'aria-hidden'?: boolean | 'true' | 'false' }>;
@@ -58,12 +52,22 @@ export const isNavItemActive = (pathname: string, item: NavItem): boolean => {
   return item.match.some((p) => underPrefix(pathname, p));
 };
 
-// Núcleo da navegação: igual no desktop e no mobile
+// Núcleo da navegação: igual no desktop e no mobile (no máximo 4 abas)
 export const PRIMARY_ITEMS: NavItem[] = [
   { path: '/dashboard', match: ['/dashboard'], exact: true, labelKey: 'nav.dashboard', icon: HomeIcon },
   { path: '/children', match: ['/children'], labelKey: 'nav.children', icon: PersonIcon },
-  { path: '/assessments', match: ['/assessments', '/assessment'], labelKey: 'nav.assessments', icon: FileTextIcon },
-  { path: '/logs', match: ['/logs'], labelKey: 'nav.logs', icon: ActivityLogIcon },
+  {
+    path: '/diario',
+    match: ['/diario', '/logs', '/relato-do-dia'],
+    labelKey: 'situations.nav.log',
+    icon: Pencil1Icon,
+  },
+  {
+    path: '/papeis',
+    match: ['/papeis', '/documents', '/forms', '/mensagens', '/direitos'],
+    labelKey: 'situations.nav.papers',
+    icon: FileIcon,
+  },
 ];
 
 export const MORE_GROUPS: NavGroup[] = [
@@ -71,10 +75,13 @@ export const MORE_GROUPS: NavGroup[] = [
     id: 'daily',
     labelKey: 'navExtra.groups.daily',
     items: [
-      { path: '/relato-do-dia', match: ['/relato-do-dia'], labelKey: 'nav.dailyReport', icon: SpeakerLoudIcon },
-      { path: '/goals', match: ['/goals'], labelKey: 'nav.goals', icon: TargetIcon },
-      { path: '/learnings', match: ['/learnings'], labelKey: 'nav.learnings', icon: BookmarkIcon },
       { path: '/monthly-recap', match: ['/monthly-recap'], labelKey: 'nav.monthlyRecap', icon: CalendarIcon },
+      {
+        path: '/evolucao',
+        match: ['/evolucao', '/goals', '/learnings', '/development'],
+        labelKey: 'situations.nav.evolution',
+        icon: BarChartIcon,
+      },
     ],
   },
   {
@@ -82,14 +89,10 @@ export const MORE_GROUPS: NavGroup[] = [
     labelKey: 'navExtra.groups.health',
     items: [
       { path: '/anamneses', match: ['/anamneses', '/anamnese'], labelKey: 'nav.anamneses', icon: ClipboardIcon },
+      { path: '/assessments', match: ['/assessments', '/assessment'], labelKey: 'nav.assessments', icon: FileTextIcon },
       { path: '/medical', match: ['/medical'], labelKey: 'nav.medical', icon: PlusCircledIcon },
       { path: '/therapy', match: ['/therapy'], labelKey: 'nav.therapy', icon: HeartIcon },
-      { path: '/development', match: ['/development'], labelKey: 'nav.development', icon: BarChartIcon },
       { path: '/education', match: ['/education'], labelKey: 'nav.education', icon: ReaderIcon },
-      { path: '/documents', match: ['/documents'], labelKey: 'nav.documents', icon: ArchiveIcon },
-      { path: '/forms', match: ['/forms'], labelKey: 'nav.smartForms', icon: FilePlusIcon },
-      { path: '/mensagens', match: ['/mensagens'], labelKey: 'messages.nav.label', icon: ChatBubbleIcon },
-      { path: '/direitos', match: ['/direitos'], labelKey: 'rights.nav.label', icon: IdCardIcon },
     ],
   },
   {

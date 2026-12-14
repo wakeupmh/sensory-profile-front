@@ -1,0 +1,74 @@
+{
+  "situations": {
+    "nav": {
+      "child": "Child",
+      "log": "Log",
+      "papers": "Papers",
+      "evolution": "Progress"
+    },
+    "sheet": {
+      "needNow": "What do you need right now?",
+      "allScreens": "All screens"
+    },
+    "items": {
+      "school": {
+        "title": "The school asked for a document",
+        "hint": "Put together what was requested."
+      },
+      "appointment": {
+        "title": "I'm going to an appointment",
+        "hint": "See what to bring and what to ask."
+      },
+      "denial": {
+        "title": "The insurance plan denied something",
+        "hint": "See your rights and how to ask again."
+      },
+      "crisis": {
+        "title": "A crisis right now",
+        "hint": "Short steps for the moment of crisis."
+      },
+      "handoff": {
+        "title": "Hand over the shift to someone",
+        "hint": "Write what the person needs to know now."
+      },
+      "expiring": {
+        "title": "Is something about to expire?",
+        "hint": "See deadlines and reports that are ending."
+      },
+      "hardDay": {
+        "title": "Today is hard",
+        "hint": "Makes the app simpler until tomorrow morning."
+      }
+    },
+    "papers": {
+      "page": {
+        "title": "Papers",
+        "subtitle": "Documents, deadlines and ready-made texts, in one place."
+      },
+      "pack": {
+        "title": "Build a pack",
+        "hint": "Gather what the school, the doctor or the plan asked for."
+      },
+      "expiring": {
+        "title": "Paperwork",
+        "hint": "What is due and what to do."
+      },
+      "documents": {
+        "title": "Documents",
+        "hint": "Reports and files kept in one place."
+      },
+      "forms": {
+        "title": "Forms",
+        "hint": "Fill in ready-made templates, no need to start from scratch."
+      },
+      "messages": {
+        "title": "Ready-made messages",
+        "hint": "Texts for the school, the doctor and the plan."
+      },
+      "rights": {
+        "title": "Rights",
+        "hint": "What the law guarantees and how to ask."
+      }
+    }
+  }
+}

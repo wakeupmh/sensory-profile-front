@@ -1209,12 +1209,12 @@
         "body": "Each child has a profile with everything you and the team record."
       },
       "logs": {
-        "title": "Records",
-        "body": "Sleep, food, meltdowns and whatever matters. Over time they show patterns."
+        "title": "Log",
+        "body": "Sleep, food, meltdowns and whatever matters: one tap, by voice or as a shift handoff. Over time the records show patterns."
       },
       "more": {
-        "title": "Everything else",
-        "body": "Goals, health, therapy, school and the month's recap live here."
+        "title": "What you need now",
+        "body": "Pick by situation here, like a meltdown or a requested document. Every screen is listed below."
       },
       "harbour": {
         "title": "Fair winds",
