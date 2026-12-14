@@ -194,6 +194,16 @@ export const patternsApi = {
 };
 
 export const momentsApi = {
+  /** Marca momentos como vistos por quem está logado; o servidor não os repete. */
+  markSeen: async (token: string | null, childId: string, keys: string[], signal?: AbortSignal): Promise<void> => {
+    await requestData<unknown>(
+      'post',
+      token,
+      `/api/children/${encodeURIComponent(childId)}/moments/seen`,
+      { keys },
+      { signal },
+    );
+  },
   /** Pequenas vitórias recentes e uma lembrança de ~1 ano (ou 6 meses). */
   get: async (token: string | null, childId: string, signal?: AbortSignal): Promise<ChildMoments> => {
     const raw = await requestData<Partial<ChildMoments> | null>(

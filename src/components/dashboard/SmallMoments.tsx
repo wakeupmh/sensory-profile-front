@@ -27,14 +27,18 @@ function readSeen(childId: string): string[] {
   }
 }
 
-/** Lembra a vitória como vista: nunca se repete. */
-export function markWinSeen(childId: string, winId: string): void {
+/**
+ * Lembra o momento como visto: localStorage (offline e sem piscar) e servidor,
+ * que é a fonte da verdade e vale em outro aparelho. Falha de rede é ignorada.
+ */
+export function markMomentSeen(token: string | null, childId: string, key: string): void {
   try {
     const seen = readSeen(childId);
-    if (!seen.includes(winId)) localStorage.setItem(seenKey(childId), JSON.stringify([...seen, winId].slice(-200)));
+    if (!seen.includes(key)) localStorage.setItem(seenKey(childId), JSON.stringify([...seen, key].slice(-200)));
   } catch {
-    // Sem armazenamento: o momento só não fica lembrado.
+    // Sem armazenamento: o momento só não fica lembrado localmente.
   }
+  momentsApi.markSeen(token, childId, [key]).catch(() => undefined);
 }
 
 const memoryDismissedToday = (childId: string) => {
@@ -102,9 +106,11 @@ const SmallMoments: React.FC<{ childrenList: ChildData[] }> = ({ childrenList })
           const seen = readSeen(kid.id);
           const fresh = r.wins.find((x) => !seen.includes(x.id));
           if (!w && fresh) w = { childId: kid.id, name: firstName(kid.name), item: fresh };
-          if (!m && r.memory && !memoryDismissedToday(kid.id)) m = { childId: kid.id, name: firstName(kid.name), item: r.memory };
+          if (!m && r.memory && !memoryDismissedToday(kid.id) && !seen.includes(r.memory.id)) {
+            m = { childId: kid.id, name: firstName(kid.name), item: r.memory };
+          }
         });
-        if (w) markWinSeen((w as Picked<Win>).childId, (w as Picked<Win>).item.id);
+        if (w) markMomentSeen(token, (w as Picked<Win>).childId, (w as Picked<Win>).item.id);
         setWin(w);
         setMemory(m);
       } catch {
@@ -170,6 +176,11 @@ const SmallMoments: React.FC<{ childrenList: ChildData[] }> = ({ childrenList })
                 } catch {
                   // ignore
                 }
+                // Dispensada é vista: não volta amanhã nem em outro aparelho.
+                void getTokenRef.current().then(
+                  (token) => markMomentSeen(token, memory.childId, memory.item.id),
+                  () => undefined,
+                );
                 setMemory(null);
               }}
             />
