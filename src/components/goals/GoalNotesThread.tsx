@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertDialog, Box, Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { ChatBubbleIcon, ExclamationTriangleIcon, HeartIcon, Pencil1Icon, TrashIcon } from '@radix-ui/react-icons';
+import { ChatBubbleIcon, ExclamationTriangleIcon, HeartFilledIcon, HeartIcon, Pencil1Icon, TrashIcon } from '@radix-ui/react-icons';
 import { useAuthContext } from '../../context/AuthContext';
 import type { GoalComment, GoalCommentsClient } from '../../types/goalComments';
 import { colors, fonts, radii, spacing } from '../../theme/tokens';
@@ -229,10 +229,16 @@ const GoalNotesThread: React.FC<GoalNotesThreadProps> = ({ client, entries = [] 
                           type="button"
                           className="sky-link"
                           aria-pressed={c.thankedByMe}
+                          aria-label={t('goalNotes.thank')}
                           onClick={() => handleThank(c)}
                           style={{ ...touch, minWidth: '44px', display: 'inline-flex', alignItems: 'center', gap: 4, color: c.thankedByMe ? colors.ink : colors['ink-muted'] }}
                         >
-                          <HeartIcon aria-hidden="true" /> {t('goalNotes.thank')}
+                          {c.thankedByMe ? (
+                            <HeartFilledIcon aria-hidden="true" style={{ color: colors['brand-salmon'] }} />
+                          ) : (
+                            <HeartIcon aria-hidden="true" />
+                          )}{' '}
+                          {c.thankedByMe ? t('goalNotes.thankedByMe') : t('goalNotes.thank')}
                         </button>
                       )}
                       {c.thanksCount > 0 && (
