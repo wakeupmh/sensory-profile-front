@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { Theme } from '@radix-ui/themes';
 import CloseDayPage from './CloseDayPage';
-import { localDateKey } from '../services/closeDay';
+import { closingDayKey } from '../services/closeDay';
 
 const getChild = vi.fn();
 const createLog = vi.fn();
@@ -78,7 +78,7 @@ describe('CloseDayPage', () => {
     expect(new Date(sleepCall.occurredAt as string).getHours()).toBe(20);
     expect(new Date(sleepCall.occurredAt as string).getMinutes()).toBe(30);
     expect(moodCall).toMatchObject({ childId: 'c1', logType: 'mood', data: { level: 4 }, notes: 'riu muito no parquinho' });
-    expect(localStorage.getItem('vela.closeday.c1')).toBe(localDateKey(new Date()));
+    expect(localStorage.getItem('vela.closeday.c1')).toBe(closingDayKey(new Date()));
   });
 
   it('"Ainda acordada(o)" skips the sleep log and only creates the mood log', async () => {
@@ -133,7 +133,7 @@ describe('CloseDayPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByRole('heading', { name: 'Dia fechado. Boa noite para vocês dois.' })).toBeInTheDocument();
-    expect(localStorage.getItem('vela.closeday.c1')).toBe(localDateKey(new Date()));
+    expect(localStorage.getItem('vela.closeday.c1')).toBe(closingDayKey(new Date()));
   });
 
   it('retry does not duplicate a sleep log that was already saved', async () => {
