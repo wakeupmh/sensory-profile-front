@@ -33,9 +33,10 @@ const newKey = () =>
 /**
  * The home's first moment: the sky at the caregiver's own hour and one
  * question, answered with one gesture. Dragging the sail to "calm" saves a
- * mood log right away; undo is one tap and asks for nothing.
+ * mood log right away; undo is one tap and asks for nothing. `quiet` (night
+ * tone) asks a shorter question about the day.
  */
-const TodaySky: React.FC<{ childrenList: ChildData[] }> = ({ childrenList }) => {
+const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ childrenList, quiet = false }) => {
   const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
   const getTokenRef = useRef(getToken);
@@ -170,7 +171,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[] }> = ({ childrenList }) => 
           {t(`sky.greet.${greetingKey(now)}`)}
         </p>
         <h1 id="today-sky-ask" style={{ position: 'relative', margin: `${spacing.xxs} 0 0`, maxWidth: '78%', fontFamily: fonts.display, fontSize: '28px', lineHeight: 1.15, fontWeight: 700, letterSpacing: '-0.01em' }}>
-          {t('sky.ask', { name })}
+          {t(quiet ? 'sky.askNight' : 'sky.ask', { name })}
         </h1>
         {shown && (
           <p key={shown.id} className="sky-line" style={{ position: 'relative', margin: `${spacing.xs} 0 0`, fontSize: '14px', fontWeight: 500, opacity: 0.9 }}>

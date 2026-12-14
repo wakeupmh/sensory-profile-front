@@ -174,6 +174,7 @@ export const sharedChildrenApi = {
       create: (token, payload) => requestData('post', token, base, payload),
       update: (token, commentId, content) => requestData('patch', token, `${base}/${commentId}`, { content }),
       remove: (token, commentId) => requestVoid('delete', token, `${base}/${commentId}`),
+      setThanked: (token, commentId, thanked) => requestVoid(thanked ? 'put' : 'delete', token, `${base}/${commentId}/thanks`),
     };
   },
 };

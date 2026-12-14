@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertDialog, Box, Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { ChatBubbleIcon, ExclamationTriangleIcon, Pencil1Icon, TrashIcon } from '@radix-ui/react-icons';
+import { ChatBubbleIcon, ExclamationTriangleIcon, HeartFilledIcon, HeartIcon, Pencil1Icon, TrashIcon } from '@radix-ui/react-icons';
 import { useAuthContext } from '../../context/AuthContext';
 import type { GoalComment, GoalCommentsClient } from '../../types/goalComments';
 import { colors, fonts, radii, spacing } from '../../theme/tokens';
@@ -132,6 +132,22 @@ const GoalNotesThread: React.FC<GoalNotesThreadProps> = ({ client, entries = [] 
     }
   };
 
+  /** Optimistic: flips at once, and puts the note back as it was if the server refuses. */
+  const handleThank = async (c: GoalComment) => {
+    const next = !c.thankedByMe;
+    const applyThanks = (thankedByMe: boolean, thanksCount: number) =>
+      setComments((prev) => prev.map((x) => (x.id === c.id ? { ...x, thankedByMe, thanksCount } : x)));
+    applyThanks(next, Math.max(0, c.thanksCount + (next ? 1 : -1)));
+    setActionError(null);
+    try {
+      const token = await getToken();
+      await client.setThanked(token, c.id, next);
+    } catch {
+      applyThanks(c.thankedByMe, c.thanksCount);
+      setActionError(t('goalNotes.thankError'));
+    }
+  };
+
   const specialtyLabel = (s: string | null) =>
     s ? (i18n.exists(`careTeam.roles.${s}`) ? t(`careTeam.roles.${s}`) : s) : null;
 
@@ -203,10 +219,34 @@ const GoalNotesThread: React.FC<GoalNotesThreadProps> = ({ client, entries = [] 
                     <GumroadText level="body-sm" as="p" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{c.content}</GumroadText>
                   )}
                   <Flex justify="between" align="center" gap="2" wrap="wrap" mt="1">
-                    <GumroadText level="caption" as="span" style={{ opacity: 0.6 }}>
-                      {formatDateTime(c.createdAt, i18n.language)}
-                      {c.edited ? ` · ${t('goalNotes.edited')}` : ''}
-                    </GumroadText>
+                    <Flex align="center" gap="2" wrap="wrap">
+                      <GumroadText level="caption" as="span" style={{ opacity: 0.6 }}>
+                        {formatDateTime(c.createdAt, i18n.language)}
+                        {c.edited ? ` · ${t('goalNotes.edited')}` : ''}
+                      </GumroadText>
+                      {!c.isMine && (
+                        <button
+                          type="button"
+                          className="sky-link"
+                          aria-pressed={c.thankedByMe}
+                          aria-label={t('goalNotes.thank')}
+                          onClick={() => handleThank(c)}
+                          style={{ ...touch, minWidth: '44px', display: 'inline-flex', alignItems: 'center', gap: 4, color: c.thankedByMe ? colors.ink : colors['ink-muted'] }}
+                        >
+                          {c.thankedByMe ? (
+                            <HeartFilledIcon aria-hidden="true" style={{ color: colors['brand-salmon'] }} />
+                          ) : (
+                            <HeartIcon aria-hidden="true" />
+                          )}{' '}
+                          {c.thankedByMe ? t('goalNotes.thankedByMe') : t('goalNotes.thank')}
+                        </button>
+                      )}
+                      {c.thanksCount > 0 && (
+                        <GumroadText level="caption" as="span" style={{ color: colors['ink-muted'] }}>
+                          {t('goalNotes.thanked', { count: c.thanksCount })}
+                        </GumroadText>
+                      )}
+                    </Flex>
                     {c.isMine && editingId !== c.id && (
                       <Flex gap="1">
                         <button

@@ -1,0 +1,71 @@
+{
+  "handoff": {
+    "title": "Passar o turno",
+    "intro": "Tudo que foi anotado desde {{since}}. Quer deixar um recado?",
+    "introFallback": "Tudo que foi anotado nas últimas 12 horas. Quer deixar um recado?",
+    "empty": "Nada foi anotado desde então. Um recado, se quiser.",
+    "summaryTitle": "Resumo",
+    "noteLabel": "Recado para quem chega (opcional)",
+    "notePlaceholder": "Ex.: ficou agitado depois do parquinho",
+    "submit": "Passar o turno",
+    "submitting": "Passando o turno…",
+    "done": "Turno passado. Obrigado por cuidar.",
+    "doneHint": "Quem chegar vai ver este resumo na Home.",
+    "copy": "Copiar resumo",
+    "copied": "Resumo copiado",
+    "share": "Compartilhar",
+    "back": "Voltar",
+    "saveError": "Não deu para passar o turno agora. Tudo continua anotado, tente de novo.",
+    "loadError": "Não deu para carregar o resumo agora.",
+    "retry": "Tentar de novo",
+    "recentTitle": "Turnos anteriores",
+    "recentEmpty": "Ainda não houve turnos passados.",
+    "last": {
+      "title": "Último turno",
+      "by": "por {{name}}",
+      "seeAll": "ver tudo",
+      "note": "Recado",
+      "more": "e mais {{count}}",
+      "empty": "Ainda sem registros neste turno."
+    },
+    "text": {
+      "title": "{{name}}: turno passado",
+      "since": "Desde {{when}}",
+      "note": "Recado: {{text}}"
+    },
+    "meal": {
+      "cafe": "Café da manhã",
+      "almoco": "Almoço",
+      "jantar": "Jantar",
+      "lanche": "Lanche",
+      "none": "Refeição"
+    },
+    "moodLevel": {
+      "1": "muito difícil",
+      "2": "difícil",
+      "3": "ok",
+      "4": "bem",
+      "5": "muito bem"
+    },
+    "item": {
+      "sleep": {
+        "night": "Dormiu às {{bedtime}} e acordou às {{waketime}}",
+        "bedtime": "Foi dormir às {{time}}",
+        "wake": "Acordou às {{time}}",
+        "nap": "Soneca",
+        "wakings": "Acordou {{count}} vez(es) à noite"
+      },
+      "meal": {
+        "plain": "{{meal}}.",
+        "accepted": "{{meal}}: comeu {{accepted}}.",
+        "refused": "{{meal}}: recusou {{refused}}.",
+        "both": "{{meal}}: comeu {{accepted}}; recusou {{refused}}."
+      },
+      "mood": "Humor {{label}}",
+      "moodTags": "Humor {{label}} ({{tags}})",
+      "behavior": "Momento difícil: {{behavior}}",
+      "behaviorIntensity": "Momento difícil (intensidade {{intensity}}): {{behavior}}",
+      "note": "Anotação: {{text}}"
+    }
+  }
+}

@@ -13,10 +13,11 @@ test.describe('family journey', () => {
     // "+" opens the one-tap sheet: humor, then the level, saves at once.
     await page.getByRole('button', { name: 'Novo registro' }).click();
     const sheet = page.getByRole('dialog', { name: 'Registro rápido' });
-    const posted = page.waitForRequest((r) => r.url().endsWith('/api/logs') && r.method() === 'POST');
+    // Wait for the response: the mock records the log while answering, after the request starts.
+    const posted = page.waitForResponse((r) => r.url().endsWith('/api/logs') && r.request().method() === 'POST');
     await sheet.getByRole('button', { name: /Humor/ }).click();
     await sheet.getByRole('button', { name: 'Bem', exact: true }).click();
-    const req = await posted;
+    const req = (await posted).request();
 
     expect(req.headers()['authorization']).toMatch(/^Bearer \S+/);
     expect(api.createdLogs).toHaveLength(1);

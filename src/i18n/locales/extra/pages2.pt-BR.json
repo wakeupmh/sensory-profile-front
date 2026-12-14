@@ -713,6 +713,10 @@
     "openThread": "Notas",
     "closeThread": "Fechar notas",
     "lastEntry": "Último registro: {{date}}",
-    "noEntries": "Sem registros ainda"
+    "noEntries": "Sem registros ainda",
+    "thank": "Agradecer",
+    "thankedByMe": "Você agradeceu",
+    "thanked": "Obrigado · {{count}}",
+    "thankError": "Não foi possível registrar o agradecimento."
   }
 }

@@ -1044,6 +1044,7 @@
       "evening": "Boa noite"
     },
     "ask": "Como está {{name}} agora?",
+    "askNight": "Como foi o dia de {{name}}?",
     "scaleLabel": "Humor de {{name}} agora",
     "hint": "Arraste a vela ou toque no mar",
     "saving": "Guardando…",
@@ -1056,6 +1057,10 @@
     "earlier": "Hoje às {{time}}: {{mood}}",
     "whichChild": "Sobre qual criança?",
     "otherThings": "Outras coisas para hoje"
+  },
+  "nightTone": {
+    "showMore": "Mostrar mais",
+    "showLess": "Mostrar menos"
   },
   "goalVoyage": {
     "title": "Metas",

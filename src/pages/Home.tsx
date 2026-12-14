@@ -23,6 +23,7 @@ import QuickActionsStrip from '../components/dashboard/QuickActionsStrip';
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
 import TodaySky from '../components/dashboard/TodaySky';
 import SmallMoments from '../components/dashboard/SmallMoments';
+import NoticedCard from '../components/dashboard/NoticedCard';
 import AddFab from '../components/domain/AddFab';
 import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import { DashboardSkeleton } from '../components/skeletons/PageSkeletons';
@@ -31,6 +32,8 @@ import { formatDateTime, formatShortDate } from '../utils/date';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
 import CarerCheckIn from '../components/carer/CarerCheckIn';
 import HardDayReminders from '../components/carer/HardDayReminders';
+import { useNightTone } from '../hooks/useNightTone';
+import LastHandoffCard from '../components/handoff/LastHandoffCard';
 
 interface Assessment {
   id: string;
@@ -60,6 +63,10 @@ const Home = () => {
   // /assessments é a lista completa; /dashboard é o resumo com as mais recentes
   const isList = useLocation().pathname.startsWith('/assessments');
   const [actionError, setActionError] = useState<string | null>(null);
+  // Modo noite (21:00–05:59): a Home fica com o céu, os momentos e o check-in;
+  // o resto some atrás de "Mostrar mais".
+  const night = useNightTone();
+  const quietHidden = !isList && night.collapsed;
 
   const fetchAssessments = useCallback(async () => {
     try {
@@ -153,14 +160,25 @@ const Home = () => {
   return (
     <Box>
       {/* Home: the sky at this hour and one question. The list keeps its header. */}
-      {!isList && !loading && children.length > 0 && <TodaySky childrenList={children} />}
+      {!isList && !loading && children.length > 0 && <TodaySky childrenList={children} quiet={night.isNight} />}
       {!isList && !loading && children.length > 0 && <SmallMoments childrenList={children} />}
+      {!isList && !loading && children.length > 0 && <NoticedCard childrenList={children} />}
       {/* Then the carer: a pending "later" from a hard day, and now and then "e você?". */}
       {!isList && !loading && children.length > 0 && (
         <>
           <HardDayReminders />
           <CarerCheckIn />
         </>
+      )}
+      {/* Quem chega vê o último turno passado de cada criança (até três). */}
+      {!isList && !loading && children.length > 0 &&
+        children.slice(0, 3).map((c) => <LastHandoffCard key={c.id} child={c} />)}
+      {!isList && !loading && children.length > 0 && night.isNight && (
+        <Flex justify="center" mb="4">
+          <GumroadButton variant="ghost" size="sm" onClick={night.toggle} aria-expanded={!night.collapsed}>
+            {night.collapsed ? t('nightTone.showMore') : t('nightTone.showLess')}
+          </GumroadButton>
+        </Flex>
       )}
       {isList && (
       <Flex
@@ -193,9 +211,9 @@ const Home = () => {
       )}
 
       {/* Care Hub: Quick Capture Actions */}
-      {!isList && !loading && children.length > 0 && <QuickActionsStrip />}
+      {!isList && !loading && children.length > 0 && !quietHidden && <QuickActionsStrip />}
 
-      {!isList && !loading && children.length > 0 && (
+      {!isList && !loading && children.length > 0 && !quietHidden && (
         <UpcomingConsultPrompt childNames={Object.fromEntries(children.map((c) => [c.id, c.name]))} />
       )}
 
@@ -216,7 +234,7 @@ const Home = () => {
       )}
 
       {/* Draft Banners */}
-      {(assessmentDraft || anamneseDraft) && (
+      {!quietHidden && (assessmentDraft || anamneseDraft) && (
         <Flex direction="column" gap="3" mb="5">
           {assessmentDraft && (
             <GumroadCard color="cream" shadow="none" padding="md" className="vela-paper">
@@ -282,7 +300,7 @@ const Home = () => {
       )}
 
       {/* Care Hub: Child Hub Cards */}
-      {!isList && !loading && children.length > 0 && <ChildHubGrid childrenList={children} />}
+      {!isList && !loading && children.length > 0 && !quietHidden && <ChildHubGrid childrenList={children} />}
 
       {/* Instrument Filter */}
       {isList && !loading && !error && assessments.length > 0 && distinctInstrumentIds.length > 1 && (
@@ -336,7 +354,7 @@ const Home = () => {
         </Flex>
       )}
 
-      {loading ? (
+      {quietHidden && !loading && !error ? null : loading ? (
         <DashboardSkeleton />
       ) : error ? (
         <GumroadCard role="alert" color="white" className="vela-alert" shadow="md" padding="lg">

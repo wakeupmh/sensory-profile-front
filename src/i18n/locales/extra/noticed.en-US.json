@@ -1,0 +1,18 @@
+{
+  "noticed": {
+    "title": "Did you notice?",
+    "dismiss": "Close",
+    "longer_sleep": "On average, {{name}} slept {{gainMinutes}} minutes more per night this week. Did something help?",
+    "pattern": {
+      "sleep_short": "Shorter nights and crises tend to show up together. Worth a calm look.",
+      "mood_low": "Lower-mood days tend to come together. Worth a calm look.",
+      "weekend": "Entries cluster on certain days of the week. Worth a calm look.",
+      "time_of_day": "Crisis entries cluster in one part of the day. Worth a calm look."
+    },
+    "fewer_crises_one": "This week there was {{thisWeek}} crisis; the week before, {{lastWeek}}. Did something help?",
+    "fewer_crises_other": "This week there were {{thisWeek}} crises; the week before, {{lastWeek}}. Did something help?",
+    "fewer_crises_zero": "No crises this week; the week before, {{lastWeek}}. Did something help?",
+    "calm_days_one": "This week had {{thisWeek}} calm day; the week before, {{lastWeek}}. Did something help?",
+    "calm_days_other": "This week had {{thisWeek}} calm days; the week before, {{lastWeek}}. Did something help?"
+  }
+}

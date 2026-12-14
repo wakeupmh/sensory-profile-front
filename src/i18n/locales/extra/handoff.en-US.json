@@ -1,0 +1,71 @@
+{
+  "handoff": {
+    "title": "Hand over",
+    "intro": "Everything noted since {{since}}. Would you like to leave a note?",
+    "introFallback": "Everything noted in the last 12 hours. Would you like to leave a note?",
+    "empty": "Nothing has been noted since then. A note, if you like.",
+    "summaryTitle": "Summary",
+    "noteLabel": "A note for whoever arrives (optional)",
+    "notePlaceholder": "E.g.: got restless after the playground",
+    "submit": "Hand over",
+    "submitting": "Handing over…",
+    "done": "Handed over. Thank you for looking after them.",
+    "doneHint": "Whoever arrives will see this summary on Home.",
+    "copy": "Copy summary",
+    "copied": "Summary copied",
+    "share": "Share",
+    "back": "Back",
+    "saveError": "Could not hand over right now. Everything is still noted, try again.",
+    "loadError": "Could not load the summary right now.",
+    "retry": "Try again",
+    "recentTitle": "Earlier handovers",
+    "recentEmpty": "No handovers yet.",
+    "last": {
+      "title": "Last handover",
+      "by": "by {{name}}",
+      "seeAll": "see all",
+      "note": "Note",
+      "more": "and {{count}} more",
+      "empty": "Nothing noted in this handover."
+    },
+    "text": {
+      "title": "{{name}}: handover",
+      "since": "Since {{when}}",
+      "note": "Note: {{text}}"
+    },
+    "meal": {
+      "cafe": "Breakfast",
+      "almoco": "Lunch",
+      "jantar": "Dinner",
+      "lanche": "Snack",
+      "none": "Meal"
+    },
+    "moodLevel": {
+      "1": "very hard",
+      "2": "hard",
+      "3": "okay",
+      "4": "good",
+      "5": "very good"
+    },
+    "item": {
+      "sleep": {
+        "night": "Went to bed at {{bedtime}} and woke at {{waketime}}",
+        "bedtime": "Went to bed at {{time}}",
+        "wake": "Woke at {{time}}",
+        "nap": "Nap",
+        "wakings": "Woke {{count}} time(s) at night"
+      },
+      "meal": {
+        "plain": "{{meal}}.",
+        "accepted": "{{meal}}: ate {{accepted}}.",
+        "refused": "{{meal}}: refused {{refused}}.",
+        "both": "{{meal}}: ate {{accepted}}; refused {{refused}}."
+      },
+      "mood": "Mood {{label}}",
+      "moodTags": "Mood {{label}} ({{tags}})",
+      "behavior": "Hard moment: {{behavior}}",
+      "behaviorIntensity": "Hard moment (intensity {{intensity}}): {{behavior}}",
+      "note": "Note: {{text}}"
+    }
+  }
+}

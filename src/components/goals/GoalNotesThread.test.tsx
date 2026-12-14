@@ -21,6 +21,8 @@ const comment = (over: Partial<GoalComment>): GoalComment => ({
   updatedAt: '2026-12-10T10:00:00Z',
   edited: false,
   isMine: true,
+  thanksCount: 0,
+  thankedByMe: false,
   ...over,
 });
 
@@ -32,6 +34,7 @@ function makeClient(list: GoalComment[] = []): MockClient {
     create: vi.fn().mockImplementation(async (_t, p) => comment({ id: 'new', content: p.content, progressEntryId: p.progressEntryId ?? null })),
     update: vi.fn().mockImplementation(async (_t, id, content) => comment({ id, content, edited: true })),
     remove: vi.fn().mockResolvedValue(undefined),
+    setThanked: vi.fn().mockResolvedValue(undefined),
   } as MockClient;
 }
 
@@ -114,5 +117,55 @@ describe('GoalNotesThread', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
     expect(await screen.findByText('Não foi possível enviar a nota.')).toBeInTheDocument();
     expect(screen.getByLabelText('Nova nota')).toHaveValue('oi');
+  });
+
+  describe('Obrigado on someone else\'s note', () => {
+    const others = (over: Partial<GoalComment> = {}) =>
+      comment({ id: 'pro1', content: 'Boa evolução', authorRole: 'professional', authorName: 'Dra. Carla', isMine: false, ...over });
+
+    it('offers the thank toggle on others\' notes only, with aria-pressed', async () => {
+      client = makeClient([comment({ id: 'mine' }), others()]);
+      render(<GoalNotesThread client={client} />);
+      const buttons = await screen.findAllByRole('button', { name: 'Agradecer' });
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0]).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('says thanks with a soft count when others have thanked, and never names who', async () => {
+      client = makeClient([others({ thanksCount: 2 })]);
+      render(<GoalNotesThread client={client} />);
+      expect(await screen.findByText('Obrigado · 2')).toBeInTheDocument();
+    });
+
+    it('toggles on at once and calls the thanks endpoint', async () => {
+      client = makeClient([others({ thanksCount: 1 })]);
+      render(<GoalNotesThread client={client} />);
+      const btn = await screen.findByRole('button', { name: 'Agradecer' });
+      fireEvent.click(btn);
+      expect(btn).toHaveAttribute('aria-pressed', 'true');
+      expect(await screen.findByText('Obrigado · 2')).toBeInTheDocument();
+      await waitFor(() => expect(client.setThanked).toHaveBeenCalledWith('tok', 'pro1', true));
+    });
+
+    it('takes the thank back with a DELETE-style call', async () => {
+      client = makeClient([others({ thanksCount: 1, thankedByMe: true })]);
+      render(<GoalNotesThread client={client} />);
+      const btn = await screen.findByRole('button', { name: 'Agradecer' });
+      expect(btn).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(btn);
+      expect(btn).toHaveAttribute('aria-pressed', 'false');
+      await waitFor(() => expect(client.setThanked).toHaveBeenCalledWith('tok', 'pro1', false));
+    });
+
+    it('rolls the toggle back and says so when the server refuses', async () => {
+      client = makeClient([others({ thanksCount: 1 })]);
+      client.setThanked.mockRejectedValueOnce(new Error('500'));
+      render(<GoalNotesThread client={client} />);
+      const btn = await screen.findByRole('button', { name: 'Agradecer' });
+      fireEvent.click(btn);
+      expect(await screen.findByText('Não foi possível registrar o agradecimento.')).toBeInTheDocument();
+      expect(btn).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getByText('Obrigado · 1')).toBeInTheDocument();
+    });
   });
 });

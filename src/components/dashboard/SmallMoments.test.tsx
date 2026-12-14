@@ -9,11 +9,15 @@ import ptBR from '../../i18n/locales/extra/moments.pt-BR.json';
 import enUS from '../../i18n/locales/extra/moments.en-US.json';
 
 const getMoments = vi.fn();
+const markSeen = vi.fn();
 vi.mock('../../context/AuthContext', () => ({
   useAuthContext: () => ({ getToken: async () => 'tok' }),
 }));
 vi.mock('../../services/api', () => ({
-  momentsApi: { get: (...a: unknown[]) => getMoments(...a) },
+  momentsApi: {
+    get: (...a: unknown[]) => getMoments(...a),
+    markSeen: (...a: unknown[]) => markSeen(...a),
+  },
 }));
 
 const kid: ChildData = {
@@ -38,6 +42,7 @@ beforeAll(async () => {
 beforeEach(() => {
   localStorage.clear();
   getMoments.mockReset().mockResolvedValue(moments());
+  markSeen.mockReset().mockResolvedValue(undefined);
 });
 
 describe('SmallMoments', () => {
@@ -99,5 +104,44 @@ describe('SmallMoments', () => {
     for (const bad of ['quebrou', 'perdeu', 'perdida', 'sequência', 'streak', 'broke', 'lost', 'ponto', 'points']) {
       expect(all).not.toContain(bad);
     }
+  });
+
+  it('vitória mostrada vai para o servidor, com o id do visualizador', async () => {
+    renderIt();
+    await screen.findByTestId('small-win');
+    expect(markSeen).toHaveBeenCalledWith('tok', 'c1', ['calm:a1:7']);
+  });
+
+  it('lembrança dispensada vai para o servidor', async () => {
+    getMoments.mockResolvedValue(moments({ wins: [] }));
+    renderIt();
+    await screen.findByTestId('memory');
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+    await waitFor(() => expect(markSeen).toHaveBeenCalledWith('tok', 'c1', ['learning:l1']));
+  });
+
+  it('lembrança já vista (no aparelho) não aparece, mesmo sem ter sido dispensada hoje', async () => {
+    localStorage.setItem('vela.moments.seen.c1', JSON.stringify(['learning:l1']));
+    getMoments.mockResolvedValue(moments({ wins: [] }));
+    renderIt();
+    await waitFor(() => expect(getMoments).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByTestId('memory')).toBeNull());
+    expect(screen.queryByTestId('small-win')).toBeNull();
+  });
+
+  it('o servidor já filtrou: sem vitória nem lembrança, nada aparece', async () => {
+    getMoments.mockResolvedValue(moments({ wins: [], memory: null }));
+    const { container } = renderIt();
+    await waitFor(() => expect(getMoments).toHaveBeenCalled());
+    expect(container.textContent).toBe('');
+    expect(markSeen).not.toHaveBeenCalled();
+  });
+
+  it('falha ao marcar como visto não esconde nem quebra o momento', async () => {
+    markSeen.mockRejectedValue(new Error('offline'));
+    renderIt();
+    expect(await screen.findByTestId('small-win')).toBeInTheDocument();
+    await waitFor(() => expect(markSeen).toHaveBeenCalled());
+    expect(screen.getByTestId('small-win')).toBeInTheDocument();
   });
 });

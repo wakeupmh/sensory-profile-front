@@ -47,6 +47,15 @@ describe('TodaySky — o céu do dia', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Como está Lucas agora?' })).toBeInTheDocument();
   });
 
+  it('à noite (modo noite), pergunta pelo dia, em frase mais curta', () => {
+    render(
+      <MemoryRouter>
+        <TodaySky childrenList={[kid('c1', 'Lucas Mendes')]} quiet />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'Como foi o dia de Lucas?' })).toBeInTheDocument();
+  });
+
   it('um gesto guarda o humor, e desfazer apaga sem perguntar', async () => {
     createLog.mockResolvedValue({ id: 'log-1', occurredAt: new Date().toISOString() });
     deleteLog.mockResolvedValue(undefined);
