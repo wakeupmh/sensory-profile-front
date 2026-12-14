@@ -1056,7 +1056,14 @@
     "retry": "Tentar de novo",
     "earlier": "Hoje às {{time}}: {{mood}}",
     "whichChild": "Sobre qual criança?",
-    "otherThings": "Outras coisas para hoje"
+    "otherThings": "Outras coisas para hoje",
+    "sea": {
+      "label": "O mar desta semana: {{state}}",
+      "calm": "calmo",
+      "steady": "estável",
+      "choppy": "agitado",
+      "rough": "revolto"
+    }
   },
   "nightTone": {
     "showMore": "Mostrar mais",

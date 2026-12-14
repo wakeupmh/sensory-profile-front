@@ -104,6 +104,72 @@ describe('TodaySky — o céu do dia', () => {
     expect(getLogs.mock.calls[0][1]).toMatchObject({ childId: 'c1', logType: 'mood', limit: 1 });
   });
 
+describe('TodaySky — o mar da semana', () => {
+  const dayAgo = (n: number, hour = 10) => {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    d.setHours(hour, 0, 0, 0);
+    return d.toISOString();
+  };
+  const weekOf = (...logs: Array<{ logType: string; days: number; level?: number }>) =>
+    logs.map((l, i) => ({
+      id: `w${i}`,
+      childId: 'c1',
+      logType: l.logType,
+      occurredAt: dayAgo(l.days),
+      data: l.level ? { level: l.level } : {},
+    }));
+  // The mood-today question gets nothing; the week question gets `week`.
+  const answerWeek = (week: unknown[] | 'fail') =>
+    getLogs.mockImplementation((_token: string, params: { limit?: number }) => {
+      if (params.limit === 1) return Promise.resolve({ data: [] });
+      return week === 'fail' ? Promise.reject(new Error('down')) : Promise.resolve({ data: week });
+    });
+
+  it('sem dados de semana, o mar fica estável e não diz nada em tela', async () => {
+    renderSky();
+    await settle();
+    expect(screen.queryByText(/O mar desta semana/)).toBeInTheDocument(); // só para leitores de tela
+    expect(screen.getByText('O mar desta semana: estável')).toHaveClass('sr-only');
+    expect(document.querySelector('[data-sea-state="steady"]')).not.toBeNull();
+  });
+
+  it('semana calma (humor alto, sem crise) vira a frase de leitura de tela em pt-BR', async () => {
+    // Past days only: today's 10:00 may still be in the future when the suite runs.
+    answerWeek(weekOf({ logType: 'mood', days: 1, level: 5 }, { logType: 'mood', days: 2, level: 5 }, { logType: 'mood', days: 3, level: 4 }));
+    renderSky();
+    expect(await screen.findByText('O mar desta semana: calmo')).toBeInTheDocument();
+    expect(document.querySelector('[data-sea-state="calm"]')).not.toBeNull();
+  });
+
+  it('pede só a semana (sem filtro de tipo) e cancela ao trocar de criança', async () => {
+    answerWeek([]);
+    renderSky([kid('c1', 'Lucas Mendes'), kid('c2', 'Bia Souza')]);
+    await settle();
+    const weekCall = getLogs.mock.calls.find(([, params]) => params.limit === 200);
+    expect(weekCall).toBeTruthy();
+    expect(weekCall?.[1]).toMatchObject({ childId: 'c1', limit: 200 });
+    expect(weekCall?.[1]).not.toHaveProperty('logType');
+    expect(typeof weekCall?.[1].from).toBe('string');
+    expect(weekCall?.[2]).toBeInstanceOf(AbortSignal);
+  });
+
+  it('falha ao ler a semana: continua estável e a pergunta funciona', async () => {
+    answerWeek('fail');
+    renderSky();
+    await settle();
+    expect(screen.getByText('O mar desta semana: estável')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Como está Lucas agora?' })).toBeInTheDocument();
+  });
+
+  it('mantém a estrutura de acessibilidade da seção usada pelo tour', () => {
+    renderSky();
+    const section = document.querySelector('section[aria-labelledby="today-sky-ask"]');
+    expect(section).not.toBeNull();
+    expect(section?.querySelector('#today-sky-ask')).not.toBeNull();
+  });
+});
+
   it('com várias crianças, deixa escolher e lembra a escolha', () => {
     renderSky([kid('c1', 'Lucas Mendes'), kid('c2', 'Bia Souza')]);
     fireEvent.click(screen.getByRole('button', { name: 'Bia' }));
