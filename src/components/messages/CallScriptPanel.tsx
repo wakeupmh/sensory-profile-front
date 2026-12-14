@@ -32,7 +32,8 @@ export default function CallScriptPanel({ script, onSaveDenial }: CallScriptPane
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
   const save = async () => {
-    if (!onSaveDenial) return;
+    // Já salvo: um segundo toque criaria a mesma negativa de novo.
+    if (!onSaveDenial || saveState === 'saving' || saveState === 'saved') return;
     if (!item.trim()) {
       setSaveState('needItem');
       return;
@@ -97,7 +98,10 @@ export default function CallScriptPanel({ script, onSaveDenial }: CallScriptPane
           id={protocolId}
           className="call-script__input"
           value={protocol}
-          onChange={(e) => setProtocol(e.target.value)}
+          onChange={(e) => {
+            setProtocol(e.target.value);
+            if (saveState !== 'saving') setSaveState('idle');
+          }}
           autoComplete="off"
         />
         <span className="msg-card__hint">{t('messages.call.protocolHint')}</span>
@@ -115,7 +119,7 @@ export default function CallScriptPanel({ script, onSaveDenial }: CallScriptPane
               }}
             />
             <div className="msg-card__action">
-              <GumroadButton variant="secondary" size="sm" onClick={save} loading={saveState === 'saving'}>
+              <GumroadButton variant="secondary" size="sm" onClick={save} loading={saveState === 'saving'} disabled={saveState === 'saved'}>
                 {t('messages.call.saveDenial')}
               </GumroadButton>
               <span className="msg-card__hint">{t('messages.call.saveDenialHint')}</span>

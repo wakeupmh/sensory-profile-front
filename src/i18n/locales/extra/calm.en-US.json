@@ -17,7 +17,10 @@
       "give": "I gave it now",
       "giveAria": "Log that I gave {{name}} to {{child}} now",
       "given": "Noted: {{name}} given now.",
-      "error": "Couldn't note it right now. Try again."
+      "error": "Couldn't note it right now. Try again.",
+      "lastDoseYesterday": "Last dose yesterday at {{time}}",
+      "doseUnknown": "Could not check the last dose. Check before giving.",
+      "loadError": "Could not load the medicines right now."
     },
     "help": {
       "title": "Ask for help",

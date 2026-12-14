@@ -15,10 +15,16 @@ interface Row {
   child: ChildData;
   medication: Medication;
   lastDose: MedicationDose | null;
+  /** O histórico de doses não carregou: não dá para dizer "nenhuma dose". */
+  doseUnknown: boolean;
 }
 
 const timeOf = (iso: string, lang: string) =>
   new Date(iso).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+
+/** A lista traz as últimas 24 horas: a dose pode ser de ontem à noite. */
+export const isToday = (iso: string, now: Date = new Date()) =>
+  new Date(iso).toDateString() === now.toDateString();
 
 /**
  * "Remédios de hoje" for calm mode: the active medications of each child,
@@ -32,12 +38,14 @@ export default function CalmMedicationsCard({ childrenList }: { childrenList: Ch
   getTokenRef.current = getToken;
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [givingId, setGivingId] = useState<string | null>(null);
   const childKey = childrenList.map((c) => c.id).join(',');
 
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
+    setLoadError(false);
     void (async () => {
       try {
         const token = await getTokenRef.current();
@@ -45,16 +53,16 @@ export default function CalmMedicationsCard({ childrenList }: { childrenList: Ch
         for (const child of childrenList.slice(0, MAX_CHILDREN)) {
           const [meds, doses] = await Promise.all([
             medicationApi.list(token, { childId: child.id, active: true }, controller.signal),
-            medicationDoseApi.list(token, child.id, controller.signal).catch(() => [] as MedicationDose[]),
+            medicationDoseApi.list(token, child.id, controller.signal).catch(() => null),
           ]);
           for (const medication of meds) {
-            const lastDose = doses.find((d) => d.medicationId === medication.id) ?? null;
-            out.push({ child, medication, lastDose });
+            const lastDose = doses?.find((d) => d.medicationId === medication.id) ?? null;
+            out.push({ child, medication, lastDose, doseUnknown: doses === null });
           }
         }
         if (!controller.signal.aborted) setRows(out);
       } catch {
-        /* sem lista, o cartão diz que não carregou */
+        if (!controller.signal.aborted) setLoadError(true);
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -70,7 +78,7 @@ export default function CalmMedicationsCard({ childrenList }: { childrenList: Ch
     try {
       const dose = await medicationDoseApi.give(await getTokenRef.current(), row.child.id, row.medication.id);
       confirmTap();
-      setRows((prev) => prev.map((r) => (r.medication.id === row.medication.id && r.child.id === row.child.id ? { ...r, lastDose: dose } : r)));
+      setRows((prev) => prev.map((r) => (r.medication.id === row.medication.id && r.child.id === row.child.id ? { ...r, lastDose: dose, doseUnknown: false } : r)));
       toast.success(t('calm.meds.given', { name: row.medication.name }));
     } catch {
       toast.error(t('calm.meds.error'));
@@ -84,6 +92,8 @@ export default function CalmMedicationsCard({ childrenList }: { childrenList: Ch
       <h2 id="calm-meds-title" className="calm-card__title">{t('calm.meds.title')}</h2>
       {loading ? (
         <GumroadText level="body-sm" as="p">{t('calm.meds.loading')}</GumroadText>
+      ) : loadError ? (
+        <GumroadText level="body-sm" as="p" role="status">{t('calm.meds.loadError')}</GumroadText>
       ) : rows.length === 0 ? (
         <GumroadText level="body-sm" as="p">{t('calm.meds.empty')}</GumroadText>
       ) : (
@@ -96,8 +106,12 @@ export default function CalmMedicationsCard({ childrenList }: { childrenList: Ch
                 <span className="calm-meds__who"> · {row.child.name}</span>
                 <div className="calm-meds__last">
                   {row.lastDose
-                    ? t('calm.meds.lastDose', { time: timeOf(row.lastDose.givenAt, i18n.language) })
-                    : t('calm.meds.noDoseToday')}
+                    ? t(isToday(row.lastDose.givenAt) ? 'calm.meds.lastDose' : 'calm.meds.lastDoseYesterday', {
+                        time: timeOf(row.lastDose.givenAt, i18n.language),
+                      })
+                    : row.doseUnknown
+                      ? t('calm.meds.doseUnknown')
+                      : t('calm.meds.noDoseToday')}
                 </div>
               </div>
               <GumroadButton

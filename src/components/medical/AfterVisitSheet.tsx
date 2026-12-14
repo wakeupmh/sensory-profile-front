@@ -36,6 +36,13 @@ const KIND_KEY: Record<VisitSuggestion['kind'], string> = {
   other: 'afterVisit.kind.other',
 };
 
+/** O dia local da consulta (prazos de retorno contam dele); se for no futuro, hoje. */
+function visitDay(occurredAt: string | undefined): Date {
+  const now = new Date();
+  const at = occurredAt ? new Date(occurredAt) : now;
+  return Number.isNaN(at.getTime()) || at > now ? now : at;
+}
+
 const AfterVisitSheet: React.FC<AfterVisitSheetProps> = ({ appointment, activeMeds, onClose, onSaved }) => {
   const { t, i18n } = useTranslation();
   const day = (d: string) => formatLocalDate(d, i18n.language, { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -49,6 +56,8 @@ const AfterVisitSheet: React.FC<AfterVisitSheetProps> = ({ appointment, activeMe
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [newDoses, setNewDoses] = useState<Record<string, string>>({});
   const [summary, setSummary] = useState<string | null>(appointment.summary ?? null);
+  // Sem saber o resumo atual, salvar o texto novo apagaria o antigo: só salva depois de ler.
+  const [summaryKnown, setSummaryKnown] = useState(appointment.summary !== undefined);
   const [loadingExtras, setLoadingExtras] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -74,7 +83,10 @@ const AfterVisitSheet: React.FC<AfterVisitSheetProps> = ({ appointment, activeMe
         try {
           const token = await getTokenRef.current();
           const full = await appointmentApi.get(token, appointment.id);
-          if (!cancelled) setSummary(full.summary ?? null);
+          if (!cancelled) {
+            setSummary(full.summary ?? null);
+            setSummaryKnown(true);
+          }
         } catch {
           if (!cancelled) setLoadError(true);
         }
@@ -103,7 +115,7 @@ const AfterVisitSheet: React.FC<AfterVisitSheetProps> = ({ appointment, activeMe
   const hasAnything =
     plan.summary !== null || plan.followUpDate !== null || plan.reminders.length > 0
     || plan.medicationUpdates.length > 0 || plan.answerUpdates.length > 0;
-  const canSave = !loadingExtras && !saving && hasAnything;
+  const canSave = !loadingExtras && !saving && hasAnything && (plan.summary === null || summaryKnown);
 
   const updateSuggestion = (id: string, patch: Partial<VisitSuggestion>) =>
     setSuggestions((list) => (list ?? []).map((s) => (s.id === id ? { ...s, ...patch } : s)));
@@ -189,7 +201,7 @@ const AfterVisitSheet: React.FC<AfterVisitSheetProps> = ({ appointment, activeMe
           <GumroadButton
             variant="secondary"
             size="sm"
-            onClick={() => setSuggestions(parseVisitNotes(text, activeMeds))}
+            onClick={() => setSuggestions(parseVisitNotes(text, activeMeds, new Date(), visitDay(appointment.occurredAt)))}
             disabled={!text.trim()}
             style={{ marginTop: 8 }}
           >

@@ -120,7 +120,7 @@ describe('RightsPage', () => {
     // Editar: PATCH sem childId
     const rows = screen.getAllByRole('listitem').filter((li) => li.classList.contains('denial-row'));
     const firstRow = rows.find((r) => within(r).queryByText('Fonoaudiologia')) as HTMLElement;
-    await user.click(within(firstRow).getByRole('button', { name: 'Editar' }));
+    await user.click(within(firstRow).getByRole('button', { name: /^Editar a negativa/ }));
     expect(screen.getByRole('heading', { name: 'Editar negativa' })).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Situação'), 'resolved');
     listMock.mockResolvedValue([denial({ id: 'd-2', item: 'Fonoaudiologia', protocol: '2026-0099', status: 'resolved' }), denial()]);
@@ -133,7 +133,7 @@ describe('RightsPage', () => {
     expect(patch).not.toHaveProperty('childId');
 
     // Gerar reclamação: textos com nome da criança e dados da negativa
-    await user.click(within(rowAfterEdit).getByRole('button', { name: 'Gerar reclamação' }));
+    await user.click(within(rowAfterEdit).getByRole('button', { name: /^Gerar reclamação da negativa/ }));
     const ouvidoria = screen.getByRole('textbox', { name: /Texto: Para a ouvidoria do plano/ }) as HTMLTextAreaElement;
     expect(ouvidoria.value).toContain('Lucas Silva');
     expect(ouvidoria.value).toContain('Negado: Fonoaudiologia.');
@@ -142,7 +142,7 @@ describe('RightsPage', () => {
     expect(ouvidoria.value).not.toContain('undefined');
 
     // Apagar: pede confirmação antes
-    await user.click(within(rowAfterEdit).getByRole('button', { name: 'Apagar' }));
+    await user.click(within(rowAfterEdit).getByRole('button', { name: /^Apagar a negativa/ }));
     expect(removeMock).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Sim, apagar' }));
     await waitFor(() => expect(removeMock).toHaveBeenCalledWith('token-123', 'd-2'));

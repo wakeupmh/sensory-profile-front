@@ -71,7 +71,8 @@ describe('AfterVisitSheet', () => {
       followUpDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     }));
     expect(api.medicationApi.update).toHaveBeenCalledWith('tok', 'm1', { dosage: '1 mg' });
-    expect(api.reminderApi.create).toHaveBeenCalledWith('tok', expect.objectContaining({ childId: 'c1' }));
+    // O retorno vai só para o follow-up: nada de lembrete duplicado.
+    expect(api.reminderApi.create).not.toHaveBeenCalled();
     expect(onSaved).toHaveBeenCalled();
   });
 
@@ -97,5 +98,43 @@ describe('AfterVisitSheet', () => {
     await waitFor(() => expect(save).toBeEnabled());
     fireEvent.click(save);
     await waitFor(() => expect(api.appointmentPrepApi.updateQuestion).toHaveBeenCalledWith('tok', 'a1', 'q1', { answer: 'Sim, com cuidado' }));
+  });
+
+  it('não deixa salvar um resumo novo quando o resumo antigo não carregou', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    api.appointmentApi.get.mockRejectedValue(new Error('offline'));
+    const noSummary = { id: 'a1', childId: 'c1', occurredAt: appointment.occurredAt };
+    render(
+      <ToastProvider>
+        <AfterVisitSheet appointment={noSummary} activeMeds={meds} onClose={vi.fn()} onSaved={vi.fn()} />
+      </ToastProvider>,
+    );
+    await waitFor(() => expect(api.appointmentApi.get).toHaveBeenCalled());
+    fireEvent.change(document.querySelector('#after-visit-texto') as HTMLTextAreaElement, {
+      target: { value: 'Tudo certo.' },
+    });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled());
+    // Mesmo esperando, continua travado: salvar apagaria o resumo antigo.
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+  });
+
+  it('libera salvar quando o resumo antigo carrega', async () => {
+    api.appointmentApi.get.mockResolvedValue({ ...appointment, summary: 'Velho' });
+    const noSummary = { id: 'a1', childId: 'c1', occurredAt: appointment.occurredAt };
+    render(
+      <ToastProvider>
+        <AfterVisitSheet appointment={noSummary} activeMeds={meds} onClose={vi.fn()} onSaved={vi.fn()} />
+      </ToastProvider>,
+    );
+    fireEvent.change(document.querySelector('#after-visit-texto') as HTMLTextAreaElement, {
+      target: { value: 'Tudo certo.' },
+    });
+    const save = screen.getByRole('button', { name: 'Salvar' });
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.click(save);
+    await waitFor(() => expect(api.appointmentApi.update).toHaveBeenCalledWith('tok', 'a1', expect.objectContaining({
+      summary: 'Velho\n\nTudo certo.',
+    })));
   });
 });

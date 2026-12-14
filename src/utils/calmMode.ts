@@ -1,8 +1,9 @@
 /**
  * "Modo dia difícil": one tap simplifies the app until tomorrow morning.
- * State lives on this device (`vela.calmMode`); the server gets the same
- * `calmUntil` best-effort so the daily digest holds back everything but
- * medication while it is on.
+ * The device keeps its own copy (`vela.calmMode`) so the tap works offline;
+ * the server's `calmUntil` is the shared truth across devices. A change made
+ * here stays `pending` until the server confirms it, and a pending change is
+ * never overwritten by what the server says.
  */
 export const CALM_KEY = 'vela.calmMode';
 export const CALM_EVENT = 'vela:calm-mode';
@@ -12,6 +13,8 @@ export const CALM_END_HOUR = 6;
 export interface CalmState {
   /** ISO instant the calm mode ends, or null when it is off. */
   until: string | null;
+  /** Mudado neste aparelho e ainda não confirmado pelo servidor. */
+  pending?: boolean;
 }
 
 export const CALM_OFF: CalmState = { until: null };
@@ -38,8 +41,10 @@ function readStorage(): CalmState {
   try {
     const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(CALM_KEY);
     if (!raw) return CALM_OFF;
-    const parsed = JSON.parse(raw) as { until?: unknown };
-    return typeof parsed.until === 'string' && !Number.isNaN(Date.parse(parsed.until)) ? { until: parsed.until } : CALM_OFF;
+    const parsed = JSON.parse(raw) as { until?: unknown; pending?: unknown };
+    const pending = parsed.pending === true;
+    if (typeof parsed.until === 'string' && !Number.isNaN(Date.parse(parsed.until))) return pending ? { until: parsed.until, pending } : { until: parsed.until };
+    return pending ? { until: null, pending } : CALM_OFF;
   } catch {
     return CALM_OFF;
   }
@@ -60,9 +65,7 @@ export function subscribeCalm(listener: () => void): () => void {
   };
 }
 
-/** Liga (com um ISO) ou desliga (null). Devolve o estado gravado. */
-export function setCalmUntil(until: string | null): CalmState {
-  const next: CalmState = until ? { until } : CALM_OFF;
+function write(next: CalmState): CalmState {
   current = next;
   try {
     localStorage.setItem(CALM_KEY, JSON.stringify(next));
@@ -71,4 +74,42 @@ export function setCalmUntil(until: string | null): CalmState {
   }
   listeners.forEach((listener) => listener());
   return next;
+}
+
+/**
+ * Liga (com um ISO) ou desliga (null) a partir de um toque neste aparelho:
+ * fica pendente até o servidor confirmar. Devolve o estado gravado.
+ */
+export function setCalmUntil(until: string | null): CalmState {
+  return write({ until, pending: true });
+}
+
+/** O servidor confirmou `until`: deixa de ser pendente (se nada mudou desde então). */
+export function markCalmSynced(until: string | null): void {
+  if (current.pending && current.until === until) write({ until });
+}
+
+/**
+ * O que o servidor diz, vindo de outro aparelho. Uma mudança pendente daqui
+ * ganha (será enviada); senão vale o servidor, inclusive um dia que já
+ * terminou (para todos os aparelhos perguntarem "Como está hoje?").
+ */
+export function adoptServerCalm(serverUntil: string | null): 'push' | 'adopted' | 'same' {
+  if (current.pending) return 'push';
+  const until = serverUntil && !Number.isNaN(Date.parse(serverUntil)) ? new Date(serverUntil).toISOString() : null;
+  const mine = current.until ? new Date(current.until).toISOString() : null;
+  if (until === mine) return 'same';
+  write({ until });
+  return 'adopted';
+}
+
+/** Ao sair da conta: o próximo a entrar neste aparelho não herda o modo (nem um envio pendente). */
+export function resetCalmState(): void {
+  current = CALM_OFF;
+  try {
+    localStorage.removeItem(CALM_KEY);
+  } catch {
+    /* sem armazenamento */
+  }
+  listeners.forEach((listener) => listener());
 }

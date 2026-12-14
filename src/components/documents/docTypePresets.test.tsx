@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import i18n from '../../i18n';
 import DocumentTypeChips from './DocumentTypeChips';
 import { DOC_TYPE_PRESETS, presetExpiry } from './docTypePresets';
-import { buildReadyMessage, documentDisplayName, childFirstName } from './requestedDocument';
+import { documentDisplayName, childFirstName, shareFileName } from './requestedDocument';
 
 const TODAY = new Date(2026, 11, 14);
 
@@ -53,10 +53,18 @@ describe('frase pronta para pedido de documento', () => {
   it('tira a extensão e o primeiro nome', () => {
     expect(documentDisplayName('laudo.pdf')).toBe('laudo');
     expect(childFirstName('Ana Clara Souza')).toBe('Ana');
-    expect(buildReadyMessage('Segue o {{document}} de {{child}}.', 'laudo.pdf', 'Ana Clara')).toBe('Segue o laudo de Ana.');
+    expect(childFirstName(null)).toBe('');
   });
 
   it('mantém o nome quando não há extensão', () => {
     expect(documentDisplayName('Relatório de terapia')).toBe('Relatório de terapia');
+  });
+
+  it('o arquivo enviado sempre tem extensão', () => {
+    expect(shareFileName('Laudo', 'application/pdf')).toBe('Laudo.pdf');
+    expect(shareFileName('laudo.PDF', 'application/pdf')).toBe('laudo.PDF');
+    expect(shareFileName('foto.jpeg', 'image/jpeg')).toBe('foto.jpeg');
+    expect(shareFileName('Receita', 'image/jpeg')).toBe('Receita.jpg');
+    expect(shareFileName('nota', 'text/plain')).toBe('nota');
   });
 });

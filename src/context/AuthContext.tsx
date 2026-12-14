@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, R
 import type { Session } from '@supabase/supabase-js';
 import { hasSessionToRestore, loadSupabase, onSupabaseLoaded } from '../lib/loadSupabase';
 import { clearHealthDataFromDevice } from '../services/deviceData';
+import { resetCalmState } from '../utils/calmMode';
 
 interface AuthContextValue {
   session: Session | null;
@@ -23,7 +24,13 @@ export function purgeSensitiveLocalStorage(storage: Storage = localStorage): voi
         key === 'delegateChild' ||
         key === 'caregiverChildren' ||
         key.startsWith('draft:') ||
-        key.startsWith('selectedChild:')
+        key.startsWith('selectedChild:') ||
+        // Estado pessoal de quem saiu: dia difícil, cartão de dias pesados,
+        // progresso de direitos e perguntas levadas ao médico.
+        key === 'vela.calmMode' ||
+        key === 'vela.carerHeavy.snoozeUntil' ||
+        key.startsWith('vela-rights-progress:') ||
+        key.startsWith('vela.smartForms.askedDoctor.')
       ) {
         keysToRemove.push(key);
       }
@@ -57,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (event === 'SIGNED_OUT') {
           clearHealthDataFromDevice();
           purgeSensitiveLocalStorage();
+          resetCalmState();
         }
         if (isMounted) setSession(session);
       });
@@ -89,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       clearHealthDataFromDevice();
       purgeSensitiveLocalStorage();
+      resetCalmState();
     }
   }, []);
 

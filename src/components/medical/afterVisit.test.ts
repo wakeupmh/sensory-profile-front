@@ -14,6 +14,12 @@ describe('parseVisitNotes', () => {
     expect(s).toMatchObject({ kind: 'return', date: '2027-03-14', checked: true });
   });
 
+  it('conta o retorno a partir do dia da consulta, não de hoje', () => {
+    const visit = new Date(2026, 11, 1, 9, 0);
+    const [s] = parseVisitNotes('Retorno em 3 meses.', MEDS, TODAY, visit);
+    expect(s).toMatchObject({ kind: 'return', date: '2027-03-01' });
+  });
+
   it('lê "voltar em 2 semanas" e "voltar em 10/03" como retorno', () => {
     const weeks = parseVisitNotes('Voltar em 2 semanas', MEDS, TODAY);
     expect(weeks[0]).toMatchObject({ kind: 'return', date: '2026-12-28' });

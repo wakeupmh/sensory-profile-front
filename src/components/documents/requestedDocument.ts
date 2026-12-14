@@ -11,15 +11,25 @@ export function childFirstName(fullName: string | null | undefined): string {
   return (fullName ?? '').trim().split(/\s+/)[0] ?? '';
 }
 
-/** Frase pronta para mandar junto do arquivo. */
-export function buildReadyMessage(
-  template: string,
-  docTitle: string,
-  childName: string | null | undefined,
-): string {
-  return template
-    .replace('{{document}}', documentDisplayName(docTitle))
-    .replace('{{child}}', childFirstName(childName));
+const EXTENSION_BY_MIME: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/heic': 'heic',
+  'image/webp': 'webp',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+};
+
+/**
+ * Nome do arquivo enviado: o título, com a extensão do tipo quando o título não tem.
+ * Sem extensão, quem recebe ("Laudo neuropediatra") não consegue abrir o arquivo.
+ */
+export function shareFileName(title: string, mimeType: string): string {
+  const name = title.trim() || 'documento';
+  const ext = EXTENSION_BY_MIME[mimeType.toLowerCase()];
+  if (!ext || name.toLowerCase().endsWith(`.${ext}`) || (ext === 'jpg' && /\.jpe?g$/i.test(name))) return name;
+  return `${name}.${ext}`;
 }
 
 /** Compartilha o arquivo pela folha de compartilhar do aparelho, quando ele suporta arquivos. */

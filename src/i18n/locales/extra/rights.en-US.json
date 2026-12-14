@@ -1,6 +1,8 @@
 {
   "rights": {
-    "nav": { "label": "Rights" },
+    "nav": {
+      "label": "Rights"
+    },
     "page": {
       "title": "Rights",
       "subtitle": "Step by step and documents for some common rights. Your progress is saved on this device, for each child.",
@@ -134,7 +136,10 @@
         "itemRequired": "Write what was denied.",
         "dateRequired": "Choose the date of the denial.",
         "saveError": "Could not save now. Try again."
-      }
+      },
+      "editAria": "Edit the denial: {{item}}",
+      "deleteAria": "Delete the denial: {{item}}",
+      "complaintAria": "Write a complaint for the denial: {{item}}"
     },
     "complaint": {
       "intro": "Ready texts with the details of this denial. You can edit them before sending.",

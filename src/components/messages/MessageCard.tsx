@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex } from '@radix-ui/themes';
 import GumroadButton from '../design-system/GumroadButton';
@@ -26,11 +26,13 @@ export default function MessageCard({ title, source }: MessageCardProps) {
   const [draft, setDraft] = useState(source);
   const [status, setStatus] = useState<Status>(null);
 
-  // Rascunho só segue o texto original quando ele muda de verdade; o que a
-  // pessoa digitou fica até a fonte mudar (ex.: dados chegaram depois).
+  // Quando a fonte muda (ex.: os dados chegaram depois), o rascunho só a segue
+  // se a pessoa ainda não mexeu nele: o que ela digitou não se perde.
+  const lastSource = useRef(source);
   useEffect(() => {
-    setDraft(source);
-    setStatus(null);
+    const previous = lastSource.current;
+    lastSource.current = source;
+    setDraft((current) => (current === previous ? source : current));
   }, [source]);
 
   const edited = draft !== source;

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Box, Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../context/ToastContext';
-import { CalendarIcon, CheckIcon, Cross2Icon, ExclamationTriangleIcon, PlusIcon } from '@radix-ui/react-icons';
+import { CalendarIcon, CheckIcon, Cross2Icon, ExclamationTriangleIcon, Pencil1Icon, PlusIcon } from '@radix-ui/react-icons';
 import { reminderApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { CreateReminderPayload, UpcomingReminder } from '../../types/reminders';
@@ -15,7 +15,7 @@ import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import LoadingSpinner from '../LoadingSpinner';
-import CreateReminderModal from './CreateReminderModal';
+import CreateReminderModal, { type ReminderDraft } from './CreateReminderModal';
 import { formatUtcDay } from '../../utils/date';
 
 interface RemindersWidgetProps {
@@ -35,6 +35,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
   const [busyId, setBusyId] = useState<string | null>(null);
   const [people, setPeople] = useState<ReminderPerson[]>([]);
   const [onlyMine, setOnlyMine] = useState(false);
+  const [editing, setEditing] = useState<ReminderDraft | null>(null);
 
   const fetchReminders = useCallback(async () => {
     if (!childId) return;
@@ -114,8 +115,32 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
 
   const handleCreate = async (payload: CreateReminderPayload) => {
     const token = await getToken();
-    await reminderApi.create(token, payload);
+    if (editing) {
+      const { childId: _childId, ...changes } = payload;
+      void _childId;
+      await reminderApi.update(token, editing.id, changes);
+    } else {
+      await reminderApi.create(token, payload);
+    }
     await fetchReminders();
+  };
+
+  /** Abre o lembrete para editar: busca as observações, que a lista não traz. */
+  const openEdit = async (item: UpcomingReminder) => {
+    let notes = item.notes ?? null;
+    try {
+      const token = await getToken();
+      notes = (await reminderApi.get(token, item.id)).notes ?? null;
+    } catch {
+      /* sem rede: edita com o que a lista já tem */
+    }
+    setEditing({ id: item.id, title: item.title, dueAt: item.dueAt, notes, assigneeUserId: item.assigneeUserId ?? null });
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setEditing(null);
   };
 
   // O filtro aparece sempre que a família tem uma pessoa para cuidar (mesmo sem nada atribuído ainda).
@@ -285,6 +310,30 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
                 {item.origin === 'manual' && (
                   <button
                     type="button"
+                    onClick={() => void openEdit(item)}
+                    aria-label={t('tasks.edit.aria', { title: item.title })}
+                    title={t('tasks.edit.title')}
+                    disabled={isCompleting}
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      flexShrink: 0,
+                      borderRadius: radii.md,
+                      border: `2px solid ${colors.ink}`,
+                      backgroundColor: colors.canvas,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Pencil1Icon />
+                  </button>
+                )}
+
+                {item.origin === 'manual' && (
+                  <button
+                    type="button"
                     onClick={() => handleAction(item, 'dismissed')}
                     aria-label={t('p2Reminders.dismiss')}
                     disabled={isCompleting}
@@ -314,10 +363,11 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
 
       <CreateReminderModal
         isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={closeModal}
         childId={childId}
         onSubmit={handleCreate}
         people={people}
+        editing={editing}
       />
     </GumroadCard>
   );

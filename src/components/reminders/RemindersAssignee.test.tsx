@@ -12,6 +12,7 @@ const api = vi.hoisted(() => ({
     people: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
+    get: vi.fn(),
   },
 }));
 const auth = vi.hoisted(() => ({ getToken: vi.fn(async () => 'tok') }));
@@ -52,6 +53,45 @@ const renderWidget = () =>
       <RemindersWidget childId="c1" />
     </ToastProvider>,
   );
+
+describe('RemindersWidget: editar um lembrete', () => {
+  it('abre preenchido, troca quem cuida e salva só as mudanças', async () => {
+    api.reminderApi.get.mockResolvedValue({ id: 'r-none', notes: 'Marca: a de sempre' });
+    api.reminderApi.update.mockResolvedValue({});
+    renderWidget();
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar o lembrete Comprar fralda' }));
+    expect(await screen.findByText('Editar lembrete')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Comprar fralda')).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('Marca: a de sempre')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('2026-12-20')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ana' }));
+    fireEvent.submit(document.querySelector('form') as HTMLFormElement);
+    await waitFor(() =>
+      expect(api.reminderApi.update).toHaveBeenCalledWith('tok', 'r-none', {
+        title: 'Comprar fralda',
+        dueAt: '2026-12-20T00:00:00.000Z',
+        notes: 'Marca: a de sempre',
+        assigneeUserId: 'ana',
+        assigneeName: 'Ana',
+      }),
+    );
+    expect(api.reminderApi.create).not.toHaveBeenCalled();
+  });
+
+  it('tirar o responsável e apagar as observações manda null', async () => {
+    api.reminderApi.get.mockResolvedValue({ id: 'r-ana', notes: 'x' });
+    api.reminderApi.update.mockResolvedValue({});
+    renderWidget();
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar o lembrete Ligar para a escola' }));
+    const notes = await screen.findByDisplayValue('x');
+    fireEvent.change(notes, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ana' }));
+    fireEvent.submit(document.querySelector('form') as HTMLFormElement);
+    await waitFor(() =>
+      expect(api.reminderApi.update).toHaveBeenCalledWith('tok', 'r-ana', expect.objectContaining({ notes: null, assigneeUserId: null })),
+    );
+  });
+});
 
 describe('RemindersWidget: quem cuida disso', () => {
   it('mostra "com você" e "com Ana" nos lembretes atribuídos', async () => {
