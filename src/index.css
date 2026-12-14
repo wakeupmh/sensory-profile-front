@@ -1264,3 +1264,9 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 }
 @media (prefers-reduced-motion: reduce) { .hard-day__circle { animation: none; transform: none; } }
 :root[data-reduced-motion="true"] .hard-day__circle { animation: none; transform: none; }
+
+/* One-time section hints (components/hints/SectionHint): a fade, nothing else. */
+.vela-hint { animation: vela-hint-in 420ms ease-out both; }
+@keyframes vela-hint-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vela-hint { animation: none; } }
+:root[data-reduced-motion="true"] .vela-hint { animation: none; }

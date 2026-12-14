@@ -36,6 +36,7 @@ import { ChildProfileSkeleton } from '../components/skeletons/PageSkeletons';
 import { formatLocalDate } from '../utils/date';
 import { apiErrorDetail } from '../utils/apiError';
 import type { ChildProfile } from '../types/child';
+import SectionHint from '../components/hints/SectionHint';
 
 const PERIOD_OPTIONS = [30, 60, 90];
 
@@ -181,6 +182,7 @@ const ChildProfilePage = () => {
         </GumroadButton>
       </Box>
 
+      <SectionHint id="child">{t('hints.child')}</SectionHint>
       {/* Error */}
       {error && (
         <Box mb="5">

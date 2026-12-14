@@ -41,6 +41,7 @@ import LearningCard from '../components/learnings/LearningCard';
 import LearningForm from '../components/learnings/LearningForm';
 import { DomainListSkeleton } from '../components/skeletons/PageSkeletons';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
+import SectionHint from '../components/hints/SectionHint';
 
 type CategoryFilter = 'all' | LearningCategory;
 type OutcomeFilter = 'all' | LearningOutcome;
@@ -376,6 +377,7 @@ export default function LearningsPage() {
           </GumroadButton>
         </Flex>
       </Flex>
+      <SectionHint id="learnings">{t('hints.learnings')}</SectionHint>
 
       {quotaLabel && (
         <GumroadText

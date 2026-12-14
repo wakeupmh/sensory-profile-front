@@ -21,6 +21,7 @@ import GoalProgressForm from '../components/goals/GoalProgressForm';
 import { measureOf } from '../components/goals/goalProgress';
 import { GoalsListSkeleton } from '../components/skeletons/PageSkeletons';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
+import SectionHint from '../components/hints/SectionHint';
 
 type Tab = 'active' | 'achieved' | 'all';
 type Starter = { title: string; domain: GoalDomain };
@@ -142,6 +143,7 @@ export default function GoalsPage() {
         )}
       </Flex>
 
+      <SectionHint id="goals">{t('hints.goals')}</SectionHint>
       <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} loading={!childrenLoaded} />
 
       {loading ? (
