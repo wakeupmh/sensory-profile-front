@@ -219,7 +219,7 @@ const Home = () => {
       {/* Secundário, sempre visível de dia: atalhos, consulta, rascunhos e crianças. */}
       {homeMore && (
         <GumroadHeading level="title-sm" as="h2" style={{ color: colors['ink-muted'], fontWeight: 500, marginBottom: spacing.sm }}>
-          {t('home.more')}
+          {t('home.shortcuts')}
         </GumroadHeading>
       )}
       {homeMore && <QuickActionsStrip />}

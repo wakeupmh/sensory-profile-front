@@ -10,7 +10,7 @@
     }
   },
   "home": {
-    "more": "More",
+    "shortcuts": "Shortcuts",
     "subtitle": "Summary of your recent assessments and shortcuts",
     "recent": "Recent assessments",
     "viewAll": "View all assessments ({{count}})",

@@ -189,12 +189,12 @@
     "hub": {
       "title": "Care Hub",
       "subtitle": "Capture the day in one tap and follow each child in one place",
-      "quickActionsTitle": "Quick actions",
+      "quickActionsTitle": "Shortcuts",
       "quickActions": {
         "dailyLog": "Daily log",
         "dailyLogHint": "Log routine, mood, or event",
-        "voiceReport": "Voice report",
-        "voiceReportHint": "Record today's recap by voice",
+        "voiceReport": "Tell it by voice",
+        "voiceReportHint": "Say how the day went",
         "newLearning": "New learning",
         "newLearningHint": "Save a strategy that worked",
         "newAssessment": "New assessment",

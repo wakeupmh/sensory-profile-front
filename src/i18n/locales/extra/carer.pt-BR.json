@@ -5,10 +5,10 @@
     "hint": "Arraste a vela ou toque no mar",
     "levels": { "l1": "Mar bravo", "l2": "Agitado", "l3": "Seguindo", "l4": "Calmo", "l5": "Mar sereno" },
     "noteLabel": "Quer deixar uma palavra? (opcional)",
-    "save": "Guardar",
+    "save": "Salvar",
     "notNow": "Agora não",
-    "saved": "Guardado. Obrigado por olhar para você também.",
-    "saveError": "Não deu para guardar agora. Tudo bem, fica para outra hora.",
+    "saved": "Salvo. Obrigado por olhar para você também.",
+    "saveError": "Não deu para salvar agora. Tudo bem, fica para outra hora.",
     "nudge": {
       "label": "Um recado para você",
       "text": "Os últimos dias parecem ter sido pesados. Você não precisa dar conta de tudo só. Que tal um momento para você?",
