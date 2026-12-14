@@ -1044,6 +1044,7 @@
       "evening": "Good evening"
     },
     "ask": "How is {{name}} right now?",
+    "askNight": "How was {{name}}'s day?",
     "scaleLabel": "{{name}}'s mood right now",
     "hint": "Drag the sail or tap the sea",
     "saving": "Saving…",
@@ -1056,6 +1057,10 @@
     "earlier": "Today at {{time}}: {{mood}}",
     "whichChild": "Which child?",
     "otherThings": "Other things for today"
+  },
+  "nightTone": {
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "goalVoyage": {
     "title": "Goals",
