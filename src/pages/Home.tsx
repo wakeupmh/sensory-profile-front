@@ -33,6 +33,7 @@ import HorizonGlyph from '../components/domain/HorizonGlyph';
 import CarerCheckIn from '../components/carer/CarerCheckIn';
 import HardDayReminders from '../components/carer/HardDayReminders';
 import { useNightTone } from '../hooks/useNightTone';
+import LastHandoffCard from '../components/handoff/LastHandoffCard';
 
 interface Assessment {
   id: string;
@@ -169,6 +170,9 @@ const Home = () => {
           <CarerCheckIn />
         </>
       )}
+      {/* Quem chega vê o último turno passado de cada criança (até três). */}
+      {!isList && !loading && children.length > 0 &&
+        children.slice(0, 3).map((c) => <LastHandoffCard key={c.id} child={c} />)}
       {!isList && !loading && children.length > 0 && night.isNight && (
         <Flex justify="center" mb="4">
           <GumroadButton variant="ghost" size="sm" onClick={night.toggle} aria-expanded={!night.collapsed}>

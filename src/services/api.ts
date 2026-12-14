@@ -76,6 +76,8 @@ export { learningApi } from './api/learnings';
 
 export { aboutApi, aboutShareUrl } from './api/about';
 
+export { handoffApi } from './api/handoff';
+
 export { smartFormApi } from './api/smartForms';
 
 export {

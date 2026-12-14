@@ -451,6 +451,11 @@ const ChildProfilePage = () => {
             <GumroadButton variant="secondary" size="md" onClick={() => setBriefModalOpen(true)}>
               <span aria-hidden="true">🩺</span> {t('p1Profile.prepConsult')}
             </GumroadButton>
+            <GumroadButton variant="secondary" size="md" asChild>
+              <Link to={`/children/${childId}/turno`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <span aria-hidden="true">🤝</span> {t('handoff.title')}
+              </Link>
+            </GumroadButton>
             <GumroadButton variant="secondary" size="md" onClick={handleExportData} disabled={exporting}>
               <DownloadIcon aria-hidden="true" />
               {exporting ? t('p1Profile.exporting') : t('p1Profile.export')}
