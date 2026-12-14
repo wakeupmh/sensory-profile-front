@@ -8,6 +8,7 @@ import type { Noticed } from '../../types/noticed';
 import GumroadCard from '../design-system/GumroadCard';
 import { GumroadText } from '../design-system/GumroadHeading';
 import { colors, spacing } from '../../theme/tokens';
+import type { MomentSlotProps } from './momentSlot';
 
 const MAX_CHILDREN = 4;
 export const dismissedKey = (childId: string) => `vela.noticed.dismissed.${childId}`;
@@ -28,12 +29,15 @@ interface Picked { childId: string; name: string; noticed: Noticed }
  * Home: "Você reparou?", uma observação por semana, em tom de pergunta.
  * Some quando não há nada, quando dá erro, ou quando a família a fechou.
  */
-const NoticedCard: React.FC<{ childrenList: ChildData[] }> = ({ childrenList }) => {
+const NoticedCard: React.FC<{ childrenList: ChildData[] } & MomentSlotProps> = ({ childrenList, active = true, onAvailability }) => {
   const { t } = useTranslation();
   const { getToken } = useAuthContext();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
   const [picked, setPicked] = useState<Picked | null>(null);
+  const [settled, setSettled] = useState(false);
+  const reportRef = useRef(onAvailability);
+  reportRef.current = onAvailability;
   const ids = childrenList.slice(0, MAX_CHILDREN).map((c) => c.id).join(',');
 
   useEffect(() => {
@@ -53,16 +57,24 @@ const NoticedCard: React.FC<{ childrenList: ChildData[] }> = ({ childrenList }) 
           found = { childId: kids[i].id, name: firstName(kids[i].name), noticed: r.noticed };
         }
         setPicked(found);
+        setSettled(true);
       } catch {
         // Observação é opcional: uma falha só a esconde.
-        if (!ctrl.signal.aborted) setPicked(null);
+        if (!ctrl.signal.aborted) {
+          setPicked(null);
+          setSettled(true);
+        }
       }
     })();
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids]);
 
-  if (!picked) return null;
+  useEffect(() => {
+    if (settled) reportRef.current?.(picked !== null);
+  }, [settled, picked]);
+
+  if (!active || !picked) return null;
 
   const { noticed, name, childId } = picked;
   // `count` picks the singular/plural (and "zero") wording for this week's number.

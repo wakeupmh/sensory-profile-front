@@ -67,6 +67,11 @@ export function shouldNudge(levelsNewestFirst: number[]): boolean {
   return levelsNewestFirst.slice(0, 5).filter((l) => l <= 2).length >= 3;
 }
 
+/** Would the nudge be shown now? Pure: reading it spends nothing. */
+export function nudgeDue(nudge: boolean, s: Store | null = store()): boolean {
+  return nudge && !read(s, NUDGE_SHOWN_KEY);
+}
+
 /**
  * The kind nudge is shown ONCE per rough stretch: when the rule stops
  * holding the flag resets, so a later stretch can be met again.
@@ -76,7 +81,7 @@ export function takeNudge(nudge: boolean, s: Store | null = store()): boolean {
     write(s, NUDGE_SHOWN_KEY, null);
     return false;
   }
-  if (read(s, NUDGE_SHOWN_KEY)) return false;
+  if (!nudgeDue(nudge, s)) return false;
   write(s, NUDGE_SHOWN_KEY, '1');
   return true;
 }

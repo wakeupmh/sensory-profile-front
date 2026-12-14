@@ -46,13 +46,20 @@ beforeEach(() => {
 });
 
 describe('SmallMoments', () => {
-  it('mostra uma vitória e a lembrança de um ano, com link', async () => {
+  it('mostra uma vitória; a lembrança de um ano espera outra visita', async () => {
     renderIt();
     expect(await screen.findByText('Uma semana sem crise. Que travessia.')).toBeInTheDocument();
-    expect(screen.getByText('O fone ajudou no mercado.')).toBeInTheDocument();
+    expect(screen.queryByText('O fone ajudou no mercado.')).toBeNull();
+    expect(screen.queryByText(/^Há um ano, em/)).toBeNull();
+    expect(getMoments).toHaveBeenCalledWith('tok', 'c1', expect.anything());
+  });
+
+  it('sem vitória nova, mostra a lembrança de um ano, com link', async () => {
+    getMoments.mockResolvedValue(moments({ wins: [] }));
+    renderIt();
+    expect(await screen.findByText('O fone ajudou no mercado.')).toBeInTheDocument();
     expect(screen.getByText(/^Há um ano, em/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver registro' })).toHaveAttribute('href', '/learnings');
-    expect(getMoments).toHaveBeenCalledWith('tok', 'c1', expect.anything());
   });
 
   it('mostra só uma vitória por vez', async () => {

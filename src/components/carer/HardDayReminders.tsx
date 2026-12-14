@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Flex } from '@radix-ui/themes';
@@ -6,12 +6,18 @@ import GumroadButton from '../design-system/GumroadButton';
 import { GumroadText } from '../design-system/GumroadHeading';
 import { dismissHardDayReminder, readHardDayReminders } from '../../utils/hardDay';
 import { colors, radii, spacing } from '../../theme/tokens';
+import type { MomentSlotProps } from '../dashboard/momentSlot';
 
 /** "Anotar detalhes depois": the quiet note on Home that brings you back. */
-export default function HardDayReminders() {
+export default function HardDayReminders({ active = true, onAvailability }: MomentSlotProps) {
   const { t } = useTranslation();
   const [list, setList] = useState(readHardDayReminders);
-  if (list.length === 0) return null;
+  const reportRef = useRef(onAvailability);
+  reportRef.current = onAvailability;
+  useEffect(() => {
+    reportRef.current?.(list.length > 0);
+  }, [list.length]);
+  if (!active || list.length === 0) return null;
   const latest = list[list.length - 1];
   const done = () => {
     dismissHardDayReminder(latest.at);

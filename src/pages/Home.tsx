@@ -23,18 +23,14 @@ import QuickActionsStrip from '../components/dashboard/QuickActionsStrip';
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
 import TodaySky from '../components/dashboard/TodaySky';
 import CloseDayCard from '../components/closeday/CloseDayCard';
-import SmallMoments from '../components/dashboard/SmallMoments';
-import NoticedCard from '../components/dashboard/NoticedCard';
+import HomeMoments from '../components/dashboard/HomeMoments';
 import AddFab from '../components/domain/AddFab';
 import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import { DashboardSkeleton } from '../components/skeletons/PageSkeletons';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { formatDateTime, formatShortDate } from '../utils/date';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
-import CarerCheckIn from '../components/carer/CarerCheckIn';
-import HardDayReminders from '../components/carer/HardDayReminders';
 import { useNightTone } from '../hooks/useNightTone';
-import LastHandoffCard from '../components/handoff/LastHandoffCard';
 
 interface Assessment {
   id: string;
@@ -44,7 +40,8 @@ interface Assessment {
   instrumentId?: string;
 }
 
-const RECENT_LIMIT = 6;
+/** Na Home só as duas últimas; o resto é um "ver todas" discreto. */
+const HOME_RECENT_LIMIT = 2;
 
 const Home = () => {
   const { t, i18n } = useTranslation();
@@ -145,7 +142,8 @@ const Home = () => {
     return assessments.filter((a) => (a.instrumentId ?? 'crianca-3-14') === instrumentFilter);
   }, [assessments, instrumentFilter]);
 
-  const visibleAssessments = isList ? filteredAssessments : filteredAssessments.slice(0, RECENT_LIMIT);
+  const visibleAssessments = isList ? filteredAssessments : filteredAssessments.slice(0, HOME_RECENT_LIMIT);
+  const homeMore = !isList && !loading && children.length > 0 && !quietHidden;
 
   // Sem criança não há avaliação a fazer: o único passo é cadastrar uma.
   if (!loading && !error && children.length === 0) {
@@ -160,21 +158,11 @@ const Home = () => {
 
   return (
     <Box>
-      {/* Home: the sky at this hour and one question. The list keeps its header. */}
+      {/* Home: the sky at this hour, and at most one moment under it. The list keeps its header. */}
       {!isList && !loading && children.length > 0 && <TodaySky childrenList={children} quiet={night.isNight} />}
+      {/* At night, the ritual first: close the day in three taps. */}
       {!isList && !loading && children.length > 0 && <CloseDayCard childrenList={children} />}
-      {!isList && !loading && children.length > 0 && <SmallMoments childrenList={children} />}
-      {!isList && !loading && children.length > 0 && <NoticedCard childrenList={children} />}
-      {/* Then the carer: a pending "later" from a hard day, and now and then "e você?". */}
-      {!isList && !loading && children.length > 0 && (
-        <>
-          <HardDayReminders />
-          <CarerCheckIn />
-        </>
-      )}
-      {/* Quem chega vê o último turno passado de cada criança (até três). */}
-      {!isList && !loading && children.length > 0 &&
-        children.slice(0, 3).map((c) => <LastHandoffCard key={c.id} child={c} />)}
+      {!isList && !loading && children.length > 0 && <HomeMoments childrenList={children} />}
       {!isList && !loading && children.length > 0 && night.isNight && (
         <Flex justify="center" mb="4">
           <GumroadButton variant="ghost" size="sm" onClick={night.toggle} aria-expanded={!night.collapsed}>
@@ -212,13 +200,6 @@ const Home = () => {
       </Flex>
       )}
 
-      {/* Care Hub: Quick Capture Actions */}
-      {!isList && !loading && children.length > 0 && !quietHidden && <QuickActionsStrip />}
-
-      {!isList && !loading && children.length > 0 && !quietHidden && (
-        <UpcomingConsultPrompt childNames={Object.fromEntries(children.map((c) => [c.id, c.name]))} />
-      )}
-
       {actionError && (
         <GumroadCard role="alert" color="white" className="vela-alert" shadow="md" padding="md" style={{ marginBottom: spacing.lg }}>
           <Flex align="center" justify="between" gap="3">
@@ -233,6 +214,18 @@ const Home = () => {
             </GumroadButton>
           </Flex>
         </GumroadCard>
+      )}
+
+      {/* Secundário, sempre visível de dia: atalhos, consulta, rascunhos e crianças. */}
+      {homeMore && (
+        <GumroadHeading level="title-sm" as="h2" style={{ color: colors['ink-muted'], fontWeight: 500, marginBottom: spacing.sm }}>
+          {t('home.more')}
+        </GumroadHeading>
+      )}
+      {homeMore && <QuickActionsStrip />}
+
+      {homeMore && (
+        <UpcomingConsultPrompt childNames={Object.fromEntries(children.map((c) => [c.id, c.name]))} />
       )}
 
       {/* Draft Banners */}
@@ -302,7 +295,7 @@ const Home = () => {
       )}
 
       {/* Care Hub: Child Hub Cards */}
-      {!isList && !loading && children.length > 0 && !quietHidden && <ChildHubGrid childrenList={children} />}
+      {homeMore && <ChildHubGrid childrenList={children} />}
 
       {/* Instrument Filter */}
       {isList && !loading && !error && assessments.length > 0 && distinctInstrumentIds.length > 1 && (
@@ -517,7 +510,7 @@ const Home = () => {
             );
           })}
         </div>
-        {!isList && filteredAssessments.length > RECENT_LIMIT && (
+        {!isList && filteredAssessments.length > HOME_RECENT_LIMIT && (
           <Flex justify="center" mt="5">
             <GumroadButton variant="secondary" size="md" asChild>
               <Link to="/assessments" style={{ textDecoration: 'none' }}>

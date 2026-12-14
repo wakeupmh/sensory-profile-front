@@ -8,9 +8,12 @@ import TideScale from '../smart-forms/conversation/TideScale';
 import { carerApi } from '../../services/api/carer';
 import { useAuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { markAsked, shouldAskCarer, snoozeCarer, takeNudge } from '../../utils/carerCheckIn';
+import { markAsked, nudgeDue, shouldAskCarer, snoozeCarer, takeNudge } from '../../utils/carerCheckIn';
+import type { MomentSlotProps } from '../dashboard/momentSlot';
 import { carerTideOptions } from './carerLevels';
 import { colors, radii, spacing } from '../../theme/tokens';
+
+type Offer = 'pending' | 'none' | 'ask' | 'nudge';
 
 const NOTE_MAX = 280;
 
@@ -27,16 +30,21 @@ const cardStyle: React.CSSProperties = {
  * for a few days after "agora não". Private to the carer. When the recent
  * tide has been rough, a kind word and a link to the self-care page, once.
  */
-export default function CarerCheckIn() {
+export default function CarerCheckIn({ active = true, onAvailability }: MomentSlotProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const { getToken } = useAuthContext();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
   const [mode, setMode] = useState<'hidden' | 'ask' | 'nudge'>('hidden');
+  // What this visit would offer. Decided without spending anything; the spend
+  // (marking "asked", consuming the nudge) happens only once the card is shown.
+  const [offer, setOffer] = useState<Offer>('pending');
   const [level, setLevel] = useState<number | null>(null);
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
+  const reportRef = useRef(onAvailability);
+  reportRef.current = onAvailability;
 
   useEffect(() => {
     let alive = true;
@@ -45,13 +53,12 @@ export default function CarerCheckIn() {
         const now = new Date();
         const { checkedInToday, nudge } = await carerApi.list(await getTokenRef.current());
         if (!alive) return;
-        if (takeNudge(nudge)) setMode('nudge');
-        else if (shouldAskCarer(now, checkedInToday)) {
-          markAsked(now);
-          setMode('ask');
-        }
+        // A rough stretch that has ended re-arms the nudge for the next one.
+        if (!nudge) takeNudge(false);
+        setOffer(nudgeDue(nudge) ? 'nudge' : shouldAskCarer(now, checkedInToday) ? 'ask' : 'none');
       } catch {
         /* the question is optional: on any error, simply don't ask */
+        if (alive) setOffer('none');
       }
     })();
     return () => {
@@ -59,7 +66,18 @@ export default function CarerCheckIn() {
     };
   }, []);
 
-  if (mode === 'hidden') return null;
+  useEffect(() => {
+    if (!active || offer === 'pending') return;
+    if (offer === 'ask') markAsked(new Date());
+    if (offer === 'nudge') takeNudge(true);
+    setMode(offer === 'none' ? 'hidden' : offer);
+  }, [active, offer]);
+
+  useEffect(() => {
+    if (offer !== 'pending') reportRef.current?.(offer === 'ask' || offer === 'nudge');
+  }, [offer]);
+
+  if (!active || mode === 'hidden') return null;
 
   if (mode === 'nudge') {
     return (
