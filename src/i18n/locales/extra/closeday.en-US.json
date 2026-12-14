@@ -1,0 +1,39 @@
+{
+  "closeday": {
+    "back": "Back",
+    "progress": "Step {{current}} of {{total}}",
+    "card": {
+      "ask": "Close {{name}}'s day? Three taps.",
+      "button": "Close the day"
+    },
+    "sleep": {
+      "title": "What time did {{name}} go to sleep?",
+      "other": "Other",
+      "otherLabel": "Bedtime",
+      "otherConfirm": "Use this time",
+      "awake": "Still awake"
+    },
+    "mood": {
+      "title": "How was the day?"
+    },
+    "good": {
+      "title": "One good thing from today?",
+      "label": "One good thing from today (optional)",
+      "placeholder": "E.g.: laughed a lot at the playground",
+      "finish": "Close the day",
+      "skip": "Skip",
+      "saving": "Closing the day…"
+    },
+    "done": {
+      "title": "Day closed. Good night to you both.",
+      "queued": "Saved; it will send when the internet is back.",
+      "home": "Back to home"
+    },
+    "error": {
+      "save": "I could not save that just now. What you chose is still here.",
+      "retry": "Try again",
+      "load": "I could not open this page just now.",
+      "loadRetry": "Try again"
+    }
+  }
+}

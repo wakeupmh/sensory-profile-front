@@ -1,0 +1,39 @@
+{
+  "closeday": {
+    "back": "Voltar",
+    "progress": "Passo {{current}} de {{total}}",
+    "card": {
+      "ask": "Fechar o dia de {{name}}? Três toques.",
+      "button": "Fechar o dia"
+    },
+    "sleep": {
+      "title": "Que horas {{name}} dormiu?",
+      "other": "Outro",
+      "otherLabel": "Horário de dormir",
+      "otherConfirm": "Usar este horário",
+      "awake": "Ainda acordada(o)"
+    },
+    "mood": {
+      "title": "Como foi o dia?"
+    },
+    "good": {
+      "title": "Uma coisa boa de hoje?",
+      "label": "Uma coisa boa de hoje (opcional)",
+      "placeholder": "Ex.: riu muito no parquinho",
+      "finish": "Fechar o dia",
+      "skip": "Pular",
+      "saving": "Fechando o dia…"
+    },
+    "done": {
+      "title": "Dia fechado. Boa noite para vocês dois.",
+      "queued": "Guardado; envia quando a internet voltar.",
+      "home": "Voltar para o início"
+    },
+    "error": {
+      "save": "Não consegui guardar agora. O que você escolheu continua aqui.",
+      "retry": "Tentar de novo",
+      "load": "Não consegui abrir esta página agora.",
+      "loadRetry": "Tentar de novo"
+    }
+  }
+}
