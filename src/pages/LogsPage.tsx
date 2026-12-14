@@ -28,6 +28,7 @@ import QuickLogSheet from '../components/logs/QuickLogSheet';
 import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import { LogsListSkeleton } from '../components/skeletons/PageSkeletons';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
+import SectionHint from '../components/hints/SectionHint';
 
 type BadgeColor = 'salmon' | 'yellow' | 'lavender' | 'mint' | 'cyan';
 
@@ -229,6 +230,7 @@ export default function LogsPage() {
         </Box>
       </Flex>
 
+      <SectionHint id="logs">{t('hints.logs')}</SectionHint>
       {queuedCount > 0 && (
         <GumroadCard color="white" className="vela-paper" shadow="sm" padding="md" style={{ marginBottom: spacing.md }}>
           <Flex align="center" justify="between" gap="3" wrap="wrap">
@@ -279,7 +281,7 @@ export default function LogsPage() {
                 {t('p1Logs.emptyBody')}
               </GumroadText>
             </Box>
-            <GumroadButton variant="primary" size="md" onClick={() => setSheetOpen(true)}>
+            <GumroadButton variant="primary" size="md" onClick={() => setOneTapOpen(true)}>
               <PlusIcon aria-hidden="true" />
               {t('p1Logs.logNow')}
             </GumroadButton>

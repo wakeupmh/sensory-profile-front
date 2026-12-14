@@ -232,7 +232,7 @@ export default function GoalDetailPage() {
           <Flex justify="center" mt="6">
             <AlertDialog.Root>
               <AlertDialog.Trigger>
-                <button type="button" className="sky-link" style={{ color: colors.error, fontWeight: 600 }}>
+                <button type="button" className="vela-text-action" style={{ color: colors.error }}>
                   <TrashIcon aria-hidden="true" style={{ marginRight: 6 }} /> {t('goalVoyage.detail.deleteQuiet')}
                 </button>
               </AlertDialog.Trigger>

@@ -16,6 +16,7 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import QuietTag from '../components/domain/QuietTag';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { colors, radii, spacing } from '../theme/tokens';
+import SectionHint from '../components/hints/SectionHint';
 
 const cardStyle: React.CSSProperties = {
   border: `1px solid ${colors['border-subtle']}`,
@@ -179,6 +180,7 @@ export default function AboutMePage() {
         </Flex>
       </Flex>
       <style>{'@media print { .about-no-print { display: none !important; } }'}</style>
+      <SectionHint id="about">{t('hints.about')}</SectionHint>
 
       {preview ? (
         <AboutView page={previewPage} />

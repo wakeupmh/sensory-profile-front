@@ -13,6 +13,7 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import LoadingSpinner from '../components/LoadingSpinner';
 import { handoffItemText, handoffPlainText } from '../components/handoff/handoffText';
 import { colors, radii, spacing } from '../theme/tokens';
+import SectionHint from '../components/hints/SectionHint';
 
 const NOTE_MAX = 1000;
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
@@ -149,6 +150,7 @@ export default function HandoffPage() {
       <GumroadHeading level="display-sm" as="h1" style={{ margin: `${spacing.sm} 0 ${spacing.lg}` }}>
         {t('handoff.title')}
       </GumroadHeading>
+      <SectionHint id="handoff">{t('hints.handoff')}</SectionHint>
 
       {loading && (
         <Flex justify="center" py="6">

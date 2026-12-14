@@ -40,6 +40,15 @@ describe('CarerCheckIn on Home', () => {
     expect(screen.queryByTestId('carer-checkin')).not.toBeInTheDocument();
   });
 
+  it('um cartão que espera a próxima visita não gasta a pergunta de hoje', async () => {
+    list.mockResolvedValue({ entries: [], checkedInToday: false, nudge: false });
+    const onAvailability = vi.fn();
+    render(<MemoryRouter><CarerCheckIn active={false} onAvailability={onAvailability} /></MemoryRouter>);
+    await waitFor(() => expect(onAvailability).toHaveBeenCalledWith(true));
+    expect(screen.queryByTestId('carer-checkin')).not.toBeInTheDocument();
+    expect(localStorage.getItem(ASKED_ON_KEY)).toBeNull();
+  });
+
   it('"Agora não" hides it', async () => {
     list.mockResolvedValue({ entries: [], checkedInToday: false, nudge: false });
     renderIt();

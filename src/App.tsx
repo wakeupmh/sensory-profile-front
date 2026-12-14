@@ -48,6 +48,7 @@ const MonthlyRecapPage = lazy(page(() => import('./pages/MonthlyRecapPage')));
 const FichaCriancaPage = lazy(page(() => import('./pages/FichaCriancaPage')));
 const AboutMePage = lazy(page(() => import('./pages/AboutMePage')));
 const HandoffPage = lazy(page(() => import('./pages/HandoffPage')));
+const CloseDayPage = lazy(page(() => import('./pages/CloseDayPage')));
 const AboutSharedView = lazy(page(() => import('./pages/AboutSharedView')));
 const SettingsPage = lazy(page(() => import('./pages/SettingsPage')));
 const ShareChildPage = lazy(page(() => import('./pages/ShareChildPage')));
@@ -124,6 +125,7 @@ function App() {
               <Route path="/children/:childId/ficha" element={<ProtectedRoute><FichaCriancaPage /></ProtectedRoute>} />
               <Route path="/children/:childId/about" element={<ProtectedRoute><AboutMePage /></ProtectedRoute>} />
               <Route path="/children/:childId/turno" element={<ProtectedRoute><HandoffPage /></ProtectedRoute>} />
+              <Route path="/children/:childId/fechar-o-dia" element={<ProtectedRoute><CloseDayPage /></ProtectedRoute>} />
               <Route path="/logs" element={<ProtectedRoute><LogsPage /></ProtectedRoute>} />
               <Route path="/relato-do-dia" element={<ProtectedRoute><DailyReportPage /></ProtectedRoute>} />
               <Route path="/therapy" element={<ProtectedRoute><TherapyPage /></ProtectedRoute>} />

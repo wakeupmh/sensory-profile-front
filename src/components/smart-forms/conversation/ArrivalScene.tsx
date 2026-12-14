@@ -79,10 +79,10 @@ const ArrivalScene: React.FC<ArrivalSceneProps> = ({ childName, onPrint, onRevie
             {t('smartForms.arrival.print')}
           </GumroadButton>
           <div style={{ display: 'flex', justifyContent: 'center', gap: spacing.md, flexWrap: 'wrap' }}>
-            <button type="button" className="sky-link" onClick={onReview}>
+            <button type="button" className="vela-text-action" onClick={onReview}>
               {t('smartForms.arrival.review')}
             </button>
-            <Link to="/dashboard" className="sky-link" style={{ borderRadius: radii.sm }}>
+            <Link to="/dashboard" className="vela-text-action" style={{ borderRadius: radii.sm }}>
               {t('smartForms.arrival.home')}
             </Link>
           </div>

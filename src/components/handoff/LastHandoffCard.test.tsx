@@ -56,6 +56,18 @@ describe('LastHandoffCard', () => {
     expect(container.querySelector('[data-testid="last-handoff"]')).toBeNull();
   });
 
+  it('um turno de mais de 12 horas não é "o último" e sai da Home', async () => {
+    list.mockResolvedValue([handoff({ createdAt: new Date(Date.now() - 13 * 3600_000).toISOString() })]);
+    const onAvailability = vi.fn();
+    const { container } = render(
+      <MemoryRouter>
+        <LastHandoffCard child={child} onAvailability={onAvailability} />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(onAvailability).toHaveBeenCalledWith(false));
+    expect(container.querySelector('[data-testid="last-handoff"]')).toBeNull();
+  });
+
   it('falha ao carregar esconde o card sem quebrar a Home', async () => {
     list.mockRejectedValue(new Error('offline'));
     const { container } = renderCard();

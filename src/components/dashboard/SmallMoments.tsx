@@ -11,6 +11,7 @@ import { GumroadText } from '../design-system/GumroadHeading';
 import { VelaMark } from '../brand/VelaMark';
 import { colors, spacing } from '../../theme/tokens';
 import { formatShortDate } from '../../utils/date';
+import type { MomentSlotProps } from './momentSlot';
 
 const MAX_CHILDREN = 4;
 const seenKey = (childId: string) => `vela.moments.seen.${childId}`;
@@ -79,13 +80,16 @@ const Dismiss: React.FC<{ label: string; onClick: () => void }> = ({ label, onCl
  * Home: uma pequena vitória (uma de cada vez, nunca repetida) e, se houver,
  * uma lembrança de "há um ano". Nada de pontos, confete ou sequência perdida.
  */
-const SmallMoments: React.FC<{ childrenList: ChildData[] }> = ({ childrenList }) => {
+const SmallMoments: React.FC<{ childrenList: ChildData[] } & MomentSlotProps> = ({ childrenList, active = true, onAvailability }) => {
   const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
   const [win, setWin] = useState<Picked<Win> | null>(null);
   const [memory, setMemory] = useState<Picked<Memory> | null>(null);
+  const [settled, setSettled] = useState(false);
+  const reportRef = useRef(onAvailability);
+  reportRef.current = onAvailability;
   const ids = childrenList.slice(0, MAX_CHILDREN).map((c) => c.id).join(',');
 
   useEffect(() => {
@@ -110,18 +114,34 @@ const SmallMoments: React.FC<{ childrenList: ChildData[] }> = ({ childrenList })
             m = { childId: kid.id, name: firstName(kid.name), item: r.memory };
           }
         });
-        if (w) markMomentSeen(token, (w as Picked<Win>).childId, (w as Picked<Win>).item.id);
+        // Uma coisa de cada vez: se há vitória, a lembrança espera outra visita.
         setWin(w);
-        setMemory(m);
+        setMemory(w ? null : m);
+        setSettled(true);
       } catch {
         // Momentos são opcionais: uma falha só os esconde.
+        setSettled(true);
       }
     })();
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids]);
 
-  if (!win && !memory) return null;
+  // Marcada como vista só quando de fato aparece: um cartão que espera não gasta nada.
+  useEffect(() => {
+    if (!active || !win) return;
+    const { childId, item } = win;
+    void getTokenRef.current().then(
+      (token) => markMomentSeen(token, childId, item.id),
+      () => undefined,
+    );
+  }, [active, win]);
+
+  useEffect(() => {
+    if (settled) reportRef.current?.(win !== null || memory !== null);
+  }, [settled, win, memory]);
+
+  if (!active || (!win && !memory)) return null;
 
   const winText = (p: Picked<Win>) => {
     const w = p.item;
@@ -164,7 +184,7 @@ const SmallMoments: React.FC<{ childrenList: ChildData[] }> = ({ childrenList })
                 <GumroadText level="body-md" as="p" style={{ margin: 0, fontWeight: 600 }}>{memory.item.title}</GumroadText>
               )}
               <GumroadText level="body-md" as="p" style={{ margin: 0 }}>{memory.item.text}</GumroadText>
-              <Link to={memoryLink(memory.item)} style={{ color: colors.ink, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+              <Link to={memoryLink(memory.item)} className="vela-text-action" style={{ paddingLeft: 0 }}>
                 {t('moments.memory.open')}
               </Link>
             </Flex>

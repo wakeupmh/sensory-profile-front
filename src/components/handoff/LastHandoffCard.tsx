@@ -9,19 +9,25 @@ import GumroadCard from '../design-system/GumroadCard';
 import { GumroadText } from '../design-system/GumroadHeading';
 import { colors, radii, spacing } from '../../theme/tokens';
 import { handoffItemText, relativeTime } from './handoffText';
+import type { MomentSlotProps } from '../dashboard/momentSlot';
 
 const SHOWN_ITEMS = 3;
+/** Um turno só é "o último" por umas horas: depois disso o cartão sai da Home. */
+export const HANDOFF_WINDOW_MS = 12 * 60 * 60 * 1000;
 
 /**
  * Home: o último turno passado para esta criança. Quem chega vê o que ficou
  * anotado e o recado sem precisar perguntar. Sem turno, não aparece nada.
  */
-export default function LastHandoffCard({ child }: { child: ChildData }) {
+export default function LastHandoffCard({ child, active = true, onAvailability }: { child: ChildData } & MomentSlotProps) {
   const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
   const [handoff, setHandoff] = useState<CareHandoff | null>(null);
+  const [settled, setSettled] = useState(false);
+  const reportRef = useRef(onAvailability);
+  reportRef.current = onAvailability;
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -29,16 +35,26 @@ export default function LastHandoffCard({ child }: { child: ChildData }) {
       try {
         const token = await getTokenRef.current();
         const [latest] = await handoffApi.list(token, child.id, 1, ctrl.signal);
-        if (!ctrl.signal.aborted) setHandoff(latest ?? null);
+        if (ctrl.signal.aborted) return;
+        const recent = latest && Date.now() - new Date(latest.createdAt).getTime() <= HANDOFF_WINDOW_MS;
+        setHandoff(recent ? latest : null);
+        setSettled(true);
       } catch {
         // O turno é opcional na Home: uma falha só o esconde.
-        if (!ctrl.signal.aborted) setHandoff(null);
+        if (!ctrl.signal.aborted) {
+          setHandoff(null);
+          setSettled(true);
+        }
       }
     })();
     return () => ctrl.abort();
   }, [child.id]);
 
-  if (!handoff) return null;
+  useEffect(() => {
+    if (settled) reportRef.current?.(handoff !== null);
+  }, [settled, handoff]);
+
+  if (!active || !handoff) return null;
 
   const items = handoff.summary.items;
   const shown = items.slice(0, SHOWN_ITEMS);
@@ -79,10 +95,7 @@ export default function LastHandoffCard({ child }: { child: ChildData }) {
             <strong>{t('handoff.last.note')}:</strong> {handoff.note}
           </p>
         )}
-        <Link
-          to={`/children/${encodeURIComponent(child.id)}/turno`}
-          style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: colors.ink, fontWeight: 600 }}
-        >
+        <Link to={`/children/${encodeURIComponent(child.id)}/turno`} className="vela-text-action">
           {t('handoff.last.seeAll')}
         </Link>
       </GumroadCard>

@@ -20,9 +20,26 @@ vi.mock('../services/api', () => ({
 vi.mock('../components/dashboard/TodaySky', () => ({
   default: ({ quiet }: { quiet?: boolean }) => <div data-testid="today-sky" data-quiet={String(Boolean(quiet))} />,
 }));
-vi.mock('../components/dashboard/SmallMoments', () => ({ default: () => <div data-testid="moments" /> }));
-vi.mock('../components/carer/CarerCheckIn', () => ({ default: () => <div data-testid="carer-check-in" /> }));
-vi.mock('../components/carer/HardDayReminders', () => ({ default: () => null }));
+// Os cartões de momento seguem o contrato de HomeMoments: mostram só se `active`, e avisam se têm algo.
+const { momentStub } = vi.hoisted(() => ({
+  momentStub: (testId: string | null, available: boolean) => async () => {
+    const React = await import('react');
+    return {
+      default: function Stub({ active, onAvailability }: { active?: boolean; onAvailability?: (a: boolean) => void }) {
+        React.useEffect(() => {
+          onAvailability?.(available);
+          // eslint-disable-next-line react-hooks/exhaustive-deps
+        }, []);
+        return active && testId ? React.createElement('div', { 'data-testid': testId }) : null;
+      },
+    };
+  },
+}));
+vi.mock('../components/dashboard/SmallMoments', momentStub('moments', true));
+vi.mock('../components/carer/CarerCheckIn', momentStub('carer-check-in', true));
+vi.mock('../components/carer/HardDayReminders', momentStub(null, false));
+vi.mock('../components/dashboard/NoticedCard', momentStub(null, false));
+vi.mock('../components/handoff/LastHandoffCard', momentStub(null, false));
 vi.mock('../components/dashboard/QuickActionsStrip', () => ({ default: () => <div data-testid="quick-actions" /> }));
 vi.mock('../components/dashboard/ChildHubGrid', () => ({ default: () => <div data-testid="hub-grid" /> }));
 vi.mock('../components/appointment-prep/UpcomingConsultPrompt', () => ({ default: () => <div data-testid="consult-prompt" /> }));
@@ -53,13 +70,14 @@ afterEach(() => {
 });
 
 describe('Home em modo noite', () => {
-  it('à noite, fica com o céu, os momentos e o check-in; o resto some atrás de "Mostrar mais"', async () => {
+  it('à noite, fica com o céu e um só momento; o resto some atrás de "Mostrar mais"', async () => {
     setClock(22, 30);
     const { container } = renderHome();
 
     expect(await screen.findByTestId('today-sky')).toHaveAttribute('data-quiet', 'true');
-    expect(screen.getByTestId('moments')).toBeInTheDocument();
-    expect(screen.getByTestId('carer-check-in')).toBeInTheDocument();
+    expect(await screen.findByTestId('moments')).toBeInTheDocument();
+    // Um momento por visita: o check-in do cuidador espera a próxima.
+    expect(screen.queryByTestId('carer-check-in')).toBeNull();
     expect(screen.queryByTestId('quick-actions')).toBeNull();
     expect(screen.queryByTestId('hub-grid')).toBeNull();
     expect(screen.queryByTestId('consult-prompt')).toBeNull();

@@ -76,7 +76,7 @@ const HarbourArrival: React.FC<HarbourArrivalProps> = ({ title, body, note, acti
             {actionLabel}
           </GumroadButton>
           {quietAction && (
-            <button type="button" className="sky-link" onClick={quietAction.onClick}>
+            <button type="button" className="vela-text-action" onClick={quietAction.onClick}>
               {quietAction.label}
             </button>
           )}

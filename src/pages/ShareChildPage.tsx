@@ -16,6 +16,7 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import LoadingSpinner from '../components/LoadingSpinner';
 import ScopePill from '../components/child-profile/ScopePill';
 import ConfirmRevokeDialog from '../components/sharing/ConfirmRevokeDialog';
+import SectionHint from '../components/hints/SectionHint';
 
 export default function ShareChildPage() {
   const { childId } = useParams<{ childId: string }>();
@@ -112,6 +113,7 @@ export default function ShareChildPage() {
           {t('p2Share.child.subtitle')}
         </GumroadText>
       </Box>
+      <SectionHint id="share">{t('hints.share')}</SectionHint>
 
       {loading ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
