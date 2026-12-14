@@ -65,7 +65,9 @@
       "moodTags": "Humor {{label}} ({{tags}})",
       "behavior": "Crise: {{behavior}}",
       "behaviorIntensity": "Crise (intensidade {{intensity}}): {{behavior}}",
-      "note": "Anotação: {{text}}"
+      "note": "Anotação: {{text}}",
+      "medication": "Remédio: {{name}}",
+      "medicationDosage": "Remédio: {{name}} ({{dosage}})"
     }
   }
 }

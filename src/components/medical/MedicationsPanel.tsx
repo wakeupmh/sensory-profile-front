@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { PlusIcon } from '@radix-ui/react-icons';
@@ -13,6 +13,10 @@ import MedicationForm from './MedicationForm';
 import type { Medication, CreateMedicationPayload, UpdateMedicationPayload } from '../../types/medical';
 import { usePanelCrud } from '../../hooks/usePanelCrud';
 import { useToast } from '../../context/ToastContext';
+import { useAuthContext } from '../../context/AuthContext';
+import { medicationDoseApi } from '../../services/api';
+import type { MedicationDose } from '../../types/medical';
+import { confirmTap } from '../../utils/haptics';
 
 interface MedicationsPanelProps {
   isOpen: boolean;
@@ -46,6 +50,56 @@ const MedicationsPanel: React.FC<MedicationsPanelProps> = ({
     setView,
     startEdit,
   } = usePanelCrud<Medication>({ isOpen, onClose });
+  const { getToken } = useAuthContext();
+  const [doses, setDoses] = useState<MedicationDose[]>([]);
+  const [givingId, setGivingId] = useState<string | null>(null);
+
+  // Doses das últimas 24 h: o cartão mostra quando foi a última.
+  useEffect(() => {
+    if (!isOpen || !childId) return;
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const token = await getToken();
+        const list = await medicationDoseApi.list(token, childId, controller.signal);
+        if (!controller.signal.aborted) setDoses(list);
+      } catch {
+        // Sem a lista, o botão continua funcionando; só não mostra a última dose.
+      }
+    })();
+    return () => controller.abort();
+  }, [isOpen, childId, getToken]);
+
+  const lastDoseOf = (medicationId: string) => doses.find((d) => d.medicationId === medicationId) ?? null;
+
+  const undoDose = useCallback(async (dose: MedicationDose) => {
+    setDoses((prev) => prev.filter((d) => d.id !== dose.id));
+    try {
+      const token = await getToken();
+      await medicationDoseApi.remove(token, childId, dose.id);
+    } catch {
+      setDoses((prev) => [dose, ...prev].sort((a, b) => b.givenAt.localeCompare(a.givenAt)));
+      toast.error(t('p2Medical.meds.dose.undoError'));
+    }
+  }, [childId, getToken, toast, t]);
+
+  const handleGive = async (med: Medication) => {
+    if (givingId) return;
+    setGivingId(med.id);
+    try {
+      const token = await getToken();
+      const dose = await medicationDoseApi.give(token, childId, med.id);
+      confirmTap();
+      setDoses((prev) => [dose, ...prev]);
+      toast.success(t('p2Medical.meds.dose.given', { name: med.name }), undefined, {
+        actions: [{ label: t('p2Medical.meds.dose.undo'), onClick: () => void undoDose(dose) }],
+      });
+    } catch {
+      toast.error(t('p2Medical.meds.dose.error'));
+    } finally {
+      setGivingId(null);
+    }
+  };
 
   const handleAdd = async (payload: CreateMedicationPayload | UpdateMedicationPayload) => {
     setIsLoading(true);
@@ -145,6 +199,9 @@ const MedicationsPanel: React.FC<MedicationsPanelProps> = ({
                       medication={med}
                       onEdit={startEdit}
                       onDelete={(id) => setDeletingId(id)}
+                      lastDose={lastDoseOf(med.id)}
+                      onGive={med.active ? handleGive : undefined}
+                      giving={givingId === med.id}
                     />
                   )
                 )}

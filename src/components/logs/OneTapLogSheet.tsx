@@ -9,7 +9,8 @@ import { useToast } from '../../context/ToastContext';
 import { logApi } from '../../services/api';
 import { useOutbox } from '../../hooks/useOfflineLogQueue';
 import { LOG_KIND } from '../../services/offlineLogQueue';
-import type { CreateLogPayload, LogData, LogType, MoodData } from '../../types/logs';
+import type { CreateLogPayload, DailyLog, LogData, LogType, MoodData } from '../../types/logs';
+import { logSummary } from '../../utils/logSummary';
 
 /** Onde a última criança escolhida no registro rápido fica lembrada. */
 export const ONE_TAP_CHILD_KEY = 'vela.quicklog.childId';
@@ -63,6 +64,23 @@ export function buildOneTapPayload(
   return { childId, logType, occurredAt: now.toISOString(), data, notes: null };
 }
 
+/** How far back "Como da última vez" looks for something to repeat. */
+const REPEAT_WINDOW_MS = 48 * 60 * 60 * 1000;
+const REPEATABLE: LogType[] = ['sleep', 'food'];
+
+function hasDetails(log: DailyLog): boolean {
+  const data = (log.data ?? {}) as Record<string, unknown>;
+  return Object.values(data).some((v) => (Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ''));
+}
+
+/** The latest sleep and food entries with details, newest first: one tap repeats them. */
+export function pickRepeatable(logs: DailyLog[]): DailyLog[] {
+  const sorted = [...logs].sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));
+  return REPEATABLE.map((type) => sorted.find((log) => log.logType === type && hasDetails(log))).filter(
+    (log): log is DailyLog => Boolean(log),
+  );
+}
+
 function readRememberedChild(): string | null {
   try {
     return localStorage.getItem(ONE_TAP_CHILD_KEY);
@@ -81,9 +99,11 @@ interface OneTapLogSheetProps {
   onMore: (childId: string) => void;
   /** Called after a save or an undo, so a list on screen can refresh. */
   onChanged?: () => void;
+  /** Open straight on the mood levels (the "Humor" home-screen shortcut). */
+  startOnMood?: boolean;
 }
 
-export default function OneTapLogSheet({ open, onClose, childrenList, preferredChildId, onMore, onChanged }: OneTapLogSheetProps) {
+export default function OneTapLogSheet({ open, onClose, childrenList, preferredChildId, onMore, onChanged, startOnMood = false }: OneTapLogSheetProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
@@ -92,16 +112,33 @@ export default function OneTapLogSheet({ open, onClose, childrenList, preferredC
   const [childId, setChildId] = useState<string>('');
   const [step, setStep] = useState<'kind' | 'mood'>('kind');
   const [saving, setSaving] = useState(false);
+  const [repeatable, setRepeatable] = useState<DailyLog[]>([]);
+
+  useEffect(() => {
+    setRepeatable([]);
+    if (!open || !childId) return;
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const from = new Date(Date.now() - REPEAT_WINDOW_MS).toISOString();
+        const page = await logApi.getLogs(await getToken(), { childId, from, page: 1, limit: 50 }, controller.signal);
+        if (!controller.signal.aborted) setRepeatable(pickRepeatable(page.data ?? []));
+      } catch {
+        /* offline or failing: the usual buttons are enough */
+      }
+    })();
+    return () => controller.abort();
+  }, [open, childId, getToken]);
 
   useEffect(() => {
     if (!open) return;
-    setStep('kind');
+    setStep(startOnMood ? 'mood' : 'kind');
     const remembered = readRememberedChild();
     const valid = (id: string | null | undefined) => !!id && childrenList.some((c) => c.id === id);
     setChildId(
       valid(remembered) ? remembered! : valid(preferredChildId) ? preferredChildId! : childrenList[0]?.id ?? '',
     );
-  }, [open, childrenList, preferredChildId]);
+  }, [open, childrenList, preferredChildId, startOnMood]);
 
   const chooseChild = (id: string) => {
     setChildId(id);
@@ -112,7 +149,7 @@ export default function OneTapLogSheet({ open, onClose, childrenList, preferredC
     }
   };
 
-  const save = async (kind: OneTapKind, moodLevel?: MoodData['level']) => {
+  const save = async (kind: OneTapKind, moodLevel?: MoodData['level'], repeatData?: LogData) => {
     if (!childId || saving) return;
     setSaving(true);
     const payload = buildOneTapPayload(
@@ -121,6 +158,7 @@ export default function OneTapLogSheet({ open, onClose, childrenList, preferredC
       { crisis: t('oneTapLog.crisisBehavior'), notInformed: t('oneTapLog.notInformed') },
       moodLevel,
     );
+    if (repeatData) payload.data = repeatData;
     try {
       const outcome = await submit(LOG_KIND, payload, (token) => logApi.createLog(token, payload));
       if (outcome.queued) {
@@ -128,7 +166,7 @@ export default function OneTapLogSheet({ open, onClose, childrenList, preferredC
         onClose();
         onChanged?.();
         toast.info(t('oneTapLog.savedOffline', { kind: t(`oneTapLog.kinds.${kind}`) }));
-        if (kind === 'crisis') announceHardDay();
+        if (kind === 'crisis') announceHardDay({ childId });
         return;
       }
       const log = outcome.result;
@@ -136,7 +174,7 @@ export default function OneTapLogSheet({ open, onClose, childrenList, preferredC
       onChanged?.();
       // Already saved: the calm moment comes after, never in the way.
       confirmTap();
-      if (kind === 'crisis') announceHardDay({ logId: log.id });
+      if (kind === 'crisis') announceHardDay({ logId: log.id, childId });
       toast.success(t('oneTapLog.saved', { kind: t(`oneTapLog.kinds.${kind}`) }), undefined, {
         actions: [
           {
@@ -211,6 +249,26 @@ export default function OneTapLogSheet({ open, onClose, childrenList, preferredC
             <span className="onetap-chip-emoji" aria-hidden="true">✏️</span>
             {t('oneTapLog.kinds.other')}
           </button>
+        </div>
+      )}
+
+      {step === 'kind' && repeatable.length > 0 && (
+        <div className="onetap-repeat">
+          <p className="onetap-repeat__label">{t('oneTapLog.repeat.label')}</p>
+          {repeatable.map((log) => (
+            <button
+              key={log.id}
+              type="button"
+              className="onetap-repeat__item"
+              disabled={saving}
+              onClick={() => void save(log.logType as OneTapKind, undefined, log.data)}
+            >
+              <span aria-hidden="true">{log.logType === 'sleep' ? '🌙' : '🍽️'}</span>
+              <span>
+                <strong>{t(`oneTapLog.kinds.${log.logType}`)}</strong> · {logSummary(log, t)}
+              </span>
+            </button>
+          ))}
         </div>
       )}
 

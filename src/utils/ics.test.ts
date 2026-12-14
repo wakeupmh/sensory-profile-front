@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateICS, dateOnlyFromISOString } from './ics';
+import { generateICS, dateOnlyFromISOString, type ICSEvent } from './ics';
 
 describe('generateICS', () => {
   it('produces a valid VCALENDAR/VEVENT wrapper with CRLF line endings', () => {
@@ -80,5 +80,53 @@ describe('dateOnlyFromISOString', () => {
     } finally {
       process.env.TZ = originalTZ;
     }
+  });
+});
+
+describe('generateICS timed events', () => {
+  const start = new Date('2026-07-15T14:00:00Z');
+  const timed: ICSEvent = {
+    uid: 'appt-1',
+    title: 'Consulta',
+    date: start,
+    start,
+    durationMinutes: 45,
+    location: 'Clínica Sol, sala 2',
+    alarmMinutesBefore: 60,
+  };
+
+  it('writes DTSTART and DTEND as UTC date-times, not all-day values', () => {
+    const ics = generateICS(timed);
+    expect(ics).toContain('DTSTART:20260715T140000Z');
+    expect(ics).toContain('DTEND:20260715T144500Z');
+    expect(ics).not.toContain('VALUE=DATE');
+  });
+
+  it('defaults the end to 60 minutes after start when no duration is given', () => {
+    const ics = generateICS({ ...timed, durationMinutes: undefined });
+    expect(ics).toContain('DTEND:20260715T150000Z');
+  });
+
+  it('includes an escaped LOCATION line', () => {
+    const ics = generateICS(timed);
+    expect(ics).toContain('LOCATION:Clínica Sol\\, sala 2');
+  });
+
+  it('adds a VALARM with TRIGGER:-PT60M when alarmMinutesBefore is 60', () => {
+    const ics = generateICS(timed);
+    expect(ics).toContain('BEGIN:VALARM\r\nACTION:DISPLAY');
+    expect(ics).toContain('TRIGGER:-PT60M');
+    expect(ics).toContain('END:VALARM');
+  });
+
+  it('omits the VALARM when no alarm is requested', () => {
+    const ics = generateICS({ ...timed, alarmMinutesBefore: undefined });
+    expect(ics).not.toContain('VALARM');
+    expect(ics).not.toContain('TRIGGER');
+  });
+
+  it('omits LOCATION when none is given', () => {
+    const ics = generateICS({ ...timed, location: undefined });
+    expect(ics).not.toContain('LOCATION');
   });
 });

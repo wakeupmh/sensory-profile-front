@@ -125,3 +125,13 @@ export interface PaginatedAppointments {
   page: number;
   limit: number;
 }
+
+/** Uma dose dada ("Dei agora"). `canDelete` só para quem deu. */
+export interface MedicationDose {
+  id: string;
+  medicationId: string;
+  medicationName: string;
+  dosage: string | null;
+  givenAt: string;
+  canDelete: boolean;
+}

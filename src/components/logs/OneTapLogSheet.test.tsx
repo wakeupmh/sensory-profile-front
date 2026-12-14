@@ -12,6 +12,9 @@ const info = vi.fn();
 const error = vi.fn();
 const navigate = vi.fn();
 
+// Stable like the real context: effects depend on getToken's identity.
+const stableAuth = vi.hoisted(() => ({ getToken: async () => 'tok', session: { user: { id: 'u1' } } }));
+
 vi.mock('../../services/api', () => ({
   logApi: {
     createLog: (...a: unknown[]) => createLog(...a),
@@ -19,7 +22,7 @@ vi.mock('../../services/api', () => ({
   },
 }));
 vi.mock('../../context/AuthContext', () => ({
-  useAuthContext: () => ({ getToken: async () => 'tok', session: { user: { id: 'u1' } } }),
+  useAuthContext: () => stableAuth,
 }));
 vi.mock('../../context/ToastContext', () => ({
   useToast: () => ({ success, info, error }),

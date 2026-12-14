@@ -8,12 +8,18 @@ import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
 import QuietTag from '../domain/QuietTag';
-import type { Medication } from '../../types/medical';
+import GumroadButton from '../design-system/GumroadButton';
+import type { Medication, MedicationDose } from '../../types/medical';
 
 interface MedicationCardProps {
   medication: Medication;
   onEdit: (med: Medication) => void;
   onDelete: (id: string) => void;
+  /** Última dose nas últimas 24 h, se houver. */
+  lastDose?: MedicationDose | null;
+  /** Só para medicamentos ativos: anota uma dose dada agora. */
+  onGive?: (med: Medication) => void;
+  giving?: boolean;
 }
 
 const iconBtnStyle: React.CSSProperties = {
@@ -30,7 +36,15 @@ const iconBtnStyle: React.CSSProperties = {
   padding: 0,
 };
 
-const MedicationCard: React.FC<MedicationCardProps> = ({ medication, onEdit, onDelete }) => {
+/** "14:05", ou "ontem, 22:10" quando a dose foi antes de hoje. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function doseWhen(iso: string, lang: string, t: (k: string, o?: Record<string, string>) => string, now = new Date()): string {
+  const at = new Date(iso);
+  const time = at.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+  return at.toDateString() === now.toDateString() ? time : t('p2Medical.meds.dose.yesterday', { time });
+}
+
+const MedicationCard: React.FC<MedicationCardProps> = ({ medication, onEdit, onDelete, lastDose, onGive, giving }) => {
   const { t, i18n } = useTranslation();
   const notesPreview = medication.notes
     ? medication.notes.length > 60
@@ -97,6 +111,25 @@ const MedicationCard: React.FC<MedicationCardProps> = ({ medication, onEdit, onD
           </button>
         </Flex>
       </Flex>
+
+      {onGive && (
+        <Flex align="center" justify="between" gap="3" mt="3" className="med-dose">
+          <GumroadText level="body-sm" style={{ opacity: 0.75 }} aria-live="polite">
+            {lastDose
+              ? t('p2Medical.meds.dose.last', { when: doseWhen(lastDose.givenAt, i18n.language, t) })
+              : t('p2Medical.meds.dose.none')}
+          </GumroadText>
+          <GumroadButton
+            variant="secondary"
+            size="sm"
+            onClick={() => onGive(medication)}
+            disabled={giving}
+            aria-label={t('p2Medical.meds.dose.giveAria', { name: medication.name })}
+          >
+            {t('p2Medical.meds.dose.give')}
+          </GumroadButton>
+        </Flex>
+      )}
     </GumroadCard>
   );
 };

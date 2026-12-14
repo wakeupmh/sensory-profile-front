@@ -76,6 +76,12 @@
     "reminderSaved": "Got it. I left a reminder on Home.",
     "reminderText": "You left a crisis entry to finish when you can.",
     "reminderOpen": "Finish now",
-    "reminderDismiss": "Dismiss"
+    "reminderDismiss": "Dismiss",
+    "worked": {
+      "title": "What worked before",
+      "useNow": "Using it now",
+      "used": "Noted",
+      "error": "Couldn't note it right now. Try again."
+    }
   }
 }
