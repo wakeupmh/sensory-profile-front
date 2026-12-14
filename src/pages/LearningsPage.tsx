@@ -65,7 +65,7 @@ function isAbortError(err: unknown, signal: AbortSignal): boolean {
   return err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError');
 }
 
-export default function LearningsPage() {
+export default function LearningsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useTranslation();
   const toast = useToast();
   const {
@@ -366,14 +366,16 @@ export default function LearningsPage() {
         gap="4"
         direction={{ initial: 'column', sm: 'row' }}
       >
-        <Box>
-          <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
-            {t('learnings.title')}
-          </GumroadHeading>
-          <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
-            {t('learnings.subtitle')}
-          </GumroadText>
-        </Box>
+        {!embedded && (
+          <Box>
+            <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
+              {t('learnings.title')}
+            </GumroadHeading>
+            <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
+              {t('learnings.subtitle')}
+            </GumroadText>
+          </Box>
+        )}
 
         <Flex gap="2" wrap="wrap" align="center">
           <GumroadButton

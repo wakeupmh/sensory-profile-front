@@ -29,7 +29,7 @@ type Starter = { title: string; domain: GoalDomain };
 const inTab = (goal: Goal, tab: Tab) =>
   tab === 'all' ? true : tab === 'achieved' ? goal.status === 'achieved' : goal.status === 'active' || goal.status === 'paused';
 
-export default function GoalsPage() {
+export default function GoalsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const { children, childrenLoaded, childrenError, reloadChildren, selectedChildId, setSelectedChildId, effectiveChildId, getTokenRef } = useDomainPage();
@@ -127,14 +127,16 @@ export default function GoalsPage() {
   return (
     <Box>
       <Flex justify="between" align={{ initial: 'start', sm: 'center' }} mb="5" gap="4" direction={{ initial: 'column', sm: 'row' }}>
-        <Box>
-          <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
-            {t('goalVoyage.title')}
-          </GumroadHeading>
-          <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
-            {onlyChild ? t('goalVoyage.subtitleOne', { name: onlyChild }) : t('goalVoyage.subtitleMany')}
-          </GumroadText>
-        </Box>
+        {!embedded && (
+          <Box>
+            <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
+              {t('goalVoyage.title')}
+            </GumroadHeading>
+            <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
+              {onlyChild ? t('goalVoyage.subtitleOne', { name: onlyChild }) : t('goalVoyage.subtitleMany')}
+            </GumroadText>
+          </Box>
+        )}
         {goals.length > 0 && (
           <GumroadButton variant="primary" size="md" onClick={() => effectiveChildId && setDraft({})} disabled={!effectiveChildId}>
             <PlusIcon aria-hidden="true" />

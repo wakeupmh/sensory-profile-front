@@ -1,0 +1,12 @@
+{
+  "evolucao": {
+    "title": "Evolução",
+    "subtitle": "Metas, o que ela aprendeu e o desenvolvimento, juntos.",
+    "tabsLabel": "Partes da evolução",
+    "tabs": {
+      "metas": "Metas",
+      "aprendizados": "Aprendizados",
+      "desenvolvimento": "Desenvolvimento"
+    }
+  }
+}

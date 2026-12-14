@@ -1,0 +1,12 @@
+{
+  "evolucao": {
+    "title": "Progress",
+    "subtitle": "Goals, learnings and development, together.",
+    "tabsLabel": "Parts of progress",
+    "tabs": {
+      "metas": "Goals",
+      "aprendizados": "Learnings",
+      "desenvolvimento": "Development"
+    }
+  }
+}
