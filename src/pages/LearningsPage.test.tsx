@@ -188,7 +188,25 @@ describe('LearningsPage', () => {
     expect(listMock).toHaveBeenCalledTimes(2);
   });
 
-  it('passes filter params when clicking category, outcome, and status FilterPills', async () => {
+  it('offers the words people used as one-tap searches, and counts what the lens shows', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText('Abafador de ruído na entrada');
+    expect(screen.getByText(/^\d+ aprendizados?$/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'ruido' }));
+    expect(screen.getByLabelText('Buscar aprendizados')).toHaveValue('ruido');
+    await waitFor(() =>
+      expect(listMock).toHaveBeenLastCalledWith(
+        'token-123',
+        expect.objectContaining({ search: 'ruido', status: 'active' }),
+        expect.any(AbortSignal),
+      ),
+    );
+  });
+
+  it('passes filter params when clicking category, outcome, and status chips', async () => {
     const user = userEvent.setup();
     renderPage();
 
@@ -212,7 +230,7 @@ describe('LearningsPage', () => {
       ),
     );
 
-    await user.click(screen.getByRole('button', { name: 'Arquivado' }));
+    await user.click(screen.getByRole('button', { name: 'Arquivados' }));
     await waitFor(() =>
       expect(listMock).toHaveBeenLastCalledWith(
         'token-123',
@@ -220,6 +238,23 @@ describe('LearningsPage', () => {
         expect.any(AbortSignal),
       ),
     );
+
+    // A second tap lets go of a chip.
+    await user.click(screen.getByRole('button', { name: 'Rotina' }));
+    await waitFor(() => {
+      const params = listMock.mock.calls[listMock.mock.calls.length - 1]?.[1] as Record<string, unknown>;
+      expect(params).toMatchObject({ outcome: 'hypothesis', status: 'archived' });
+      expect(params).not.toHaveProperty('category');
+    });
+    expect(screen.getByRole('button', { name: 'Rotina' })).toHaveAttribute('aria-pressed', 'false');
+
+    // One tap clears the whole lens, back to the active learnings.
+    await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+    await waitFor(() => {
+      const params = listMock.mock.calls[listMock.mock.calls.length - 1]?.[1] as Record<string, unknown>;
+      expect(params).toMatchObject({ status: 'active' });
+      expect(params).not.toHaveProperty('outcome');
+    });
   });
 
   it('debounces search input, passes AbortSignal, and aborts previous in-flight search', async () => {

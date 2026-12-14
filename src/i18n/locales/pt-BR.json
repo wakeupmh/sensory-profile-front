@@ -635,6 +635,17 @@
       "archived": "Aprendizado arquivado",
       "restored": "Aprendizado reativado",
       "deleted": "Aprendizado excluído"
+    },
+    "lens": {
+      "searchPlaceholder": "Buscar no que você aprendeu",
+      "groupLabel": "Filtrar aprendizados",
+      "archived": "Arquivados",
+      "try": "Tente:",
+      "clear": "Limpar filtros",
+      "count_one": "{{count}} aprendizado",
+      "count_other": "{{count}} aprendizados",
+      "countArchived_one": "{{count}} arquivado",
+      "countArchived_other": "{{count}} arquivados"
     }
   },
   "formsUx": {
