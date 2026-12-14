@@ -32,7 +32,16 @@ export const LOG_TYPE_EMOJI: Record<LogType, string> = {
 
 export const LOG_TYPES: LogType[] = ['abc', 'mood', 'sleep', 'food', 'toileting'];
 
-export interface AbcData { antecedent: string; behavior: string; consequence: string; intensity?: 1|2|3|4|5; }
+export interface AbcData {
+  antecedent: string;
+  behavior: string;
+  consequence: string;
+  intensity?: 1|2|3|4|5;
+  /** Minutos que a crise durou, anotados no fim do momento. */
+  durationMinutes?: number;
+  /** O que ajudou, como texto livre curto (ex.: "Luz baixa"). */
+  helped?: string[];
+}
 export interface MoodData { level: 1|2|3|4|5; tags?: string[]; }
 export interface SleepData { bedtime?: string; waketime?: string; wakings?: number; quality?: 1|2|3; }
 export interface FoodData { meal?: 'cafe' | 'almoco' | 'jantar' | 'lanche'; accepted?: string[]; refused?: string[]; }

@@ -138,7 +138,13 @@
     "previousCountContext": "Período anterior: {{count}}",
     "tapToFilter": "Toque para filtrar",
     "filteredBy": "Filtrado: {{value}}",
-    "noFilteredMatches": "Nenhuma ocorrência recente corresponde a este filtro."
+    "noFilteredMatches": "Nenhuma ocorrência recente corresponde a este filtro.",
+    "crisisTitle": "Nas crises",
+    "avgDuration_one": "Duração média: cerca de {{count}} minuto.",
+    "avgDuration_other": "Duração média: cerca de {{count}} minutos.",
+    "helpedTitle": "O que mais ajudou:",
+    "helpedItem_one": "{{value}} ({{count}} vez)",
+    "helpedItem_other": "{{value}} ({{count}} vezes)"
   },
   "cDevelopment": {
     "entryType": {

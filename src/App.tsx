@@ -114,6 +114,8 @@ function App() {
             <Route path="/consolidated/shared/:token" element={<ConsolidatedReportSharedView />} />
             <Route path="/about/:token" element={<AboutSharedView />} />
             <Route path="/f/:token" element={<FormPartPublicPage />} />
+            {/* Crise: tela cheia, sem o cabeçalho e as abas do app. */}
+            <Route path="/crise" element={<ProtectedRoute><CrisePage /></ProtectedRoute>} />
 
             <Route path="/" element={<Layout />}>
               <Route path="/dashboard" element={<ProtectedRoute><Home /></ProtectedRoute>} />
@@ -148,7 +150,6 @@ function App() {
               <Route path="/papeis" element={<ProtectedRoute><PapeisPage /></ProtectedRoute>} />
               <Route path="/papeis/pacote" element={<ProtectedRoute><PacotePage /></ProtectedRoute>} />
               <Route path="/papeis/papelada" element={<ProtectedRoute><PapeladaPage /></ProtectedRoute>} />
-              <Route path="/crise" element={<ProtectedRoute><CrisePage /></ProtectedRoute>} />
               <Route path="/diario" element={<ProtectedRoute><DiarioPage /></ProtectedRoute>} />
               <Route path="/evolucao" element={<ProtectedRoute><EvolucaoPage /></ProtectedRoute>} />
               <Route path="/goals" element={<ProtectedRoute><GoalsPage /></ProtectedRoute>} />
