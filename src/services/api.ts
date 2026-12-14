@@ -73,6 +73,8 @@ export {
 
 export { learningApi } from './api/learnings';
 
+export { aboutApi, aboutShareUrl } from './api/about';
+
 export { smartFormApi } from './api/smartForms';
 
 export {
