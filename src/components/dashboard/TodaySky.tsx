@@ -10,6 +10,7 @@ import { colors, fonts, radii, spacing } from '../../theme/tokens';
 import TideScale from '../smart-forms/conversation/TideScale';
 import { SKIES, STARS, cloudStyle, waveSvg } from '../smart-forms/conversation/SkyVoyage';
 import { dayPart, greetingKey } from '../smart-forms/conversation/companion';
+import { confirmTap } from '../../utils/haptics';
 
 const CHILD_KEY = 'vela.sky.child';
 type Level = 1 | 2 | 3 | 4 | 5;
@@ -99,6 +100,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
       setMark(m);
       setStatus('saved');
       pending.current = null;
+      confirmTap();
     } catch {
       setStatus('error');
     }

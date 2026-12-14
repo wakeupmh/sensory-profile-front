@@ -75,6 +75,17 @@ describe('TodaySky — o céu do dia', () => {
     expect(screen.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true);
   });
 
+  it('confirma o salvamento com uma vibração curta', async () => {
+    const vibrate = vi.fn().mockReturnValue(true);
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, writable: true, value: vibrate });
+    createLog.mockResolvedValue({ id: 'log-v', occurredAt: new Date().toISOString() });
+    renderSky();
+    fireEvent.click(screen.getByRole('radio', { name: /Muito Calmo/ }));
+    await screen.findByText(/Anotado às/);
+    expect(vibrate).toHaveBeenCalledWith(12);
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, writable: true, value: undefined });
+  });
+
   it('se falhar, diz e tenta de novo com a mesma chave', async () => {
     createLog.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ id: 'log-2', occurredAt: new Date().toISOString() });
     renderSky();
