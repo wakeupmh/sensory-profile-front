@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { announceHardDay } from '../utils/hardDay';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Box, Flex } from '@radix-ui/themes';
@@ -165,6 +166,8 @@ export default function LogsPage() {
           toast.info(t('p1Logs.photoFail'));
         }
       }
+      // A new crisis (ABC) is saved: open the calm moment, after the save.
+      if (!editLog && payload.logType === 'abc') announceHardDay({ logId: log.id });
       await fetchLogs();
       return true;
     } catch (err) {
@@ -175,6 +178,7 @@ export default function LogsPage() {
       // de sincronizar.
       if (isNetworkError(err) && !editLog) {
         enqueue(payload);
+        if (payload.logType === 'abc') announceHardDay();
         toast.info(
           photo
             ? t('p1Logs.offlinePhoto')

@@ -6,6 +6,7 @@ import BottomNav from './BottomNav';
 import DelegationBanner from './DelegationBanner';
 import OfflineIndicator from './OfflineIndicator';
 import VelaTour from './tour/VelaTour';
+import HardDayMoment from './carer/HardDayMoment';
 import { colors } from '../theme/tokens';
 
 const Layout = () => {
@@ -39,6 +40,7 @@ const Layout = () => {
       </Container>
       <BottomNav />
       <VelaTour />
+      <HardDayMoment />
     </Box>
   );
 };

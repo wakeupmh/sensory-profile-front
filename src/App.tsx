@@ -21,6 +21,8 @@ const page = <T,>(load: () => Promise<T>) => () => Promise.all([load(), loadAppS
 const SignIn = lazy(() => Promise.all([import('./pages/SignIn'), loadSupabase()]).then(([m]) => m));
 const Layout = lazy(page(() => import('./components/Layout')));
 const Home = lazy(page(() => import('./pages/Home')));
+const CarerTidePage = lazy(page(() => import('./pages/CarerTidePage')));
+const SelfCarePage = lazy(page(() => import('./pages/SelfCarePage')));
 const SensoryProfileForm = lazy(page(() => import('./pages/SensoryProfile')));
 const ReportPage = lazy(page(() => import('./pages/ReportPage')));
 const AnamneseList = lazy(page(() => import('./pages/AnamneseList')));
@@ -132,6 +134,8 @@ function App() {
               <Route path="/forms/:submissionId" element={<ProtectedRoute><SmartFormFillPage /></ProtectedRoute>} />
               <Route path="/monthly-recap" element={<ProtectedRoute><MonthlyRecapPage /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+              <Route path="/settings/como-voce-esta" element={<ProtectedRoute><CarerTidePage /></ProtectedRoute>} />
+              <Route path="/cuidar-de-voce" element={<ProtectedRoute><SelfCarePage /></ProtectedRoute>} />
               <Route path="/consolidated/:childId" element={<ProtectedRoute><ConsolidatedReportPage /></ProtectedRoute>} />
 
               {/* Professional directory (owner manages people who can be granted access) */}

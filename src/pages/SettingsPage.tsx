@@ -259,6 +259,16 @@ export default function SettingsPage() {
         </section>
       ) : null}
 
+      <section className="vs-calm-card" style={{ marginTop: spacing.lg }}>
+        <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>{t('carerTide.title')}</GumroadHeading>
+        <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginBottom: spacing.md }}>
+          {t('carerTide.settingsDescription')}
+        </GumroadText>
+        <GumroadButton variant="secondary" size="md" asChild>
+          <Link to="/settings/como-voce-esta" style={{ textDecoration: 'none' }}>{t('carerTide.open')}</Link>
+        </GumroadButton>
+      </section>
+
       {pushServerEnabled ? (
       <section className="vs-calm-card" style={{ marginTop: spacing.lg }}>
         <Flex align="center" gap="2" mb="3">
