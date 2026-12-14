@@ -162,10 +162,10 @@ export default function DenialsSection({ childId, childName }: DenialsSectionPro
               </div>
             ) : (
               <div className="denial-row__actions">
-                <GumroadButton variant="secondary" size="sm" onClick={() => setMode({ kind: 'edit', id: d.id })}>
+                <GumroadButton variant="secondary" size="sm" onClick={() => setMode({ kind: 'edit', id: d.id })} aria-label={t('rights.denials.editAria', { item: d.item })}>
                   {t('rights.denials.edit')}
                 </GumroadButton>
-                <GumroadButton variant="ghost" size="sm" onClick={() => setConfirmId(d.id)}>
+                <GumroadButton variant="ghost" size="sm" onClick={() => setConfirmId(d.id)} aria-label={t('rights.denials.deleteAria', { item: d.item })}>
                   {t('rights.denials.delete')}
                 </GumroadButton>
                 <GumroadButton
@@ -173,6 +173,7 @@ export default function DenialsSection({ childId, childName }: DenialsSectionPro
                   size="sm"
                   onClick={() => setComplaintId(complaintId === d.id ? null : d.id)}
                   aria-expanded={complaintId === d.id}
+                  aria-label={t('rights.denials.complaintAria', { item: d.item })}
                 >
                   {t('rights.denials.complaint')}
                 </GumroadButton>

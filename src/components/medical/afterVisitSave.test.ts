@@ -48,12 +48,11 @@ describe('buildAfterVisitPlan', () => {
     expect(buildAfterVisitPlan(base({ existingSummary: 'antigo' })).summary).toBeNull();
   });
 
-  it('usa a data do retorno marcado como follow-up e cria lembrete para ele', () => {
+  it('usa a data do retorno como follow-up sem criar um lembrete duplicado', () => {
+    // O follow-up da consulta já vira o lembrete "Retorno" derivado.
     const plan = buildAfterVisitPlan(base({ suggestions: [ret] }));
     expect(plan.followUpDate).toBe('2027-03-14');
-    expect(plan.reminders).toEqual([
-      { title: 'Retorno em 3 meses', date: '2027-03-14', dueAt: reminderDueAt('2027-03-14'), kind: 'return' },
-    ]);
+    expect(plan.reminders).toEqual([]);
   });
 
   it('deixa de fora o que foi desmarcado', () => {
@@ -87,7 +86,7 @@ describe('saveAfterVisit', () => {
       summary: 'Antes\n\nConsulta de hoje',
       followUpDate: '2027-03-14',
     });
-    expect(api.reminderApi.create).toHaveBeenCalledTimes(2);
+    expect(api.reminderApi.create).toHaveBeenCalledTimes(1);
     expect(api.reminderApi.create).toHaveBeenCalledWith('tok', {
       childId: 'c1', title: 'Fazer hemograma', dueAt: reminderDueAt('2026-12-21'),
     });
@@ -97,7 +96,7 @@ describe('saveAfterVisit', () => {
     expect(result).toEqual({
       summarySaved: true,
       followUpSaved: true,
-      reminders: { created: 2, failed: 0 },
+      reminders: { created: 1, failed: 0 },
       medications: { updated: 1, failed: 0 },
       answers: { saved: 1, failed: 0 },
     });
@@ -113,7 +112,8 @@ describe('saveAfterVisit', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     api.reminderApi.create.mockRejectedValueOnce(new Error('offline'));
     const result = await saveAfterVisit('tok', base({ suggestions: [exam, ret], answers: { q1: 'x' } }));
-    expect(result.reminders).toEqual({ created: 1, failed: 1 });
+    expect(result.reminders).toEqual({ created: 0, failed: 1 });
+    expect(result.followUpSaved).toBe(true);
     expect(result.answers.saved).toBe(1);
   });
 });

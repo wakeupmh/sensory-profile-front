@@ -2,10 +2,12 @@ import { useCallback, useEffect, useReducer, useRef, useSyncExternalStore } from
 import { useAuthContext } from '../../context/AuthContext';
 import { notificationApi } from '../../services/api';
 import {
+  adoptServerCalm,
   calmUntilFrom,
   getCalmState,
   isCalmActive,
   isCalmExpired,
+  markCalmSynced,
   setCalmUntil,
   subscribeCalm,
 } from '../../utils/calmMode';
@@ -38,6 +40,7 @@ export function useCalmMode() {
     void getTokenRef
       .current()
       .then((token) => notificationApi.setCalmUntil(token, until))
+      .then(() => markCalmSynced(until))
       .catch(() => undefined);
   }, []);
 
@@ -55,4 +58,50 @@ export function useCalmMode() {
   }, [sync]);
 
   return { until: state.until, active, expired, turnOn, turnOff, extend: turnOn };
+}
+
+/**
+ * Mantém o modo igual em todos os aparelhos: ao abrir o app e ao voltar para
+ * ele, envia o que ficou pendente aqui ou adota o que mudou em outro aparelho.
+ * Montado uma vez (no CalmBanner, dentro do Layout).
+ */
+export function useCalmServerSync() {
+  const { getToken, session } = useAuthContext();
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
+  const signedIn = Boolean(session);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const token = await getTokenRef.current();
+        const pending = getCalmState();
+        if (pending.pending) {
+          await notificationApi.setCalmUntil(token, pending.until);
+          if (!cancelled) markCalmSynced(pending.until);
+          return;
+        }
+        const prefs = await notificationApi.getPreferences(token);
+        if (cancelled) return;
+        if (adoptServerCalm(prefs.calmUntil ?? null) === 'push') {
+          const now = getCalmState();
+          await notificationApi.setCalmUntil(token, now.until);
+          if (!cancelled) markCalmSynced(now.until);
+        }
+      } catch {
+        /* sem rede: o aparelho segue com o que tem e tenta de novo depois */
+      }
+    };
+    void run();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void run();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [signedIn]);
 }

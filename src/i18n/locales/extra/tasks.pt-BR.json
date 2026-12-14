@@ -27,6 +27,10 @@
       "done": "Feito",
       "doneAria": "Feito: marca \"{{title}}\" como concluído",
       "doneError": "Não deu para marcar. Tente de novo."
+    },
+    "edit": {
+      "title": "Editar lembrete",
+      "aria": "Editar o lembrete {{title}}"
     }
   }
 }

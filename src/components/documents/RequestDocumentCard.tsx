@@ -9,7 +9,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import type { DocumentRecord } from '../../types/documents';
 import { colors, spacing } from '../../theme/tokens';
 import '../../styles/docsQuick.css';
-import { buildReadyMessage, canShareFiles, downloadFile } from './requestedDocument';
+import { canShareFiles, childFirstName, documentDisplayName, downloadFile, shareFileName } from './requestedDocument';
 
 interface RequestDocumentCardProps {
   documents: DocumentRecord[];
@@ -49,7 +49,12 @@ const RequestDocumentCard: React.FC<RequestDocumentCardProps> = ({ documents, ch
   }, [documents, selectedId]);
 
   const doc = documents.find((d) => d.id === selectedId) ?? null;
-  const message = doc ? buildReadyMessage(t('docsQuick.request.message'), doc.title, childName) : '';
+  const child = childFirstName(childName);
+  const message = doc
+    ? child
+      ? t('docsQuick.request.message', { document: documentDisplayName(doc.title), child })
+      : t('docsQuick.request.messageNoChild', { document: documentDisplayName(doc.title) })
+    : '';
 
   if (documents.length === 0) {
     return (
@@ -70,16 +75,23 @@ const RequestDocumentCard: React.FC<RequestDocumentCardProps> = ({ documents, ch
       const response = await fetch(downloadUrl);
       if (!response.ok) throw new Error(`download ${response.status}`);
       const blob = await response.blob();
-      const file = new File([blob], doc.title, { type: doc.mimeType || blob.type || 'application/octet-stream' });
+      const type = doc.mimeType || blob.type || 'application/octet-stream';
+      const file = new File([blob], shareFileName(doc.title, type), { type });
+      let shared = false;
       if (canShareFiles(file)) {
         try {
           await navigator.share({ files: [file], title: doc.title, text: message });
-          setStatus(null);
+          shared = true;
         } catch (err) {
+          const name = err instanceof DOMException ? err.name : '';
           // Cancelar a folha de compartilhar não é erro.
-          if (!(err instanceof DOMException && err.name === 'AbortError')) throw err;
-          setStatus(null);
+          if (name === 'AbortError') shared = true;
+          // Download lento: o navegador esquece o toque e recusa a folha. Baixa em vez disso.
+          else if (name !== 'NotAllowedError') throw err;
         }
+      }
+      if (shared) {
+        setStatus(null);
       } else {
         downloadFile(file);
         setStatus(t('docsQuick.request.downloaded'));

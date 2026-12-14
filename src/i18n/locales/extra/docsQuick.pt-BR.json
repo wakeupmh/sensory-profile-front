@@ -31,11 +31,12 @@
       "copy": "Copiar a frase",
       "copied": "Frase copiada.",
       "copyError": "Não deu para copiar. Selecione a frase e copie.",
-      "downloaded": "O aparelho não envia arquivos. Baixei o arquivo para você.",
+      "downloaded": "Baixei o arquivo para você. Agora é só anexar na conversa.",
       "shareError": "Não deu para enviar o arquivo. Tente de novo.",
       "empty": "Ainda não há documentos para enviar.",
       "readyLabel": "Frase pronta",
-      "message": "Segue o {{document}} de {{child}}."
+      "message": "Segue em anexo: {{document}}, de {{child}}.",
+      "messageNoChild": "Segue em anexo: {{document}}."
     }
   }
 }

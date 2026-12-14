@@ -137,6 +137,8 @@ export function parseVisitNotes(
   text: string,
   activeMeds: ReadonlyArray<ActiveMedicationRef>,
   today: Date = new Date(),
+  /** Dia da consulta: "retorno em 3 meses" conta a partir dele, não de quando a família escreve. */
+  visitDate: Date = today,
 ): VisitSuggestion[] {
   const suggestions: VisitSuggestion[] = [];
   const defaultReminderDate = toLocalISODate(addUnits(today, DEFAULT_REMINDER_DAYS, 'dias'));
@@ -148,7 +150,7 @@ export function parseVisitNotes(
     let produced = false;
 
     if (RETURN_RE.test(norm)) {
-      const date = dateFromDayMonth(sentence, today) ?? returnDateFromDuration(norm, today);
+      const date = dateFromDayMonth(sentence, today) ?? returnDateFromDuration(norm, visitDate);
       if (date) {
         suggestions.push({ ...base, id: `s${index}-return`, kind: 'return', text: clampTitle(sentence), date });
         produced = true;

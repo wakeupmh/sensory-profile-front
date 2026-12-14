@@ -65,7 +65,7 @@ export default function DenialForm({ childId, initial, onSubmit, onCancel }: Den
 
       <label className="denial-form__field" htmlFor={`${uid}-date`}>
         {t('rights.denials.form.deniedOn')}
-        <input id={`${uid}-date`} type="date" value={deniedOn} onChange={(e) => setDeniedOn(e.target.value)} required />
+        <input id={`${uid}-date`} type="date" value={deniedOn} onChange={(e) => setDeniedOn(e.target.value)} max={localIsoDate()} required />
       </label>
 
       <label className="denial-form__field" htmlFor={`${uid}-item`}>

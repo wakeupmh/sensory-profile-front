@@ -60,7 +60,10 @@ export function buildAfterVisitPlan(input: AfterVisitInput): AfterVisitPlan {
   const returns = checked.filter((s) => s.kind === 'return' && s.date);
   const followUpDate = returns.length > 0 ? returns[0].date : null;
 
+  // O retorno marcado na consulta já vira lembrete sozinho ("Retorno: …", a partir
+  // da data de retorno); criar outro duplicaria na lista e no e-mail do dia.
   const reminders: AfterVisitReminderPlan[] = checked
+    .filter((s) => s !== returns[0])
     .filter((s) => (s.kind === 'exam' || s.kind === 'return' || s.kind === 'other') && s.date && s.text.trim())
     .map((s) => ({ title: s.text.trim(), date: s.date as string, dueAt: reminderDueAt(s.date as string), kind: s.kind }));
 

@@ -30,7 +30,8 @@ export async function shareText(text: string, title: string): Promise<'shared' |
     return 'shared';
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') return 'cancelled';
-    throw err;
+    // Recusado pelo aparelho (ex.: NotAllowedError): a tela sugere Copiar.
+    return 'unsupported';
   }
 }
 

@@ -27,6 +27,10 @@
       "done": "Done",
       "doneAria": "Done: marks \"{{title}}\" as complete",
       "doneError": "Could not mark it. Please try again."
+    },
+    "edit": {
+      "title": "Edit reminder",
+      "aria": "Edit the reminder {{title}}"
     }
   }
 }

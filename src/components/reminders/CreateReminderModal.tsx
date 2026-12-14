@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../context/ToastContext';
@@ -17,6 +17,16 @@ interface CreateReminderModalProps {
   onSubmit: (payload: CreateReminderPayload) => Promise<void>;
   /** Quem pode cuidar disso (GET /api/reminders/people). Sem lista, o campo não aparece. */
   people?: ReminderPerson[];
+  /** Lembrete a editar: o formulário abre preenchido e o título vira "Editar lembrete". */
+  editing?: ReminderDraft | null;
+}
+
+export interface ReminderDraft {
+  id: string;
+  title: string;
+  dueAt: string;
+  notes: string | null;
+  assigneeUserId: string | null;
 }
 
 const inputStyle: React.CSSProperties = {
@@ -50,7 +60,7 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
 };
 
-const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClose, childId, onSubmit, people = [] }) => {
+const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClose, childId, onSubmit, people = [], editing = null }) => {
   const { t } = useTranslation();
   const toast = useToast();
   const [title, setTitle] = useState('');
@@ -65,6 +75,15 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
     setNotes('');
     setAssigneeUserId(null);
   };
+
+  // Abrir para editar traz o lembrete; a data fica no dia em UTC, como a lista mostra.
+  useEffect(() => {
+    if (!isOpen || !editing) return;
+    setTitle(editing.title);
+    setDueAt(editing.dueAt.slice(0, 10));
+    setNotes(editing.notes ?? '');
+    setAssigneeUserId(editing.assigneeUserId);
+  }, [isOpen, editing]);
 
   const chipLabel = (p: ReminderPerson) =>
     p.isMe ? t('tasks.assign.me') : p.role === 'owner' ? t('tasks.assign.owner') : (p.name ?? '');
@@ -85,7 +104,7 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
         childId,
         title: title.trim(),
         dueAt: new Date(dueAt).toISOString(),
-        notes: notes.trim() || undefined,
+        notes: notes.trim() || (editing ? null : undefined),
         ...(people.length > 0
           ? {
               assigneeUserId,
@@ -106,7 +125,7 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
     <GumroadModal
       open={isOpen}
       onClose={handleClose}
-      title={t('p2Reminders.modal.title')}
+      title={editing ? t('tasks.edit.title') : t('p2Reminders.modal.title')}
       variant="center"
       maxWidth="440px"
       closeDisabled={submitting}

@@ -140,6 +140,10 @@ describe('MessagesPage', () => {
       ),
     );
     expect(await within(card).findByText(/Negativa salva/)).toBeInTheDocument();
+
+    // Um segundo toque não cria a mesma negativa de novo.
+    expect(within(card).getByRole('button', { name: 'Salvar como negativa do plano' })).toBeDisabled();
+    expect(denialCreate).toHaveBeenCalledTimes(1);
   });
 
   it('roteiro de escola não oferece salvar negativa', async () => {

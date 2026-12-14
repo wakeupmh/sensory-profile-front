@@ -85,6 +85,7 @@ export const reminderApi = {
     return raw.map(toUpcomingReminder);
   },
 
+  get: reminderResource.get,
   create: reminderResource.create,
   update: reminderResource.update,
 

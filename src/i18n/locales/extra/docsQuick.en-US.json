@@ -31,11 +31,12 @@
       "copy": "Copy the sentence",
       "copied": "Sentence copied.",
       "copyError": "Could not copy. Select the sentence and copy it.",
-      "downloaded": "This device cannot send files. I downloaded it for you.",
+      "downloaded": "I downloaded the file for you. Now just attach it to the chat.",
       "shareError": "Could not send the file. Please try again.",
       "empty": "There are no documents to send yet.",
       "readyLabel": "Ready sentence",
-      "message": "Here is the {{document}} for {{child}}."
+      "message": "Attached: {{document}}, for {{child}}.",
+      "messageNoChild": "Attached: {{document}}."
     }
   }
 }

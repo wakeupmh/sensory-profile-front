@@ -16,7 +16,8 @@ export default function RightsSectionCard({ section, checked, onToggle }: Rights
   const baseId = useId();
   const ids = sectionItemIds(section);
   const done = ids.filter((id) => checked.includes(id)).length;
-  const facts = t(`rights.sections.${section.id}.facts`, { returnObjects: true }) as string[];
+  const rawFacts: unknown = t(`rights.sections.${section.id}.facts`, { returnObjects: true });
+  const facts = Array.isArray(rawFacts) ? (rawFacts as string[]) : [];
 
   const renderItems = (kind: 'steps' | 'documents', items: string[]) => (
     <ul className="rights-checklist">
