@@ -38,6 +38,15 @@ describe('handoffItemText', () => {
       .toBe('Crise (intensidade 3): Gritou');
   });
 
+  it('remédio sem dose: só o nome', () => {
+    expect(handoffItemText(item('handoff.item.medication', { name: 'Ritalina' }, 'medication'), t)).toBe('Remédio: Ritalina');
+  });
+
+  it('remédio com dose: nome e dose entre parênteses', () => {
+    expect(handoffItemText(item('handoff.item.medication', { name: 'Ritalina', dosage: '10mg' }, 'medication'), t))
+      .toBe('Remédio: Ritalina (10mg)');
+  });
+
   it('anotação', () => {
     expect(handoffItemText(item('handoff.item.note', { text: 'Ficou agitado' }), t)).toBe('Anotação: Ficou agitado');
   });

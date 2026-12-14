@@ -7,11 +7,14 @@ import { announceHardDay, readHardDayReminders } from '../../utils/hardDay';
 
 const createLog = vi.fn();
 const info = vi.fn();
+// Stable like the real context: effects depend on getToken's identity.
+const stableAuth = vi.hoisted(() => ({ getToken: async () => 'tok', session: { user: { id: 'u1' } } }));
+
 vi.mock('../../services/api', () => ({
   logApi: { createLog: (...a: unknown[]) => createLog(...a), deleteLog: vi.fn() },
 }));
 vi.mock('../../context/AuthContext', () => ({
-  useAuthContext: () => ({ getToken: async () => 'tok', session: { user: { id: 'u1' } } }),
+  useAuthContext: () => stableAuth,
 }));
 vi.mock('../../context/ToastContext', () => ({
   useToast: () => ({ success: vi.fn(), info, error: vi.fn() }),
