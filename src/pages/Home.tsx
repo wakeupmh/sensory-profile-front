@@ -23,6 +23,7 @@ import QuickActionsStrip from '../components/dashboard/QuickActionsStrip';
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
 import TodaySky from '../components/dashboard/TodaySky';
 import SmallMoments from '../components/dashboard/SmallMoments';
+import NoticedCard from '../components/dashboard/NoticedCard';
 import AddFab from '../components/domain/AddFab';
 import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import { DashboardSkeleton } from '../components/skeletons/PageSkeletons';
@@ -155,6 +156,7 @@ const Home = () => {
       {/* Home: the sky at this hour and one question. The list keeps its header. */}
       {!isList && !loading && children.length > 0 && <TodaySky childrenList={children} />}
       {!isList && !loading && children.length > 0 && <SmallMoments childrenList={children} />}
+      {!isList && !loading && children.length > 0 && <NoticedCard childrenList={children} />}
       {/* Then the carer: a pending "later" from a hard day, and now and then "e você?". */}
       {!isList && !loading && children.length > 0 && (
         <>

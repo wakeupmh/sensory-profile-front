@@ -1,6 +1,7 @@
 import type { BehaviorInsights, BehaviorOccurrence } from '../../types/behaviorInsights';
 import type { ChildPatterns } from '../../types/patterns';
 import type { ChildMoments } from '../../types/moments';
+import type { ChildNoticed, Noticed } from '../../types/noticed';
 import type {
   CreateDailyReportPayload,
   CreateDailyReportResponse,
@@ -203,5 +204,20 @@ export const momentsApi = {
       { signal },
     );
     return { childId, wins: raw?.wins ?? [], memory: raw?.memory ?? null };
+  },
+};
+
+export const noticedApi = {
+  /** Uma observação gentil da semana, ou `null`. `tzOffset` em minutos (Date#getTimezoneOffset). */
+  get: async (token: string | null, childId: string, signal?: AbortSignal): Promise<ChildNoticed> => {
+    const tzOffset = new Date().getTimezoneOffset();
+    const raw = await requestData<{ noticed?: Noticed | null } | null>(
+      'get',
+      token,
+      `/api/children/${encodeURIComponent(childId)}/noticed?tzOffset=${tzOffset}`,
+      undefined,
+      { signal },
+    );
+    return { childId, noticed: raw?.noticed ?? null };
   },
 };
