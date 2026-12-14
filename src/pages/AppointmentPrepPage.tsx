@@ -6,6 +6,8 @@ import { useAuthContext } from '../context/AuthContext';
 import { appointmentPrepApi, sharedChildrenApi } from '../services/api';
 import type { AppointmentPrep, AppointmentQuestion } from '../types/appointmentPrep';
 import AppointmentPrepView from '../components/appointment-prep/AppointmentPrepView';
+import AfterVisitSheet from '../components/medical/AfterVisitSheet';
+import GumroadButton from '../components/design-system/GumroadButton';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { GumroadText } from '../components/design-system/GumroadHeading';
 import { colors, spacing } from '../theme/tokens';
@@ -24,6 +26,8 @@ const AppointmentPrepPage = ({ shared = false }: { shared?: boolean }) => {
   const [prep, setPrep] = useState<AppointmentPrep | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [afterVisitOpen, setAfterVisitOpen] = useState(false);
+  const [prepReloadTick, setPrepReloadTick] = useState(0);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -42,7 +46,7 @@ const AppointmentPrepPage = ({ shared = false }: { shared?: boolean }) => {
       }
     })();
     return () => ctrl.abort();
-  }, [appointmentId, childId, shared, t]);
+  }, [appointmentId, childId, shared, t, prepReloadTick]);
 
   const setQuestions = (fn: (qs: AppointmentQuestion[]) => AppointmentQuestion[]) =>
     setPrep((p) => (p ? { ...p, questions: fn(p.questions) } : p));
@@ -71,6 +75,19 @@ const AppointmentPrepPage = ({ shared = false }: { shared?: boolean }) => {
         <GumroadText level="body-sm" as="p" role="alert" style={{ marginBottom: spacing.sm }}>{actionError}</GumroadText>
       )}
       {!prep && !error && <LoadingSpinner />}
+      {prep && !shared && new Date(prep.appointment.occurredAt).getTime() <= Date.now() && (
+        <GumroadButton variant="secondary" size="md" onClick={() => setAfterVisitOpen(true)} style={{ minHeight: 44, margin: '12px 0' }}>
+          {t('afterVisit.open')}
+        </GumroadButton>
+      )}
+      {prep && afterVisitOpen && (
+        <AfterVisitSheet
+          appointment={{ id: appointmentId, childId: prep.appointment.childId, occurredAt: prep.appointment.occurredAt }}
+          activeMeds={prep.summary.medications?.active ?? []}
+          onClose={() => setAfterVisitOpen(false)}
+          onSaved={() => setPrepReloadTick((n) => n + 1)}
+        />
+      )}
       {prep && (
         <AppointmentPrepView
           prep={prep}

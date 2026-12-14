@@ -1,0 +1,61 @@
+{
+  "calm": {
+    "home": {
+      "title": "Hoje, só o essencial.",
+      "lead": "Três coisas aqui. O resto fica para amanhã.",
+      "logCrisis": "Registrar uma crise",
+      "logCrisisHint": "Um toque. Depois você pode completar.",
+      "askHelp": "Pedir ajuda",
+      "askHelpHint": "Passar o turno, ligar para o CVV ou mandar uma mensagem pronta."
+    },
+    "meds": {
+      "title": "Remédios de hoje",
+      "loading": "Carregando os remédios…",
+      "empty": "Nenhum remédio ativo cadastrado.",
+      "lastDose": "Última dose às {{time}}",
+      "noDoseToday": "Nenhuma dose registrada nas últimas 24 horas.",
+      "give": "Dei agora",
+      "giveAria": "Anotar que dei {{name}} para {{child}} agora",
+      "given": "Anotado: {{name}} dado agora.",
+      "error": "Não deu para anotar agora. Tente de novo."
+    },
+    "help": {
+      "title": "Pedir ajuda",
+      "intro": "Escolha o que ajuda agora.",
+      "defaultWhat": "o resto do dia",
+      "message": "Hoje está difícil aqui. Você consegue me ajudar com {{what}}?",
+      "handoff": "Passar o turno para outra pessoa",
+      "handoffHint": "Abre a passagem de turno da criança, para a outra pessoa ver o que combinar.",
+      "call": "Ligar para o CVV (188)",
+      "callHint": "Apoio emocional gratuito e sigiloso, 24 horas.",
+      "whatLabel": "Com o que você precisa de ajuda? (opcional)",
+      "send": "Enviar a mensagem",
+      "copy": "Copiar a mensagem",
+      "copied": "Mensagem copiada."
+    },
+    "banner": {
+      "on": "Modo dia difícil ligado",
+      "off": "Voltar ao normal"
+    },
+    "back": {
+      "title": "Como está hoje?",
+      "body": "O dia simples acabou. Quer voltar ao app completo ou ganhar mais um dia simples?",
+      "normal": "Voltar ao normal",
+      "moreDay": "Mais um dia"
+    },
+    "entry": {
+      "hardDay": "Hoje está difícil"
+    },
+    "heavy": {
+      "title": "Os últimos dias foram pesados.",
+      "body": "Você não precisa dar conta de tudo sem ajuda. Quer um app mais simples por hoje?",
+      "simplify": "Deixar o app mais simples",
+      "askSomeone": "Pedir ajuda a alguém",
+      "later": "Agora não"
+    },
+    "hardDay": {
+      "simplify": "Deixar o app mais simples hoje",
+      "simplified": "Pronto. O app fica mais simples até amanhã cedo."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+/* "Quem cuida disso?": chips de responsável e cartão "Combinado com você". */
+.tasks-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  background: var(--tasks-chip-bg, transparent);
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tasks-chip[aria-pressed='true'],
+.tasks-chip[data-on='true'] {
+  box-shadow: 2px 2px 0 currentColor;
+}
+
+.tasks-assign legend {
+  padding: 0;
+}
+
+.tasks-mine__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 2px solid currentColor;
+  border-radius: 12px;
+}
+
+.tasks-mine__body {
+  flex: 1;
+  min-width: 0;
+}

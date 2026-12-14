@@ -1,0 +1,21 @@
+{
+  "comfort": {
+    "title": "Comfort",
+    "description": "Adjustments to feel calmer. Your data does not change.",
+    "calmColors": {
+      "label": "Calm colors",
+      "desc": "Warnings in grey and dark blue, not alarm red. The meaning stays in the text and icons."
+    },
+    "silent": {
+      "label": "No sound and no vibration",
+      "desc": "No vibration and no sound when saving. Read-aloud only plays when you ask."
+    },
+    "literal": {
+      "label": "Literal wording",
+      "desc": "Plain sentences, without comparisons or figures of speech."
+    },
+    "delivery": "Email and phone reminders arrive together, once a day.",
+    "motion": "Reduce motion is under Appearance.",
+    "motionAction": "Go to Reduce motion"
+  }
+}

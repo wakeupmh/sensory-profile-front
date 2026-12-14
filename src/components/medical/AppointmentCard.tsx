@@ -34,6 +34,8 @@ interface AppointmentCardProps {
   appointment: MedicalAppointmentSummary;
   onEdit: (a: MedicalAppointmentSummary) => void;
   onDelete: (id: string) => void;
+  /** Mostrado só em consultas que já passaram: abre "Anotar o que o médico disse". */
+  onAfterVisit?: (a: MedicalAppointmentSummary) => void;
 }
 
 const iconBtnStyle: React.CSSProperties = {
@@ -50,8 +52,9 @@ const iconBtnStyle: React.CSSProperties = {
   padding: 0,
 };
 
-const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment, onEdit, onDelete }) => {
+const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment, onEdit, onDelete, onAfterVisit }) => {
   const { t, i18n } = useTranslation();
+  const isPast = new Date(appointment.occurredAt).getTime() <= Date.now();
   const summaryPreview = appointment.summary
     ? appointment.summary.length > 80
       ? appointment.summary.slice(0, 80) + '…'
@@ -116,6 +119,17 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment, onEdit, 
                 {t('p2Medical.appts.addToCalendar')}
               </button>
             </Flex>
+          )}
+
+          {isPast && onAfterVisit && (
+            <button
+              type="button"
+              className="vela-text-action"
+              style={{ minHeight: 44, paddingLeft: 0, fontWeight: 600, textAlign: 'left' }}
+              onClick={() => onAfterVisit(appointment)}
+            >
+              {t('afterVisit.open')}
+            </button>
           )}
 
           {appointment.followUpDate && (

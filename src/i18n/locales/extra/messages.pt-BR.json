@@ -1,0 +1,235 @@
+{
+  "messages": {
+    "nav": {
+      "label": "Mensagens prontas"
+    },
+    "page": {
+      "title": "Mensagens prontas",
+      "subtitle": "Textos prontos para escola, médico, terapia, plano e família. Você pode editar tudo antes de enviar.",
+      "intro": "Escolha a criança. Os textos usam o que já está no app. Se faltar algum dado, a linha some.",
+      "noChildren": "Cadastre uma criança para usar as mensagens.",
+      "loadError": "Não foi possível carregar alguns dados. Os textos aparecem sem eles.",
+      "tabsLabel": "Como usar a mensagem"
+    },
+    "destinations": {
+      "school": "Escola",
+      "medical": "Médico",
+      "therapist": "Terapeuta",
+      "health": "Plano de saúde",
+      "family": "Família e rede"
+    },
+    "card": {
+      "open": "Abrir",
+      "close": "Fechar",
+      "textLabel": "Texto: {{title}}",
+      "copy": "Copiar",
+      "copyHint": "Copia o texto para colar onde quiser.",
+      "copied": "Texto copiado.",
+      "copyError": "Não foi possível copiar. Selecione o texto e copie.",
+      "share": "Enviar",
+      "shareHint": "Abre o menu do aparelho para escolher o app.",
+      "shareUnavailable": "Este aparelho não permite enviar daqui. Use Copiar.",
+      "whatsapp": "Abrir no WhatsApp",
+      "whatsappHint": "Abre o WhatsApp com o texto pronto. Você escolhe o contato.",
+      "dictate": "a mensagem",
+      "reset": "Voltar ao texto original",
+      "resetHint": "Desfaz as suas mudanças neste texto."
+    },
+    "tabs": {
+      "message": "Mensagem",
+      "call": "Roteiro de ligação"
+    },
+    "call": {
+      "intro": "Use se for difícil falar ao telefone. Você pode ler em voz alta.",
+      "bring": "Tenha em mãos",
+      "say": "Diga",
+      "pairs": "Vão perguntar",
+      "pairsAsk": "Perguntam",
+      "pairsAnswer": "Responda",
+      "beforeHangUp": "Antes de desligar",
+      "protocolField": "Anote o protocolo",
+      "protocolHint": "Número que o atendimento der para esta ligação.",
+      "itemField": "O que foi negado",
+      "itemDefault": "Terapia",
+      "saveDenial": "Salvar como negativa do plano",
+      "saveDenialHint": "Guarda o protocolo na aba Direitos, em Negativas do plano.",
+      "saving": "Salvando…",
+      "saved": "Negativa salva. Você encontra em Direitos.",
+      "saveError": "Não foi possível salvar agora. Tente de novo.",
+      "needItem": "Escreva o que foi negado para salvar."
+    },
+    "fill": {
+      "ageYears_one": "Idade: {{count}} ano.",
+      "ageYears_other": "Idade: {{count}} anos.",
+      "medsLine": "Remédios em uso: {{list}}.",
+      "diagnosesLine": "Diagnósticos: {{list}}.",
+      "lastCrisisLine": "Última crise registrada: {{date}}.",
+      "schoolName": "Escola: {{name}}.",
+      "triggersLine": "O que costuma incomodar: {{text}}.",
+      "calmingLine": "O que costuma ajudar: {{text}}."
+    },
+    "items": {
+      "schoolDayHard": {
+        "title": "Avisar que o dia começou difícil",
+        "body": "Oi, tudo bem?\nQueria avisar que hoje [[child]] começou o dia mais difícil que o normal.\nNão precisa fazer nada agora. Quero só que vocês saibam, para olhar com mais cuidado.\n[[triggers]]\nSe precisar de um lugar mais calmo ou de uma pausa, me avise, por favor.\nObrigado(a)."
+      },
+      "schoolMeeting": {
+        "title": "Pedir reunião",
+        "body": "Oi, tudo bem?\nQueria marcar uma reunião para conversar sobre [[child]].\n[[school]]\nTenho disponibilidade na semana que vem. Qual horário funciona para vocês?\nObrigado(a)."
+      },
+      "schoolAdaptation": {
+        "title": "Pedir adaptação de atividade ou sensorial",
+        "body": "Oi, tudo bem?\nQueria conversar sobre algumas adaptações nas atividades para [[child]].\n[[triggers]]\n[[calming]]\nPodemos combinar pausas, um lugar com menos barulho ou um aviso antes de trocar de atividade?\nObrigado(a)."
+      },
+      "medicalReport": {
+        "title": "Pedir relatório ou laudo atualizado",
+        "body": "Olá. Gostaria de pedir um relatório atualizado sobre [[child]].\n[[age]]\n[[diagnoses]]\n[[meds]]\nPreciso dele para a escola e para o plano de saúde. Qual é o prazo para ficar pronto?\nObrigado(a)."
+      },
+      "medicalPrescription": {
+        "title": "Pedir renovação de receita",
+        "body": "Olá. Preciso renovar a receita de [[child]].\n[[meds]]\nComo posso receber a receita? Preciso de consulta antes?\nObrigado(a)."
+      },
+      "medicalEffect": {
+        "title": "Perguntar sobre efeito do remédio",
+        "body": "Olá. Estou observando [[child]] com atenção desde o início deste tratamento.\n[[meds]]\nGostaria de saber o que devo observar e se existe algum efeito que eu deva avisar logo.\nPodemos falar na próxima consulta ou por aqui?"
+      },
+      "therapistReschedule": {
+        "title": "Remarcar sessão",
+        "body": "Oi! Preciso remarcar a sessão de [[child]].\nTem algum horário livre nesta semana ou na próxima?\nObrigado(a)."
+      },
+      "therapistWeek": {
+        "title": "Contar como foi a semana",
+        "body": "Oi! Queria contar como foi a semana de [[child]].\n[[lastCrisis]]\nTeve momentos bons e momentos mais difíceis. Vou anotar os detalhes para a gente conversar na próxima sessão."
+      },
+      "healthAuthorize": {
+        "title": "Pedir autorização de terapia",
+        "body": "Olá. Gostaria de pedir autorização para a terapia de [[child]].\n[[diagnoses]]\nO médico indicou esta terapia. Preciso saber o que o plano exige para liberar.\nPode me orientar sobre os próximos passos e o prazo de análise?\nObrigado(a)."
+      },
+      "healthDenialWritten": {
+        "title": "Pedir a negativa por escrito, com protocolo",
+        "body": "Olá. Recebi uma negativa para [[child]] e gostaria de receber a resposta por escrito.\nPode me informar o motivo da negativa e o número do protocolo do atendimento?\nQual é o prazo para eu entrar com recurso?\nObrigado(a)."
+      },
+      "familyHelpSchedule": {
+        "title": "Pedir ajuda com um horário",
+        "body": "Oi! Você consegue ficar com [[child]] em algum horário esta semana?\nPreciso sair por algumas horas.\nSe não der, tudo bem. Obrigado(a)."
+      },
+      "familyCalming": {
+        "title": "Explicar como acalmar a criança",
+        "body": "Oi! Quero te explicar como ajudar [[child]] quando a sobrecarga aparece.\n[[calming]]\n[[triggers]]\nSe eu não estiver por perto, pode me ligar que eu explico o resto.\nObrigado(a)."
+      }
+    },
+    "calls": {
+      "common": {
+        "beforeHangUp": [
+          "Peça o número do protocolo desta ligação.",
+          "Anote o nome de quem atendeu.",
+          "Pergunte qual é o prazo para a resposta.",
+          "Pergunte como receber a resposta por escrito."
+        ]
+      },
+      "schoolMeeting": {
+        "bring": [
+          "Nome e data de nascimento de [[child]]",
+          "A mensagem pronta, para ler se travar",
+          "Laudo ou relatório, se a escola pedir",
+          "Dias e horários em que você pode ir"
+        ],
+        "say": "Oi, tudo bem? Estou ligando sobre [[child]]. Queria marcar uma reunião para conversar sobre como está indo na escola.",
+        "questions": [
+          {
+            "ask": "Qual é o motivo da reunião?",
+            "answer": "Quero conversar sobre como [[child]] está e quais ajustes podem ajudar."
+          },
+          {
+            "ask": "Quem vai participar?",
+            "answer": "Pode ser a coordenação e quem cuida da turma."
+          }
+        ]
+      },
+      "medicalReport": {
+        "bring": [
+          "Nome e data de nascimento de [[child]]",
+          "Carteirinha do plano",
+          "Laudo anterior, se tiver",
+          "Lista de remédios e doses"
+        ],
+        "say": "Oi, tudo bem? Estou ligando para pedir um relatório atualizado sobre [[child]]. Preciso dele para a escola e para o plano de saúde.",
+        "questions": [
+          {
+            "ask": "Qual é o prazo?",
+            "answer": "Quando fica pronto? Posso buscar ou receber de outro jeito?"
+          },
+          {
+            "ask": "Precisa de consulta antes?",
+            "answer": "Se precisar, quais dias estão disponíveis?"
+          }
+        ]
+      },
+      "medicalPrescription": {
+        "bring": [
+          "Nome e data de nascimento de [[child]]",
+          "Nome do remédio e a dose atual",
+          "Receita anterior, se tiver"
+        ],
+        "say": "Oi, tudo bem? Preciso renovar a receita de [[child]]. Quero saber como receber a nova receita.",
+        "questions": [
+          {
+            "ask": "Precisa de consulta?",
+            "answer": "Se precisar, qual é o próximo horário livre?"
+          },
+          {
+            "ask": "Teve alguma mudança na dose?",
+            "answer": "Quero confirmar se a dose continua a mesma."
+          }
+        ]
+      },
+      "healthAuthorize": {
+        "bring": [
+          "Carteirinha do plano",
+          "CPF e RG de [[child]]",
+          "Pedido médico com a terapia indicada",
+          "Laudo ou relatório",
+          "Número de protocolo anterior, se já tiver"
+        ],
+        "say": "Oi, tudo bem? Estou ligando para pedir autorização de terapia para [[child]]. Tenho o pedido médico e o laudo. Quero saber quais documentos vocês precisam.",
+        "questions": [
+          {
+            "ask": "Qual é o número da carteirinha?",
+            "answer": "Leia com calma. Está na carteirinha."
+          },
+          {
+            "ask": "Precisa de algum formulário?",
+            "answer": "Peço o nome do formulário e onde encontro."
+          },
+          {
+            "ask": "Qual é o prazo de análise?",
+            "answer": "Quero saber até quando recebo uma resposta."
+          }
+        ]
+      },
+      "healthDenialWritten": {
+        "bring": [
+          "Carteirinha do plano",
+          "Protocolo da ligação anterior, se tiver",
+          "Data em que foi negado",
+          "Papel e caneta"
+        ],
+        "say": "Oi, tudo bem? Recebi uma negativa para [[child]] e quero a resposta por escrito, com o motivo e o número do protocolo.",
+        "questions": [
+          {
+            "ask": "Posso receber por escrito?",
+            "answer": "Peço que envie a negativa por escrito, com o motivo."
+          },
+          {
+            "ask": "Qual é o motivo?",
+            "answer": "Peço o motivo com as palavras que vocês usam, e anoto."
+          },
+          {
+            "ask": "Como faço recurso?",
+            "answer": "Peço o passo a passo e o prazo para recurso."
+          }
+        ]
+      }
+    }
+  }
+}

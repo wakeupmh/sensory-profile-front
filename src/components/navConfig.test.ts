@@ -23,6 +23,16 @@ describe('navConfig', () => {
     expect(activeFor('/dashboard')).toEqual(['/dashboard']);
     expect(activeFor('/dashboardx')).toEqual([]);
   });
+  it('mensagens e direitos ficam no menu Saúde, cada um com a sua rota', () => {
+    const health = MORE_GROUPS.find((g) => g.id === 'health');
+    const paths = health?.items.map((i) => i.path) ?? [];
+    expect(paths).toContain('/mensagens');
+    expect(paths).toContain('/direitos');
+    expect(activeFor('/mensagens')).toEqual(['/mensagens']);
+    expect(activeFor('/mensagens/x')).toEqual(['/mensagens']);
+    expect(activeFor('/direitos')).toEqual(['/direitos']);
+    expect(activeFor('/direitosx')).toEqual([]);
+  });
   it('tem no máximo 4 abas primárias', () => {
     expect(PRIMARY_ITEMS.length).toBeLessThanOrEqual(4);
   });

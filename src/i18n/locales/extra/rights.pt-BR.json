@@ -1,0 +1,151 @@
+{
+  "rights": {
+    "nav": { "label": "Direitos" },
+    "page": {
+      "title": "Direitos",
+      "subtitle": "Passo a passo e documentos para alguns direitos comuns. Seu progresso fica salvo neste aparelho, para cada criança.",
+      "progress": "{{done}} de {{total}} feitos"
+    },
+    "stepsTitle": "Passo a passo",
+    "documentsTitle": "Documentos",
+    "disclaimer": "Informação geral, não é orientação jurídica. Em caso de dúvida, procure a Defensoria Pública ou um advogado.",
+    "sections": {
+      "ciptea": {
+        "title": "Carteira CIPTEA",
+        "summary": "Carteira de identificação da pessoa com TEA. Está prevista na Lei 13.977/2020, a Lei Romeo Mion.",
+        "facts": [
+          "Lei 13.977/2020 (Lei Romeo Mion).",
+          "A carteira vale por 5 anos.",
+          "Quem emite são órgãos estaduais ou municipais. Os passos mudam de um lugar para outro."
+        ],
+        "steps": {
+          "find": "Descubra qual órgão emite a CIPTEA na sua cidade ou no seu estado.",
+          "documents": "Separe os documentos da lista abaixo.",
+          "request": "Faça o pedido do jeito que o órgão indica: presencial ou online.",
+          "pickup": "Acompanhe o pedido e retire a carteira quando ficar pronta.",
+          "validity": "Anote a data de validade: a carteira vale por 5 anos."
+        },
+        "documents": {
+          "identity": "Documento de identidade da criança",
+          "cpf": "CPF da criança",
+          "report": "Laudo ou relatório que mostra o diagnóstico",
+          "check": "Confira a lista completa no órgão da sua cidade ou do seu estado"
+        }
+      },
+      "bpc": {
+        "title": "BPC/LOAS",
+        "summary": "Benefício de um salário mínimo para pessoa com deficiência de família com baixa renda. Está na Lei 8.742/1993.",
+        "facts": [
+          "Lei 8.742/1993 (LOAS).",
+          "O benefício é de um salário mínimo.",
+          "Exige o CadÚnico atualizado e avaliação do INSS.",
+          "As regras de renda têm detalhes. Confirme no CRAS ou no INSS."
+        ],
+        "steps": {
+          "cadunico": "Atualize o cadastro no CadÚnico, no CRAS da sua região.",
+          "documents": "Reúna os documentos da criança e da família.",
+          "inss": "Peça o benefício no INSS.",
+          "evaluation": "Passe pela avaliação do INSS. Leve o laudo e o que mostre a rotina da criança.",
+          "income": "Antes de pedir, confira as regras de renda no CRAS ou no INSS."
+        },
+        "documents": {
+          "identity": "Documento de identidade da criança e de quem cuida dela",
+          "cpf": "CPF da criança e da família",
+          "report": "Laudo médico",
+          "income": "Informações sobre a renda da família, inclusive se não houver renda"
+        }
+      },
+      "healthPlan": {
+        "title": "Plano de saúde",
+        "summary": "Regras da ANS para terapias de quem tem TEA.",
+        "facts": [
+          "RN 539/2022: o plano precisa cobrir o método ou a técnica indicada pelo médico para TEA.",
+          "RN 541/2022: acabou o limite de número de sessões de psicologia, fonoaudiologia, terapia ocupacional e fisioterapia.",
+          "Quando você pedir, o plano precisa dar a negativa por escrito.",
+          "Reclamação: Disque ANS 0800 701 9656, ou o site da ANS, pelo \"NIP\"."
+        ],
+        "steps": {
+          "request": "Peça ao médico o pedido com o método ou a técnica indicada para o TEA.",
+          "submit": "Entregue o pedido ao plano e guarde o número do protocolo.",
+          "writing": "Peça a negativa por escrito, com o motivo e o número do protocolo.",
+          "register": "Registre a negativa em Negativas do plano, nesta página.",
+          "complaint": "Se negar, reclame na ouvidoria do plano. Se não resolver, procure a ANS."
+        },
+        "documents": {
+          "card": "Carteirinha do plano",
+          "cpf": "CPF e RG da criança",
+          "request": "Pedido médico com o método ou a técnica indicada",
+          "report": "Laudo ou relatório"
+        }
+      },
+      "priority": {
+        "title": "Atendimento prioritário",
+        "summary": "A Lei 12.764/2012, a Lei Berenice Piana, diz que a pessoa com autismo é considerada pessoa com deficiência para todos os efeitos legais.",
+        "facts": [
+          "Lei 12.764/2012 (Lei Berenice Piana).",
+          "Pela lei, a pessoa com autismo é considerada pessoa com deficiência para todos os efeitos legais."
+        ],
+        "steps": {
+          "show": "Leve o laudo ou o relatório que mostra o diagnóstico.",
+          "ask": "Peça atendimento prioritário no balcão ou na recepção.",
+          "refused": "Se negarem, anote o nome de quem atendeu e o dia. Procure a Defensoria Pública ou um advogado."
+        },
+        "documents": {
+          "identity": "Documento de identidade da criança",
+          "report": "Laudo ou relatório"
+        }
+      }
+    },
+    "denials": {
+      "title": "Negativas do plano",
+      "subtitle": "Guarde aqui cada negativa do plano. Você pode editar ou apagar depois.",
+      "newButton": "Nova negativa",
+      "newHint": "Abre um formulário para registrar a negativa.",
+      "loading": "Carregando negativas…",
+      "loadError": "Não foi possível carregar as negativas agora. Tente de novo mais tarde.",
+      "empty": "Nenhuma negativa registrada.",
+      "saved": "Negativa salva.",
+      "deleted": "Negativa apagada.",
+      "deleteError": "Não foi possível apagar agora. Tente de novo.",
+      "edit": "Editar",
+      "delete": "Apagar",
+      "deleteConfirm": "Apagar esta negativa?",
+      "deleteYes": "Sim, apagar",
+      "deleteNo": "Não, manter",
+      "complaint": "Gerar reclamação",
+      "complaintHint": "Cria textos para a ouvidoria do plano e para a ANS.",
+      "status": {
+        "open": "Aberta",
+        "appealed": "Recorri",
+        "resolved": "Resolvida"
+      },
+      "form": {
+        "newTitle": "Nova negativa",
+        "editTitle": "Editar negativa",
+        "deniedOn": "Data da negativa",
+        "item": "O que foi negado",
+        "insurer": "Plano",
+        "protocol": "Protocolo",
+        "reason": "Motivo informado pelo plano",
+        "status": "Situação",
+        "notes": "Notas",
+        "save": "Salvar negativa",
+        "cancel": "Cancelar",
+        "itemRequired": "Escreva o que foi negado.",
+        "dateRequired": "Escolha a data da negativa.",
+        "saveError": "Não foi possível salvar agora. Tente de novo."
+      }
+    },
+    "complaint": {
+      "intro": "Textos prontos com os dados desta negativa. Você pode editar antes de enviar.",
+      "ouvidoriaTitle": "Para a ouvidoria do plano",
+      "ansTitle": "Para a ANS",
+      "insurerLabel": "Plano:",
+      "deniedOnLabel": "Data da negativa:",
+      "protocolLabel": "Protocolo:",
+      "reasonLabel": "Motivo informado:",
+      "ouvidoriaBody": "Olá. Quero registrar uma reclamação sobre uma negativa do plano para [[child]].\n[[insurer]]\nNegado: [[item]].\n[[deniedOn]]\n[[protocol]]\n[[reason]]\nÉ uma terapia para TEA, indicada pelo médico. Pelas regras da ANS, o plano precisa cobrir o método ou a técnica indicada (RN 539/2022). A ANS também acabou com o limite de número de sessões dessas terapias (RN 541/2022).\nPeço a análise do caso e uma resposta por escrito, com número de protocolo.\nObrigado(a).",
+      "ansBody": "Olá. Quero registrar uma reclamação na ANS sobre uma negativa de plano de saúde para [[child]].\n[[insurer]]\nNegado: [[item]].\n[[deniedOn]]\n[[protocol]]\n[[reason]]\nPeço orientação sobre as regras de cobertura para TEA (RN 539/2022 e RN 541/2022). Também quero saber como registrar pelo Disque ANS, 0800 701 9656, ou pelo site da ANS.\nObrigado(a)."
+    }
+  }
+}

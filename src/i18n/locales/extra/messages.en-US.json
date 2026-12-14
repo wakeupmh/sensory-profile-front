@@ -1,0 +1,235 @@
+{
+  "messages": {
+    "nav": {
+      "label": "Ready messages"
+    },
+    "page": {
+      "title": "Ready messages",
+      "subtitle": "Ready-made texts for school, doctor, therapist, health plan and family. You can edit everything before sending.",
+      "intro": "Choose the child. The texts use what is already in the app. If some data is missing, that line is left out.",
+      "noChildren": "Add a child to use the messages.",
+      "loadError": "Some data could not be loaded. The texts show without it.",
+      "tabsLabel": "How to use the message"
+    },
+    "destinations": {
+      "school": "School",
+      "medical": "Doctor",
+      "therapist": "Therapist",
+      "health": "Health plan",
+      "family": "Family and network"
+    },
+    "card": {
+      "open": "Open",
+      "close": "Close",
+      "textLabel": "Text: {{title}}",
+      "copy": "Copy",
+      "copyHint": "Copies the text so you can paste it anywhere.",
+      "copied": "Text copied.",
+      "copyError": "Could not copy. Select the text and copy it.",
+      "share": "Send",
+      "shareHint": "Opens the device menu so you can choose the app.",
+      "shareUnavailable": "This device cannot send from here. Use Copy.",
+      "whatsapp": "Open in WhatsApp",
+      "whatsappHint": "Opens WhatsApp with the text ready. You choose the contact.",
+      "dictate": "the message",
+      "reset": "Go back to the original text",
+      "resetHint": "Undoes your changes to this text."
+    },
+    "tabs": {
+      "message": "Message",
+      "call": "Call script"
+    },
+    "call": {
+      "intro": "Use this if phone calls are hard. You can read it out loud.",
+      "bring": "Have ready",
+      "say": "Say",
+      "pairs": "They ask",
+      "pairsAsk": "They ask",
+      "pairsAnswer": "Answer",
+      "beforeHangUp": "Before you hang up",
+      "protocolField": "Write down the protocol",
+      "protocolHint": "The number the service gives for this call.",
+      "itemField": "What was denied",
+      "itemDefault": "Therapy",
+      "saveDenial": "Save as a health plan denial",
+      "saveDenialHint": "Keeps the protocol in Rights, under Health plan denials.",
+      "saving": "Saving…",
+      "saved": "Denial saved. You can find it in Rights.",
+      "saveError": "Could not save now. Try again.",
+      "needItem": "Write what was denied to save."
+    },
+    "fill": {
+      "ageYears_one": "Age: {{count}} year.",
+      "ageYears_other": "Age: {{count}} years.",
+      "medsLine": "Medicines in use: {{list}}.",
+      "diagnosesLine": "Diagnoses: {{list}}.",
+      "lastCrisisLine": "Last crisis recorded: {{date}}.",
+      "schoolName": "School: {{name}}.",
+      "triggersLine": "What tends to bother: {{text}}.",
+      "calmingLine": "What tends to help: {{text}}."
+    },
+    "items": {
+      "schoolDayHard": {
+        "title": "Let school know the day started hard",
+        "body": "Hi, hope you are well.\nI wanted to let you know that today [[child]] had a harder start than usual.\nYou do not need to do anything now. I just want you to know, so you can keep an eye out.\n[[triggers]]\nIf [[child]] needs a quieter place or a break, please let me know.\nThank you."
+      },
+      "schoolMeeting": {
+        "title": "Ask for a meeting",
+        "body": "Hi, hope you are well.\nI would like to set up a meeting to talk about [[child]].\n[[school]]\nI am available next week. Which time works for you?\nThank you."
+      },
+      "schoolAdaptation": {
+        "title": "Ask for an activity or sensory adaptation",
+        "body": "Hi, hope you are well.\nI would like to talk about some adjustments to activities for [[child]].\n[[triggers]]\n[[calming]]\nCould we agree on breaks, a place with less noise, or a warning before switching activities?\nThank you."
+      },
+      "medicalReport": {
+        "title": "Ask for an updated report",
+        "body": "Hello. I would like to ask for an updated report about [[child]].\n[[age]]\n[[diagnoses]]\n[[meds]]\nI need it for school and for the health plan. How long will it take?\nThank you."
+      },
+      "medicalPrescription": {
+        "title": "Ask to renew a prescription",
+        "body": "Hello. I need to renew the prescription for [[child]].\n[[meds]]\nHow can I receive the prescription? Do I need an appointment first?\nThank you."
+      },
+      "medicalEffect": {
+        "title": "Ask about a medicine's effect",
+        "body": "Hello. I have been keeping a close eye on [[child]] since the start of this treatment.\n[[meds]]\nI would like to know what I should watch for and whether there is an effect I should report right away.\nCan we talk at the next appointment, or here?"
+      },
+      "therapistReschedule": {
+        "title": "Reschedule a session",
+        "body": "Hi! I need to reschedule [[child]]'s session.\nDo you have a free time this week or next?\nThank you."
+      },
+      "therapistWeek": {
+        "title": "Tell how the week went",
+        "body": "Hi! I wanted to tell you how the week went for [[child]].\n[[lastCrisis]]\nThere were good moments and harder ones. I will write down the details so we can talk at the next session."
+      },
+      "healthAuthorize": {
+        "title": "Ask for therapy authorization",
+        "body": "Hello. I would like to ask for authorization for [[child]]'s therapy.\n[[diagnoses]]\nThe doctor recommended this therapy. I need to know what the plan requires to approve it.\nCan you tell me the next steps and how long the review takes?\nThank you."
+      },
+      "healthDenialWritten": {
+        "title": "Ask for the denial in writing, with a protocol",
+        "body": "Hello. I received a denial for [[child]] and I would like the answer in writing.\nCan you tell me the reason for the denial and the protocol number for this request?\nWhat is the deadline for me to file an appeal?\nThank you."
+      },
+      "familyHelpSchedule": {
+        "title": "Ask for help with a time slot",
+        "body": "Hi! Can you be with [[child]] at some point this week?\nI need to be away for a few hours.\nIf it does not work, that is okay. Thank you."
+      },
+      "familyCalming": {
+        "title": "Explain how to calm the child",
+        "body": "Hi! I want to explain how to help [[child]] when overload shows up.\n[[calming]]\n[[triggers]]\nIf I am not nearby, you can call me and I will explain the rest.\nThank you."
+      }
+    },
+    "calls": {
+      "common": {
+        "beforeHangUp": [
+          "Ask for the protocol number of this call.",
+          "Write down the name of the person who answered.",
+          "Ask what the deadline for the answer is.",
+          "Ask how to receive the answer in writing."
+        ]
+      },
+      "schoolMeeting": {
+        "bring": [
+          "Name and date of birth of [[child]]",
+          "The ready message, to read if you freeze",
+          "Report, if the school asks for one",
+          "Days and times you can go"
+        ],
+        "say": "Hi, hope you are well. I am calling about [[child]]. I would like to set up a meeting to talk about how things are going at school.",
+        "questions": [
+          {
+            "ask": "What is the meeting about?",
+            "answer": "I want to talk about how [[child]] is doing and what adjustments could help."
+          },
+          {
+            "ask": "Who will take part?",
+            "answer": "It can be the coordination and whoever looks after the class."
+          }
+        ]
+      },
+      "medicalReport": {
+        "bring": [
+          "Name and date of birth of [[child]]",
+          "Health plan card",
+          "Previous report, if you have one",
+          "List of medicines and doses"
+        ],
+        "say": "Hi, hope you are well. I am calling to ask for an updated report about [[child]]. I need it for school and for the health plan.",
+        "questions": [
+          {
+            "ask": "What is the deadline?",
+            "answer": "When will it be ready? Can I pick it up or get it another way?"
+          },
+          {
+            "ask": "Do I need an appointment first?",
+            "answer": "If so, which days are available?"
+          }
+        ]
+      },
+      "medicalPrescription": {
+        "bring": [
+          "Name and date of birth of [[child]]",
+          "Name of the medicine and the current dose",
+          "Previous prescription, if you have one"
+        ],
+        "say": "Hi, hope you are well. I need to renew the prescription for [[child]]. I would like to know how to receive the new one.",
+        "questions": [
+          {
+            "ask": "Do I need an appointment?",
+            "answer": "If so, what is the next free time?"
+          },
+          {
+            "ask": "Has the dose changed?",
+            "answer": "I want to confirm that the dose is still the same."
+          }
+        ]
+      },
+      "healthAuthorize": {
+        "bring": [
+          "Health plan card",
+          "ID and tax number of [[child]]",
+          "Medical request with the therapy recommended",
+          "Report or assessment",
+          "Previous protocol number, if you have one"
+        ],
+        "say": "Hi, hope you are well. I am calling to ask for therapy authorization for [[child]]. I have the medical request and the report. I want to know which documents you need.",
+        "questions": [
+          {
+            "ask": "What is the card number?",
+            "answer": "Read it slowly. It is on the card."
+          },
+          {
+            "ask": "Is there a form to fill in?",
+            "answer": "I ask for the form name and where to find it."
+          },
+          {
+            "ask": "How long does the review take?",
+            "answer": "I want to know when I will get an answer."
+          }
+        ]
+      },
+      "healthDenialWritten": {
+        "bring": [
+          "Health plan card",
+          "Protocol from the previous call, if you have one",
+          "Date of the denial",
+          "Paper and pen"
+        ],
+        "say": "Hi, hope you are well. I received a denial for [[child]] and I want the answer in writing, with the reason and the protocol number.",
+        "questions": [
+          {
+            "ask": "Can I receive it in writing?",
+            "answer": "Please send the denial in writing, with the reason."
+          },
+          {
+            "ask": "What is the reason?",
+            "answer": "Please give me the reason in your own words, and I will write it down."
+          },
+          {
+            "ask": "How do I appeal?",
+            "answer": "Please give me the steps and the deadline for an appeal."
+          }
+        ]
+      }
+    }
+  }
+}

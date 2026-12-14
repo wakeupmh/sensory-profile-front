@@ -1,0 +1,21 @@
+{
+  "comfort": {
+    "title": "Conforto",
+    "description": "Ajustes para ficar mais calmo. Seus dados não mudam.",
+    "calmColors": {
+      "label": "Cores calmas",
+      "desc": "Avisos em cinza e azul escuro, sem vermelho de alarme. O sentido continua no texto e nos ícones."
+    },
+    "silent": {
+      "label": "Sem som e sem vibração",
+      "desc": "Nenhuma vibração e nenhum som ao salvar. A leitura em voz alta só toca quando você pede."
+    },
+    "literal": {
+      "label": "Linguagem literal",
+      "desc": "Frases diretas, sem comparações nem expressões de sentido figurado."
+    },
+    "delivery": "Os avisos por e-mail e no celular chegam juntos, uma vez por dia.",
+    "motion": "Reduzir animações fica em Aparência.",
+    "motionAction": "Ir para Reduzir animações"
+  }
+}

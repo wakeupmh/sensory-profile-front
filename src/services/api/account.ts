@@ -12,9 +12,11 @@ import type {
   UpdateNotificationPreferencesPayload,
 } from '../../types/notifications';
 import type {
+  AssignedReminder,
   CreateReminderPayload,
   Reminder,
   ReminderOrigin,
+  ReminderPerson,
   UpdateReminderPayload,
   UpcomingReminder,
 } from '../../types/reminders';
@@ -38,6 +40,9 @@ export interface RawUpcomingReminderItem {
   dueAt: string;
   resourceType: string | null;
   resourceId: string | null;
+  /** Presente quando o feed traz o responsável (lembretes manuais). */
+  assigneeUserId?: string | null;
+  assigneeName?: string | null;
 }
 
 const DERIVED_TYPE_TO_ORIGIN: Record<string, ReminderOrigin> = {
@@ -51,7 +56,7 @@ const DERIVED_TYPE_TO_ORIGIN: Record<string, ReminderOrigin> = {
 };
 
 export function toUpcomingReminder(raw: RawUpcomingReminderItem): UpcomingReminder {
-  return {
+  const item: UpcomingReminder = {
     id: raw.id,
     childId: raw.childId,
     title: raw.title,
@@ -59,6 +64,9 @@ export function toUpcomingReminder(raw: RawUpcomingReminderItem): UpcomingRemind
     origin: raw.source === 'custom' ? 'manual' : (DERIVED_TYPE_TO_ORIGIN[raw.type] ?? 'manual'),
     status: 'pending',
   };
+  if (raw.assigneeUserId !== undefined) item.assigneeUserId = raw.assigneeUserId;
+  if (raw.assigneeName !== undefined) item.assigneeName = raw.assigneeName;
+  return item;
 }
 
 const reminderResource = createResourceApi<Reminder, CreateReminderPayload, UpdateReminderPayload>({
@@ -79,6 +87,18 @@ export const reminderApi = {
 
   create: reminderResource.create,
   update: reminderResource.update,
+
+  /** Pessoas da criança que podem receber um lembrete: o dono e os cuidadores com convite aceito. */
+  people: async (token: string | null, childId: string, signal?: AbortSignal): Promise<ReminderPerson[]> =>
+    (await requestData<{ people: ReminderPerson[] }>('get', token, '/api/reminders/people', undefined, { params: { childId }, signal })).people ?? [],
+
+  /** Lembretes pendentes atribuídos a você, de qualquer dono de criança (vencidos há até 7 dias ou nos próximos 14). */
+  assignedToMe: async (token: string | null, signal?: AbortSignal): Promise<AssignedReminder[]> =>
+    (await requestData<{ reminders: AssignedReminder[] }>('get', token, '/api/reminders/assigned-to-me', undefined, signal ? { signal } : undefined)).reminders ?? [],
+
+  /** "Feito" de quem recebeu o lembrete: rota própria, porque o lembrete é de outro dono. */
+  markAssignedDone: (token: string | null, id: string): Promise<void> =>
+    requestVoid('post', token, `/api/reminders/assigned-to-me/${encodeURIComponent(id)}/done`),
 };
 
 // ─── Reminder e-mail delivery & push preferences ─────────────────────
@@ -92,6 +112,10 @@ export const notificationApi = {
     payload: UpdateNotificationPreferencesPayload,
   ): Promise<NotificationPreferences> =>
     requestData<NotificationPreferences>('patch', token, '/api/notifications/preferences', payload),
+
+  /** "Modo dia difícil": avisa o servidor para o resumo diário segurar tudo menos remédio. Best-effort. */
+  setCalmUntil: (token: string | null, calmUntil: string | null): Promise<NotificationPreferences> =>
+    requestData<NotificationPreferences>('put', token, '/api/notifications/preferences', { calmUntil }),
 
   getPushPublicKey: async (token: string | null): Promise<string> =>
     (await requestData<{ publicKey: string }>('get', token, '/api/notifications/push-subscriptions/public-key')).publicKey,

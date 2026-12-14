@@ -11,6 +11,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import { learningApi } from '../../services/api';
 import type { Learning } from '../../types/learnings';
 import { confirmTap } from '../../utils/haptics';
+import { useCalmMode } from '../calm/useCalmMode';
 
 /** How many strategies to offer: enough to choose, few enough to read mid-crisis. */
 const WORKED_MAX = 2;
@@ -26,6 +27,7 @@ export default function HardDayMoment() {
   const [detail, setDetail] = useState<HardDayDetail | null>(null);
   const [breathing, setBreathing] = useState(false);
   const { getToken } = useAuthContext();
+  const calm = useCalmMode();
   const [worked, setWorked] = useState<Learning[]>([]);
   const [usedIds, setUsedIds] = useState<string[]>([]);
 
@@ -82,6 +84,11 @@ export default function HardDayMoment() {
     close();
     toast.info(t('hardDay.reminderSaved'));
   };
+  const simplifyToday = () => {
+    calm.turnOn();
+    close();
+    toast.info(t('calm.hardDay.simplified'));
+  };
 
   return (
     <GumroadModal open={detail !== null} onClose={close} title={t('hardDay.title')} variant="center" maxWidth="420px">
@@ -133,6 +140,9 @@ export default function HardDayMoment() {
           </Flex>
         )}
         <Flex direction="column" gap="2" mt="3">
+          <GumroadButton variant="secondary" size="md" onClick={simplifyToday}>
+            {t('calm.hardDay.simplify')}
+          </GumroadButton>
           <GumroadButton variant="secondary" size="md" onClick={later}>
             {t('hardDay.later')}
           </GumroadButton>

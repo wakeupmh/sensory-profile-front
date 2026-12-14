@@ -3,6 +3,13 @@
 export interface NotificationPreferences {
   email: string | null;
   reminderEmailsEnabled: boolean;
+  /** ISO instant until the "dia difícil" calm mode holds back reminders; null when off. */
+  calmUntil?: string | null;
+}
+
+/** PUT /api/notifications/preferences: at least one field. */
+export interface UpdateCalmUntilPayload {
+  calmUntil: string | null;
 }
 
 export interface UpdateNotificationPreferencesPayload {

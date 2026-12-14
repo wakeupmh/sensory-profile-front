@@ -25,6 +25,8 @@ interface AppointmentsPanelProps {
   onAdd: (payload: CreateAppointmentPayload) => Promise<void>;
   onEdit: (id: string, payload: Omit<CreateAppointmentPayload, 'childId'>) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  /** Abre "Anotar o que o médico disse" para uma consulta. */
+  onAfterVisit?: (appointment: MedicalAppointmentSummary) => void;
 }
 
 type PanelView = 'list' | 'add' | 'edit';
@@ -37,6 +39,7 @@ const AppointmentsPanel: React.FC<AppointmentsPanelProps> = ({
   onAdd,
   onEdit,
   onDelete,
+  onAfterVisit,
 }) => {
   const toast = useToast();
   const { t } = useTranslation();
@@ -160,6 +163,7 @@ const AppointmentsPanel: React.FC<AppointmentsPanelProps> = ({
                         setView('edit');
                       }}
                       onDelete={(id) => setDeletingId(id)}
+                      onAfterVisit={onAfterVisit}
                     />
                   )
                 )}

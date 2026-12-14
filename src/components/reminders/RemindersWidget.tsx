@@ -7,6 +7,8 @@ import { reminderApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { CreateReminderPayload, UpcomingReminder } from '../../types/reminders';
 import { REMINDER_ORIGIN_ICONS } from '../../types/reminders';
+import type { ReminderPerson } from '../../types/reminders';
+import '../../styles/tasks.css';
 import { colors, radii, shadows } from '../../theme/tokens';
 import { generateICS, downloadICS, dateOnlyFromISOString } from '../../utils/ics';
 import GumroadCard from '../design-system/GumroadCard';
@@ -31,6 +33,8 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
   const [modalOpen, setModalOpen] = useState(false);
   const [completingIds, setCompletingIds] = useState<Set<string>>(new Set());
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [people, setPeople] = useState<ReminderPerson[]>([]);
+  const [onlyMine, setOnlyMine] = useState(false);
 
   const fetchReminders = useCallback(async () => {
     if (!childId) return;
@@ -51,10 +55,39 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
     fetchReminders();
   }, [fetchReminders]);
 
+  // Quem pode cuidar disso. Se falhar, a lista segue sem os chips de responsável.
+  useEffect(() => {
+    if (!childId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const token = await getToken();
+        const list = await reminderApi.people(token, childId);
+        if (!cancelled) setPeople(list);
+      } catch {
+        if (!cancelled) setPeople([]);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [childId, getToken]);
+
+  const meId = people.find((p) => p.isMe)?.userId ?? null;
+
   const sorted = useMemo(
-    () => [...reminders].sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime()),
-    [reminders],
+    () => [...reminders]
+      .filter((r) => !onlyMine || (meId !== null && r.assigneeUserId === meId))
+      .sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime()),
+    [reminders, onlyMine, meId],
   );
+
+  /** "com você", "com Ana" ou "com o responsável principal". Null quando não há responsável. */
+  const withLabel = (item: UpcomingReminder): string | null => {
+    if (!item.assigneeUserId) return null;
+    if (item.assigneeUserId === meId) return t('tasks.with.me');
+    const person = people.find((p) => p.userId === item.assigneeUserId);
+    if (item.assigneeName || person?.name) return t('tasks.with.other', { name: item.assigneeName || person?.name });
+    return t('tasks.with.owner');
+  };
 
   const handleAction = (item: UpcomingReminder, status: 'done' | 'dismissed') => {
     if (item.origin !== 'manual' || busyId) return;
@@ -84,6 +117,9 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
     await reminderApi.create(token, payload);
     await fetchReminders();
   };
+
+  // O filtro aparece sempre que a família tem uma pessoa para cuidar (mesmo sem nada atribuído ainda).
+  const showMineFilter = meId !== null;
 
   const handleAddToCalendar = (item: UpcomingReminder) => {
     const ics = generateICS({
@@ -121,11 +157,27 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
             {t('p2Reminders.retry')}
           </GumroadButton>
         </Flex>
-      ) : sorted.length === 0 ? (
-        <GumroadText level="body-sm" as="p" style={{ opacity: 0.6, fontStyle: 'italic' }}>
-          {t('p2Reminders.empty', { days })}
-        </GumroadText>
       ) : (
+        <>
+        {showMineFilter && (
+          <Flex gap="2" wrap="wrap" mb="3">
+            <button
+              type="button"
+              className="tasks-chip"
+              aria-pressed={onlyMine}
+              aria-label={t('tasks.filter.mineAria')}
+              data-on={onlyMine ? 'true' : 'false'}
+              onClick={() => setOnlyMine((v) => !v)}
+            >
+              {t('tasks.filter.mine')}
+            </button>
+          </Flex>
+        )}
+        {sorted.length === 0 ? (
+          <GumroadText level="body-sm" as="p" style={{ opacity: 0.6, fontStyle: 'italic' }}>
+            {onlyMine ? t('tasks.filter.mineEmpty') : t('p2Reminders.empty', { days })}
+          </GumroadText>
+        ) : (
         <Flex direction="column" gap="2">
           {sorted.map((item) => {
             const isCompleting = completingIds.has(item.id);
@@ -201,6 +253,11 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
                     >
                       <span aria-hidden="true">{REMINDER_ORIGIN_ICONS[item.origin]}</span> {t(`p2Reminders.origin.${item.origin}`)}
                     </span>
+                    {withLabel(item) && (
+                      <GumroadText level="caption" as="span" style={{ fontWeight: 600 }}>
+                        {withLabel(item)}
+                      </GumroadText>
+                    )}
                   </Flex>
                 </Box>
 
@@ -251,6 +308,8 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
             );
           })}
         </Flex>
+        )}
+        </>
       )}
 
       <CreateReminderModal
@@ -258,6 +317,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
         onClose={() => setModalOpen(false)}
         childId={childId}
         onSubmit={handleCreate}
+        people={people}
       />
     </GumroadCard>
   );

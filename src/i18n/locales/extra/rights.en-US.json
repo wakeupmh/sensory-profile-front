@@ -1,0 +1,151 @@
+{
+  "rights": {
+    "nav": { "label": "Rights" },
+    "page": {
+      "title": "Rights",
+      "subtitle": "Step by step and documents for some common rights. Your progress is saved on this device, for each child.",
+      "progress": "{{done}} of {{total}} done"
+    },
+    "stepsTitle": "Step by step",
+    "documentsTitle": "Documents",
+    "disclaimer": "General information, not legal advice. If in doubt, look for the Public Defender's Office or a lawyer.",
+    "sections": {
+      "ciptea": {
+        "title": "CIPTEA card",
+        "summary": "An identification card for people with ASD. It is provided for by Law 13.977/2020, the Romeo Mion Law.",
+        "facts": [
+          "Law 13.977/2020 (Romeo Mion Law).",
+          "The card is valid for 5 years.",
+          "State or municipal bodies issue it. The steps differ from place to place."
+        ],
+        "steps": {
+          "find": "Find out which body issues the CIPTEA in your city or state.",
+          "documents": "Gather the documents in the list below.",
+          "request": "Make the request the way the body says: in person or online.",
+          "pickup": "Follow up on the request and collect the card when it is ready.",
+          "validity": "Write down the expiry date: the card is valid for 5 years."
+        },
+        "documents": {
+          "identity": "The child's identity document",
+          "cpf": "The child's CPF (tax number)",
+          "report": "Report or assessment that shows the diagnosis",
+          "check": "Check the full list with the body in your city or state"
+        }
+      },
+      "bpc": {
+        "title": "BPC/LOAS",
+        "summary": "A benefit of one minimum wage for a person with a disability from a low-income family. It is in Law 8.742/1993.",
+        "facts": [
+          "Law 8.742/1993 (LOAS).",
+          "The benefit is one minimum wage.",
+          "It requires an updated CadÚnico registration and an INSS assessment.",
+          "Income rules have details. Check with the CRAS or the INSS."
+        ],
+        "steps": {
+          "cadunico": "Update the registration in the CadÚnico, at the CRAS in your area.",
+          "documents": "Gather the documents of the child and the family.",
+          "inss": "Apply for the benefit at the INSS.",
+          "evaluation": "Go through the INSS assessment. Bring the report and anything that shows the child's routine.",
+          "income": "Before applying, check the income rules at the CRAS or the INSS."
+        },
+        "documents": {
+          "identity": "Identity document of the child and of the person who looks after them",
+          "cpf": "CPF of the child and the family",
+          "report": "Medical report",
+          "income": "Information about family income, including if there is no income"
+        }
+      },
+      "healthPlan": {
+        "title": "Health plan",
+        "summary": "ANS rules for therapies for people with ASD.",
+        "facts": [
+          "RN 539/2022: the plan must cover the method or technique the doctor recommends for ASD.",
+          "RN 541/2022: the session-number limits for psychology, speech therapy, occupational therapy and physiotherapy have ended.",
+          "When you ask, the plan must give the denial in writing.",
+          "Complaint: ANS Disque 0800 701 9656, or the ANS website, through \"NIP\"."
+        ],
+        "steps": {
+          "request": "Ask the doctor for the request with the method or technique recommended for ASD.",
+          "submit": "Send the request to the plan and keep the protocol number.",
+          "writing": "Ask for the denial in writing, with the reason and the protocol number.",
+          "register": "Record the denial under Health plan denials, on this page.",
+          "complaint": "If it is denied, complain to the plan's ombudsman. If it is not solved, contact the ANS."
+        },
+        "documents": {
+          "card": "Health plan card",
+          "cpf": "The child's CPF and ID",
+          "request": "Medical request with the method or technique recommended",
+          "report": "Report or assessment"
+        }
+      },
+      "priority": {
+        "title": "Priority service",
+        "summary": "Law 12.764/2012, the Berenice Piana Law, says that a person with autism is considered a person with a disability for all legal purposes.",
+        "facts": [
+          "Law 12.764/2012 (Berenice Piana Law).",
+          "Under the law, a person with autism is considered a person with a disability for all legal purposes."
+        ],
+        "steps": {
+          "show": "Bring the report or assessment that shows the diagnosis.",
+          "ask": "Ask for priority service at the counter or reception.",
+          "refused": "If they refuse, write down the name of the person who served you and the day. Look for the Public Defender's Office or a lawyer."
+        },
+        "documents": {
+          "identity": "The child's identity document",
+          "report": "Report or assessment"
+        }
+      }
+    },
+    "denials": {
+      "title": "Health plan denials",
+      "subtitle": "Keep each denial from the health plan here. You can edit or delete it later.",
+      "newButton": "New denial",
+      "newHint": "Opens a form to record the denial.",
+      "loading": "Loading denials…",
+      "loadError": "Could not load the denials now. Try again later.",
+      "empty": "No denials recorded.",
+      "saved": "Denial saved.",
+      "deleted": "Denial deleted.",
+      "deleteError": "Could not delete now. Try again.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this denial?",
+      "deleteYes": "Yes, delete",
+      "deleteNo": "No, keep it",
+      "complaint": "Create complaint",
+      "complaintHint": "Creates texts for the plan's ombudsman and for the ANS.",
+      "status": {
+        "open": "Open",
+        "appealed": "Appealed",
+        "resolved": "Resolved"
+      },
+      "form": {
+        "newTitle": "New denial",
+        "editTitle": "Edit denial",
+        "deniedOn": "Date of the denial",
+        "item": "What was denied",
+        "insurer": "Plan",
+        "protocol": "Protocol",
+        "reason": "Reason given by the plan",
+        "status": "Status",
+        "notes": "Notes",
+        "save": "Save denial",
+        "cancel": "Cancel",
+        "itemRequired": "Write what was denied.",
+        "dateRequired": "Choose the date of the denial.",
+        "saveError": "Could not save now. Try again."
+      }
+    },
+    "complaint": {
+      "intro": "Ready texts with the details of this denial. You can edit them before sending.",
+      "ouvidoriaTitle": "For the plan's ombudsman",
+      "ansTitle": "For the ANS",
+      "insurerLabel": "Plan:",
+      "deniedOnLabel": "Date of the denial:",
+      "protocolLabel": "Protocol:",
+      "reasonLabel": "Reason given:",
+      "ouvidoriaBody": "Hello. I want to file a complaint about a health plan denial for [[child]].\n[[insurer]]\nDenied: [[item]].\n[[deniedOn]]\n[[protocol]]\n[[reason]]\nThis is a therapy for ASD, recommended by the doctor. Under ANS rules, the plan must cover the method or technique recommended (RN 539/2022). The ANS also ended the session-number limits for these therapies (RN 541/2022).\nI ask for a review of the case and a written answer with a protocol number.\nThank you.",
+      "ansBody": "Hello. I want to file a complaint with the ANS about a health plan denial for [[child]].\n[[insurer]]\nDenied: [[item]].\n[[deniedOn]]\n[[protocol]]\n[[reason]]\nI ask for guidance on the coverage rules for ASD (RN 539/2022 and RN 541/2022). I also want to know how to register through the ANS Disque 0800 701 9656, or the ANS website.\nThank you."
+    }
+  }
+}

@@ -20,6 +20,7 @@ import DocumentUploadModal from '../components/documents/DocumentUploadModal';
 import DocumentCard from '../components/documents/DocumentCard';
 import DocumentPreviewModal from '../components/documents/DocumentPreviewModal';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
+import RequestDocumentCard from '../components/documents/RequestDocumentCard';
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
 const ACCEPTED_PREFIXES = ['application/pdf', 'image/', 'video/'];
@@ -106,6 +107,13 @@ export default function DocumentsPage() {
       </Flex>
 
       <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} loading={!childrenLoaded} />
+
+      {effectiveChildId && (
+        <RequestDocumentCard
+          documents={documents}
+          childName={children.find((c) => c.id === effectiveChildId)?.name}
+        />
+      )}
 
       {expiringCount > 0 && (
         <div role="alert" className="vela-notice" style={{ marginBottom: spacing.md }}>

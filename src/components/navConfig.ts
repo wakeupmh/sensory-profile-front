@@ -22,6 +22,8 @@ import {
   BookmarkIcon,
   FilePlusIcon,
   QuestionMarkCircledIcon,
+  ChatBubbleIcon,
+  IdCardIcon,
 } from '@radix-ui/react-icons';
 
 export type NavIcon = React.ComponentType<{ width?: number; height?: number; style?: React.CSSProperties; 'aria-hidden'?: boolean | 'true' | 'false' }>;
@@ -86,6 +88,8 @@ export const MORE_GROUPS: NavGroup[] = [
       { path: '/education', match: ['/education'], labelKey: 'nav.education', icon: ReaderIcon },
       { path: '/documents', match: ['/documents'], labelKey: 'nav.documents', icon: ArchiveIcon },
       { path: '/forms', match: ['/forms'], labelKey: 'nav.smartForms', icon: FilePlusIcon },
+      { path: '/mensagens', match: ['/mensagens'], labelKey: 'messages.nav.label', icon: ChatBubbleIcon },
+      { path: '/direitos', match: ['/direitos'], labelKey: 'rights.nav.label', icon: IdCardIcon },
     ],
   },
   {

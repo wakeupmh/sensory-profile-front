@@ -42,6 +42,8 @@ const GoalDetailPage = lazy(page(() => import('./pages/GoalDetailPage')));
 const LearningsPage = lazy(page(() => import('./pages/LearningsPage')));
 const DocumentsPage = lazy(page(() => import('./pages/DocumentsPage')));
 const FormsHubPage = lazy(page(() => import('./pages/FormsHubPage')));
+const MessagesPage = lazy(page(() => import('./pages/MessagesPage')));
+const RightsPage = lazy(page(() => import('./pages/RightsPage')));
 const SmartFormNewPage = lazy(page(() => import('./pages/SmartFormNewPage')));
 const SmartFormFillPage = lazy(page(() => import('./pages/SmartFormFillPage')));
 const MonthlyRecapPage = lazy(page(() => import('./pages/MonthlyRecapPage')));
@@ -142,6 +144,8 @@ function App() {
               <Route path="/learnings" element={<ProtectedRoute><LearningsPage /></ProtectedRoute>} />
               <Route path="/documents" element={<ProtectedRoute><DocumentsPage /></ProtectedRoute>} />
               <Route path="/forms" element={<ProtectedRoute><FormsHubPage /></ProtectedRoute>} />
+              <Route path="/mensagens" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
+              <Route path="/direitos" element={<ProtectedRoute><RightsPage /></ProtectedRoute>} />
               <Route path="/forms/new" element={<ProtectedRoute><SmartFormNewPage /></ProtectedRoute>} />
               <Route path="/forms/:submissionId" element={<ProtectedRoute><SmartFormFillPage /></ProtectedRoute>} />
               <Route path="/monthly-recap" element={<ProtectedRoute><MonthlyRecapPage /></ProtectedRoute>} />
