@@ -14,8 +14,8 @@
     "subtitle": "Resumo das suas avaliações recentes e atalhos",
     "recent": "Avaliações recentes",
     "viewAll": "Ver todas as avaliações ({{count}})",
-    "retry": "Tentar novamente",
-    "dismiss": "Dispensar",
+    "retry": "Tentar de novo",
+    "dismiss": "Fechar",
     "noChildrenDescription": "Cadastre a primeira criança para começar — depois disso você poderá fazer avaliações, registrar o dia a dia e acompanhar o progresso."
   },
   "search": {
@@ -23,7 +23,7 @@
     "inputLabel": "Buscar crianças, registros, documentos",
     "minChars": "Digite pelo menos {{count}} caracteres para buscar.",
     "loading": "Buscando…",
-    "error": "Não foi possível buscar agora. Tente novamente.",
+    "error": "Não foi possível buscar agora. Tente de novo.",
     "noResults": "Nenhum resultado para \"{{query}}\".",
     "sections": {
       "children": "Crianças",
@@ -40,7 +40,7 @@
     "banner": "Modo cuidador — gerenciando dados de {{name}}",
     "exit": "Sair do modo cuidador",
     "switcherLabel": "Visualizando",
-    "myChildren": "Visualizando: Minhas crianças",
+    "myChildren": "Visualizando: minhas crianças",
     "caregiverOption": "Visualizando: {{name}} (cuidador)"
   }
 }

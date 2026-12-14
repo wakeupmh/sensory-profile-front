@@ -50,7 +50,7 @@ describe('GoalNotesThread', () => {
 
     fireEvent.change(screen.getByLabelText('Nova nota'), { target: { value: '  Boa semana  ' } });
     fireEvent.change(screen.getByLabelText('Sobre um registro (opcional)'), { target: { value: 'e1' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar nota' }));
 
     await waitFor(() => expect(client.create).toHaveBeenCalledWith('tok', { content: 'Boa semana', progressEntryId: 'e1' }));
     expect(await screen.findByText('Boa semana')).toBeInTheDocument();
@@ -94,9 +94,9 @@ describe('GoalNotesThread', () => {
   it('deletes my own note after confirming', async () => {
     client = makeClient([comment({})]);
     render(<GoalNotesThread client={client} />);
-    fireEvent.click(await screen.findByRole('button', { name: /Apagar/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Excluir/ }));
     const dialog = await screen.findByRole('alertdialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Apagar' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }));
     await waitFor(() => expect(client.remove).toHaveBeenCalledWith('tok', 'c1'));
     await waitFor(() => expect(screen.queryByText('Hoje ele escovou sozinho!')).toBeNull());
   });
@@ -114,7 +114,7 @@ describe('GoalNotesThread', () => {
     client.create.mockRejectedValueOnce(new Error('403'));
     render(<GoalNotesThread client={client} />);
     fireEvent.change(await screen.findByLabelText('Nova nota'), { target: { value: 'oi' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar nota' }));
     expect(await screen.findByText('Não foi possível enviar a nota.')).toBeInTheDocument();
     expect(screen.getByLabelText('Nova nota')).toHaveValue('oi');
   });

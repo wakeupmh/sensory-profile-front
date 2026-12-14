@@ -127,7 +127,7 @@ describe('CloseDayPage', () => {
     submitMock.mockRejectedValueOnce(new Error('boom'));
     await user.click(screen.getByRole('button', { name: 'Fechar o dia' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui guardar agora. O que você escolheu continua aqui.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui salvar agora. O que você escolheu continua aqui.');
     expect(screen.getByRole('textbox')).toHaveValue('abraçou o irmão');
     expect(localStorage.getItem('vela.closeday.c1')).toBeNull();
 
@@ -166,7 +166,7 @@ describe('CloseDayPage', () => {
     await user.click(screen.getByRole('button', { name: 'Pular' }));
 
     expect(await screen.findByRole('heading', { name: 'Dia fechado. Boa noite para vocês dois.' })).toBeInTheDocument();
-    expect(screen.getByText('Guardado; envia quando a internet voltar.')).toBeInTheDocument();
+    expect(screen.getByText('Salvo; envia quando a internet voltar.')).toBeInTheDocument();
     expect(createLog).not.toHaveBeenCalled();
   });
 

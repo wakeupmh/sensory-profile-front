@@ -6,7 +6,7 @@
   "nav": {
     "dashboard": "Início",
     "assessments": "Avaliações",
-    "newAssessment": "Nova Avaliação",
+    "newAssessment": "Nova avaliação",
     "anamneses": "Anamneses",
     "children": "Crianças",
     "logs": "Registros",
@@ -18,7 +18,7 @@
     "goals": "Metas",
     "learnings": "Aprendizados",
     "documents": "Documentos",
-    "smartForms": "Formulários Inteligentes",
+    "smartForms": "Formulários inteligentes",
     "monthlyRecap": "Resumo do mês",
     "professionals": "Profissionais",
     "sharedWithMe": "Compartilhados comigo",
@@ -40,8 +40,8 @@
   "settings": {
     "title": "Configurações",
     "subtitle": "Preferências de notificação e conta",
-    "loading": "Carregando...",
-    "error": "Erro ao carregar preferências. Por favor, tente novamente.",
+    "loading": "Carregando…",
+    "error": "Não foi possível carregar as preferências. Tente de novo.",
     "appearance": {
       "title": "Aparência",
       "description": "Personalize o tema, o estilo visual, a cor de destaque e o conforto sensorial",
@@ -52,9 +52,9 @@
       "system": "Sistema",
       "styleLabel": "Estilo visual",
       "styleGroupLabel": "Estilo visual",
-      "styleCalm": "Calmo (Suave)",
+      "styleCalm": "Calmo (suave)",
       "styleCalmDesc": "Bordas sutis e sombras suaves para maior conforto visual.",
-      "stylePlayful": "Vibrante (Marcante)",
+      "stylePlayful": "Vibrante (marcante)",
       "stylePlayfulDesc": "Contornos marcantes e sombras sólidas destacadas.",
       "accentLabel": "Cor de destaque",
       "accentGroupLabel": "Paleta de cor de destaque",
@@ -87,25 +87,25 @@
     },
     "emailReminders": {
       "title": "Lembretes por e-mail",
-      "description": "Além do feed de lembretes no app, receba um e-mail quando algo estiver vencendo nos próximos dias (retornos médicos, revisões de PEI, fim de medicação, documentos e mais).",
+      "description": "Além do feed de lembretes no app, receba um e-mail quando algo estiver vencendo nos próximos dias (retornos médicos, revisões de PEI, fim de medicamento, documentos e mais).",
       "toggleLabel": "Receber lembretes por e-mail",
       "sentTo": "Enviado para {{email}}",
       "emailUnknown": "Seu e-mail ainda não foi identificado — acesse o app normalmente e ele será capturado automaticamente",
       "enabledToast": "Lembretes por e-mail ativados",
       "disabledToast": "Lembretes por e-mail desativados",
-      "saveErrorToast": "Não foi possível salvar. Tente novamente."
+      "saveErrorToast": "Não foi possível salvar. Tente de novo."
     },
     "push": {
-      "title": "Notificações push",
+      "title": "Lembretes no celular",
       "description": "Receba um alerta diretamente no dispositivo quando algo estiver vencendo, sem precisar abrir o app ou checar o e-mail.",
-      "unsupported": "Este navegador ou dispositivo não é compatível com notificações push.",
+      "unsupported": "Este navegador ou aparelho não recebe lembretes no celular.",
       "denied": "A permissão de notificações foi negada. Para ativar, permita notificações para este site nas configurações do navegador.",
-      "toggleLabel": "Lembretes no celular",
-      "enabledToast": "Notificações push ativadas",
-      "disabledToast": "Notificações push desativadas",
-      "errorToast": "Não foi possível atualizar as notificações push.",
+      "toggleLabel": "Receber lembretes",
+      "enabledToast": "Lembretes no celular ativados",
+      "disabledToast": "Lembretes no celular desativados",
+      "errorToast": "Não foi possível atualizar os lembretes no celular.",
       "invalidSubscription": "Assinatura push inválida: chaves de criptografia ausentes",
-      "unsupportedError": "Notificações push não são suportadas neste navegador",
+      "unsupportedError": "Lembretes no celular não funcionam neste navegador",
       "permissionDenied": "Permissão de notificação negada"
     },
     "install": {
@@ -150,7 +150,7 @@
     "cta": {
       "title": "Organize o cuidado com mais calma e clareza",
       "description": "Crie sua conta gratuitamente e centralize registros, avaliações, aprendizados e relatórios para acompanhar cada avanço.",
-      "button": "Começar Agora"
+      "button": "Começar agora"
     },
     "footer": {
       "copyright": "© {{year}} {{brand}}. Todos os direitos reservados.",
@@ -161,7 +161,7 @@
   "auth": {
     "tagline": "Avalie. Compreenda. Transforme.",
     "signIn": {
-      "emailLabel": "Email",
+      "emailLabel": "E-mail",
       "emailPlaceholder": "Seu endereço de e-mail",
       "passwordLabel": "Senha",
       "passwordPlaceholder": "Sua senha",
@@ -169,7 +169,7 @@
       "linkText": "Não tem uma conta? Cadastre-se"
     },
     "signUp": {
-      "emailLabel": "Email",
+      "emailLabel": "E-mail",
       "emailPlaceholder": "Seu endereço de e-mail",
       "passwordLabel": "Senha",
       "passwordPlaceholder": "Crie uma senha",
@@ -177,7 +177,7 @@
       "linkText": "Já tem uma conta? Entre"
     },
     "forgottenPassword": {
-      "emailLabel": "Email",
+      "emailLabel": "E-mail",
       "emailPlaceholder": "Seu endereço de e-mail",
       "button": "Enviar instruções",
       "linkText": "Esqueceu sua senha?"
@@ -211,12 +211,12 @@
       }
     },
     "consolidatedReport": {
-      "title": "Relatório Consolidado",
+      "title": "Relatório consolidado",
       "viewProfile": "Ver perfil"
     },
     "draft": {
-      "assessmentInProgress": "Rascunho em andamento: Avaliação",
-      "anamneseInProgress": "Rascunho em andamento: Anamnese",
+      "assessmentInProgress": "Rascunho em andamento: avaliação",
+      "anamneseInProgress": "Rascunho em andamento: anamnese",
       "lastEdited": "Última edição: {{date}}",
       "continue": "Continuar",
       "discard": "Descartar"
@@ -226,14 +226,14 @@
       "all": "Todos"
     },
     "errors": {
-      "fetchAssessments": "Erro ao carregar avaliações. Por favor, tente novamente.",
-      "discardDraft": "Não foi possível descartar o rascunho. Tente novamente.",
-      "deleteAssessment": "Erro ao excluir avaliação. Por favor, tente novamente."
+      "fetchAssessments": "Não foi possível carregar as avaliações. Tente de novo.",
+      "discardDraft": "Não foi possível descartar o rascunho. Tente de novo.",
+      "deleteAssessment": "Não foi possível excluir a avaliação. Tente de novo."
     },
     "empty": {
       "noAssessments": {
-        "title": "Nenhuma avaliação encontrada",
-        "description": "Clique em \"{{action}}\" para começar",
+        "title": "Nenhuma avaliação ainda",
+        "description": "Toque em \"{{action}}\" para começar",
         "cta": "Criar primeira avaliação"
       },
       "noneForInstrument": {
@@ -242,24 +242,24 @@
       }
     },
     "card": {
-      "examiner": "Examinador:",
+      "examiner": "Quem avaliou:",
       "date": "Data:"
     },
     "actions": {
-      "view": "Visualizar",
-      "viewAssessment": "Visualizar avaliação",
+      "view": "Ver",
+      "viewAssessment": "Ver avaliação",
       "edit": "Editar",
       "editAssessment": "Editar avaliação",
       "report": "Relatório",
       "viewReport": "Ver relatório",
-      "delete": "Excluir",
+      "delete": "Excluir avaliação",
       "deleteAssessment": "Excluir avaliação"
     },
     "deleteDialog": {
-      "title": "Excluir Avaliação",
+      "title": "Excluir avaliação",
       "description": "Tem certeza que deseja excluir esta avaliação? Esta ação não pode ser desfeita.",
       "cancel": "Cancelar",
-      "deleting": "Excluindo..."
+      "deleting": "Excluindo…"
     }
   },
   "careTeam": {
@@ -268,15 +268,15 @@
       "title": "Equipe de cuidado",
       "titleWithChild": "Equipe de cuidado de {{name}}",
       "thisChild": "esta criança",
-      "subtitle": "Convide profissionais para acompanhar {{name}}. Só você concede o acesso, e só você pode revogá-lo.",
+      "subtitle": "Convide profissionais para acompanhar {{name}}. Só você concede o acesso, e só você pode tirá-lo.",
       "childLinkButton": "Equipe de cuidado",
       "inviteForm": {
         "nameLabel": "Nome do profissional",
-        "namePlaceholder": "Ex: Dra. Camila Souza",
+        "namePlaceholder": "Ex.: Dra. Camila Souza",
         "roleLabel": "Especialidade",
         "rolePlaceholder": "Selecione",
         "submit": "Convidar profissional",
-        "submitting": "Convidando..."
+        "submitting": "Convidando…"
       },
       "inviteSuccess": {
         "title": "Convite criado",
@@ -288,8 +288,8 @@
       },
       "error": {
         "load": "Não foi possível carregar a equipe de cuidado.",
-        "invite": "Não foi possível criar o convite. Tente novamente.",
-        "revoke": "Não foi possível revogar o acesso. Tente novamente."
+        "invite": "Não foi possível criar o convite. Tente de novo.",
+        "revoke": "Não foi possível tirar o acesso. Tente de novo."
       },
       "empty": {
         "title": "Nenhum profissional na equipe ainda",
@@ -299,33 +299,33 @@
         "active": "Ativo",
         "pending": "Pendente",
         "expired": "Expirado",
-        "revoked": "Revogado"
+        "revoked": "Acesso retirado"
       },
       "groupHeading": {
         "active": "Ativos",
         "pending": "Convites pendentes",
         "expired": "Convites expirados",
-        "revoked": "Acesso revogado"
+        "revoked": "Acesso retirado"
       },
       "memberCard": {
         "invitedOn": "Convidado em {{date}}",
         "acceptedOn": "Aceito em {{date}}",
         "expiresOn": "Expira em {{date}}",
         "expiredOn": "Expirou em {{date}}",
-        "revokedOn": "Revogado em {{date}}",
-        "revoke": "Revogar acesso",
+        "revokedOn": "Acesso retirado em {{date}}",
+        "revoke": "Tirar acesso",
         "cancelInvite": "Cancelar convite",
-        "revoking": "Revogando...",
+        "revoking": "Tirando acesso…",
         "reinvite": "Convidar de novo",
         "reinviting": "Convidando…"
       },
       "revokeDialog": {
-        "title": "Revogar acesso",
+        "title": "Tirar acesso",
         "description": "{{name}} perderá o acesso a {{childName}} imediatamente. Os registros que já escreveu continuam salvos — só o acesso é removido, e não é possível desfazer esta ação por aqui.",
         "titlePending": "Cancelar convite",
         "descriptionPending": "O convite para {{name}} será cancelado e o link enviado deixará de funcionar. Ele(a) ainda não tinha acesso — nada muda para os dados já registrados. Você pode convidar novamente quando quiser.",
-        "cancel": "Cancelar",
-        "confirm": "Revogar acesso",
+        "cancel": "Voltar",
+        "confirm": "Tirar acesso",
         "confirmPending": "Cancelar convite"
       }
     },
@@ -346,12 +346,12 @@
       "tokenLabel": "Código de convite",
       "tokenPlaceholder": "Cole o código aqui",
       "submit": "Aceitar convite",
-      "submitting": "Validando...",
+      "submitting": "Validando…",
       "cancel": "Cancelar",
       "errors": {
         "empty": "Cole o código de convite recebido.",
-        "invalid": "Convite inválido, expirado ou já utilizado.",
-        "generic": "Não foi possível aceitar o convite. Tente novamente."
+        "invalid": "Convite inválido, expirado ou já usado. Peça um novo convite a quem enviou.",
+        "generic": "Não foi possível aceitar o convite. Tente de novo."
       },
       "success": {
         "title": "Convite aceito",
@@ -377,8 +377,8 @@
     "pageSubtitle": "As clínicas de que você faz parte. A clínica administra a equipe; o acesso aos dados de cada criança continua sendo concedido pelo responsável.",
     "subtitle": "Quem trabalha aqui. Para atender uma criança, o responsável dela precisa convidar a pessoa para a equipe de cuidado.",
     "openRoster": "Ver equipe",
-    "noneYet": "Você ainda não faz parte de nenhuma clínica.",
-    "empty": "Ninguém na equipe ainda.",
+    "noneYet": "Você ainda não faz parte de nenhuma clínica. Crie uma ou entre com um código de convite.",
+    "empty": "Ninguém na equipe ainda. Convide alguém para começar.",
     "created": "Clínica criada",
     "removed": "Participação encerrada",
     "remove": "Desligar",
@@ -411,7 +411,7 @@
     },
     "confirm": {
       "title": "Desligar da clínica?",
-      "body": "{{name}} sai da equipe da clínica. Os atendimentos que o responsável de cada criança concedeu não são afetados — só o responsável pode revogar esses."
+      "body": "{{name}} sai da equipe da clínica. Os atendimentos que o responsável de cada criança concedeu não são afetados — só o responsável pode tirar esses acessos."
     },
     "accept": {
       "title": "Entrar na clínica",
@@ -424,12 +424,12 @@
       "goToClinics": "Ver minhas clínicas",
       "errors": {
         "empty": "Informe o código do convite.",
-        "invalid": "Convite inválido ou expirado.",
-        "generic": "Não foi possível aceitar o convite. Tente novamente."
+        "invalid": "Convite inválido ou expirado. Peça um novo convite a quem enviou.",
+        "generic": "Não foi possível aceitar o convite. Tente de novo."
       }
     },
     "errors": {
-      "load": "Erro ao carregar. Por favor, tente novamente.",
+      "load": "Não foi possível carregar. Tente de novo.",
       "create": "Não foi possível criar a clínica.",
       "invite": "Não foi possível criar o convite.",
       "remove": "Não foi possível desligar essa pessoa.",
@@ -450,8 +450,8 @@
   },
   "dictation": {
     "nothingRecorded": "Nada foi gravado.",
-    "transcriptionFailed": "Não foi possível transcrever o áudio.",
-    "transcriptionTimeout": "A transcrição demorou demais. Tente novamente.",
+    "transcriptionFailed": "Não conseguimos transformar sua fala em texto. Tente de novo ou escreva.",
+    "transcriptionTimeout": "A transcrição demorou demais. Tente de novo.",
     "transcriptionNetworkError": "Não foi possível transcrever o áudio. Verifique a conexão."
   },
   "consent": {
@@ -472,7 +472,7 @@
   "p2Boundary": {
     "title": "Algo deu errado",
     "message": "Ocorreu um erro inesperado. Por favor, tente recarregar a página ou voltar para a página inicial.",
-    "reload": "Recarregar Página",
+    "reload": "Recarregar página",
     "home": "Voltar para Início"
   },
   "p2Common": {
@@ -486,16 +486,16 @@
   },
   "p2SignIn": {
     "appName": "Vela",
-    "signInLoading": "Entrando...",
-    "signUpLoading": "Criando conta...",
+    "signInLoading": "Entrando…",
+    "signUpLoading": "Criando conta…",
     "signUpConfirmation": "Verifique seu e-mail para o link de confirmação",
-    "forgotLoading": "Enviando instruções...",
+    "forgotLoading": "Enviando instruções…",
     "forgotConfirmation": "Verifique seu e-mail para o link de redefinição de senha",
     "updatePassword": {
       "password": "Nova senha",
       "placeholder": "Sua nova senha",
       "button": "Atualizar senha",
-      "loading": "Atualizando senha...",
+      "loading": "Atualizando senha…",
       "confirmation": "Sua senha foi atualizada"
     },
     "privacy": "Política de privacidade",
@@ -507,12 +507,12 @@
     "subtitle": "O que funcionou, adaptações e descobertas no acompanhamento da criança",
     "newLearning": "Novo aprendizado",
     "suggestFromLogs": "Sugerir a partir dos registros",
-    "suggesting": "Analisando registros...",
+    "suggesting": "Analisando registros…",
     "searchLabel": "Buscar aprendizados",
-    "searchPlaceholder": "Buscar por título, resumo, contexto ou ação...",
+    "searchPlaceholder": "Buscar por título, resumo, contexto ou ação…",
     "clearSearch": "Limpar busca",
     "all": "Todos",
-    "retry": "Tentar novamente",
+    "retry": "Tentar de novo",
     "filters": {
       "category": "Categoria:",
       "outcome": "Resultado:",
@@ -526,7 +526,7 @@
       "therapy": "Terapia",
       "school": "Escola",
       "medical": "Saúde",
-      "factory": "Geral / Processo",
+      "factory": "Geral",
       "other": "Outro"
     },
     "outcomes": {
@@ -556,8 +556,8 @@
       "appliedCountZero": "Ainda não aplicado",
       "lastApplied": "Último uso: {{date}}",
       "learnedOn": "Registrado em {{date}}",
-      "applyPlusOne": "Aplicar (+1)",
-      "applying": "Aplicando...",
+      "applyPlusOne": "Usei de novo",
+      "applying": "Anotando…",
       "edit": "Editar",
       "archive": "Arquivar",
       "restore": "Reativar",
@@ -573,20 +573,20 @@
       "outcomeLabel": "Resultado",
       "statusLabel": "Status",
       "summaryLabel": "Resumo",
-      "summaryPlaceholder": "Descreva o que foi observado e o que se aprendeu...",
+      "summaryPlaceholder": "Descreva o que foi observado e o que se aprendeu…",
       "contextLabel": "Contexto",
       "contextPlaceholder": "Quando, onde ou em qual situação isso aconteceu?",
       "actionTakenLabel": "Ação tomada",
       "actionTakenPlaceholder": "Qual adaptação ou estratégia foi usada?",
-      "tagsLabel": "Tags (separadas por vírgula)",
+      "tagsLabel": "Palavras-chave (separadas por vírgula)",
       "tagsPlaceholder": "Ex.: ruído, transição, escola",
-      "tagsMaxCountError": "Use no máximo {{max}} tags.",
-      "tagsMaxLengthError": "Cada tag deve ter no máximo {{max}} caracteres.",
+      "tagsMaxCountError": "Use no máximo {{max}} palavras-chave.",
+      "tagsMaxLengthError": "Cada palavra-chave deve ter no máximo {{max}} caracteres.",
       "confidenceLabel": "Nível de confiança (1 a 5)",
       "confidenceNone": "Não informado",
       "learnedAtLabel": "Data do aprendizado",
       "save": "Salvar",
-      "saving": "Salvando...",
+      "saving": "Salvando…",
       "cancel": "Cancelar"
     },
     "extract": {
@@ -594,12 +594,12 @@
       "panelSubtitle": "Revise e salve os aprendizados identificados nos registros recentes.",
       "empty": "Nenhuma nova sugestão encontrada nos registros recentes.",
       "saveSuggestion": "Salvar como aprendizado",
-      "savingSuggestion": "Salvando...",
-      "dismissSuggestion": "Dispensar",
+      "savingSuggestion": "Salvando…",
+      "dismissSuggestion": "Agora não",
       "closePanel": "Fechar sugestões",
-      "rateLimitSeconds": "Limite de sugestões atingido. Tente novamente em {{seconds}}s.",
-      "rateLimitGeneric": "Limite de uso da IA atingido. Tente novamente mais tarde.",
-      "error": "Não foi possível gerar sugestões agora. Tente novamente.",
+      "rateLimitSeconds": "Limite de sugestões atingido. Tente de novo em {{seconds}}s.",
+      "rateLimitGeneric": "Limite de uso da IA atingido. Tente de novo mais tarde.",
+      "error": "Não foi possível gerar sugestões agora. Tente de novo.",
       "quota": "{{remaining}} de {{limit}} sugestões restantes nesta hora"
     },
     "deleteDialog": {
@@ -607,7 +607,7 @@
       "description": "Tem certeza que deseja excluir \"{{title}}\"? Esta ação não pode ser desfeita.",
       "cancel": "Cancelar",
       "confirm": "Excluir",
-      "deleting": "Excluindo..."
+      "deleting": "Excluindo…"
     },
     "empty": {
       "title": "Nenhum aprendizado registrado",
@@ -622,8 +622,8 @@
       "page": "Página {{page}} de {{totalPages}}"
     },
     "errors": {
-      "load": "Erro ao carregar aprendizados. Por favor, tente novamente.",
-      "save": "Não foi possível salvar o aprendizado. Tente novamente.",
+      "load": "Não foi possível carregar os aprendizados. Tente de novo.",
+      "save": "Não foi possível salvar o aprendizado. Tente de novo.",
       "apply": "Não foi possível registrar a aplicação.",
       "archive": "Não foi possível atualizar o status do aprendizado.",
       "delete": "Não foi possível excluir o aprendizado."
@@ -631,7 +631,7 @@
     "toast": {
       "created": "Aprendizado salvo",
       "updated": "Aprendizado atualizado",
-      "applied": "Aplicação registrada (+1)",
+      "applied": "Anotado: você usou de novo.",
       "archived": "Aprendizado arquivado",
       "restored": "Aprendizado reativado",
       "deleted": "Aprendizado excluído"
@@ -641,11 +641,11 @@
     "discardConfirm": "Você tem alterações não salvas. Deseja descartar?",
     "keepEditing": "Continuar editando",
     "discardLeave": "Descartar e sair",
-    "discardRecording": "A gravação está em andamento. Deseja descartar e fechar?",
+    "discardRecording": "A gravação está em andamento. Descartar e sair mesmo assim?",
     "recommendedForAge": "Recomendado para a idade",
     "draftSaving": "Salvando rascunho…",
     "draftSaved": "Rascunho salvo",
-    "draftOffline": "Salvo localmente (offline)",
+    "draftOffline": "Salvo no aparelho, sem internet",
     "anamneseDraftRestored": "Rascunho retomado na etapa {{step}} de {{total}}.",
     "expandAll": "Expandir todas",
     "collapseAll": "Recolher seções",
@@ -658,13 +658,13 @@
       "filledSuffix": "preenchido"
     },
     "hub": {
-      "title": "Formulários Inteligentes",
-      "subtitle": "Envie qualquer formulário escolar ou clínico para preencher visualmente com o Vela e imprimir pronto.",
+      "title": "Formulários inteligentes",
+      "subtitle": "Envie qualquer formulário escolar ou clínico para preencher visualmente com a Vela e imprimir pronto.",
       "uploadCta": "Enviar formulário (PDF ou foto)",
-      "builtInTitle": "Formulários nativos do Vela",
+      "builtInTitle": "Formulários nativos da Vela",
       "builtInSubtitle": "Inicie uma avaliação padronizada ou anamnese clínica quando precisar.",
       "openSensory": "Triagem Sensorial / M-CHAT / ATEC",
-      "openAnamnese": "Anamnese Clínica",
+      "openAnamnese": "Anamnese clínica",
       "filterAria": "Filtrar formulários",
       "filterAll": "Todos ({{count}})",
       "filterDrafts": "Rascunhos ({{count}})",
@@ -672,11 +672,11 @@
       "filterTemplates": "Modelos salvos ({{count}})",
       "emptyTemplates": "Nenhum modelo de formulário salvo ainda.",
       "useTemplate": "Usar este modelo",
-      "loading": "Carregando formulários...",
+      "loading": "Carregando formulários…",
       "errLoad": "Não foi possível carregar os formulários.",
       "errStartFromTemplate": "Não foi possível iniciar o formulário a partir do modelo.",
       "emptyTitle": "Nenhum formulário enviado ainda",
-      "emptyBody": "Envie o PDF ou foto de um PEI escolar, anamnese ou ficha médica e o Vela transforma em etapas visuais tranquilas.",
+      "emptyBody": "Envie o PDF ou foto de um PEI escolar, anamnese ou ficha médica e a Vela transforma em etapas visuais tranquilas.",
       "statusCompleted": "Concluído",
       "statusDraft": "Rascunho",
       "updatedAt": "Atualizado em {{date}}",
@@ -692,22 +692,22 @@
       "deleteFail": "Não foi possível remover o formulário."
     },
     "new": {
-      "title": "Enviar Formulário",
-      "subtitle": "Envie um PDF ou fotos de um formulário em papel. O Vela lê os campos e pré-preenche o que já sabe."
+      "title": "Enviar formulário",
+      "subtitle": "Envie um PDF ou fotos de um formulário em papel. A Vela lê os campos e pré-preenche o que já sabe."
     },
     "upload": {
       "dropzoneAria": "Selecionar PDF ou fotos do formulário",
       "dropzoneTitle": "Solte um PDF ou fotos do formulário aqui",
       "dropzoneHint": "PDF, JPG ou PNG · até {{maxPages}} páginas (25 MB)",
-      "inspecting": "Lendo arquivo...",
-      "defaultTitle": "Formulário Enviado",
+      "inspecting": "Lendo arquivo…",
+      "defaultTitle": "Formulário enviado",
       "acroformBadge": "PDF preenchível · {{pages}} p.",
       "pagesBadge": "{{pages}} página(s)",
       "titleLabel": "Nome do formulário",
-      "startMagicParse": "Organizar com IA e Pré-preencher",
+      "startMagicParse": "Organizar com IA e pré-preencher",
       "parsingTitle": "Preparando seu formulário guiado",
       "parsingSubtitle": "Isso leva apenas alguns segundos.",
-      "pagesProgress": "Identificando página {{parsed}} de {{total}}...",
+      "pagesProgress": "Identificando página {{parsed}} de {{total}}…",
       "stageReading": "Lendo páginas",
       "stageIdentifying": "Identificando seções e campos",
       "stagePrefilling": "Pré-preenchendo com o perfil de {{child}}",
@@ -717,14 +717,14 @@
       "errMixedFiles": "Envie um único PDF ou apenas fotos, sem misturar.",
       "errUnsupported": "Formato não suportado. Use PDF, JPG, PNG ou WebP.",
       "errParseFailed": "Não foi possível ler os campos deste arquivo. Tente páginas mais nítidas.",
-      "errParseTimeout": "A leitura demorou mais que o esperado. Confira no hub em instantes.",
+      "errParseTimeout": "A leitura demorou mais que o esperado. Confira em Formulários em instantes.",
       "stageTranslating": "Traduzindo as perguntas para linguagem simples",
-      "translateProgress": "Deixando as perguntas mais fáceis: {{done}} de {{total}}...",
+      "translateProgress": "Deixando as perguntas mais fáceis: {{done}} de {{total}}…",
       "takePhoto": "Tirar foto do formulário com a câmera",
       "takeAnotherPhoto": "Tirar foto da próxima página ({{count}} já tirada(s))"
     },
     "fill": {
-      "loading": "Carregando formulário...",
+      "loading": "Carregando formulário…",
       "errLoad": "Não foi possível carregar este formulário.",
       "forChild": "Preenchendo para {{child}}",
       "completedToast": "Formulário concluído! Pronto para imprimir ou baixar.",
@@ -732,17 +732,17 @@
     },
     "wizard": {
       "progressCount": "{{answered}} de {{total}} respondidas",
-      "saving": "Salvando...",
+      "saving": "Salvando…",
       "saved": "Salvo",
-      "saveError": "Erro ao salvar",
+      "saveError": "Não foi possível salvar",
       "showOriginal": "Ver original",
       "hideOriginal": "Ocultar original",
       "previewPrint": "Imprimir / PDF",
-      "prefillVerify": "Pré-preenchido do Vela · Verificar",
-      "prefillVerified": "Pré-preenchido do Vela · Verificado",
+      "prefillVerify": "Pré-preenchido da Vela · Verificar",
+      "prefillVerified": "Pré-preenchido da Vela · Verificado",
       "confirmPrefill": "Confirmar",
-      "textPlaceholder": "Digite sua resposta...",
-      "textareaPlaceholder": "Escreva ou dite sua resposta...",
+      "textPlaceholder": "Digite sua resposta…",
+      "textareaPlaceholder": "Escreva ou dite sua resposta…",
       "yes": "Sim",
       "no": "Não",
       "na": "Não se aplica",
@@ -750,7 +750,7 @@
       "requiredMissing": "Responda {{count}} campo(s) obrigatório(s), começando por: {{first}}",
       "prevSection": "Seção anterior",
       "nextSection": "Próxima seção",
-      "finishAndPrint": "Concluir e Imprimir",
+      "finishAndPrint": "Concluir e imprimir",
       "emptySchema": "Nenhum campo foi detectado neste formulário."
     },
     "preview": {
@@ -771,8 +771,8 @@
       "typePlaceholder": "Nome completo como assinatura"
     },
     "print": {
-      "modalTitle": "Imprimir e Exportar Formulário",
-      "tabOriginalPdf": "Formulário Original (PDF)",
+      "modalTitle": "Imprimir e exportar formulário",
+      "tabOriginalPdf": "Formulário original (PDF)",
       "tabSummarySheet": "Folha Resumo Vela",
       "downloadPdf": "Baixar PDF",
       "saveToDocs": "Salvar em Documentos",
@@ -799,11 +799,11 @@
       "switchToClassic": "Ver formulário completo",
       "switchToSimple": "Modo simples: uma pergunta por vez",
       "introTitle": "Vamos preencher juntos, uma pergunta por vez",
-      "recognized": "Reconhecemos este questionário: {{name}}. Usamos as respostas da última avaliação no Vela.",
+      "recognized": "Reconhecemos este questionário: {{name}}. Usamos as respostas da última avaliação na Vela.",
       "introOnPaper_one": "No papel há {{count}} campo.",
       "introOnPaper_other": "No papel há {{count}} campos.",
-      "introPrefilled_one": "O Vela já preencheu {{count}} com o que sabe. Você só confere.",
-      "introPrefilled_other": "O Vela já preencheu {{count}} com o que sabe. Você só confere.",
+      "introPrefilled_one": "A Vela já preencheu {{count}} campo com o que sabe. Você só confere.",
+      "introPrefilled_other": "A Vela já preencheu {{count}} campos com o que sabe. Você só confere.",
       "introProfessional_one": "{{count}} campo é do profissional. Pode deixar em branco.",
       "introProfessional_other": "{{count}} campos são do profissional. Pode deixar em branco.",
       "introRemaining_one": "Falta {{count}} pergunta: {{time}}.",
@@ -821,7 +821,7 @@
       "didntUnderstand": "Não entendi",
       "seeOnPaper": "Ver no papel",
       "onPaperItSays": "No papel está escrito:",
-      "prefilledFrom": "O Vela preencheu com: {{source}}",
+      "prefilledFrom": "A Vela preencheu com: {{source}}",
       "looksRight": "Está certo",
       "speakOrType": "Fale ou escreva aqui",
       "required": "obrigatória",
@@ -839,9 +839,9 @@
       "listen": "Ouvir a pergunta",
       "stopListening": "Parar",
       "optionsAre": "As opções são:",
-      "audioTip": "Prefere ouvir? Toque em \"Ler em voz alta\" lá em cima e o Vela lê cada pergunta para você.",
+      "audioTip": "Prefere ouvir? Toque em \"Ler em voz alta\" lá em cima e a Vela lê cada pergunta para você.",
       "milestone25": "Um quarto já foi! Você está indo muito bem.",
-      "milestone50": "Metade feita! Respira, falta pouco.",
+      "milestone50": "Metade feita! Respire, falta pouco.",
       "milestone75": "Três quartos prontos! Reta final.",
       "markedAs": "Marcado: {{label}}",
       "change": "Mudar"
@@ -935,7 +935,7 @@
     "arrival": {
       "title": "Chegamos.",
       "body": "O formulário de {{child}} está pronto. Obrigada pelo cuidado em cada resposta.",
-      "print": "Imprimir ou guardar",
+      "print": "Imprimir ou salvar",
       "review": "Rever respostas",
       "home": "Voltar ao início"
     }
@@ -1047,12 +1047,12 @@
     "askNight": "Como foi o dia de {{name}}?",
     "scaleLabel": "Humor de {{name}} agora",
     "hint": "Arraste a vela ou toque no mar",
-    "saving": "Guardando…",
+    "saving": "Salvando…",
     "saved": "Anotado às {{time}}.",
     "undo": "Desfazer",
     "undone": "Desfeito. Nada ficou salvo.",
     "more": "Contar mais",
-    "error": "Não consegui guardar agora.",
+    "error": "Não consegui salvar agora.",
     "retry": "Tentar de novo",
     "earlier": "Hoje às {{time}}: {{mood}}",
     "whichChild": "Sobre qual criança?",
@@ -1186,7 +1186,7 @@
     "replay": "Rever o tour",
     "steps": {
       "welcome": {
-        "title": "Bem-vinda à Vela",
+        "title": "Boas-vindas à Vela",
         "body": "Um lugar calmo para acompanhar o dia a dia da criança. Leva meio minuto para conhecer."
       },
       "sky": {

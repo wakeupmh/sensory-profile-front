@@ -96,13 +96,13 @@
       "saveErrorToast": "Couldn't save. Please try again."
     },
     "push": {
-      "title": "Push notifications",
+      "title": "Phone reminders",
       "description": "Get an alert right on your device when something is due, without needing to open the app or check email.",
       "unsupported": "This browser or device doesn't support push notifications.",
       "denied": "Notification permission was denied. To enable it, allow notifications for this site in your browser settings.",
-      "toggleLabel": "Reminders on your phone",
-      "enabledToast": "Push notifications enabled",
-      "disabledToast": "Push notifications disabled",
+      "toggleLabel": "Get reminders",
+      "enabledToast": "Phone reminders on",
+      "disabledToast": "Phone reminders off",
       "errorToast": "Couldn't update push notifications.",
       "invalidSubscription": "Invalid push subscription: encryption keys missing",
       "unsupportedError": "Push notifications are not supported in this browser",
@@ -233,7 +233,7 @@
     "empty": {
       "noAssessments": {
         "title": "No assessments found",
-        "description": "Click \"{{action}}\" to get started",
+        "description": "Tap \"{{action}}\" to get started",
         "cta": "Create first assessment"
       },
       "noneForInstrument": {
@@ -252,7 +252,7 @@
       "editAssessment": "Edit assessment",
       "report": "Report",
       "viewReport": "View report",
-      "delete": "Delete",
+      "delete": "Delete assessment",
       "deleteAssessment": "Delete assessment"
     },
     "deleteDialog": {
@@ -324,7 +324,7 @@
         "description": "{{name}} will immediately lose access to {{childName}}. Records they already wrote stay saved — only the access is removed, and this cannot be undone from here.",
         "titlePending": "Cancel invitation",
         "descriptionPending": "The invitation for {{name}} will be canceled and the link sent will stop working. They never had access yet — nothing changes for data already recorded. You can invite them again whenever you like.",
-        "cancel": "Cancel",
+        "cancel": "Go back",
         "confirm": "Revoke access",
         "confirmPending": "Cancel invitation"
       }
@@ -450,7 +450,7 @@
   },
   "dictation": {
     "nothingRecorded": "Nothing was recorded.",
-    "transcriptionFailed": "Could not transcribe audio.",
+    "transcriptionFailed": "We couldn't turn your speech into text. Try again or type it.",
     "transcriptionTimeout": "Transcription took too long. Please try again.",
     "transcriptionNetworkError": "Could not transcribe audio. Check your connection."
   },
@@ -526,7 +526,7 @@
       "therapy": "Therapy",
       "school": "School",
       "medical": "Medical",
-      "factory": "General / Process",
+      "factory": "General",
       "other": "Other"
     },
     "outcomes": {
@@ -556,7 +556,7 @@
       "appliedCountZero": "Not applied yet",
       "lastApplied": "Last applied: {{date}}",
       "learnedOn": "Learned on {{date}}",
-      "applyPlusOne": "Apply (+1)",
+      "applyPlusOne": "Used it again",
       "applying": "Applying...",
       "edit": "Edit",
       "archive": "Archive",
@@ -631,7 +631,7 @@
     "toast": {
       "created": "Learning saved",
       "updated": "Learning updated",
-      "applied": "Application recorded (+1)",
+      "applied": "Noted: you used it again.",
       "archived": "Learning archived",
       "restored": "Learning restored",
       "deleted": "Learning deleted"
@@ -641,7 +641,7 @@
     "discardConfirm": "You have unsaved changes. Discard them?",
     "keepEditing": "Keep editing",
     "discardLeave": "Discard & close",
-    "discardRecording": "A recording is in progress. Discard and close?",
+    "discardRecording": "Recording in progress. Discard and leave anyway?",
     "recommendedForAge": "Recommended for age",
     "draftSaving": "Saving draft…",
     "draftSaved": "Draft saved",
@@ -802,8 +802,8 @@
       "recognized": "We recognized this questionnaire: {{name}}. We used the answers from the latest assessment in Vela.",
       "introOnPaper_one": "The paper has {{count}} field.",
       "introOnPaper_other": "The paper has {{count}} fields.",
-      "introPrefilled_one": "Vela already filled {{count}} from what it knows. You just check it.",
-      "introPrefilled_other": "Vela already filled {{count}} from what it knows. You just check them.",
+      "introPrefilled_one": "Vela already filled {{count}} field from what it knows. You just check it.",
+      "introPrefilled_other": "Vela already filled {{count}} fields from what it knows. You just check them.",
       "introProfessional_one": "{{count}} field is for the professional. You can leave it blank.",
       "introProfessional_other": "{{count}} fields are for the professional. You can leave them blank.",
       "introRemaining_one": "{{count}} question left: {{time}}.",

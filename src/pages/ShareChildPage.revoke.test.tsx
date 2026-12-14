@@ -1,4 +1,4 @@
-/** "Revogar tudo" tira o acesso de um profissional: só chama a API depois da confirmação. */
+/** "Tirar todo o acesso" tira o acesso de um profissional: só chama a API depois da confirmação. */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -53,7 +53,7 @@ describe('ShareChildPage revogar tudo', () => {
     await user.click(await screen.findByRole('button', { name: /Dra\. Ana/ }));
     await screen.findByRole('alertdialog');
     expect(revokeMock).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: /revogar acesso|revoke access/i }));
+    await user.click(screen.getByRole('button', { name: /tirar acesso|revoke access/i }));
     await waitFor(() => expect(revokeMock).toHaveBeenCalledWith('tok', 'c1', 'p1'));
   });
 
@@ -69,7 +69,7 @@ describe('ShareChildPage revogar tudo', () => {
     expect(revokeMock).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: /registros diários|daily logs/i, pressed: true }));
     await screen.findByRole('alertdialog');
-    await user.click(screen.getByRole('button', { name: /revogar acesso|revoke access/i }));
+    await user.click(screen.getByRole('button', { name: /tirar acesso|revoke access/i }));
     await waitFor(() => expect(revokeMock).toHaveBeenCalledWith('tok', 'c1', 'p1'));
   });
 });

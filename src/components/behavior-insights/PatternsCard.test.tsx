@@ -102,7 +102,7 @@ describe('PatternsCard', () => {
     get.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ ...base, status: 'no_patterns' });
     renderCard();
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar os padrões.');
-    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByText(/Nenhuma diferença clara/)).toBeInTheDocument();
     expect(get).toHaveBeenCalledTimes(2);
   });

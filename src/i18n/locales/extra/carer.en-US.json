@@ -3,7 +3,13 @@
     "question": "And you, how are you today?",
     "private": "Only you see this. It never goes into reports or to the team.",
     "hint": "Drag the sail or tap the sea",
-    "levels": { "l1": "Rough sea", "l2": "Choppy", "l3": "Getting by", "l4": "Calm", "l5": "Smooth sailing" },
+    "levels": {
+      "l1": "Rough sea",
+      "l2": "Choppy",
+      "l3": "Getting by",
+      "l4": "Calm",
+      "l5": "Smooth sailing"
+    },
     "noteLabel": "Want to leave a word? (optional)",
     "save": "Save",
     "notNow": "Not now",
@@ -34,11 +40,27 @@
     "title": "Looking after you",
     "intro": "Carers need care too. A few simple ideas, for when you can.",
     "tips": {
-      "pause": { "title": "A small pause counts", "text": "Five minutes without a screen, a glass of water, an open window. It doesn't have to be big to help." },
-      "breathe": { "title": "Breathe slowly", "text": "Breathe in for 4, hold 4, out for 4, wait 4. Repeat a few times." },
-      "ask": { "title": "Ask your support network", "text": "Family, friends, other parents. Saying \"I'm not coping today\" is a step, not a failure." },
-      "small": { "title": "One day at a time", "text": "Pick just one thing for today. The rest can wait." },
-      "cvv": { "title": "If you need to talk", "text": "In Brazil, CVV offers free, confidential emotional support 24 hours a day by calling 188 or on its website.", "call": "Call 188" }
+      "pause": {
+        "title": "A small pause counts",
+        "text": "Five minutes without a screen, a glass of water, an open window. It doesn't have to be big to help."
+      },
+      "breathe": {
+        "title": "Breathe slowly",
+        "text": "Breathe in for 4, hold 4, out for 4, wait 4. Repeat a few times."
+      },
+      "ask": {
+        "title": "Ask your support network",
+        "text": "Family, friends, other parents. Saying \"I'm not coping today\" is a step, not a failure."
+      },
+      "small": {
+        "title": "One day at a time",
+        "text": "Pick just one thing for today. The rest can wait."
+      },
+      "cvv": {
+        "title": "If you need to talk",
+        "text": "In Brazil, CVV offers free, confidential emotional support 24 hours a day by calling 188 or on its website.",
+        "call": "Call 188"
+      }
     },
     "note": "These are general ideas, not medical advice. If something isn't right, please reach out to a health professional.",
     "tideLink": "See how you've been"

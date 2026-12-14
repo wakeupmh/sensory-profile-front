@@ -10,7 +10,7 @@
     "submit": "Passar o turno",
     "submitting": "Passando o turno…",
     "done": "Turno passado. Obrigado por cuidar.",
-    "doneHint": "Quem chegar vai ver este resumo na Home.",
+    "doneHint": "Quem chegar vai ver este resumo no Início.",
     "copy": "Copiar resumo",
     "copied": "Resumo copiado",
     "share": "Compartilhar",
@@ -19,7 +19,7 @@
     "loadError": "Não deu para carregar o resumo agora.",
     "retry": "Tentar de novo",
     "recentTitle": "Turnos anteriores",
-    "recentEmpty": "Ainda não houve turnos passados.",
+    "recentEmpty": "Quando alguém passar o turno, o resumo aparece aqui.",
     "last": {
       "title": "Último turno",
       "by": "por {{name}}",
@@ -43,7 +43,7 @@
     "moodLevel": {
       "1": "muito difícil",
       "2": "difícil",
-      "3": "ok",
+      "3": "neutro",
       "4": "bem",
       "5": "muito bem"
     },
@@ -63,8 +63,8 @@
       },
       "mood": "Humor {{label}}",
       "moodTags": "Humor {{label}} ({{tags}})",
-      "behavior": "Momento difícil: {{behavior}}",
-      "behaviorIntensity": "Momento difícil (intensidade {{intensity}}): {{behavior}}",
+      "behavior": "Crise: {{behavior}}",
+      "behaviorIntensity": "Crise (intensidade {{intensity}}): {{behavior}}",
       "note": "Anotação: {{text}}"
     }
   }

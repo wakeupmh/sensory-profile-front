@@ -155,7 +155,7 @@ describe('LearningsPage', () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'Nenhuma criança cadastrada' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Adicionar Criança' })).toHaveAttribute('href', '/children');
+    expect(screen.getByRole('link', { name: 'Adicionar criança' })).toHaveAttribute('href', '/children');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -178,11 +178,11 @@ describe('LearningsPage', () => {
     renderPage();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Erro ao carregar aprendizados. Por favor, tente novamente.',
+      'Não foi possível carregar os aprendizados. Tente de novo.',
     );
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
 
     expect(await screen.findByText('Abafador de ruído na entrada')).toBeInTheDocument();
     expect(listMock).toHaveBeenCalledTimes(2);
@@ -295,7 +295,7 @@ describe('LearningsPage', () => {
     await user.selectOptions(within(dialog).getByLabelText('Categoria'), 'routine');
     await user.selectOptions(within(dialog).getByLabelText('Resultado'), 'effective');
     await user.type(within(dialog).getByLabelText(/Resumo/), 'Intervalo curto entre tarefas evita sobrecarga.');
-    await user.type(within(dialog).getByLabelText(/Tags/), 'pausa, rotina, pausa');
+    await user.type(within(dialog).getByLabelText(/Palavras-chave/), 'pausa, rotina, pausa');
     await user.selectOptions(within(dialog).getByLabelText(/Nível de confiança/), '4');
 
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
@@ -332,10 +332,10 @@ describe('LearningsPage', () => {
     await screen.findByText('Abafador de ruído na entrada');
 
     // Apply (+1)
-    await user.click(screen.getByRole('button', { name: 'Aplicar (+1)' }));
+    await user.click(screen.getByRole('button', { name: 'Usei de novo' }));
     await waitFor(() => expect(applyMock).toHaveBeenCalledWith('token-123', 'learning-1'));
     expect(await screen.findByText('Aplicado 3 vezes')).toBeInTheDocument();
-    expect(toastSuccess).toHaveBeenCalledWith('Aplicação registrada (+1)');
+    expect(toastSuccess).toHaveBeenCalledWith('Anotado: você usou de novo.');
 
     // Edit
     updateMock.mockResolvedValueOnce(edited);
@@ -486,18 +486,18 @@ describe('LearningsPage', () => {
     await user.type(within(dialog).getByLabelText(/Título/), 'Título válido');
     await user.type(within(dialog).getByLabelText(/Resumo/), 'Resumo válido');
 
-    const tagsInput = within(dialog).getByLabelText(/Tags/);
+    const tagsInput = within(dialog).getByLabelText(/Palavras-chave/);
     const twentyOneTags = Array.from({ length: 21 }, (_, i) => `t${i + 1}`).join(', ');
     await user.type(tagsInput, twentyOneTags);
 
-    expect(await within(dialog).findByText('Use no máximo 20 tags.')).toBeInTheDocument();
+    expect(await within(dialog).findByText('Use no máximo 20 palavras-chave.')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
     expect(createMock).not.toHaveBeenCalled();
 
     await user.clear(tagsInput);
     await user.type(tagsInput, 'a'.repeat(51));
     expect(
-      await within(dialog).findByText('Cada tag deve ter no máximo 50 caracteres.'),
+      await within(dialog).findByText('Cada palavra-chave deve ter no máximo 50 caracteres.'),
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
     expect(createMock).not.toHaveBeenCalled();
@@ -516,7 +516,7 @@ describe('LearningsPage', () => {
     await user.click(suggestButton);
 
     expect(
-      await screen.findByText(/Limite de sugestões atingido\. Tente novamente em \d+s\./),
+      await screen.findByText(/Limite de sugestões atingido\. Tente de novo em \d+s\./),
     ).toBeInTheDocument();
     expect(suggestButton).toBeDisabled();
   });
@@ -544,7 +544,7 @@ describe('LearningsPage', () => {
     await user.click(within(editDialog).getByRole('button', { name: 'Salvar' }));
 
     expect(await within(editDialog).findByRole('alert')).toHaveTextContent(
-      'Não foi possível salvar o aprendizado. Tente novamente.',
+      'Não foi possível salvar o aprendizado. Tente de novo.',
     );
 
     // Close Edit modal, then open Create modal — fields & error must be fully reset
@@ -559,7 +559,7 @@ describe('LearningsPage', () => {
     expect(within(createDialog).getByLabelText(/Resumo/)).toHaveValue('');
     expect(within(createDialog).getByLabelText(/Contexto/)).toHaveValue('');
     expect(within(createDialog).getByLabelText(/Ação tomada/)).toHaveValue('');
-    expect(within(createDialog).getByLabelText(/Tags/)).toHaveValue('');
+    expect(within(createDialog).getByLabelText(/Palavras-chave/)).toHaveValue('');
     expect(within(createDialog).getByLabelText(/Nível de confiança/)).toHaveValue('');
     expect(within(createDialog).queryByLabelText('Status')).not.toBeInTheDocument();
     expect(within(createDialog).getByRole('button', { name: 'Salvar' })).toBeDisabled();

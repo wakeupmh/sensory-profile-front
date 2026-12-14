@@ -79,7 +79,7 @@ describe('DeleteAccountModal', () => {
     await user.type(screen.getByLabelText('Confirmação'), 'excluir minha conta');
     await user.click(screen.getByRole('button', { name: 'Excluir permanentemente' }));
 
-    expect(await screen.findByText('Não foi possível excluir a conta agora. Tente novamente.')).toBeInTheDocument();
+    expect(await screen.findByText('Não foi possível excluir a conta agora. Tente de novo.')).toBeInTheDocument();
     expect(signOutMock).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Excluir permanentemente' })).toBeEnabled();
   });

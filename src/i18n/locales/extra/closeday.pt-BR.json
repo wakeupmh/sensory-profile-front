@@ -26,11 +26,11 @@
     },
     "done": {
       "title": "Dia fechado. Boa noite para vocês dois.",
-      "queued": "Guardado; envia quando a internet voltar.",
+      "queued": "Salvo; envia quando a internet voltar.",
       "home": "Voltar para o início"
     },
     "error": {
-      "save": "Não consegui guardar agora. O que você escolheu continua aqui.",
+      "save": "Não consegui salvar agora. O que você escolheu continua aqui.",
       "retry": "Tentar de novo",
       "load": "Não consegui abrir esta página agora.",
       "loadRetry": "Tentar de novo"

@@ -7,8 +7,8 @@ test.describe('family journey', () => {
     await expect(children.getByRole('heading', { name: CHILD.name })).toBeVisible();
 
     await page.getByRole('navigation', { name: 'Navegação inferior' }).getByRole('link', { name: 'Registros' }).click();
-    await expect(page.getByRole('heading', { name: 'Registros Diários', level: 1 })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Nenhum registro encontrado' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Registros', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Nenhum registro ainda' })).toBeVisible();
 
     // "+" opens the one-tap sheet: humor, then the level, saves at once.
     await page.getByRole('button', { name: 'Novo registro' }).click();
@@ -28,7 +28,7 @@ test.describe('family journey', () => {
     // The toast offers details: the full form opens on that entry and saves a note.
     await page.getByRole('button', { name: 'Adicionar detalhes' }).click();
     const form = page.getByRole('dialog');
-    await form.getByPlaceholder('Anotações adicionais (opcional)...').fill('Dia tranquilo no parque');
+    await form.getByPlaceholder('Anotações adicionais (opcional)…').fill('Dia tranquilo no parque');
     await form.getByRole('button', { name: 'Salvar' }).click();
     await expect.poll(() => api.updatedLogs.length).toBe(1);
     expect(api.updatedLogs[0]).toMatchObject({ notes: 'Dia tranquilo no parque' });

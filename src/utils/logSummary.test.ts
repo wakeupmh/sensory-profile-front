@@ -6,7 +6,7 @@ const t = i18n.getFixedT('pt-BR');
 
 describe('logSummary', () => {
   it('humor: nível e marcadores', () => {
-    expect(logSummary({ logType: 'mood', data: { level: 5, tags: ['agitado'] } }, t)).toBe('😊 Muito Calmo · agitado');
+    expect(logSummary({ logType: 'mood', data: { level: 5, tags: ['agitado'] } }, t)).toBe('😊 Muito bem · agitado');
   });
   it('sono: horário, despertares e qualidade', () => {
     expect(logSummary({ logType: 'sleep', data: { bedtime: '21:00', waketime: '06:30', wakings: 2, quality: 3 } }, t))

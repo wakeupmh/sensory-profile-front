@@ -112,7 +112,7 @@ describe('pdfExport', () => {
   it('draws Tier 2 coordinate overlays and option checkmarks on flat PDFs', async () => {
     const flatBytes = await buildFlatPdf();
     const schema: SmartFormSchema = {
-      formTitle: 'Anamnese Clínica',
+      formTitle: 'Anamnese clínica',
       sections: [
         {
           id: 's1',

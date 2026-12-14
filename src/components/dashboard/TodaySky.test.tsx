@@ -60,7 +60,7 @@ describe('TodaySky — o céu do dia', () => {
     createLog.mockResolvedValue({ id: 'log-1', occurredAt: new Date().toISOString() });
     deleteLog.mockResolvedValue(undefined);
     renderSky();
-    fireEvent.click(screen.getByRole('radio', { name: /Muito Calmo/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Muito bem/ }));
     await settle();
     await waitFor(() => expect(createLog).toHaveBeenCalled());
     const [, payload, opts] = createLog.mock.calls[0];
@@ -80,7 +80,7 @@ describe('TodaySky — o céu do dia', () => {
     Object.defineProperty(navigator, 'vibrate', { configurable: true, writable: true, value: vibrate });
     createLog.mockResolvedValue({ id: 'log-v', occurredAt: new Date().toISOString() });
     renderSky();
-    fireEvent.click(screen.getByRole('radio', { name: /Muito Calmo/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Muito bem/ }));
     await screen.findByText(/Anotado às/);
     expect(vibrate).toHaveBeenCalledWith(12);
     Object.defineProperty(navigator, 'vibrate', { configurable: true, writable: true, value: undefined });
@@ -89,9 +89,9 @@ describe('TodaySky — o céu do dia', () => {
   it('se falhar, diz e tenta de novo com a mesma chave', async () => {
     createLog.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ id: 'log-2', occurredAt: new Date().toISOString() });
     renderSky();
-    fireEvent.click(screen.getByRole('radio', { name: '😟 Agitado' }));
+    fireEvent.click(screen.getByRole('radio', { name: '😟 Difícil' }));
     await settle();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui guardar agora.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui salvar agora.');
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     await screen.findByText(/Anotado às/);
     expect(createLog.mock.calls[1][2].idempotencyKey).toBe(createLog.mock.calls[0][2].idempotencyKey);
@@ -100,7 +100,7 @@ describe('TodaySky — o céu do dia', () => {
   it('lembra o que já foi anotado hoje', async () => {
     getLogs.mockResolvedValue({ data: [{ id: 'old', occurredAt: '2026-12-13T09:05:00Z', data: { level: 4 } }] });
     renderSky();
-    expect(await screen.findByText(/Hoje às .*Calmo/)).toBeInTheDocument();
+    expect(await screen.findByText(/Hoje às .*Bem/)).toBeInTheDocument();
     expect(getLogs.mock.calls[0][1]).toMatchObject({ childId: 'c1', logType: 'mood', limit: 1 });
   });
 

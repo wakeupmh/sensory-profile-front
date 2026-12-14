@@ -152,7 +152,7 @@
       "not_yet": "Not yet",
       "in_progress": "In progress",
       "achieved": "Achieved",
-      "regressed": "Regression"
+      "regressed": "Went back"
     },
     "milestoneCategory": {
       "motor_gross": "Gross Motor",
@@ -174,7 +174,7 @@
     "saving": "Saving...",
     "cancel": "Cancel",
     "removing": "Removing...",
-    "confirm": "Confirm",
+    "confirm": "Remove",
     "changesSaved": "Changes saved",
     "saveError": "Could not save. Please try again.",
     "removeError": "Could not remove. Please try again.",
@@ -233,7 +233,7 @@
       "plano_aee": "AEE Plan",
       "outro": "Other"
     },
-    "confirm": "Confirm",
+    "confirm": "Remove",
     "cancel": "Cancel",
     "saving": "Saving...",
     "loading": "Loading...",
@@ -333,7 +333,7 @@
     "uploadingPct": "Uploading... {{progress}}%",
     "uploadProgressAria": "Upload progress",
     "sending": "Uploading...",
-    "send": "Upload",
+    "send": "Upload document",
     "cancel": "Cancel"
   },
   "cConsolidated": {
@@ -458,7 +458,7 @@
       "deleting": "Deleting...",
       "delete": "Delete",
       "deleteTitle": "Delete sharing link?",
-      "deleteDesc": "This action cannot be undone.",
+      "deleteDesc": "Anyone with the link stops seeing the data. You can create another one later.",
       "cancel": "Cancel"
     }
   },

@@ -75,7 +75,7 @@ describe('OneTapLogSheet', () => {
     createLog.mockRejectedValue(new TypeError('Failed to fetch'));
     const { onClose } = renderSheet();
     fireEvent.click(screen.getByRole('button', { name: /Sono/ }));
-    await waitFor(() => expect(info).toHaveBeenCalledWith(expect.stringMatching(/guardado no aparelho/)));
+    await waitFor(() => expect(info).toHaveBeenCalledWith(expect.stringMatching(/salvo no aparelho/)));
     expect(error).not.toHaveBeenCalled();
     expect(success).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();

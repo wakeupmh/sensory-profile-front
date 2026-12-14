@@ -19,7 +19,7 @@
     "loadError": "Could not load the summary right now.",
     "retry": "Try again",
     "recentTitle": "Earlier handovers",
-    "recentEmpty": "No handovers yet.",
+    "recentEmpty": "When someone hands off a shift, the summary shows up here.",
     "last": {
       "title": "Last handover",
       "by": "by {{name}}",
@@ -63,8 +63,8 @@
       },
       "mood": "Mood {{label}}",
       "moodTags": "Mood {{label}} ({{tags}})",
-      "behavior": "Hard moment: {{behavior}}",
-      "behaviorIntensity": "Hard moment (intensity {{intensity}}): {{behavior}}",
+      "behavior": "Crisis: {{behavior}}",
+      "behaviorIntensity": "Crisis (intensity {{intensity}}): {{behavior}}",
       "note": "Note: {{text}}"
     }
   }

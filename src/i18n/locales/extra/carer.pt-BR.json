@@ -3,7 +3,13 @@
     "question": "E você, como está hoje?",
     "private": "Só você vê isto. Não vai para relatórios nem para a equipe.",
     "hint": "Arraste a vela ou toque no mar",
-    "levels": { "l1": "Mar bravo", "l2": "Agitado", "l3": "Seguindo", "l4": "Calmo", "l5": "Mar sereno" },
+    "levels": {
+      "l1": "Mar bravo",
+      "l2": "Agitado",
+      "l3": "Seguindo",
+      "l4": "Calmo",
+      "l5": "Mar sereno"
+    },
     "noteLabel": "Quer deixar uma palavra? (opcional)",
     "save": "Salvar",
     "notNow": "Agora não",
@@ -23,8 +29,8 @@
     "open": "Ver minha maré",
     "empty": "Ainda nada por aqui. Quando quiser, responda \"E você, como está hoje?\" na tela inicial.",
     "loadError": "Não deu para carregar agora.",
-    "delete": "Apagar",
-    "deleteTitle": "Apagar este registro?",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir este registro?",
     "cancel": "Cancelar",
     "deleted": "Apagado.",
     "deleteError": "Não deu para apagar agora.",
@@ -34,18 +40,34 @@
     "title": "Cuidar de você",
     "intro": "Quem cuida também precisa de cuidado. Algumas ideias simples, para quando der.",
     "tips": {
-      "pause": { "title": "Uma pausa pequena vale", "text": "Cinco minutos sem tela, um copo d'água, uma janela aberta. Não precisa ser grande para ajudar." },
-      "breathe": { "title": "Respire devagar", "text": "Inspire contando 4, segure 4, solte 4, espere 4. Repita algumas vezes." },
-      "ask": { "title": "Peça ajuda à sua rede de apoio", "text": "Família, amigos, outros pais. Dizer \"hoje não estou dando conta\" é um passo, não uma falha." },
-      "small": { "title": "Um dia de cada vez", "text": "Escolha uma coisa só para hoje. O resto pode esperar." },
-      "cvv": { "title": "Se precisar conversar", "text": "O CVV oferece apoio emocional gratuito e sigiloso, 24 horas, pelo telefone 188 ou pelo site.", "call": "Ligar 188" }
+      "pause": {
+        "title": "Uma pausa pequena vale",
+        "text": "Cinco minutos sem tela, um copo d'água, uma janela aberta. Não precisa ser grande para ajudar."
+      },
+      "breathe": {
+        "title": "Respire devagar",
+        "text": "Inspire contando 4, segure 4, solte 4, espere 4. Repita algumas vezes."
+      },
+      "ask": {
+        "title": "Peça ajuda à sua rede de apoio",
+        "text": "Família, amigos, outros pais. Dizer \"hoje não estou dando conta\" é um passo, não uma falha."
+      },
+      "small": {
+        "title": "Um dia de cada vez",
+        "text": "Escolha uma coisa só para hoje. O resto pode esperar."
+      },
+      "cvv": {
+        "title": "Se precisar conversar",
+        "text": "O CVV oferece apoio emocional gratuito e sigiloso, 24 horas, pelo telefone 188 ou pelo site.",
+        "call": "Ligar 188"
+      }
     },
     "note": "Estas são ideias gerais, não orientação médica. Se algo não está bem, procure um profissional de saúde.",
     "tideLink": "Ver como você tem estado"
   },
   "hardDay": {
     "title": "Respira",
-    "line": "Você fez o que dava. Respira.",
+    "line": "Você fez o que dava. Respire.",
     "breathe": "Respirar junto",
     "breathLabel": "Um círculo que cresce e diminui devagar, no ritmo da respiração",
     "breathSteps": "Inspire 4 · segure 4 · solte 4 · espere 4",
@@ -54,6 +76,6 @@
     "reminderSaved": "Combinado. Deixei um lembrete na tela inicial.",
     "reminderText": "Você deixou um registro de crise para completar quando der.",
     "reminderOpen": "Completar agora",
-    "reminderDismiss": "Dispensar"
+    "reminderDismiss": "Agora não"
   }
 }
