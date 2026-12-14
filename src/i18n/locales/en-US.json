@@ -635,6 +635,17 @@
       "archived": "Learning archived",
       "restored": "Learning restored",
       "deleted": "Learning deleted"
+    },
+    "lens": {
+      "searchPlaceholder": "Search what you've learned",
+      "groupLabel": "Filter learnings",
+      "archived": "Archived",
+      "try": "Try:",
+      "clear": "Clear filters",
+      "count_one": "{{count}} learning",
+      "count_other": "{{count}} learnings",
+      "countArchived_one": "{{count}} archived",
+      "countArchived_other": "{{count}} archived"
     }
   },
   "formsUx": {

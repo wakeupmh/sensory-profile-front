@@ -1030,7 +1030,7 @@ a {
 .vela-report-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .vela-report-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; }
 .vela-report-section { padding: 8px 4px 32px; page-break-inside: avoid; break-inside: avoid; }
-.vela-report-paper, .vela-report-aside { background: var(--color-surface); border: 1px solid var(--color-border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+.vela-report-paper, .vela-report-aside { background: var(--color-surface-elevated); border: 1px solid var(--color-border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
 @media print {
   .vela-report-band { background: #fff !important; color: #0A0A1A !important; border-radius: 0; padding: 0 0 12px; margin-bottom: 16px; border-bottom: 1px solid #ddd; }
   .vela-report-sea, .vela-report-band .screen-only, .vela-report-aside, .vela-report-periods, button { display: none !important; }
@@ -1042,7 +1042,7 @@ a {
 .vs-sky-preview__sea { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; }
 .vs-sky-preview__wave { position: absolute; left: 0; right: 0; top: -4px; height: 5px; background-repeat: repeat-x; background-size: 20px 5px; }
 .vs-sky-preview__sail { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); }
-.vs-calm-card { background: var(--color-surface); border: 1px solid var(--color-border-subtle, rgba(10,10,26,0.08)); border-radius: 20px; box-shadow: 0 2px 12px rgba(10,10,26,0.06); padding: 24px; }
+.vs-calm-card { background: var(--color-surface-elevated); border: 1px solid var(--color-border-subtle, rgba(10,10,26,0.08)); border-radius: 20px; box-shadow: 0 2px 12px rgba(10,10,26,0.06); padding: 24px; }
 .vs-calm-card--cream { background: var(--color-surface-cream, var(--color-surface)); }
 [data-theme="dark"] .vs-calm-card, .dark .vs-calm-card { box-shadow: 0 3px 14px rgba(0,0,0,0.3); }
 .vs-landing-hero { position: relative; overflow: hidden; padding-bottom: 96px; }
@@ -1096,7 +1096,7 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 .vela-insight-sentence { font-size: 17px; line-height: 1.5; }
 /* swarm3-learn */
 .vela-paper {
-  background: var(--color-surface);
+  background: var(--color-surface-elevated);
   border: 2px solid var(--color-ink);
   border-radius: 16px;
   box-shadow: 4px 4px 0 var(--color-ink);
@@ -1124,7 +1124,7 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
   padding: 12px 16px;
   border-radius: 12px;
   border: 2px solid var(--color-ink);
-  background: var(--color-surface);
+  background: var(--color-surface-elevated);
 }
 .vela-notice.is-danger { border-color: var(--color-error); }
 .vela-learn-suggestion { padding: 12px 0; border-top: 1px solid var(--color-border-subtle); }
@@ -1292,3 +1292,47 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 @media (prefers-reduced-motion: reduce) { .vela-text-action { transition: none; } .vela-text-action:active { transform: none; } }
 :root[data-reduced-motion="true"] .vela-text-action { transition: none; }
 :root[data-reduced-motion="true"] .vela-text-action:active { transform: none; }
+
+/* Learnings lens: one search, one row of toggles, an answer right away. */
+.vela-lens { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.vela-lens__search { position: relative; }
+.vela-lens__search input {
+  width: 100%; height: 48px; box-sizing: border-box;
+  padding: 0 44px; border-radius: 9999px;
+  border: 1.5px solid var(--color-border-subtle); background: var(--color-surface-elevated);
+  font: inherit; font-size: 16px; color: var(--color-ink);
+  transition: border-color var(--dur-quick, 160ms) var(--ease-settle, ease), box-shadow var(--dur-quick, 160ms) var(--ease-settle, ease);
+}
+.vela-lens__search input::placeholder { color: var(--color-ink-muted); }
+.vela-lens__search input:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-cyan) 35%, transparent); }
+.vela-lens__search input::-webkit-search-cancel-button { display: none; }
+.vela-lens__search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--color-ink-muted); pointer-events: none; }
+.vela-lens__search-clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
+  display: grid; place-items: center; color: var(--color-ink); cursor: pointer;
+}
+.vela-lens__chips { display: flex; align-items: center; gap: 8px; margin: 0 -4px; padding: 2px 4px; }
+.vela-lens__chip {
+  display: inline-flex; align-items: center; gap: 8px; flex: none;
+  min-height: 40px; padding: 0 14px; border-radius: 9999px;
+  border: 1.5px solid var(--color-border-subtle); background: transparent;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--color-ink); white-space: nowrap; cursor: pointer;
+  transition: background var(--dur-quick, 160ms) var(--ease-settle, ease), color var(--dur-quick, 160ms) var(--ease-settle, ease), border-color var(--dur-quick, 160ms) var(--ease-settle, ease), transform var(--dur-quick, 160ms) var(--ease-settle, ease);
+}
+.vela-lens__chip:active { transform: scale(0.96); }
+.vela-lens__chip[aria-pressed='true'] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-canvas); }
+.vela-lens__dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.vela-lens__chip[aria-pressed='true'] .vela-lens__dot { box-shadow: 0 0 0 2px var(--color-canvas); }
+.vela-lens__rule { width: 1px; height: 24px; background: var(--color-border-subtle); flex: none; }
+.vela-lens__tags { display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; white-space: nowrap; }
+.vela-lens__tag, .vela-lens__tags-label { flex: none; }
+.vela-lens__tags-label { font-size: 13px; color: var(--color-ink-muted); }
+.vela-lens__tag {
+  border: none; background: none; padding: 6px 0; cursor: pointer;
+  font: inherit; font-size: 14px; color: var(--color-ink);
+  text-decoration: underline; text-decoration-color: var(--color-border-subtle); text-underline-offset: 4px;
+}
+.vela-lens__tag::before { content: '#'; color: var(--color-ink-muted); }
+.vela-lens__status { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; font-size: 14px; color: var(--color-ink-muted); }
+@media (prefers-reduced-motion: reduce) { .vela-lens__chip, .vela-lens__search input { transition: none; } .vela-lens__chip:active { transform: none; } }

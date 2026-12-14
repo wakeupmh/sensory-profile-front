@@ -5,17 +5,13 @@ import { Box, Flex } from '@radix-ui/themes';
 import {
   Cross2Icon,
   MagicWandIcon,
-  MagnifyingGlassIcon,
   PlusIcon,
 } from '@radix-ui/react-icons';
 import { AIRateLimitError, learningApi } from '../services/api';
 import type { AIRateLimitInfo } from '../types/aiSummaries';
 import {
-  LEARNING_CATEGORIES,
   LEARNING_CATEGORY_COLORS,
-  LEARNING_OUTCOMES,
   LEARNING_OUTCOME_COLORS,
-  LEARNING_STATUSES,
   type CreateLearningPayload,
   type Learning,
   type LearningCategory,
@@ -30,15 +26,15 @@ import { useDomainResource } from '../hooks/useDomainResource';
 import { useToast } from '../context/ToastContext';
 import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
-import { FilterPill } from '../components/domain/FilterPill';
 import { ErrorState } from '../components/domain/ErrorState';
-import { colors, fonts, radii, shadows, spacing } from '../theme/tokens';
+import { colors, spacing } from '../theme/tokens';
 import QuietTag from '../components/domain/QuietTag';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import GumroadModal from '../components/design-system/GumroadModal';
 import LearningCard from '../components/learnings/LearningCard';
 import LearningForm from '../components/learnings/LearningForm';
+import LearningsLens from '../components/learnings/LearningsLens';
 import { DomainListSkeleton } from '../components/skeletons/PageSkeletons';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
 import SectionHint from '../components/hints/SectionHint';
@@ -49,6 +45,7 @@ type StatusFilter = 'all' | LearningStatus;
 
 const PAGE_LIMIT = 20;
 const SEARCH_DEBOUNCE_MS = 300;
+const SUGGESTED_TAGS = 6;
 
 function useCountdown(retryAt: number | null) {
   const [now, setNow] = useState(() => Date.now());
@@ -86,7 +83,7 @@ export default function LearningsPage() {
 
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [outcomeFilter, setOutcomeFilter] = useState<OutcomeFilter>('all');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('active');
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -164,10 +161,34 @@ export default function LearningsPage() {
     }
   }, [data, page, totalPages]);
 
+  // A few words people actually used, offered as one-tap searches.
+  const suggestedTags = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of learnings) {
+      for (const raw of item.tags ?? []) {
+        const tag = raw.trim().toLowerCase();
+        if (tag) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      }
+    }
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, SUGGESTED_TAGS)
+      .map(([tag]) => tag);
+  }, [learnings]);
+
+  const clearLens = () => {
+    setPage(1);
+    setCategoryFilter('all');
+    setOutcomeFilter('all');
+    setStatusFilter('active');
+    setSearchInput('');
+    setDebouncedSearch('');
+  };
+
   const hasFilters =
     categoryFilter !== 'all' ||
     outcomeFilter !== 'all' ||
-    statusFilter !== 'all' ||
+    statusFilter !== 'active' ||
     debouncedSearch !== '';
 
   const handleChildChange = (childId: string) => {
@@ -493,121 +514,36 @@ export default function LearningsPage() {
           loading={!childrenLoaded}
         />
 
-        <Box style={{ flex: 1, minWidth: '220px', maxWidth: '420px', marginBottom: '16px', position: 'relative' }}>
-          <label htmlFor="learnings-search" className="sr-only">
-            {t('learnings.searchLabel')}
-          </label>
-          <MagnifyingGlassIcon
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              left: '12px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              pointerEvents: 'none',
-              color: colors.ink,
-            }}
-          />
-          <input
-            id="learnings-search"
-            type="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder={t('learnings.searchPlaceholder')}
-            style={{
-              width: '100%',
-              height: '44px',
-              padding: '0 36px 0 36px',
-              border: `2px solid ${colors.ink}`,
-              borderRadius: radii.md,
-              backgroundColor: colors.surface,
-              fontFamily: fonts.display,
-              fontSize: '14px',
-              color: colors.ink,
-              boxShadow: shadows['card-sm'],
-              boxSizing: 'border-box',
-            }}
-          />
-          {searchInput && (
-            <button
-              type="button"
-              aria-label={t('learnings.clearSearch')}
-              onClick={() => {
-                setSearchInput('');
-                setDebouncedSearch('');
-                setPage(1);
-              }}
-              style={{
-                position: 'absolute',
-                right: '8px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                color: colors.ink,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '4px',
-              }}
-            >
-              <Cross2Icon aria-hidden="true" />
-            </button>
-          )}
-        </Box>
       </Flex>
 
-      <Flex align="center" gap="2" mb="3" wrap="nowrap" className="filter-row">
-        <GumroadText level="body-sm" as="span" style={{ opacity: 0.7, whiteSpace: 'nowrap' }}>
-          {t('learnings.filters.category')}
-        </GumroadText>
-        {(['all', ...LEARNING_CATEGORIES] as CategoryFilter[]).map((value) => (
-          <FilterPill
-            key={value}
-            active={categoryFilter === value}
-            label={value === 'all' ? t('learnings.all') : t(`learnings.categories.${value}`)}
-            onClick={() => {
-              setPage(1);
-              setCategoryFilter(value);
-            }}
-          />
-        ))}
-      </Flex>
-
-      <Flex align="center" gap="2" mb="3" wrap="nowrap" className="filter-row">
-        <GumroadText level="body-sm" as="span" style={{ opacity: 0.7, whiteSpace: 'nowrap' }}>
-          {t('learnings.filters.outcome')}
-        </GumroadText>
-        {(['all', ...LEARNING_OUTCOMES] as OutcomeFilter[]).map((value) => (
-          <FilterPill
-            key={value}
-            active={outcomeFilter === value}
-            label={value === 'all' ? t('learnings.all') : t(`learnings.outcomes.${value}`)}
-            onClick={() => {
-              setPage(1);
-              setOutcomeFilter(value);
-            }}
-          />
-        ))}
-      </Flex>
-
-      <Flex align="center" gap="2" mb="5" wrap="nowrap" className="filter-row">
-        <GumroadText level="body-sm" as="span" style={{ opacity: 0.7, whiteSpace: 'nowrap' }}>
-          {t('learnings.filters.status')}
-        </GumroadText>
-        {(['all', ...LEARNING_STATUSES] as StatusFilter[]).map((value) => (
-          <FilterPill
-            key={value}
-            active={statusFilter === value}
-            label={value === 'all' ? t('learnings.all') : t(`learnings.statuses.${value}`)}
-            onClick={() => {
-              setPage(1);
-              setStatusFilter(value);
-            }}
-          />
-        ))}
-      </Flex>
+      <LearningsLens
+        search={searchInput}
+        onSearch={(value) => {
+          setSearchInput(value);
+          if (value.trim() === '') {
+            setDebouncedSearch('');
+            setPage(1);
+          }
+        }}
+        category={categoryFilter === 'all' ? null : categoryFilter}
+        onCategory={(value) => {
+          setPage(1);
+          setCategoryFilter(value ?? 'all');
+        }}
+        outcome={outcomeFilter === 'all' ? null : outcomeFilter}
+        onOutcome={(value) => {
+          setPage(1);
+          setOutcomeFilter(value ?? 'all');
+        }}
+        archived={statusFilter === 'archived'}
+        onArchived={(value) => {
+          setPage(1);
+          setStatusFilter(value ? 'archived' : 'active');
+        }}
+        total={data ? total : null}
+        suggestedTags={suggestedTags}
+        onClear={clearLens}
+      />
 
       {loading ? (
         <DomainListSkeleton />
@@ -633,6 +569,11 @@ export default function LearningsPage() {
                 </GumroadText>
               )}
             </Box>
+            {hasFilters && (
+              <GumroadButton variant="secondary" size="sm" onClick={clearLens}>
+                {t('learnings.lens.clear')}
+              </GumroadButton>
+            )}
             {effectiveChildId && !hasFilters && (
               <GumroadButton variant="primary" size="md" onClick={handleOpenCreate}>
                 <PlusIcon aria-hidden="true" />
