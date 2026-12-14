@@ -91,6 +91,21 @@ export default function LogsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editId]);
 
+  // ?quick=1 | ?quick=mood: atalho da tela inicial do celular abre o registro rápido.
+  const quick = searchParams.get('quick');
+  const [oneTapMood, setOneTapMood] = useState(false);
+  useEffect(() => {
+    if (!quick) return;
+    setOneTapMood(quick === 'mood');
+    setOneTapOpen(true);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('quick');
+      return next;
+    }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quick]);
+
   // ?new=<childId>: o "Outro" do registro rápido da Home abre o formulário completo.
   const newFor = searchParams.get('new');
   useEffect(() => {
@@ -168,7 +183,7 @@ export default function LogsPage() {
         }
       }
       // A new crisis (ABC) is saved: open the calm moment, after the save.
-      if (!editLog && payload.logType === 'abc') announceHardDay({ logId: log.id });
+      if (!editLog && payload.logType === 'abc') announceHardDay({ logId: log.id, childId: payload.childId });
       await fetchLogs();
       return true;
     } catch (err) {
@@ -179,7 +194,7 @@ export default function LogsPage() {
       // de sincronizar.
       if (isNetworkError(err) && !editLog) {
         enqueue(payload);
-        if (payload.logType === 'abc') announceHardDay();
+        if (payload.logType === 'abc') announceHardDay({ childId: payload.childId });
         toast.info(
           photo
             ? t('p1Logs.offlinePhoto')
@@ -416,7 +431,11 @@ export default function LogsPage() {
 
       <OneTapLogSheet
         open={oneTapOpen}
-        onClose={() => setOneTapOpen(false)}
+        startOnMood={oneTapMood}
+        onClose={() => {
+          setOneTapOpen(false);
+          setOneTapMood(false);
+        }}
         childrenList={children}
         preferredChildId={effectiveChildId || undefined}
         onMore={(id) => {

@@ -162,6 +162,17 @@
         "notes": "Observações",
         "notesPh": "Informações adicionais…",
         "endBeforeStart": "A data de término não pode ser anterior à de início."
+      },
+      "dose": {
+        "give": "Dei agora",
+        "giveAria": "Anotar dose de {{name}} dada agora",
+        "given": "Dose de {{name}} anotada",
+        "undo": "Desfazer",
+        "undoError": "Não foi possível desfazer. Tente de novo.",
+        "error": "Não foi possível anotar a dose. Tente de novo.",
+        "last": "Última dose: {{when}}",
+        "yesterday": "ontem, {{time}}",
+        "none": "Nenhuma dose nas últimas 24 h"
       }
     },
     "appts": {
@@ -190,7 +201,10 @@
         "followUp": "Data de retorno",
         "notes": "Observações internas",
         "notesPh": "Notas adicionais…"
-      }
+      },
+      "calendarTitle": "Consulta",
+      "calendarFile": "consulta-{{id}}",
+      "addToCalendar": "Adicionar ao calendário"
     },
     "comorb": {
       "title": "Diagnósticos",
@@ -676,7 +690,10 @@
     "editTitle": "Adicionar detalhes",
     "editLoadError": "Não foi possível abrir o registro",
     "updated": "Detalhes salvos",
-    "savedOffline": "{{kind}} salvo no aparelho — envia sozinho quando a conexão voltar."
+    "savedOffline": "{{kind}} salvo no aparelho — envia sozinho quando a conexão voltar.",
+    "repeat": {
+      "label": "Como da última vez"
+    }
   },
   "goalNotes": {
     "title": "Conversa sobre esta meta",

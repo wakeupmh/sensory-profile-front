@@ -3,13 +3,32 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { Pencil2Icon, TrashIcon } from '@radix-ui/react-icons';
+import { CalendarIcon, Pencil2Icon, TrashIcon } from '@radix-ui/react-icons';
 import { colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
 import QuietTag from '../domain/QuietTag';
 import type { MedicalAppointmentSummary } from '../../types/medical';
+import { downloadICS, generateICS } from '../../utils/ics';
+
+/** Builds the calendar entry for an appointment: its time, place, and a nudge an hour before. */
+export function appointmentICS(
+  appointment: MedicalAppointmentSummary,
+  labels: { title: string; description?: string },
+): string {
+  const start = new Date(appointment.occurredAt);
+  return generateICS({
+    uid: `appointment-${appointment.id}`,
+    title: labels.title,
+    description: labels.description,
+    date: start,
+    start,
+    durationMinutes: 60,
+    location: appointment.clinicName ?? undefined,
+    alarmMinutesBefore: 60,
+  });
+}
 
 interface AppointmentCardProps {
   appointment: MedicalAppointmentSummary;
@@ -73,12 +92,30 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({ appointment, onEdit, 
           )}
 
           {new Date(appointment.occurredAt).getTime() > Date.now() && (
-            <Link
-              to={`/medical/appointments/${appointment.id}/prep`}
-              style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, fontWeight: 600, color: colors.ink }}
-            >
-              {t('consultPrep.cta')} →
-            </Link>
+            <Flex direction="column" align="start">
+              <Link
+                to={`/medical/appointments/${appointment.id}/prep`}
+                style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, fontWeight: 600, color: colors.ink }}
+              >
+                {t('consultPrep.cta')} →
+              </Link>
+              <button
+                type="button"
+                className="vela-text-action"
+                style={{ minHeight: 44, paddingLeft: 0 }}
+                onClick={() => {
+                  const who = appointment.doctorName ? t('p2Medical.doctorPrefix', { name: appointment.doctorName }) : '';
+                  const title = [t('p2Medical.appts.calendarTitle'), appointment.specialty, who].filter(Boolean).join(' · ');
+                  downloadICS(
+                    t('p2Medical.appts.calendarFile', { id: appointment.id }),
+                    appointmentICS(appointment, { title, description: appointment.summary ?? undefined }),
+                  );
+                }}
+              >
+                <CalendarIcon aria-hidden />
+                {t('p2Medical.appts.addToCalendar')}
+              </button>
+            </Flex>
           )}
 
           {appointment.followUpDate && (

@@ -162,6 +162,17 @@
         "notes": "Notes",
         "notesPh": "Additional information...",
         "endBeforeStart": "The end date cannot be before the start date."
+      },
+      "dose": {
+        "give": "Given now",
+        "giveAria": "Log a dose of {{name}} given now",
+        "given": "{{name}} dose logged",
+        "undo": "Undo",
+        "undoError": "Couldn't undo. Try again.",
+        "error": "Couldn't log the dose. Try again.",
+        "last": "Last dose: {{when}}",
+        "yesterday": "yesterday, {{time}}",
+        "none": "No doses in the last 24 h"
       }
     },
     "appts": {
@@ -190,7 +201,10 @@
         "followUp": "Follow-up date",
         "notes": "Private notes",
         "notesPh": "Additional notes..."
-      }
+      },
+      "calendarTitle": "Appointment",
+      "calendarFile": "appointment-{{id}}",
+      "addToCalendar": "Add to calendar"
     },
     "comorb": {
       "title": "Diagnoses",
@@ -676,7 +690,10 @@
     "editTitle": "Add details",
     "editLoadError": "Could not open the log",
     "updated": "Details saved",
-    "savedOffline": "{{kind}} saved on this device — it will send itself when you are back online."
+    "savedOffline": "{{kind}} saved on this device — it will send itself when you are back online.",
+    "repeat": {
+      "label": "Same as last time"
+    }
   },
   "goalNotes": {
     "title": "Conversation about this goal",

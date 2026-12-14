@@ -66,7 +66,7 @@
     "tideLink": "Ver como você tem estado"
   },
   "hardDay": {
-    "title": "Respira",
+    "title": "Respire",
     "line": "Você fez o que dava. Respire.",
     "breathe": "Respirar junto",
     "breathLabel": "Um círculo que cresce e diminui devagar, no ritmo da respiração",
@@ -76,6 +76,12 @@
     "reminderSaved": "Combinado. Deixei um lembrete na tela inicial.",
     "reminderText": "Você deixou um registro de crise para completar quando der.",
     "reminderOpen": "Completar agora",
-    "reminderDismiss": "Agora não"
+    "reminderDismiss": "Agora não",
+    "worked": {
+      "title": "O que já funcionou antes",
+      "useNow": "Usei agora",
+      "used": "Anotado",
+      "error": "Não deu para anotar agora. Tente de novo."
+    }
   }
 }

@@ -26,6 +26,10 @@ export function handoffItemText(item: HandoffItem, t: TFunction): string {
       return p.intensity !== undefined
         ? t('handoff.item.behaviorIntensity', { behavior: String(p.behavior), intensity: Number(p.intensity) })
         : t('handoff.item.behavior', { behavior: String(p.behavior) });
+    case 'handoff.item.medication':
+      return p.dosage
+        ? t('handoff.item.medicationDosage', { name: String(p.name), dosage: String(p.dosage) })
+        : t('handoff.item.medication', { name: String(p.name) });
     case 'handoff.item.note':
       return t('handoff.item.note', { text: String(p.text) });
     default:

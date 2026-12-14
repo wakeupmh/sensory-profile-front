@@ -1,5 +1,5 @@
 /** "Passar o turno": o que foi registrado desde o turno anterior, como chaves de i18n. */
-export type HandoffItemKind = 'sleep' | 'meal' | 'mood' | 'behavior' | 'note';
+export type HandoffItemKind = 'sleep' | 'meal' | 'mood' | 'behavior' | 'note' | 'medication';
 
 export interface HandoffItem {
   kind: HandoffItemKind;

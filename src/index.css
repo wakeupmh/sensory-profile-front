@@ -1336,3 +1336,23 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 .vela-lens__tag::before { content: '#'; color: var(--color-ink-muted); }
 .vela-lens__status { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; font-size: 14px; color: var(--color-ink-muted); }
 @media (prefers-reduced-motion: reduce) { .vela-lens__chip, .vela-lens__search input { transition: none; } .vela-lens__chip:active { transform: none; } }
+
+/* Hard-day moment: what already worked with this child, one tap to use it. */
+.hard-day__worked { margin: 0 0 16px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--color-brand-mint) 22%, transparent); }
+.hard-day__worked-title { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-ink-muted); }
+.hard-day__worked ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.hard-day__worked-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.hard-day__worked-item strong { display: block; font-size: 15px; }
+.hard-day__worked-item p { margin: 2px 0 0; font-size: 14px; color: var(--color-ink-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hard-day__worked-item .vela-text-action { flex: none; white-space: nowrap; }
+
+/* One-tap sheet: repeat the last sleep or meal in one tap. */
+.onetap-repeat { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.onetap-repeat__label { margin: 0; font-size: 13px; font-weight: 600; color: var(--color-ink-muted); }
+.onetap-repeat__item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 14px; text-align: left;
+  border-radius: 14px; border: 1.5px dashed var(--color-border-subtle); background: transparent;
+  font: inherit; font-size: 14px; color: var(--color-ink); cursor: pointer;
+}
+.onetap-repeat__item:active { transform: scale(0.98); }
+.onetap-repeat__item strong { font-weight: 600; }

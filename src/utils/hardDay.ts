@@ -10,6 +10,8 @@ export const HARD_DAY_REMINDERS_KEY = 'vela-hard-day-reminders';
 export interface HardDayDetail {
   /** The saved log, when known (absent while it waits in the offline outbox). */
   logId?: string;
+  /** The child the crisis was about, so the moment can offer what worked before. */
+  childId?: string;
 }
 
 export interface HardDayReminder {

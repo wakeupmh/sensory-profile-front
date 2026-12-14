@@ -35,6 +35,13 @@ export default defineConfig({
           { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: '/pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // Segurar o ícone do app: os gestos do dia a um toque, sem passar pelo Início.
+        shortcuts: [
+          { name: 'Registrar agora', short_name: 'Registrar', url: '/logs?quick=1', icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }] },
+          { name: 'Como está o humor', short_name: 'Humor', url: '/logs?quick=mood', icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }] },
+          { name: 'Fechar o dia', short_name: 'Fechar o dia', url: '/atalho/fechar-o-dia', icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }] },
+          { name: 'Passar o turno', short_name: 'Turno', url: '/atalho/turno', icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }] },
+        ],
       },
       injectManifest: {
         // Só o app shell (JS/CSS/fontes/ícones do build) — dados de saúde não
