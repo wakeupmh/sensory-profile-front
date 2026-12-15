@@ -160,6 +160,7 @@
   },
   "auth": {
     "tagline": "Assess. Understand. Transform.",
+    "sessionExpired": "Session expired. Please sign in again.",
     "signIn": {
       "emailLabel": "Email",
       "emailPlaceholder": "Your email address",
@@ -441,7 +442,25 @@
     }
   },
   "common": {
-    "select": "Select"
+    "select": "Select",
+    "back": "Back",
+    "cancel": "Cancel"
+  },
+  "notFound": {
+    "title": "Off the map",
+    "message": "This page doesn't exist or has moved. The lighthouse shows the way back.",
+    "back": "Back to home"
+  },
+  "outbox": {
+    "offline": "No connection",
+    "waiting_one": "1 log waiting",
+    "waiting_other": "{{count}} logs waiting",
+    "failed_one": "1 log not sent",
+    "failed_other": "{{count}} logs not sent",
+    "pendingTag": "pending",
+    "failedTag": "not sent",
+    "retry": "Try again",
+    "discard": "Discard"
   },
   "audio": {
     "unsupported": "This browser does not support audio recording.",

@@ -31,11 +31,6 @@
       "documents": "Documents"
     }
   },
-  "notFound": {
-    "title": "Off the map",
-    "message": "This page doesn't exist or has moved. The lighthouse shows the way back.",
-    "back": "Back to home"
-  },
   "delegation": {
     "banner": "Caregiver mode — managing data for {{name}}",
     "exit": "Exit caregiver mode",

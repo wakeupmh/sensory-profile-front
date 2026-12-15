@@ -44,10 +44,15 @@ function loadExtras(lang: string): Promise<void> {
   let done = loaded.get(lang);
   if (!done) {
     const files = Object.entries(extras).filter(([path]) => path.endsWith(`.${lang}.json`));
-    done = Promise.all(files.map(([, load]) => load())).then((dicts) => {
-      loadedExtras.set(lang, [...(loadedExtras.get(lang) ?? []), ...dicts.map(snapshot)]);
-      for (const dict of dicts) i18n.addResourceBundle(lang, 'translation', dict, true, true);
-    });
+    done = Promise.all(files.map(([, load]) => load()))
+      .then((dicts) => {
+        loadedExtras.set(lang, [...(loadedExtras.get(lang) ?? []), ...dicts.map(snapshot)]);
+        for (const dict of dicts) i18n.addResourceBundle(lang, 'translation', dict, true, true);
+      })
+      .catch((err) => {
+        loaded.delete(lang);
+        throw err;
+      });
     loaded.set(lang, done);
   }
   return done;

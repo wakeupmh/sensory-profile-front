@@ -394,14 +394,14 @@ a {
   text-decoration: none;
 }
 
-/* Bottom nav responsive */
-@media (min-width: 768px) {
+/* Bottom nav responsive — aligned with Radix `md` (1024px) used in Menu.tsx */
+@media (min-width: 1024px) {
   .bottom-nav {
     display: none !important;
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .bottom-nav {
     display: block !important;
   }
