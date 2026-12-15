@@ -1,0 +1,85 @@
+{
+  "diarioExtras": {
+    "sleep": {
+      "title": "Sleep over the last 2 weeks",
+      "nightsLogged_one": "{{count}} night logged",
+      "nightsLogged_other": "{{count}} nights logged",
+      "bedtime": "Usually in bed around",
+      "waketime": "Usually wakes up around",
+      "wakings": "Woke at night, on average",
+      "wakingsUnit": "times per night",
+      "quality": "How sleep went",
+      "quality1": "Hard",
+      "quality2": "So-so",
+      "quality3": "Good",
+      "noTime": "not logged",
+      "empty": "No nights logged yet. Noting bedtime, wake-up time and night wakings for about 2 weeks helps you see the pattern and talk with the doctor.",
+      "register": "Log the night",
+      "copy": "Copy summary for the appointment",
+      "copied": "Summary copied",
+      "shared": "Summary sent",
+      "copyFailed": "Could not copy right now.",
+      "loading": "Loading sleep…",
+      "error": "Could not load sleep right now.",
+      "shareTitle": "Sleep over the last 2 weeks",
+      "shareBedtime": "Bedtime (median)",
+      "shareWaketime": "Wake-up time (median)",
+      "shareWakings": "Night wakings (average per night)",
+      "shareQuality": "How it went",
+      "shareFooter": "Summary of my notes, to talk through with the care team."
+    },
+    "practice": {
+      "title": "Practice of the week",
+      "footnote": "A suggestion for everyday life. Talk with the team that follows the child.",
+      "worked": "It worked",
+      "some": "So-so",
+      "notYet": "Not yet",
+      "tried_one": "You tried this {{count}} time this week.",
+      "tried_other": "You tried this {{count}} times this week.",
+      "swap": "Swap",
+      "swapped": "Another suggestion for this week.",
+      "items": {
+        "wait": {
+          "title": "Give their turn some time",
+          "moment": "When playing together",
+          "how": "After you do something, wait about five seconds without talking or helping. If they make a gesture, a sound or a look, answer warmly. This way their turn counts in the game."
+        },
+        "imitate": {
+          "title": "Copy what they do",
+          "moment": "While they play on the floor",
+          "how": "Join their play: tap the table, stack something, make the same sound. Repeat what they do for a few moments and see whether they look at you. When they notice you are part of it, playing together feels lighter."
+        },
+        "name": {
+          "title": "Name what they see",
+          "moment": "On a walk or at mealtime",
+          "how": "When they look at something, say its name in one short word, like ball or water. You do not need to ask them to repeat it. Naming it calmly is already a way of talking together."
+        },
+        "choice": {
+          "title": "Offer two options",
+          "moment": "When picking clothes",
+          "how": "Show two things and wait: two t-shirts, two fruits. Accept their choice, even if they take a while to decide. Small choices help them feel some control over the day."
+        },
+        "followLead": {
+          "title": "Follow their interest",
+          "moment": "During free play",
+          "how": "For a few minutes, let them pick the toy and the game. Join in with what they are doing, without changing the subject. When they change their mind, change with them."
+        },
+        "routineSong": {
+          "title": "Use a song to switch activities",
+          "moment": "When getting out of the bath",
+          "how": "Pick a short song and always use the same one to mark the change, like putting toys away or getting ready for the bath. Sing it the same way each time. Repetition tends to make transitions more predictable."
+        },
+        "visualNext": {
+          "title": "Show what comes next",
+          "moment": "Before leaving the house",
+          "how": "Use two things: what is happening now and what comes after, like a photo, an object or a drawing. Show both, in a calm voice, before starting. This makes the next step clear."
+        },
+        "praiseTry": {
+          "title": "Praise the attempt",
+          "moment": "When they try something new",
+          "how": "Notice the effort, even if the result is not right yet. Say what you saw, for example: you tried to fit the piece in! A short compliment, right after the attempt, is enough."
+        }
+      }
+    }
+  }
+}

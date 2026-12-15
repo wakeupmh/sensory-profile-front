@@ -9,6 +9,8 @@ import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import PendingCrisesCard from '../components/diario/PendingCrisesCard';
+import SleepSummaryCard from '../components/diario/SleepSummaryCard';
+import WeeklyPracticeCard from '../components/diario/WeeklyPracticeCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -169,6 +171,13 @@ export default function DiarioPage() {
           })}
         </Flex>
       </section>
+
+      {linkChildId && (
+        <Flex direction="column" gap="3" mb="6">
+          <WeeklyPracticeCard childId={linkChildId} />
+          <SleepSummaryCard childId={linkChildId} />
+        </Flex>
+      )}
 
       <section aria-label={t('diario.recent.title')}>
         <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.md }}>
