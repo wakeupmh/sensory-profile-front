@@ -13,34 +13,6 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function purgeSensitiveLocalStorage(storage: Storage = localStorage): void {
-  try {
-    const keysToRemove: string[] = [];
-    for (let i = 0; i < storage.length; i++) {
-      const key = storage.key(i);
-      if (!key) continue;
-      if (
-        key === 'offline-log-queue' ||
-        key === 'delegateChild' ||
-        key === 'caregiverChildren' ||
-        key.startsWith('draft:') ||
-        key.startsWith('selectedChild:') ||
-        // Estado pessoal de quem saiu: dia difícil, cartão de dias pesados,
-        // progresso de direitos e perguntas levadas ao médico.
-        key === 'vela.calmMode' ||
-        key === 'vela.carerHeavy.snoozeUntil' ||
-        key.startsWith('vela-rights-progress:') ||
-        key.startsWith('vela.smartForms.askedDoctor.')
-      ) {
-        keysToRemove.push(key);
-      }
-    }
-    keysToRemove.forEach((key) => storage.removeItem(key));
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -63,7 +35,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Sessão encerrada por outra aba ou por expiração também limpa o aparelho.
         if (event === 'SIGNED_OUT') {
           clearHealthDataFromDevice();
-          purgeSensitiveLocalStorage();
           resetCalmState();
         }
         if (isMounted) setSession(session);
@@ -96,7 +67,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await (await loadSupabase()).auth.signOut();
     } finally {
       clearHealthDataFromDevice();
-      purgeSensitiveLocalStorage();
       resetCalmState();
     }
   }, []);
