@@ -44,6 +44,8 @@ const EvolucaoPage = lazy(page(() => import('./pages/EvolucaoPage')));
 const PacotePage = lazy(page(() => import('./pages/PacotePage')));
 const PapeladaPage = lazy(page(() => import('./pages/PapeladaPage')));
 const CrisePage = lazy(page(() => import('./pages/CrisePage')));
+const CriseCompletarPage = lazy(page(() => import('./pages/CriseCompletarPage')));
+const PausaPage = lazy(page(() => import('./pages/PausaPage')));
 const GoalDetailPage = lazy(page(() => import('./pages/GoalDetailPage')));
 const LearningsPage = lazy(page(() => import('./pages/LearningsPage')));
 const DocumentsPage = lazy(page(() => import('./pages/DocumentsPage')));
@@ -116,6 +118,8 @@ function App() {
             <Route path="/f/:token" element={<FormPartPublicPage />} />
             {/* Crise: tela cheia, sem o cabeçalho e as abas do app. */}
             <Route path="/crise" element={<ProtectedRoute><CrisePage /></ProtectedRoute>} />
+            <Route path="/crise/completar/:logId" element={<ProtectedRoute><CriseCompletarPage /></ProtectedRoute>} />
+            <Route path="/pausa" element={<ProtectedRoute><PausaPage /></ProtectedRoute>} />
 
             <Route path="/" element={<Layout />}>
               <Route path="/dashboard" element={<ProtectedRoute><Home /></ProtectedRoute>} />

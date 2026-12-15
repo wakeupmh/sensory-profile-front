@@ -62,7 +62,7 @@ function renderPage(path = '/crise?child=child-1') {
           <Route path="/crise" element={<CrisePage />} />
           <Route path="/logs" element={<p>tela de registros</p>} />
           <Route path="/dashboard" element={<p>início</p>} />
-          <Route path="/cuidar-de-voce" element={<p>autocuidado</p>} />
+          <Route path="/pausa" element={<p>autocuidado</p>} />
           <Route path="/children/:id" element={<p>perfil</p>} />
         </Routes>
       </MemoryRouter>
@@ -355,7 +355,7 @@ describe('CrisePage: perguntas depois de salvar', () => {
     await finishCrisis(user);
     await user.click(screen.getByRole('button', { name: 'Mal' }));
     const link = screen.getByRole('link', { name: 'Um minuto para você' });
-    expect(link).toHaveAttribute('href', '/cuidar-de-voce');
+    expect(link).toHaveAttribute('href', '/pausa');
 
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
     await waitFor(() => expect(updateLog).toHaveBeenCalled());

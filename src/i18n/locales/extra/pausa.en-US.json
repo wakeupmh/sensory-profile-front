@@ -1,0 +1,43 @@
+{
+  "pausa": {
+    "back": "Back",
+    "title": "A pause for you",
+    "intro": "One minute just for you. Nothing has to be done right.",
+    "valuesTitle": "What matters to you today?",
+    "values": {
+      "paciencia": "Patience",
+      "presenca": "Presence",
+      "cuidar": "Caring for myself",
+      "leveza": "Lightness",
+      "conexao": "Connection",
+      "coragem": "Courage"
+    },
+    "actions": {
+      "paciencia": "Pick one small task and give it the time it needs, with no rush to finish.",
+      "presenca": "Pick a 5-minute moment today just to be together, with nothing to correct.",
+      "cuidar": "Before the next thing, drink some water and sit still for a minute.",
+      "leveza": "Pick one small thing and leave it for tomorrow, without guilt.",
+      "conexao": "Send a short message to someone you care about, just to say hi.",
+      "coragem": "Pick a small step you have been putting off and do only the first part."
+    },
+    "done": "Done",
+    "closing": "Good that you stopped for a minute for yourself.",
+    "moreIdeas": "More ideas for you",
+    "footnote": "If you are not okay, you can call CVV, free, 24 hours a day (Brazil: 188).",
+    "call": "Call 188",
+    "pending": {
+      "title": "To complete when you can",
+      "hint": "Crises logged with one tap. You can add the rest now, or leave it as it is.",
+      "crisis": "Meltdown"
+    },
+    "complete": {
+      "title": "Complete the crisis",
+      "loading": "Loading…",
+      "error": "This record could not be opened right now.",
+      "notCrisis": "This record is not a crisis.",
+      "toDiary": "Back to the diary",
+      "duration_one": "lasted about 1 minute",
+      "duration_other": "lasted about {{count}} minutes"
+    }
+  }
+}

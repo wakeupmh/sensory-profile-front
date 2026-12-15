@@ -6,7 +6,8 @@
       "logCrisis": "Log a crisis",
       "logCrisisHint": "A calm screen for the moment of a crisis. Notes the duration at the end.",
       "askHelp": "Ask for help",
-      "askHelpHint": "Hand off, call CVV, or send a ready message."
+      "askHelpHint": "Hand off, call CVV, or send a ready message.",
+      "pause": "A minute for you to breathe"
     },
     "meds": {
       "title": "Today's medication",

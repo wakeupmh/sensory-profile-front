@@ -1,0 +1,85 @@
+{
+  "diarioExtras": {
+    "sleep": {
+      "title": "Sono das últimas 2 semanas",
+      "nightsLogged_one": "{{count}} noite anotada",
+      "nightsLogged_other": "{{count}} noites anotadas",
+      "bedtime": "Costuma deitar por volta das",
+      "waketime": "Costuma acordar por volta das",
+      "wakings": "Acordou à noite, em média",
+      "wakingsUnit": "vezes por noite",
+      "quality": "Como foi o sono",
+      "quality1": "Difícil",
+      "quality2": "Mais ou menos",
+      "quality3": "Boa",
+      "noTime": "sem registro",
+      "empty": "Ainda não há noites anotadas. Anotar a hora de deitar, a hora de acordar e as vezes que acordou à noite, por umas 2 semanas, ajuda a ver o padrão e a conversar com o médico.",
+      "register": "Registrar a noite",
+      "copy": "Copiar resumo para a consulta",
+      "copied": "Resumo copiado",
+      "shared": "Resumo enviado",
+      "copyFailed": "Não foi possível copiar agora.",
+      "loading": "Carregando o sono…",
+      "error": "Não foi possível carregar o sono agora.",
+      "shareTitle": "Sono das últimas 2 semanas",
+      "shareBedtime": "Hora de deitar (mediana)",
+      "shareWaketime": "Hora de acordar (mediana)",
+      "shareWakings": "Despertares à noite (média por noite)",
+      "shareQuality": "Como foi",
+      "shareFooter": "Resumo das minhas anotações, para conversar com a equipe."
+    },
+    "practice": {
+      "title": "Prática da semana",
+      "footnote": "Uma sugestão para o dia a dia. Converse com a equipe que acompanha a criança.",
+      "worked": "Funcionou",
+      "some": "Mais ou menos",
+      "notYet": "Ainda não",
+      "tried_one": "Você tentou {{count}} vez esta semana.",
+      "tried_other": "Você tentou {{count}} vezes esta semana.",
+      "swap": "Trocar",
+      "swapped": "Outra sugestão para esta semana.",
+      "items": {
+        "wait": {
+          "title": "Dê tempo para a vez da criança",
+          "moment": "Na hora de brincar junto",
+          "how": "Depois de fazer alguma coisa, espere uns cinco segundos sem falar nem ajudar. Se vier um gesto, um som ou um olhar, responda com carinho. Assim a vez da criança também conta."
+        },
+        "imitate": {
+          "title": "Imite o que a criança faz",
+          "moment": "Enquanto a criança brinca no chão",
+          "how": "Entre na brincadeira: bata na mesa, empilhe, faça o mesmo som. Repita o que a criança fizer por alguns instantes e veja se ela olha para você."
+        },
+        "name": {
+          "title": "Diga o nome do que a criança vê",
+          "moment": "No passeio ou na hora da comida",
+          "how": "Quando a criança olhar para alguma coisa, diga o nome em uma palavra curta, como bola ou água. Não precisa pedir que repita. Só nomear, com calma, já é conversa."
+        },
+        "choice": {
+          "title": "Ofereça duas opções",
+          "moment": "Na hora de escolher a roupa",
+          "how": "Mostre duas coisas e espere: duas camisetas, duas frutas. Aceite a escolha da criança, mesmo que demore. Opções pequenas dão um pouco de controle sobre o dia."
+        },
+        "followLead": {
+          "title": "Siga o interesse da criança",
+          "moment": "Durante a brincadeira livre",
+          "how": "Por alguns minutos, deixe a criança escolher o brinquedo e a brincadeira. Entre no que ela está fazendo, sem trocar de assunto. Se ela mudar de ideia, mude junto."
+        },
+        "routineSong": {
+          "title": "Use uma música para trocar de atividade",
+          "moment": "Na hora de sair do banho",
+          "how": "Escolha uma música curta e use sempre a mesma para marcar a passagem, como guardar os brinquedos ou ir para o banho. Cante do mesmo jeito todas as vezes. A repetição costuma deixar a troca mais previsível."
+        },
+        "visualNext": {
+          "title": "Mostre o que vem depois",
+          "moment": "Antes de sair de casa",
+          "how": "Use duas coisas: o que acontece agora e o que vem depois, como uma foto, um objeto ou um desenho. Mostre as duas, com voz baixa, antes de começar. Assim fica claro qual é o próximo passo."
+        },
+        "praiseTry": {
+          "title": "Elogie a tentativa",
+          "moment": "Quando a criança tenta algo novo",
+          "how": "Repare no esforço, mesmo que o resultado ainda não saia certo. Diga o que você viu, por exemplo: você tentou encaixar a peça! Um elogio curto, logo depois, basta."
+        }
+      }
+    }
+  }
+}

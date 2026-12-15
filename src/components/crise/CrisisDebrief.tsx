@@ -167,7 +167,7 @@ export default function CrisisDebrief({
           ))}
         </div>
         {(mood === 'tired' || mood === 'bad') && (
-          <Link to="/cuidar-de-voce" className="crise-link">{t('papeis.crise.selfCare')}</Link>
+          <Link to="/pausa" className="crise-link">{t('papeis.crise.selfCare')}</Link>
         )}
       </fieldset>
 

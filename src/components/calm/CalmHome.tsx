@@ -36,6 +36,10 @@ export default function CalmHome({ childrenList }: { childrenList: ChildData[] }
         </button>
       </div>
 
+      <p className="calm-home__lead">
+        <Link to="/pausa?from=/dashboard" style={{ color: 'inherit' }}>{t('calm.home.pause')}</Link>
+      </p>
+
       <CalmHelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} childId={firstChild?.id} />
     </div>
   );
