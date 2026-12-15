@@ -1,6 +1,6 @@
 import type { Instrument } from '../../instruments/types';
 import { toSensoryItems } from '../../instruments/types';
-import { DEFAULT_INSTRUMENT_ID, getInstrument, getSectionsForItemIds } from '../../instruments';
+import { DEFAULT_INSTRUMENT_ID, getInstrument } from '../../instruments';
 import type { FormData, SensoryItem, SensorySection } from './types';
 
 /** Avaliação crua da API (rota legada, sem tipo — ver `LegacyPayload` em api.ts). */
@@ -13,16 +13,13 @@ interface RawResponse {
   id?: string;
 }
 
-/**
- * Monta as seções preenchidas de uma avaliação carregada da API.
- * Seções dinâmicas (M-CHAT-R/F) são derivadas dos itens respondidos.
- */
+/** Monta as seções preenchidas de uma avaliação carregada da API. */
 function buildSectionsFromResponses(
   instrument: Instrument,
   responses: RawResponse[] | unknown,
 ): { sections: Record<string, SensorySection>; sectionKeys: string[] } {
   const list: RawResponse[] = Array.isArray(responses) ? responses : [];
-  const defs = getSectionsForItemIds(instrument, list.map((r) => r.itemId));
+  const defs = instrument.sections;
   const sections: Record<string, SensorySection> = Object.fromEntries(
     defs.map((s) => [
       s.key,

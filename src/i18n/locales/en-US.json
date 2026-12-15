@@ -140,7 +140,7 @@
       },
       "anamneses": {
         "title": "Assessments, goals & care tracking",
-        "description": "Run Sensory Profile 2, ATEC, and M-CHAT-R, and organize intake forms, therapy, medical records, education, and goals on one clear timeline."
+        "description": "Run the ATEC and organize intake forms, therapy, medical records, education, and goals on one clear timeline."
       },
       "reports": {
         "title": "Connected care team & consolidated reports",
@@ -198,7 +198,7 @@
         "newLearning": "New learning",
         "newLearningHint": "Save a strategy that worked",
         "newAssessment": "New assessment",
-        "newAssessmentHint": "Sensory Screening, ATEC, or M-CHAT"
+        "newAssessmentHint": "ATEC questionnaire"
       },
       "childrenTitle": "Your children",
       "manageChildren": "Manage children",
@@ -674,7 +674,7 @@
       "uploadCta": "Upload form (PDF or photo)",
       "builtInTitle": "Built-in Vela forms",
       "builtInSubtitle": "Start a standardized assessment or clinical intake anytime.",
-      "openSensory": "Sensory Screening / M-CHAT / ATEC",
+      "openSensory": "ATEC questionnaire",
       "openAnamnese": "Clinical Intake",
       "filterAria": "Filter forms",
       "filterAll": "All ({{count}})",
@@ -954,30 +954,10 @@
   "instruments": {
     "ageMonthSuffix": "m",
     "ageYearSuffix": "y",
-    "crianca-3-14": {
-      "name": "Sensory Screening — Child (3 to 14 years)",
-      "shortName": "Child (3–14y)",
-      "description": "Sensory processing screening for children aged 3 to 14 years, organized into 9 areas and classified across the four sensory processing quadrants (Seeking, Avoiding, Sensitivity, Registration)."
-    },
-    "crianca-pequena": {
-      "name": "Sensory Screening — Toddler (7 to 36 months)",
-      "shortName": "Toddler (7–36m)",
-      "description": "Sensory processing screening for toddlers (7 to 36 months), organized into 6 areas and 48 items across the four sensory processing quadrants (Seeking, Avoiding, Sensitivity, Registration)."
-    },
     "atec": {
       "name": "ATEC — Autism Treatment Evaluation Checklist",
       "shortName": "ATEC",
       "description": "Checklist to evaluate autism treatment progress, composed of 77 items across 4 subscales."
-    },
-    "mchat-r": {
-      "name": "M-CHAT-R — Toddler Autism Screening (Revised)",
-      "shortName": "M-CHAT-R",
-      "description": "Autism screening tool for toddlers aged 16 to 30 months, with 20 yes/no caregiver questions."
-    },
-    "mchat-rf-followup": {
-      "name": "M-CHAT-R/F — Follow-Up Interview",
-      "shortName": "M-CHAT-R/F",
-      "description": "Structured follow-up interview for children with medium-risk M-CHAT-R scores to reclassify failed items as pass or fail."
     }
   },
   "legal": {

@@ -86,7 +86,7 @@ export interface SmartFormField {
   audience?: SmartFormFieldAudience;
   autoValue?: 'today' | null;
   scaleGroupId?: string | null;
-  instrumentRef?: { instrumentId: 'mchat-r' | 'atec'; itemNumber: number } | null;
+  instrumentRef?: { instrumentId: 'atec'; itemNumber: number } | null;
 }
 
 export type SmartFormFieldAudience = 'caregiver' | 'professional' | 'office';
@@ -137,7 +137,7 @@ export interface SmartFormSchema {
   acroformFields?: AcroformFieldDescriptor[];
   scaleGroups?: SmartFormScaleGroup[];
   compile?: SmartFormCompileState;
-  knownInstrument?: 'mchat-r' | 'atec' | null;
+  knownInstrument?: 'atec' | null;
 }
 
 export interface SmartFormTemplate {

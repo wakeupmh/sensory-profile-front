@@ -8,10 +8,9 @@ import PrintBrandHeader from "../brand/PrintBrandHeader";
 
 interface PDFGeneratorProps {
   formData: FormData;
-  assessmentId?: string;
 }
 
-const PDFGenerator: React.FC<PDFGeneratorProps> = ({ formData, assessmentId }) => {
+const PDFGenerator: React.FC<PDFGeneratorProps> = ({ formData }) => {
   const { t } = useTranslation();
   const contentRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -162,7 +161,7 @@ const PDFGenerator: React.FC<PDFGeneratorProps> = ({ formData, assessmentId }) =
         }}
       >
         <PrintBrandHeader title={t('printBrand.sensoryProfile')} childName={formData.child?.name || undefined} />
-        <ReportContent formData={formData} assessmentId={assessmentId} />
+        <ReportContent formData={formData} />
       </div>
     </div>
   );

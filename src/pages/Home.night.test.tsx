@@ -11,7 +11,7 @@ vi.mock('../services/api', () => ({
   childApi: { list: async () => [{ id: 'c1', name: 'Lia', userId: 'u1' }] },
   assessmentApi: {
     getAllAssessments: async () => ({
-      data: [{ id: 'a1', childName: 'Lia', examinerName: 'Dra. Teste', createdAt: '2026-12-01T10:00:00Z', instrumentId: 'crianca-3-14' }],
+      data: [{ id: 'a1', childName: 'Lia', examinerName: 'Dra. Teste', createdAt: '2026-12-01T10:00:00Z', instrumentId: 'atec' }],
     }),
     deleteAssessment: async () => undefined,
   },

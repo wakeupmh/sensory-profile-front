@@ -11,6 +11,8 @@ import NotFound from '../components/NotFound';
 import { useAuthContext } from '../context/AuthContext';
 import { assessmentApi } from '../services/api';
 import { assessmentToFormData } from '../components/sensory-profile/buildSections';
+import UnavailableInstrumentNotice from '../components/sensory-profile/UnavailableInstrumentNotice';
+import { isInstrumentSupported } from '../instruments';
 
 import ReportSkyBand from '../components/consolidated-report/ReportSkyBand';
 import GumroadButton from '../components/design-system/GumroadButton';
@@ -28,6 +30,7 @@ const ReportPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,6 +43,10 @@ const ReportPage: React.FC = () => {
         const token = await getToken();
         const { assessment, responses } = await assessmentApi.getAssessmentById(id, token);
         if (cancelled) return;
+        if (!isInstrumentSupported(assessment.instrumentId)) {
+          setUnavailable(true);
+          return;
+        }
         setFormData(assessmentToFormData(assessment, responses));
       } catch (err: any) {
         if (cancelled) return;
@@ -71,6 +78,10 @@ const ReportPage: React.FC = () => {
           title={t('assessmentForm.notFound.title')}
           message={t('assessmentForm.notFound.message')}
         />
+      ) : unavailable ? (
+        <div className="vela-report-paper">
+          <UnavailableInstrumentNotice />
+        </div>
       ) : error ? (
         <div role="alert" className="vela-report-paper">
           <Flex align="center" justify="center" direction="column" gap="3" py="9">
@@ -85,7 +96,7 @@ const ReportPage: React.FC = () => {
           <ReportSkyBand
             title={t('assessmentReport.title')}
             actions={<Flex gap="3" wrap="wrap">
-              <PDFGenerator formData={formData} assessmentId={id || ''} />
+              <PDFGenerator formData={formData} />
               <GumroadButton variant="secondary" size="sm" onClick={() => navigate(`/assessment/${id}`)}>
                 {t('assessmentReport.page.backToAssessment')}
               </GumroadButton>
@@ -96,7 +107,7 @@ const ReportPage: React.FC = () => {
           />
 
           <div className="vela-report-paper">
-            <ReportContent formData={formData} assessmentId={id} />
+            <ReportContent formData={formData} />
           </div>
         </Box>
       ) : null}

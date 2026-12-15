@@ -360,11 +360,7 @@
     "assessmentsDone_other": "avaliações realizadas",
     "viewReport": "Ver relatório",
     "instrument": {
-      "crianca-3-14": "Perfil Sensorial 2 (3-14)",
-      "crianca-pequena": "Perfil Sensorial 2 (Criança Pequena)",
-      "atec": "ATEC",
-      "mchat-r": "M-CHAT-R",
-      "mchat-rf-followup": "M-CHAT-R/F Seguimento"
+      "atec": "ATEC"
     },
     "milestones": "Marcos de desenvolvimento",
     "milestonesTotal": "{{count}} total",
@@ -683,7 +679,7 @@
     "child": "Criança: {{name}}",
     "period": "Período: {{period}}",
     "consolidated": "Relatório consolidado",
-    "sensoryProfile": "Perfil Sensorial",
+    "sensoryProfile": "Questionário",
     "ficha": "Ficha da criança",
     "brief": "Preparo da consulta"
   },

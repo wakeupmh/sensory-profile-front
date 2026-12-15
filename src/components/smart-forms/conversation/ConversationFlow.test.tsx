@@ -493,7 +493,7 @@ describe('a form without compiler output', () => {
   });
 
   it('does not recognise an instrument other than ATEC', () => {
-    render(<Harness guideSchema={{ ...bare, knownInstrument: 'mchat-r' } as SmartFormSchema} />);
+    render(<Harness guideSchema={{ ...bare, knownInstrument: 'mchat-r' } as unknown as SmartFormSchema} />);
     expect(screen.queryByText(/Reconhecemos este questionário/)).toBeNull();
   });
 

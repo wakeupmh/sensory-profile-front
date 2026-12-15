@@ -77,9 +77,9 @@ describe('Charts & Reports Upgrades', () => {
             recent: [
               {
                 id: 'assess-1',
-                instrumentId: 'crianca-3-14',
+                instrumentId: 'atec',
                 completedAt: '2026-04-01T12:00:00Z',
-                scoresJson: { auditivo: 24 },
+                scoresJson: { fala: 13 },
               },
             ],
           }}
@@ -87,8 +87,8 @@ describe('Charts & Reports Upgrades', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Processamento Auditivo')).toBeInTheDocument();
-    expect(screen.getByText('24/40')).toBeInTheDocument();
+    expect(screen.getByText('Fala/Linguagem/Comunicação')).toBeInTheDocument();
+    expect(screen.getByText('13/42')).toBeInTheDocument();
     expect(screen.getByRole('link')).toHaveAttribute('href', '/assessment/assess-1/report');
   });
 

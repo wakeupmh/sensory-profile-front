@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { assessmentApi, draftApi, childApi, DraftData } from '../services/api';
 import type { ChildData } from '../services/api';
 import { Box, Flex, AlertDialog, IconButton } from '@radix-ui/themes';
-import { getInstrument } from '../instruments';
+import { getInstrument, isInstrumentSupported } from '../instruments';
 import {
   PlusIcon,
   EyeOpenIcon,
@@ -14,7 +14,7 @@ import {
   ExclamationTriangleIcon,
 } from '@radix-ui/react-icons';
 import { useAuthContext } from '../context/AuthContext';
-import { borders, colors, shadows, spacing } from '../theme/tokens';
+import { colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -58,7 +58,6 @@ const Home = () => {
   const [error, setError] = useState<string | null>(null);
   const [assessmentDraft, setAssessmentDraft] = useState<DraftData | null>(null);
   const [anamneseDraft, setAnamneseDraft] = useState<DraftData | null>(null);
-  const [instrumentFilter, setInstrumentFilter] = useState<string>('all');
   const { getToken, isLoaded, session } = useAuthContext();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
@@ -83,9 +82,10 @@ const Home = () => {
         draftApi.getDraft('sensory_assessment', token).catch(() => null),
         draftApi.getDraft('anamnese', token).catch(() => null),
       ]);
-      setAssessments(response.data);
+      // Avaliações de questionários removidos ficam ocultas (os dados continuam no servidor).
+      setAssessments(response.data.filter((a) => isInstrumentSupported(a.instrumentId)));
       setChildren(kids);
-      setAssessmentDraft(ad);
+      setAssessmentDraft(ad && isInstrumentSupported(ad.instrumentId) ? ad : null);
       setAnamneseDraft(anmd);
       setError(null);
     } catch (err) {
@@ -136,20 +136,7 @@ const Home = () => {
     }
   };
 
-  const distinctInstrumentIds = useMemo(() => {
-    const seen = new Set<string>();
-    for (const a of assessments) {
-      seen.add(a.instrumentId ?? 'crianca-3-14');
-    }
-    return Array.from(seen);
-  }, [assessments]);
-
-  const filteredAssessments = useMemo(() => {
-    if (instrumentFilter === 'all') return assessments;
-    return assessments.filter((a) => (a.instrumentId ?? 'crianca-3-14') === instrumentFilter);
-  }, [assessments, instrumentFilter]);
-
-  const visibleAssessments = isList ? filteredAssessments : filteredAssessments.slice(0, HOME_RECENT_LIMIT);
+  const visibleAssessments = isList ? assessments : assessments.slice(0, HOME_RECENT_LIMIT);
   const homeMore = !isList && !loading && children.length > 0 && !quietHidden;
 
   if (!isList && calm.active && children.length > 0) {
@@ -308,58 +295,6 @@ const Home = () => {
       {/* Care Hub: Child Hub Cards */}
       {homeMore && <ChildHubGrid childrenList={children} />}
 
-      {/* Instrument Filter */}
-      {isList && !loading && !error && assessments.length > 0 && distinctInstrumentIds.length > 1 && (
-        <Flex align="center" gap="2" mb="4" wrap="wrap">
-          <GumroadText level="body-sm" as="span" color={colors['ink-muted']} style={{ whiteSpace: 'nowrap' }}>
-            {t('dashboard.filter.byInstrument')}
-          </GumroadText>
-          <button
-            type="button"
-            aria-pressed={instrumentFilter === 'all'}
-            onClick={() => setInstrumentFilter('all')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '9999px',
-              border: borders.default,
-              background: instrumentFilter === 'all' ? colors.accent : colors.surface,
-              color: instrumentFilter === 'all' ? colors['accent-ink'] : colors.ink,
-              fontWeight: 600,
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              boxShadow: instrumentFilter === 'all' ? shadows.none : shadows.input,
-            }}
-          >
-            {t('dashboard.filter.all')}
-          </button>
-          {distinctInstrumentIds.map((id) => {
-            const inst = getInstrument(id);
-            const active = instrumentFilter === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setInstrumentFilter(id)}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '9999px',
-                  border: borders.default,
-                  background: active ? colors.accent : colors.surface,
-                  color: active ? colors['accent-ink'] : colors.ink,
-                  fontWeight: 600,
-                  fontSize: '0.8rem',
-                  cursor: 'pointer',
-                  boxShadow: active ? shadows.none : shadows.input,
-                }}
-              >
-                {inst.shortName}
-              </button>
-            );
-          })}
-        </Flex>
-      )}
-
       {quietHidden && !loading && !error ? null : loading ? (
         <DashboardSkeleton />
       ) : error ? (
@@ -383,7 +318,7 @@ const Home = () => {
                 {t('dashboard.empty.noAssessments.title')}
               </GumroadHeading>
               <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
-                {t('dashboard.empty.noAssessments.description', { action: t('nav.newAssessment') })}
+                {t('dashboard.empty.noAssessments.description', { action: t('dashboard.empty.noAssessments.cta') })}
               </GumroadText>
             </Box>
             <GumroadButton variant="primary" size="md" asChild>
@@ -391,20 +326,6 @@ const Home = () => {
                 {t('dashboard.empty.noAssessments.cta')}
               </Link>
             </GumroadButton>
-          </Flex>
-        </GumroadCard>
-      ) : filteredAssessments.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
-          <Flex direction="column" align="center" gap="4">
-            <HorizonGlyph size={56} />
-            <Box>
-              <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
-                {t('dashboard.empty.noneForInstrument.title')}
-              </GumroadHeading>
-              <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
-                {t('dashboard.empty.noneForInstrument.description', { all: t('dashboard.filter.all') })}
-              </GumroadText>
-            </Box>
           </Flex>
         </GumroadCard>
       ) : (
@@ -528,11 +449,11 @@ const Home = () => {
             );
           })}
         </div>
-        {!isList && filteredAssessments.length > HOME_RECENT_LIMIT && (
+        {!isList && assessments.length > HOME_RECENT_LIMIT && (
           <Flex justify="center" mt="5">
             <GumroadButton variant="secondary" size="md" asChild>
               <Link to="/assessments" style={{ textDecoration: 'none' }}>
-                {t('home.viewAll', { count: filteredAssessments.length })}
+                {t('home.viewAll', { count: assessments.length })}
               </Link>
             </GumroadButton>
           </Flex>

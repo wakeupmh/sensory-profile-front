@@ -8,6 +8,8 @@ import { sharedApi } from '../services/api';
 import ReportContent from '../components/sensory-profile/ReportContent';
 import type { FormData } from '../components/sensory-profile/types';
 import { assessmentToFormData } from '../components/sensory-profile/buildSections';
+import UnavailableInstrumentNotice from '../components/sensory-profile/UnavailableInstrumentNotice';
+import { isInstrumentSupported } from '../instruments';
 import GumroadButton from '../components/design-system/GumroadButton';
 import { GumroadText } from '../components/design-system/GumroadHeading';
 import SharedPageFrame, { SharedState } from '../components/brand/SharedPageFrame';
@@ -26,6 +28,7 @@ const SharedAssessmentView: React.FC = () => {
   const [formData, setFormData] = useState<FormData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -37,6 +40,10 @@ const SharedAssessmentView: React.FC = () => {
         setError(null);
         const token = await getToken();
         const { assessment, responses } = await sharedApi.getAssessment(id, token);
+        if (!isInstrumentSupported(assessment.instrumentId)) {
+          setUnavailable(true);
+          return;
+        }
         setFormData(assessmentToFormData(assessment, responses));
         fetchedRef.current = true;
       } catch (err: any) {
@@ -69,6 +76,10 @@ const SharedAssessmentView: React.FC = () => {
       {loading ? (
         <SharedState>
           <VelaLoader text={t('assessmentForm.childPicker.loading')} />
+        </SharedState>
+      ) : unavailable ? (
+        <SharedState>
+          <UnavailableInstrumentNotice />
         </SharedState>
       ) : error ? (
         <SharedState role="alert">

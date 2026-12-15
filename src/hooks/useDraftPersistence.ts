@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { draftApi, DraftData } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
+import { isInstrumentSupported } from '../instruments';
 
 export type DraftSaveStatus = 'idle' | 'saving' | 'saved' | 'offline';
 
@@ -108,11 +109,17 @@ export function useDraftPersistence({
   );
 
   const loadDraft = useCallback(async (): Promise<DraftData | null> => {
+    // Rascunho de questionário removido não é retomado: o formulário atual não tem as seções dele.
+    const usable = (draft: DraftData | null): DraftData | null =>
+      formType === 'sensory_assessment' && draft && !isInstrumentSupported(draft.instrumentId)
+        ? null
+        : draft;
+
     // Try server first; fall back to localStorage
     try {
       const token = await getToken();
       const serverDraft = await draftApi.getDraft(formType, token);
-      if (serverDraft) return serverDraft;
+      if (serverDraft) return usable(serverDraft);
     } catch {
       // server unreachable — try cache
     }
@@ -125,7 +132,7 @@ export function useDraftPersistence({
             currentStep: number;
             instrumentId: string | null;
           };
-          return {
+          return usable({
             id: '',
             formType,
             payload: parsed.payload,
@@ -133,7 +140,7 @@ export function useDraftPersistence({
             instrumentId: parsed.instrumentId,
             createdAt: '',
             updatedAt: '',
-          };
+          });
         } catch {
           // malformed cache — ignore
         }

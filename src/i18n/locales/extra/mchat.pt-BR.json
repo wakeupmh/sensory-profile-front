@@ -1,42 +1,4 @@
 {
-  "mchatR": {
-    "risk": {
-      "baixo": "Baixo Risco",
-      "medio": "Risco Médio",
-      "alto": "Alto Risco"
-    },
-    "failedCount": "Itens não aprovados: {{count}}/20",
-    "explanation": {
-      "baixo": "Resultado de baixo risco: poucas ou nenhuma sinalização de autismo. Continue acompanhando o desenvolvimento da criança e mantenha as consultas pediátricas de rotina.",
-      "medio": "Resultado de risco médio: recomenda-se a realização da Entrevista de Acompanhamento (M-CHAT-R/F) para investigar mais detalhadamente os itens reprovados. Se o risco for confirmado, procure uma avaliação especializada.",
-      "alto": "Resultado de alto risco: indica necessidade de avaliação diagnóstica especializada o mais breve possível. Agende uma consulta com um profissional capacitado em desenvolvimento infantil (neuropediatra, psiquiatra infantil ou equipe multidisciplinar)."
-    },
-    "highRisk": {
-      "title": "Próximo passo: avaliação especializada",
-      "body": "Pelo protocolo, a Entrevista de Acompanhamento não é indicada neste nível de risco. Encaminhe a criança agora para avaliação diagnóstica e para intervenção precoce, sem aguardar novas triagens. Leve este relatório à consulta."
-    },
-    "startFollowup": "Iniciar Entrevista de Acompanhamento →",
-    "failedItemsTitle": "Itens reprovados (posição na triagem)",
-    "noFailedItems": "Nenhum item reprovado."
-  },
-  "mchatFollowup": {
-    "risk": {
-      "baixo": "Baixo Risco",
-      "alto": "Alto Risco"
-    },
-    "failedCountOne": "{{count}} item ainda reprovado após acompanhamento",
-    "failedCountOther": "{{count}} itens ainda reprovados após acompanhamento",
-    "explanation": {
-      "baixo": "Após a entrevista, menos de 2 itens permaneceram reprovados: a triagem é considerada negativa. Continue acompanhando o desenvolvimento e refaça a triagem se surgirem novas preocupações.",
-      "alto": "Após a entrevista, 2 ou mais itens permaneceram reprovados: a triagem é considerada positiva. Encaminhe a criança para avaliação diagnóstica especializada e intervenção precoce."
-    },
-    "resultPerItem": "Resultado por item",
-    "itemLabel": "Item {{n}}",
-    "result": {
-      "passou": "Passou",
-      "falhou": "Falhou"
-    }
-  },
   "assessmentForm": {
     "item": "Item",
     "description": "Descrição",

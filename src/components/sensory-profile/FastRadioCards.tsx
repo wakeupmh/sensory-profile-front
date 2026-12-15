@@ -18,7 +18,7 @@ interface FastRadioCardsProps {
   columns?: { initial: string; xs?: string; sm?: string; md?: string; lg?: string };
   color?: string;
   onValueChange?: (name: string, value: string) => void;
-  /** When provided, overrides the hardcoded SP-2 options with scale.options */
+  /** When provided, overrides the default options with scale.options */
   scale?: ResponseScale;
   /** Subset of option values to display. Useful when a section uses a narrower range than the instrument's full scale. */
   allowedValues?: string[];
