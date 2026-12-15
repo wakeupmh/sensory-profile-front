@@ -73,7 +73,7 @@ export function buildSimpleFlow(
   let remainingSeconds = 0;
 
   for (const section of schema.sections ?? []) {
-    for (const field of section.fields) {
+    for (const field of section.fields ?? []) {
       totalOnPaper += 1;
       if (!isForCaregiver(field)) {
         professionalFields.push(field);
@@ -173,12 +173,6 @@ export function choiceOptions(
   });
 }
 
-/** Whether this template has compiler output worth using the simple flow for. */
-export function hasCompiledFlow(schema: SmartFormSchema | null | undefined): boolean {
-  if (!schema) return false;
-  return schema.compile?.status === 'done';
-}
-
 /** Progress milestones (percent of caregiver questions answered) worth a cheer. */
 export const MILESTONES = [25, 50, 75] as const;
 
@@ -216,7 +210,8 @@ export function answerLabel(
       return choiceOptions(field, schema).find((o) => o.value === value)?.label ?? String(value);
     case 'multi_choice': {
       const opts = choiceOptions(field, schema);
-      return (value as string[]).map((v) => opts.find((o) => o.value === v)?.label ?? v).join(', ');
+      const picked = Array.isArray(value) ? value : [value];
+      return picked.map((v) => opts.find((o) => o.value === v)?.label ?? String(v)).join(', ');
     }
     case 'boolean':
       return value === true ? words.yes : value === false ? words.no : words.na;
@@ -267,9 +262,9 @@ export function sectionTilt(
   sectionId: string,
   answers: Record<string, SmartFormAnswerValue>,
 ): 'high' | 'low' | null {
-  const section = schema.sections.find((s) => s.id === sectionId);
+  const section = (schema.sections ?? []).find((s) => s.id === sectionId);
   if (!section) return null;
-  const levels = section.fields.flatMap((f) => {
+  const levels = (section.fields ?? []).flatMap((f) => {
     if (f.type !== 'single_choice' || !isAnswered(answers[f.id])) return [];
     const level = choiceOptions(f, schema).find((o) => o.value === answers[f.id])?.level;
     return level == null ? [] : [level];

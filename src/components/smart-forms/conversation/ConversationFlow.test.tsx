@@ -3,7 +3,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import i18n from '../../../i18n';
 import ConversationFlow from './ConversationFlow';
-import FillModeSwitcher from '../FillModeSwitcher';
+import { ToastProvider } from '../../../context/ToastContext';
+import type { FillHelpers, PreviousForm } from '../helpers/useFillHelpers';
 import TideScale from './TideScale';
 import { answerLabel, buildSimpleFlow, endsSection, sectionStarts, sectionTilt } from '../simpleFlow';
 import { dayPart, isAckTurn, nextVariant, greetingKey, nudgeAfterTurn, paceOf, typingMs, type CompanionSignals } from './companion';
@@ -55,30 +56,58 @@ const schema: SmartFormSchema = {
   ],
 };
 
+/** Helpers that offer nothing unless a test says otherwise. */
+function helpersStub(over: Partial<FillHelpers> = {}): FillHelpers {
+  return {
+    notesFor: () => [],
+    previous: null,
+    nextAppointment: null,
+    asked: {},
+    askDoctor: vi.fn(async () => undefined),
+    undoAskDoctor: vi.fn(async () => undefined),
+    parts: [],
+    createPart: vi.fn(async () => 'https://app.test/f/abc'),
+    removePart: vi.fn(async () => undefined),
+    remindLater: vi.fn(async () => undefined),
+    ...over,
+  };
+}
+
 function Harness({
   initialAnswers = {},
   initialMeta = {},
   onComplete = vi.fn(),
+  helpers,
+  onLeave,
+  guideSchema = schema,
 }: {
   initialAnswers?: Record<string, SmartFormAnswerValue>;
   initialMeta?: Record<string, SmartFormPrefillEntry>;
   onComplete?: () => void;
+  helpers?: FillHelpers;
+  onLeave?: () => void;
+  guideSchema?: SmartFormSchema;
 }) {
   const [answers, setAnswers] = useState(initialAnswers);
   const [meta, setMeta] = useState(initialMeta);
   return (
-    <ConversationFlow
-      schema={schema}
-      answers={answers}
-      prefillMeta={meta}
-      childName="Lucas Mendes"
-      saveStatus="idle"
-      onChangeAnswers={(a, m) => {
-        setAnswers(a);
-        if (m) setMeta(m);
-      }}
-      onComplete={onComplete}
-    />
+    <ToastProvider>
+      <ConversationFlow
+        schema={guideSchema}
+        answers={answers}
+        prefillMeta={meta}
+        childName="Lucas Mendes"
+        saveStatus="idle"
+        onChangeAnswers={(a, m) => {
+          setAnswers(a);
+          if (m) setMeta(m);
+        }}
+        onComplete={onComplete}
+        helpers={helpers}
+        formTitle="Questionário do cuidador"
+        onLeave={onLeave}
+      />
+    </ToastProvider>
   );
 }
 
@@ -358,14 +387,118 @@ describe('answerLabel', () => {
   });
 });
 
-describe('FillModeSwitcher', () => {
-  it('offers three modes when the form was translated, none otherwise', () => {
-    const onChange = vi.fn();
-    const { rerender } = render(<FillModeSwitcher mode="simple" onChange={onChange} guidedAvailable />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Conversa' }));
-    expect(onChange).toHaveBeenCalledWith('chat');
-    expect(screen.getByRole('radio', { name: 'Uma por vez' })).toHaveAttribute('aria-checked', 'true');
-    rerender(<FillModeSwitcher mode="classic" onChange={onChange} guidedAvailable={false} />);
-    expect(screen.queryByRole('radiogroup')).toBeNull();
+describe('the helpers inside the conversation', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('pt-BR');
+    vi.useFakeTimers();
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('shows Pausar and Pedir para alguém responder in the header, and opens their sheets', () => {
+    const onLeave = vi.fn();
+    render(<Harness helpers={helpersStub()} onLeave={onLeave} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pedir para alguém responder' }));
+    expect(screen.getByText('Pedir a outra pessoa')).toBeInTheDocument();
+    expect(screen.getByText('Para quem?')).toBeInTheDocument();
+  });
+
+  it('opens the pause sheet and leaves with everything saved', () => {
+    const onLeave = vi.fn();
+    render(<Harness helpers={helpersStub()} onLeave={onLeave} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pausar' }));
+    expect(screen.getByText('Tudo bem parar aqui')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Sair sem lembrete' }));
+    expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves Pausar out when there is no way to leave', () => {
+    render(<Harness helpers={helpersStub()} />);
+    expect(screen.queryByRole('button', { name: 'Pausar' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Pedir para alguém responder' })).toBeInTheDocument();
+  });
+
+  it('offers "Me ajuda com essa" when a question has notes, and answers from one', () => {
+    const helpers = helpersStub({ notesFor: (f) => (f.id === 'nome' ? ['Costuma dormir cedo'] : []) });
+    render(<Harness helpers={helpers} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Vamos lá!' }));
+    flush();
+
+    expect(screen.queryByText('Já anotado na Vela')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Me ajuda com essa' }));
+    expect(screen.getByText('Já anotado na Vela')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Usar: Costuma dormir cedo' }));
+    flush();
+    expect(screen.getByRole('button', { name: 'Mudar resposta: Costuma dormir cedo' })).toBeInTheDocument();
+  });
+
+  it('proposes last time\'s answer as a quick reply, and keeps it on tap', () => {
+    const previous: PreviousForm = { title: 'Questionário antigo', completedAt: null, answers: { a1: 'o1' } };
+    render(<Harness initialAnswers={{ nome: 'Lucas' }} helpers={helpersStub({ previous })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Entendi, vamos lá' }));
+    flush();
+
+    expect(screen.getByText('Da última vez você respondeu Muitas vezes — mantém?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Sim, mantém' }));
+    flush();
+    expect(screen.getByRole('button', { name: 'Mudar resposta: Muitas vezes' })).toBeInTheDocument();
+  });
+
+  it('does not offer last time\'s answer for a question already answered', () => {
+    const previous: PreviousForm = { title: 'Questionário antigo', completedAt: null, answers: { a1: 'o1' } };
+    render(<Harness initialAnswers={{ nome: 'Lucas', a1: 'o0' }} helpers={helpersStub({ previous })} />);
+    expect(screen.queryByText(/Da última vez você respondeu/)).toBeNull();
+  });
+});
+
+describe('a form without compiler output', () => {
+  // No compile state, no scale groups, no plain questions: the guide uses the printed labels.
+  const bare = {
+    formTitle: 'Formulário simples',
+    sections: [
+      {
+        id: 'geral',
+        title: 'Geral',
+        fields: [
+          { id: 'q1', label: 'Nome da criança', type: 'text' },
+          { id: 'q2', label: 'Campo da escola', type: 'text', audience: 'professional' },
+          { id: 'q3', label: 'Gosta de música?', type: 'boolean', options: undefined },
+        ],
+      },
+    ],
+  } as unknown as SmartFormSchema;
+
+  beforeEach(async () => {
+    await i18n.changeLanguage('pt-BR');
+    vi.useFakeTimers();
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('chats through its fields using the labels, and says the professional part is left blank', () => {
+    render(<Harness guideSchema={bare} helpers={helpersStub()} />);
+    expect(screen.getByText(/1 campo é do profissional/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Vamos lá!' }));
+    flush();
+
+    expect(screen.getByText('Nome da criança')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nome da criança' }), { target: { value: 'Lucas' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+    flush();
+
+    expect(screen.getByRole('button', { name: 'Mudar resposta: Lucas' })).toBeInTheDocument();
+    expect(screen.getByText('Gosta de música?')).toBeInTheDocument();
+  });
+
+  it('does not recognise an instrument other than ATEC', () => {
+    render(<Harness guideSchema={{ ...bare, knownInstrument: 'mchat-r' } as SmartFormSchema} />);
+    expect(screen.queryByText(/Reconhecemos este questionário/)).toBeNull();
+  });
+
+  it('names the ATEC when it is the known instrument', () => {
+    render(<Harness guideSchema={{ ...bare, knownInstrument: 'atec' } as SmartFormSchema} />);
+    expect(screen.getByText(/Reconhecemos este questionário: ATEC/)).toBeInTheDocument();
   });
 });
