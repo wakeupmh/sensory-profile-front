@@ -36,7 +36,7 @@ export default function PendingCrisesCard({ childId }: { childId: string }) {
   if (logs.loading || logs.error || pending.length === 0) return null;
 
   return (
-    <GumroadCard shadow="sm" padding="md" color="cream">
+    <GumroadCard shadow="sm" padding="md" color="cream" style={{ marginBottom: spacing.xl }}>
       <GumroadHeading level="title-sm" as="h2" style={{ marginBottom: spacing.xxs }}>
         {t('pausa.pending.title')}
       </GumroadHeading>
