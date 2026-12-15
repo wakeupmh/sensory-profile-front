@@ -63,7 +63,8 @@
       }
     },
     "note": "These are general ideas, not medical advice. If something isn't right, please reach out to a health professional.",
-    "tideLink": "See how you've been"
+    "tideLink": "See how you've been",
+    "pauseLink": "Take a one-minute pause"
   },
   "hardDay": {
     "title": "Breathe",

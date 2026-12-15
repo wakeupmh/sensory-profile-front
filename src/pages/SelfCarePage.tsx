@@ -15,6 +15,9 @@ export default function SelfCarePage() {
       <GumroadText level="body-md" as="p" style={{ margin: `${spacing.xs} 0 ${spacing.lg}`, opacity: 0.8 }}>
         {t('selfCare.intro')}
       </GumroadText>
+      <GumroadText level="body-md" as="p" style={{ marginBottom: spacing.md }}>
+        <Link to="/pausa?from=/cuidar-de-voce" style={{ color: colors.ink, fontWeight: 600 }}>{t('selfCare.pauseLink')}</Link>
+      </GumroadText>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: spacing.sm }}>
         {TIPS.map((tip) => (
           <li key={tip} style={{ border: `1px solid ${colors['border-subtle']}`, borderRadius: radii.xl, padding: spacing.md }}>

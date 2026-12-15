@@ -6,7 +6,8 @@
       "logCrisis": "Registrar uma crise",
       "logCrisisHint": "Tela calma para o momento da crise. Anota a duração no fim.",
       "askHelp": "Pedir ajuda",
-      "askHelpHint": "Passar o turno, ligar para o CVV ou mandar uma mensagem pronta."
+      "askHelpHint": "Passar o turno, ligar para o CVV ou mandar uma mensagem pronta.",
+      "pause": "Um minuto para você respirar"
     },
     "meds": {
       "title": "Remédios de hoje",
