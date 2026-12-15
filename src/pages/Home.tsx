@@ -19,7 +19,6 @@ import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import UpcomingConsultPrompt from '../components/appointment-prep/UpcomingConsultPrompt';
-import QuickActionsStrip from '../components/dashboard/QuickActionsStrip';
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
 import TodaySky from '../components/dashboard/TodaySky';
 import CloseDayCard from '../components/closeday/CloseDayCard';
@@ -170,6 +169,8 @@ const Home = () => {
 
   return (
     <Box>
+      {/* The sky draws the home's h1 once the children are known; until then the page still needs one. */}
+      {!isList && (loading || children.length === 0) && <h1 className="sr-only">{t('nav.dashboard')}</h1>}
       {/* Home: the sky at this hour, and at most one moment under it. The list keeps its header. */}
       {!isList && !loading && children.length > 0 && <TodaySky childrenList={children} quiet={night.isNight} />}
       {/* At night, the ritual first: close the day in three taps. */}
@@ -231,14 +232,7 @@ const Home = () => {
         </GumroadCard>
       )}
 
-      {/* Secundário, sempre visível de dia: atalhos, consulta, rascunhos e crianças. */}
-      {homeMore && (
-        <GumroadHeading level="title-sm" as="h2" style={{ color: colors['ink-muted'], fontWeight: 500, marginBottom: spacing.sm }}>
-          {t('home.shortcuts')}
-        </GumroadHeading>
-      )}
-      {homeMore && <QuickActionsStrip />}
-
+      {/* Secundário, sempre visível de dia: consulta, rascunhos e crianças. */}
       {homeMore && (
         <UpcomingConsultPrompt childNames={Object.fromEntries(children.map((c) => [c.id, c.name]))} />
       )}
@@ -416,9 +410,16 @@ const Home = () => {
       ) : (
         <>
         {!isList && (
-          <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.md }}>
-            {t('home.recent')}
-          </GumroadHeading>
+          <Flex justify="between" align="center" gap="3" wrap="wrap" style={{ marginBottom: spacing.md }}>
+            <GumroadHeading level="title-md" as="h2">
+              {t('home.recent')}
+            </GumroadHeading>
+            <GumroadButton variant="secondary" size="sm" asChild>
+              <Link to="/assessment/new" style={{ textDecoration: 'none' }}>
+                <PlusIcon aria-hidden="true" /> {t('nav.newAssessment')}
+              </Link>
+            </GumroadButton>
+          </Flex>
         )}
         <div
           style={{

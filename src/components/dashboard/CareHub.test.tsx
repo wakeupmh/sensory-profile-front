@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import QuickActionsStrip from './QuickActionsStrip';
 import ChildHubGrid from './ChildHubGrid';
 import type { ChildData } from '../../services/api';
 
@@ -17,18 +16,7 @@ const sampleChildren: ChildData[] = [
 ];
 
 describe('Care Hub dashboard components', () => {
-  it('QuickActionsStrip renders all 4 1-click capture links', () => {
-    render(
-      <MemoryRouter>
-        <QuickActionsStrip />
-      </MemoryRouter>,
-    );
-
-    const hrefs = screen.getAllByRole('link').map((el) => el.getAttribute('href'));
-    expect(hrefs).toEqual(['/logs', '/relato-do-dia', '/learnings', '/assessment/new']);
-  });
-
-  it('ChildHubGrid renders child identity and direct care shortcuts', () => {
+  it('ChildHubGrid renders the child identity and only the profile link', () => {
     render(
       <MemoryRouter>
         <ChildHubGrid childrenList={sampleChildren} />
@@ -37,9 +25,9 @@ describe('Care Hub dashboard components', () => {
 
     expect(screen.getByText('Lucas Silva')).toBeInTheDocument();
     const hrefs = screen.getAllByRole('link').map((el) => el.getAttribute('href'));
-    expect(hrefs).toContain('/children/c1');
-    expect(hrefs).toContain('/consolidated/c1');
-    expect(hrefs).toContain('/learnings');
-    expect(hrefs).toContain('/goals');
+    expect(hrefs).toEqual(['/children', '/children/c1']);
+    expect(hrefs).not.toContain('/learnings');
+    expect(hrefs).not.toContain('/goals');
+    expect(hrefs).not.toContain('/consolidated/c1');
   });
 });

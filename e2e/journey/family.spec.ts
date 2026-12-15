@@ -70,4 +70,26 @@ test.describe('guided tour', () => {
     expect(await page.evaluate(() => localStorage.getItem('vela.tour.v1'))).toBe('done');
     await expect(page.getByRole('heading', { name: CHILD.name })).toBeVisible();
   });
+
+  test('Pular is offered on every stop and ends the tour', async ({ page, api }) => {
+    void api;
+    await page.goto('/dashboard');
+    const popover = page.locator('.driver-popover.vela-tour');
+    await expect(popover).toBeVisible({ timeout: 10_000 });
+    await expect(popover.getByRole('button', { name: 'Pular' })).toBeVisible();
+    await popover.getByRole('button', { name: 'Seguir' }).click();
+    await expect(popover.getByRole('button', { name: 'Pular' })).toBeVisible();
+    await popover.getByRole('button', { name: 'Pular' }).click();
+    await expect(popover).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem('vela.tour.v1'))).toBe('done');
+  });
+});
+
+test.describe('legacy evolution links', () => {
+  test('/goals opens the Metas tab of Evolução', async ({ page, api }) => {
+    void api;
+    await page.goto('/goals');
+    await expect(page).toHaveURL(/\/evolucao\?aba=metas$/);
+    await expect(page.getByRole('tab', { name: 'Metas' })).toHaveAttribute('aria-selected', 'true');
+  });
 });

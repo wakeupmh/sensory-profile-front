@@ -40,7 +40,6 @@ vi.mock('../components/carer/CarerCheckIn', momentStub('carer-check-in', true));
 vi.mock('../components/carer/HardDayReminders', momentStub(null, false));
 vi.mock('../components/dashboard/NoticedCard', momentStub(null, false));
 vi.mock('../components/handoff/LastHandoffCard', momentStub(null, false));
-vi.mock('../components/dashboard/QuickActionsStrip', () => ({ default: () => <div data-testid="quick-actions" /> }));
 vi.mock('../components/dashboard/ChildHubGrid', () => ({ default: () => <div data-testid="hub-grid" /> }));
 vi.mock('../components/appointment-prep/UpcomingConsultPrompt', () => ({ default: () => <div data-testid="consult-prompt" /> }));
 vi.mock('../components/logs/OneTapLogSheet', () => ({ default: () => null }));
@@ -78,7 +77,6 @@ describe('Home em modo noite', () => {
     expect(await screen.findByTestId('moments')).toBeInTheDocument();
     // Um momento por visita: o check-in do cuidador espera a próxima.
     expect(screen.queryByTestId('carer-check-in')).toBeNull();
-    expect(screen.queryByTestId('quick-actions')).toBeNull();
     expect(screen.queryByTestId('hub-grid')).toBeNull();
     expect(screen.queryByTestId('consult-prompt')).toBeNull();
     expect(container.querySelector(`a[href="${REPORT_LINK}"]`)).toBeNull();
@@ -92,21 +90,20 @@ describe('Home em modo noite', () => {
     const { container } = renderHome();
     fireEvent.click(await screen.findByRole('button', { name: 'Mostrar mais' }));
 
-    expect(screen.getByTestId('quick-actions')).toBeInTheDocument();
     expect(screen.getByTestId('hub-grid')).toBeInTheDocument();
     expect(container.querySelector(`a[href="${REPORT_LINK}"]`)).not.toBeNull();
     const less = screen.getByRole('button', { name: 'Mostrar menos' });
     expect(less).toHaveAttribute('aria-expanded', 'true');
 
     fireEvent.click(less);
-    await waitFor(() => expect(screen.queryByTestId('quick-actions')).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId('hub-grid')).toBeNull());
   });
 
   it('a escolha de "Mostrar mais" já vale ao reabrir a Home na mesma noite', async () => {
     sessionStorage.setItem('vela.nightTone.expandedUntil', new Date(2026, 11, 15, 6).toISOString());
     setClock(23, 15);
     renderHome();
-    expect(await screen.findByTestId('quick-actions')).toBeInTheDocument();
+    expect(await screen.findByTestId('hub-grid')).toBeInTheDocument();
   });
 });
 
@@ -114,9 +111,10 @@ describe('Home de dia', () => {
   it('não tem o botão e mostra tudo', async () => {
     setClock(12, 0);
     const { container } = renderHome();
-    expect(await screen.findByTestId('quick-actions')).toBeInTheDocument();
-    expect(screen.getByTestId('hub-grid')).toBeInTheDocument();
+    expect(await screen.findByTestId('hub-grid')).toBeInTheDocument();
     expect(container.querySelector(`a[href="${REPORT_LINK}"]`)).not.toBeNull();
+    // Com avaliações, a Home leva a "Nova avaliação" ao lado do título da seção.
+    expect(container.querySelector('a[href="/assessment/new"]')).not.toBeNull();
     expect(screen.queryByRole('button', { name: /Mostrar (mais|menos)/ })).toBeNull();
     expect(screen.getByTestId('today-sky')).toHaveAttribute('data-quiet', 'false');
   });

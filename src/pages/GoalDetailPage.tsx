@@ -82,7 +82,7 @@ export default function GoalDetailPage() {
     try {
       const token = await getToken();
       await goalApi.delete(token, id);
-      navigate('/goals');
+      navigate('/evolucao?aba=metas');
     } catch {
       setError(t('p1GoalDetail.errDelete'));
       setDeleting(false);
@@ -115,7 +115,7 @@ export default function GoalDetailPage() {
   return (
     <Box style={{ maxWidth: '720px', margin: '0 auto' }}>
       <Box style={{ marginBottom: spacing.md }}>
-        <GumroadButton variant="secondary" size="sm" onClick={() => navigate('/goals')}>
+        <GumroadButton variant="secondary" size="sm" onClick={() => navigate('/evolucao?aba=metas')}>
           <ArrowLeftIcon aria-hidden="true" /> {t('p1GoalDetail.back')}
         </GumroadButton>
       </Box>

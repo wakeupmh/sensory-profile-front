@@ -35,9 +35,7 @@ const DailyReportPage = lazy(page(() => import('./pages/DailyReportPage')));
 const TherapyPage = lazy(page(() => import('./pages/TherapyPage')));
 const MedicalPage = lazy(page(() => import('./pages/MedicalPage')));
 const AppointmentPrepPage = lazy(page(() => import('./pages/AppointmentPrepPage')));
-const DevelopmentPage = lazy(page(() => import('./pages/DevelopmentPage')));
 const EducationPage = lazy(page(() => import('./pages/EducationPage')));
-const GoalsPage = lazy(page(() => import('./pages/GoalsPage')));
 const PapeisPage = lazy(page(() => import('./pages/PapeisPage')));
 const DiarioPage = lazy(page(() => import('./pages/DiarioPage')));
 const EvolucaoPage = lazy(page(() => import('./pages/EvolucaoPage')));
@@ -47,7 +45,6 @@ const CrisePage = lazy(page(() => import('./pages/CrisePage')));
 const CriseCompletarPage = lazy(page(() => import('./pages/CriseCompletarPage')));
 const PausaPage = lazy(page(() => import('./pages/PausaPage')));
 const GoalDetailPage = lazy(page(() => import('./pages/GoalDetailPage')));
-const LearningsPage = lazy(page(() => import('./pages/LearningsPage')));
 const DocumentsPage = lazy(page(() => import('./pages/DocumentsPage')));
 const FormsHubPage = lazy(page(() => import('./pages/FormsHubPage')));
 const MessagesPage = lazy(page(() => import('./pages/MessagesPage')));
@@ -86,6 +83,17 @@ const SharedAssessmentView = lazy(page(() => import('./pages/SharedAssessmentVie
 const ConsentGate = lazy(page(() => import('./components/ConsentGate')));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 const TermsOfServicePage = lazy(() => import('./pages/TermsOfServicePage'));
+
+/**
+ * Metas, Aprendizados e Desenvolvimento viraram abas de /evolucao. Os links
+ * antigos caem na aba certa; os demais parâmetros (ex.: childId) seguem junto.
+ */
+function EvolucaoTabRedirect({ tab }: { tab: 'metas' | 'aprendizados' | 'desenvolvimento' }) {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  params.set('aba', tab);
+  return <Navigate to={`/evolucao?${params.toString()}`} replace />;
+}
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { session, isLoaded } = useAuthContext();
@@ -149,16 +157,16 @@ function App() {
               <Route path="/therapy" element={<ProtectedRoute><TherapyPage /></ProtectedRoute>} />
               <Route path="/medical" element={<ProtectedRoute><MedicalPage /></ProtectedRoute>} />
               <Route path="/medical/appointments/:appointmentId/prep" element={<ProtectedRoute><AppointmentPrepPage /></ProtectedRoute>} />
-              <Route path="/development" element={<ProtectedRoute><DevelopmentPage /></ProtectedRoute>} />
+              <Route path="/development" element={<EvolucaoTabRedirect tab="desenvolvimento" />} />
               <Route path="/education" element={<ProtectedRoute><EducationPage /></ProtectedRoute>} />
               <Route path="/papeis" element={<ProtectedRoute><PapeisPage /></ProtectedRoute>} />
               <Route path="/papeis/pacote" element={<ProtectedRoute><PacotePage /></ProtectedRoute>} />
               <Route path="/papeis/papelada" element={<ProtectedRoute><PapeladaPage /></ProtectedRoute>} />
               <Route path="/diario" element={<ProtectedRoute><DiarioPage /></ProtectedRoute>} />
               <Route path="/evolucao" element={<ProtectedRoute><EvolucaoPage /></ProtectedRoute>} />
-              <Route path="/goals" element={<ProtectedRoute><GoalsPage /></ProtectedRoute>} />
+              <Route path="/goals" element={<EvolucaoTabRedirect tab="metas" />} />
               <Route path="/goals/:id" element={<ProtectedRoute><GoalDetailPage /></ProtectedRoute>} />
-              <Route path="/learnings" element={<ProtectedRoute><LearningsPage /></ProtectedRoute>} />
+              <Route path="/learnings" element={<EvolucaoTabRedirect tab="aprendizados" />} />
               <Route path="/documents" element={<ProtectedRoute><DocumentsPage /></ProtectedRoute>} />
               <Route path="/forms" element={<ProtectedRoute><FormsHubPage /></ProtectedRoute>} />
               <Route path="/mensagens" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />

@@ -64,8 +64,8 @@ const Star: React.FC = () => (
 
 const memoryLink = (m: Memory) =>
   m.kind === 'goal_progress' ? `/goals/${encodeURIComponent(m.refId)}`
-    : m.kind === 'milestone' ? '/development'
-    : m.kind === 'learning' ? '/learnings'
+    : m.kind === 'milestone' ? '/evolucao?aba=desenvolvimento'
+    : m.kind === 'learning' ? '/evolucao?aba=aprendizados'
     : '/logs';
 
 interface Picked<T> { childId: string; name: string; item: T }

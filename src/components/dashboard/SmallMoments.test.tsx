@@ -59,7 +59,7 @@ describe('SmallMoments', () => {
     renderIt();
     expect(await screen.findByText('O fone ajudou no mercado.')).toBeInTheDocument();
     expect(screen.getByText(/^Há um ano, em/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver registro' })).toHaveAttribute('href', '/learnings');
+    expect(screen.getByRole('link', { name: 'Ver registro' })).toHaveAttribute('href', '/evolucao?aba=aprendizados');
   });
 
   it('mostra só uma vitória por vez', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveStops, type TourStop } from './tourStops';
+import { HOME_TOUR, resolveStops, type TourStop } from './tourStops';
 
 const shown = (el: HTMLElement) => {
   el.getBoundingClientRect = () => ({ width: 40, height: 20 }) as DOMRect;
@@ -23,5 +23,11 @@ describe('resolveStops', () => {
     expect(resolved.map((r) => r.stop.key)).toEqual(['welcome', 'logs']);
     expect(resolved[0].element).toBeUndefined();
     expect(resolved[1].element?.id).toBe('menu-link');
+  });
+});
+
+describe('HOME_TOUR', () => {
+  it('has three stops: welcome, the children and the Registrar tab', () => {
+    expect(HOME_TOUR.map((s) => s.key)).toEqual(['welcome', 'children', 'logs']);
   });
 });
