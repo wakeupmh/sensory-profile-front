@@ -360,11 +360,7 @@
     "assessmentsDone_other": "assessments completed",
     "viewReport": "View report",
     "instrument": {
-      "crianca-3-14": "Sensory Profile 2 (3-14)",
-      "crianca-pequena": "Sensory Profile 2 (Toddler)",
-      "atec": "ATEC",
-      "mchat-r": "M-CHAT-R",
-      "mchat-rf-followup": "M-CHAT-R/F Follow-up"
+      "atec": "ATEC"
     },
     "milestones": "Developmental milestones",
     "milestonesTotal": "{{count}} total",
@@ -683,7 +679,7 @@
     "child": "Child: {{name}}",
     "period": "Period: {{period}}",
     "consolidated": "Consolidated report",
-    "sensoryProfile": "Sensory Profile",
+    "sensoryProfile": "Questionnaire",
     "ficha": "Child record",
     "brief": "Consultation brief"
   },

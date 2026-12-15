@@ -44,14 +44,22 @@ export default function AbcLogForm({ onSubmit, isLoading, initial }: AbcLogFormP
   const [behavior, setBehavior] = useState(initial?.behavior ?? '');
   const [consequence, setConsequence] = useState(initial?.consequence ?? '');
   const [intensity, setIntensity] = useState<1|2|3|4|5|null>(initial?.intensity ?? null);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const nothingFilled = !antecedent.trim() && !behavior.trim() && !consequence.trim() && intensity === null;
 
+  // Os três campos são opcionais; o backend exige texto, então o que ficar vazio vira "Não informado".
+  // Só não salva se não houver nada nenhum (nem um campo nem a intensidade).
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!antecedent.trim() || !behavior.trim() || !consequence.trim()) return;
+    if (nothingFilled) {
+      setSubmitAttempted(true);
+      return;
+    }
+    const notInformed = t('oneTapLog.notInformed');
     const data: AbcData = {
-      antecedent: antecedent.trim(),
-      behavior: behavior.trim(),
-      consequence: consequence.trim(),
+      antecedent: antecedent.trim() || notInformed,
+      behavior: behavior.trim() || notInformed,
+      consequence: consequence.trim() || notInformed,
       ...(intensity !== null ? { intensity } : {}),
     };
     onSubmit(data);
@@ -61,14 +69,13 @@ export default function AbcLogForm({ onSubmit, isLoading, initial }: AbcLogFormP
     <form onSubmit={handleSubmit}>
       <Flex direction="column" gap="4">
         <Box>
-          <label htmlFor={`${uid}-a`} style={labelStyle}>{t('p2Logs.abc.antecedent')} <span style={{ color: colors.error }} aria-hidden="true">*</span></label>
+          <label htmlFor={`${uid}-a`} style={labelStyle}>{t('p2Logs.abc.antecedent')}</label>
           <textarea
             id={`${uid}-a`}
             style={inputStyle}
             value={antecedent}
             onChange={e => setAntecedent(e.target.value)}
             placeholder={t('p2Logs.abc.antecedentPh')}
-            required
           />
           <DictateButton
             onText={(text) => setAntecedent((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()))}
@@ -77,14 +84,13 @@ export default function AbcLogForm({ onSubmit, isLoading, initial }: AbcLogFormP
         </Box>
 
         <Box>
-          <label htmlFor={`${uid}-b`} style={labelStyle}>{t('p2Logs.abc.behavior')} <span style={{ color: colors.error }} aria-hidden="true">*</span></label>
+          <label htmlFor={`${uid}-b`} style={labelStyle}>{t('p2Logs.abc.behavior')}</label>
           <textarea
             id={`${uid}-b`}
             style={inputStyle}
             value={behavior}
             onChange={e => setBehavior(e.target.value)}
             placeholder={t('p2Logs.abc.behaviorPh')}
-            required
           />
           <DictateButton
             onText={(text) => setBehavior((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()))}
@@ -93,14 +99,13 @@ export default function AbcLogForm({ onSubmit, isLoading, initial }: AbcLogFormP
         </Box>
 
         <Box>
-          <label htmlFor={`${uid}-c`} style={labelStyle}>{t('p2Logs.abc.consequence')} <span style={{ color: colors.error }} aria-hidden="true">*</span></label>
+          <label htmlFor={`${uid}-c`} style={labelStyle}>{t('p2Logs.abc.consequence')}</label>
           <textarea
             id={`${uid}-c`}
             style={inputStyle}
             value={consequence}
             onChange={e => setConsequence(e.target.value)}
             placeholder={t('p2Logs.abc.consequencePh')}
-            required
           />
           <DictateButton
             onText={(text) => setConsequence((prev) => (prev ? `${prev.trimEnd()} ${text.trim()}` : text.trim()))}
@@ -144,6 +149,15 @@ export default function AbcLogForm({ onSubmit, isLoading, initial }: AbcLogFormP
         <GumroadButton type="submit" variant="primary" size="lg" disabled={isLoading}>
           {isLoading ? t('p2Logs.saving') : t('p2Logs.save')}
         </GumroadButton>
+
+        {submitAttempted && nothingFilled && (
+          <p role="alert" style={{ margin: 0, fontFamily: fonts.display, fontSize: '13px', color: colors.error }}>
+            {t('simplifyLogs.abc.allEmpty')}
+          </p>
+        )}
+        <p style={{ margin: 0, fontFamily: fonts.body, fontSize: '13px', color: colors['ink-muted'] }}>
+          {t('simplifyLogs.abc.optionalHint')}
+        </p>
       </Flex>
     </form>
   );

@@ -3,31 +3,13 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { ConsolidatedAssessments } from '../../types/consolidatedReport';
 import { INSTRUMENT_LABELS } from '../../types/consolidatedReport';
-import { getInstrument } from '../../instruments';
+import { getInstrument, isInstrumentSupported } from '../../instruments';
 import { borders, colors, fonts, radii } from '../../theme/tokens';
 
 interface Props {
   data: ConsolidatedAssessments;
   isPublicView?: boolean;
 }
-
-const LEGACY_SECTION_KEY_MAP: Record<string, string> = {
-  auditivo: 'auditoryProcessing',
-  visual: 'visualProcessing',
-  tato: 'tactileProcessing',
-  movimento: 'movementProcessing',
-  posicao_corporal: 'bodyPositionProcessing',
-  oral: 'oralSensitivityProcessing',
-  conduta: 'behavioralResponses',
-  socio_emocional: 'socialEmotionalResponses',
-  atencao: 'attentionResponses',
-};
-
-const MCHAT_RISK_COLORS: Record<string, string> = {
-  baixo: colors['brand-cyan'],
-  medio: colors['brand-yellow'],
-  alto: colors['brand-salmon'],
-};
 
 interface MiniScore {
   key: string;
@@ -36,30 +18,11 @@ interface MiniScore {
   maxScore: number;
 }
 
-function extractMiniScores(instrumentId: string, scoresJson: Record<string, unknown> | null): {
-  riskBadge?: { labelKey: string; fallback: string; color: string; failCount?: number };
-  bars: MiniScore[];
-} {
-  if (!scoresJson || typeof scoresJson !== 'object') return { bars: [] };
-
-  const riskValue = (scoresJson.finalRisk ?? scoresJson.risk) as string | undefined;
-  if (typeof riskValue === 'string' && typeof scoresJson.failCount === 'number') {
-    const isFollowup = instrumentId === 'mchat-rf-followup';
-    return {
-      riskBadge: {
-        labelKey: isFollowup ? `mchatFollowup.risk.${riskValue}` : `mchatR.risk.${riskValue}`,
-        fallback: riskValue,
-        color: MCHAT_RISK_COLORS[riskValue] ?? colors['surface-cream'],
-        failCount: scoresJson.failCount,
-      },
-      bars: [],
-    };
-  }
+function extractMiniScores(instrumentId: string, scoresJson: Record<string, unknown> | null): MiniScore[] {
+  if (!scoresJson || typeof scoresJson !== 'object') return [];
 
   const instrument = getInstrument(instrumentId);
-  const maxPerItem = instrument.scale
-    ? Math.max(...instrument.scale.options.map((o) => o.numeric))
-    : 5;
+  const maxPerItem = Math.max(0, ...(instrument.scale?.options ?? []).map((o) => o.numeric));
 
   const rawMap: Record<string, unknown> =
     scoresJson.sections && typeof scoresJson.sections === 'object' && !Array.isArray(scoresJson.sections)
@@ -69,8 +32,7 @@ function extractMiniScores(instrumentId: string, scoresJson: Record<string, unkn
   const bars: MiniScore[] = [];
   for (const [rawKey, rawVal] of Object.entries(rawMap)) {
     if (typeof rawVal !== 'number' || Number.isNaN(rawVal)) continue;
-    const mappedKey = LEGACY_SECTION_KEY_MAP[rawKey] ?? rawKey;
-    const sec = instrument.sections.find((s) => s.key === mappedKey);
+    const sec = instrument.sections.find((s) => s.key === rawKey);
     const maxScore = sec ? sec.items.length * maxPerItem : 0;
     bars.push({
       key: rawKey,
@@ -80,12 +42,15 @@ function extractMiniScores(instrumentId: string, scoresJson: Record<string, unkn
     });
   }
 
-  return { bars: bars.slice(0, 6) };
+  return bars.slice(0, 6);
 }
 
 const AssessmentsSection: React.FC<Props> = ({ data, isPublicView = false }) => {
   const { t, i18n } = useTranslation();
-  if (data.count === 0) {
+  // Avaliações de questionários removidos ficam ocultas (os dados continuam no servidor).
+  const recent = data.recent.filter((a) => isInstrumentSupported(a.instrumentId));
+  const count = data.count - (data.recent.length - recent.length);
+  if (count <= 0 || recent.length === 0) {
     return (
       <p style={{ color: colors['ink-muted'], fontSize: '0.9rem', margin: 0 }}>
         {t('cConsolidated.assessmentsEmpty')}
@@ -109,12 +74,12 @@ const AssessmentsSection: React.FC<Props> = ({ data, isPublicView = false }) => 
           marginBottom: '14px',
         }}
       >
-        {data.count} {t('cConsolidated.assessmentsDone', { count: data.count })}
+        {count} {t('cConsolidated.assessmentsDone', { count })}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        {data.recent.map((a) => {
-          const { riskBadge, bars } = extractMiniScores(a.instrumentId, a.scoresJson);
+        {recent.map((a) => {
+          const bars = extractMiniScores(a.instrumentId, a.scoresJson);
 
           return (
             <div
@@ -168,30 +133,6 @@ const AssessmentsSection: React.FC<Props> = ({ data, isPublicView = false }) => 
                   )}
                 </div>
               </div>
-
-              {riskBadge && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <span
-                    style={{
-                      background: riskBadge.color,
-                      color: colors['ink-on-brand'],
-                      border: `1.5px solid ${colors.ink}`,
-                      borderRadius: radii.pill,
-                      padding: '2px 10px',
-                      fontFamily: fonts.display,
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {t(riskBadge.labelKey, { defaultValue: riskBadge.fallback })}
-                  </span>
-                  {riskBadge.failCount != null && (
-                    <span style={{ fontSize: '0.78rem', color: colors['ink-muted'] }}>
-                      {t('mchatR.failedCount', { count: riskBadge.failCount })}
-                    </span>
-                  )}
-                </div>
-              )}
 
               {bars.length > 0 && (
                 <div

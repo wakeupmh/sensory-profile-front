@@ -59,6 +59,15 @@ const VelaTour = () => {
         onPopoverRender: (popover) => {
           popover.title.insertAdjacentHTML('afterbegin', SAIL_SVG);
           popover.closeButton.setAttribute('aria-label', t('velaTour.close'));
+          // "Pular" em toda parada: encerra o tour e marca como visto, como o X.
+          if (!popover.footerButtons.querySelector('.vela-tour__skip')) {
+            const skip = document.createElement('button');
+            skip.type = 'button';
+            skip.className = 'driver-popover-footer-btn vela-tour__skip';
+            skip.textContent = t('simplifyNav.tour.skip');
+            skip.addEventListener('click', () => tour.destroy());
+            popover.footerButtons.prepend(skip);
+          }
         },
         onDestroyed: () => {
           try {

@@ -2,14 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
-import {
-  PersonIcon,
-  BarChartIcon,
-  BookmarkIcon,
-  TargetIcon,
-} from '@radix-ui/react-icons';
+import { PersonIcon } from '@radix-ui/react-icons';
 import type { ChildData } from '../../services/api';
-import { borders, colors, radii, spacing, typography } from '../../theme/tokens';
+import { borders, colors, radii, typography } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
@@ -45,24 +40,6 @@ function getInitials(name: string): string {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
-
-const shortcutChipStyle: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '6px',
-  padding: '6px 12px',
-  minHeight: '34px',
-  borderRadius: radii.pill,
-  border: borders.default,
-  backgroundColor: colors.canvas,
-  color: colors.ink,
-  textDecoration: 'none',
-  fontFamily: typography.button.font,
-  fontSize: '12px',
-  fontWeight: 600,
-  whiteSpace: 'nowrap',
-  transition: 'transform 0.12s ease, background-color 0.12s ease',
-};
 
 const ChildHubGrid: React.FC<ChildHubGridProps> = ({ childrenList }) => {
   const { t } = useTranslation();
@@ -160,31 +137,6 @@ const ChildHubGrid: React.FC<ChildHubGridProps> = ({ childrenList }) => {
                         {t('dashboard.consolidatedReport.viewProfile')}
                       </Link>
                     </GumroadButton>
-                  </Flex>
-
-                  {/* Direct Care Shortcuts */}
-                  <Flex gap="2" wrap="wrap" style={{ marginTop: 'auto', paddingTop: spacing.xxs }}>
-                    <Link
-                      to={`/consolidated/${child.id}`}
-                      style={shortcutChipStyle}
-                    >
-                      <BarChartIcon width={14} height={14} aria-hidden="true" />
-                      {t('dashboard.hub.shortcuts.consolidated')}
-                    </Link>
-                    <Link
-                      to="/learnings"
-                      style={shortcutChipStyle}
-                    >
-                      <BookmarkIcon width={14} height={14} aria-hidden="true" />
-                      {t('dashboard.hub.shortcuts.learnings')}
-                    </Link>
-                    <Link
-                      to="/goals"
-                      style={shortcutChipStyle}
-                    >
-                      <TargetIcon width={14} height={14} aria-hidden="true" />
-                      {t('dashboard.hub.shortcuts.goals')}
-                    </Link>
                   </Flex>
                 </Flex>
               </GumroadCard>

@@ -11,6 +11,7 @@ import {
 } from '@radix-ui/react-icons';
 import { formatLocalDate } from '../../utils/date';
 import { LOG_TYPE_LABELS } from '../../types/logs';
+import type { LogType } from '../../types/logs';
 import type { DailyReport, SuggestedLog } from '../../types/dailyReports';
 import { colors, spacing, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
@@ -26,7 +27,7 @@ const STATUS_KEYS: Record<DailyReport['status'], string> = {
   failed: 'p1Daily.statusFailed',
 };
 
-function readSuggestedLogs(report: DailyReport): SuggestedLog[] {
+export function readSuggestedLogs(report: DailyReport): SuggestedLog[] {
   const suggestions = report.structured?.suggestedLogs;
   if (!Array.isArray(suggestions)) return [];
   return suggestions.filter((s): s is SuggestedLog => !!s && typeof s === 'object' && s.logType in LOG_TYPE_LABELS);
@@ -49,6 +50,8 @@ export interface DailyReportCardProps {
   onAudioError: () => void;
   onRequestDelete: () => void;
   savedLogs: Set<string>;
+  /** Tipos já registrados para esta criança no dia do relato (sono/humor são checados). */
+  existingLogTypes?: readonly LogType[];
   savingLogKey: string | null;
   adjustedData: Record<string, Record<string, unknown>>;
   editingSuggestionKey: string | null;
@@ -72,6 +75,7 @@ export function DailyReportCard({
   onAudioError,
   onRequestDelete,
   savedLogs,
+  existingLogTypes = [],
   savingLogKey,
   adjustedData,
   editingSuggestionKey,
@@ -192,6 +196,7 @@ export function DailyReportCard({
                   const saved = savedLogs.has(key);
                   const editing = editingSuggestionKey === key;
                   const currentData = adjustedData[key] ?? suggestion.data ?? {};
+                  const alreadyLogged = !saved && (suggestion.logType === 'sleep' || suggestion.logType === 'mood') && existingLogTypes.includes(suggestion.logType);
                   return (
                     <Box
                       key={key}
@@ -207,6 +212,11 @@ export function DailyReportCard({
                             {t(`p1Common.logType.${suggestion.logType}`)}
                           </QuietTag>
                           <GumroadText level="body-sm">{suggestion.notes ?? ''}</GumroadText>
+                          {alreadyLogged && (
+                            <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, fontSize: '12px' }}>
+                              {t('simplifyLogs.daily.alreadyToday')}
+                            </GumroadText>
+                          )}
                         </Flex>
                         <Flex gap="2">
                           {!saved && (
@@ -224,7 +234,7 @@ export function DailyReportCard({
                             disabled={saved || savingLogKey === key}
                             onClick={() => onConfirmLog(suggestion, i)}
                           >
-                            {saved ? <><CheckIcon aria-hidden="true" /> {t('p1Daily.saved')}</> : savingLogKey === key ? t('p1Daily.saving') : t('p1Daily.saveLog')}
+                            {saved ? <><CheckIcon aria-hidden="true" /> {t('p1Daily.saved')}</> : savingLogKey === key ? t('p1Daily.saving') : alreadyLogged ? t('simplifyLogs.daily.saveAnyway') : t('p1Daily.saveLog')}
                           </GumroadButton>
                         </Flex>
                       </Flex>

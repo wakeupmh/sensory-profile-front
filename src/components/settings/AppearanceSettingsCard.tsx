@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId, useState } from 'react';
 import { Box, Flex, Switch } from '@radix-ui/themes';
 import {
   CheckIcon,
@@ -8,6 +8,7 @@ import {
   SunIcon,
 } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
+import { writeComfort, useComfort, type ComfortPrefs } from '../../utils/comfort';
 import {
   DEFAULT_APPEARANCE,
   useTheme,
@@ -69,6 +70,19 @@ const TEXT_SCALE_OPTIONS: { value: TextScale; labelKey: string; defaultLabel: st
   { value: 'large', labelKey: 'settings.appearance.textLarge', defaultLabel: 'Large', sampleSize: '16px' },
 ];
 
+const COMFORT_ROWS: { key: keyof ComfortPrefs; labelKey: string; descKey: string }[] = [
+  { key: 'calmColors', labelKey: 'comfort.calmColors.label', descKey: 'comfort.calmColors.desc' },
+  { key: 'silent', labelKey: 'comfort.silent.label', descKey: 'comfort.silent.desc' },
+  { key: 'literal', labelKey: 'comfort.literal.label', descKey: 'comfort.literal.desc' },
+];
+
+const rowStyle: React.CSSProperties = {
+  padding: spacing.sm,
+  border: borders.default,
+  borderRadius: radii.md,
+  backgroundColor: colors.canvas,
+};
+
 const sectionHeadingStyle: React.CSSProperties = {
   fontWeight: 600,
   marginBottom: spacing.xs,
@@ -91,6 +105,9 @@ export default function AppearanceSettingsCard() {
     setReducedMotion,
     resetAppearance,
   } = useTheme();
+  const comfort = useComfort();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreId = useId();
 
   const isCustomized =
     theme !== 'system' ||
@@ -100,16 +117,17 @@ export default function AppearanceSettingsCard() {
     reducedMotion !== DEFAULT_APPEARANCE.reducedMotion;
 
   const isDark = resolvedTheme === 'dark';
+  const motionLabel = t('settings.appearance.reducedMotionLabel', { defaultValue: 'Reduce motion' });
 
   return (
-    <section className="vs-calm-card" style={{ marginBottom: spacing.lg }}>
+    <section className="vs-calm-card" style={{ marginBottom: spacing.lg }} data-testid="appearance-card">
       <Flex align="start" justify="between" gap="3" wrap="wrap" mb="1">
         <Box>
           <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xxs }}>
-            {t('settings.appearance.title')}
+            {t('simplifySettings.cardTitle', { defaultValue: 'Aparência e conforto' })}
           </GumroadHeading>
           <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
-            {t('settings.appearance.description')}
+            {t('simplifySettings.cardDescription', { defaultValue: 'Tamanho do texto, tema e ajustes para ficar mais calmo.' })}
           </GumroadText>
         </Box>
         {isCustomized && (
@@ -176,31 +194,111 @@ export default function AppearanceSettingsCard() {
         </span>
       </Flex>
 
-      {/* 1. Color Mode */}
-      <Box mb="5">
-        <GumroadText level="body-sm" as="p" style={sectionHeadingStyle}>
-          {t('settings.appearance.modeLabel', { defaultValue: 'Color mode' })}
-        </GumroadText>
-        <Flex gap="2" wrap="wrap" role="group" aria-label={t('settings.appearance.groupLabel')}>
-          {MODE_OPTIONS.map((opt) => (
-            <GumroadButton
-              key={opt.value}
-              variant={theme === opt.value ? 'primary' : 'secondary'}
-              size="sm"
-              onClick={() => setTheme(opt.value)}
-              aria-pressed={theme === opt.value}
-              style={{ borderRadius: radii.pill }}
-            >
-              <Flex align="center" gap="2">
-                {opt.value === 'system' ? opt.icon : <SkyPreview dark={opt.value === 'dark'} width={28} height={20} />}
-                {t(opt.labelKey)}
-              </Flex>
-            </GumroadButton>
-          ))}
+      <Flex direction="column" gap="3">
+        {/* 1. Text size */}
+        <Flex align="center" justify="between" gap="3" wrap="wrap" style={rowStyle}>
+          <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
+            {t('settings.appearance.textScaleLabel', { defaultValue: 'Text size' })}
+          </GumroadText>
+          <Flex
+            gap="2"
+            role="group"
+            aria-label={t('settings.appearance.textScaleGroupLabel', { defaultValue: 'Text size comfort' })}
+          >
+            {TEXT_SCALE_OPTIONS.map((opt) => (
+              <GumroadButton
+                key={opt.value}
+                variant={textScale === opt.value ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => setTextScale(opt.value)}
+                aria-pressed={textScale === opt.value}
+                style={{ borderRadius: radii.pill, fontSize: opt.sampleSize }}
+              >
+                {t(opt.labelKey, { defaultValue: opt.defaultLabel })}
+              </GumroadButton>
+            ))}
+          </Flex>
         </Flex>
-      </Box>
 
-      {/* 2. Visual Style Swatches */}
+        {/* 2. Color mode */}
+        <Box style={rowStyle}>
+          <GumroadText level="body-sm" as="p" style={sectionHeadingStyle}>
+            {t('settings.appearance.modeLabel', { defaultValue: 'Color mode' })}
+          </GumroadText>
+          <Flex gap="2" wrap="wrap" role="group" aria-label={t('settings.appearance.groupLabel')}>
+            {MODE_OPTIONS.map((opt) => (
+              <GumroadButton
+                key={opt.value}
+                variant={theme === opt.value ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => setTheme(opt.value)}
+                aria-pressed={theme === opt.value}
+                style={{ borderRadius: radii.pill }}
+              >
+                <Flex align="center" gap="2">
+                  {opt.value === 'system' ? opt.icon : <SkyPreview dark={opt.value === 'dark'} width={28} height={20} />}
+                  {t(opt.labelKey)}
+                </Flex>
+              </GumroadButton>
+            ))}
+          </Flex>
+        </Box>
+
+        {/* 3. Reduce motion (the only motion switch) */}
+        <Flex align="center" justify="between" gap="3" style={rowStyle}>
+          <Box>
+            <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
+              {motionLabel}
+            </GumroadText>
+            <GumroadText level="caption" as="p" color={colors['ink-muted']}>
+              {t('settings.appearance.reducedMotionDesc', {
+                defaultValue: 'Minimizes animations and transitions for sensory comfort.',
+              })}
+            </GumroadText>
+          </Box>
+          <Switch
+            checked={reducedMotion}
+            onCheckedChange={setReducedMotion}
+            aria-label={motionLabel}
+          />
+        </Flex>
+
+        {/* 4-6. Comfort switches (stored on this device) */}
+        {COMFORT_ROWS.map((row) => {
+          const label = t(row.labelKey);
+          return (
+            <Flex key={row.key} align="center" justify="between" gap="3" style={rowStyle}>
+              <Box>
+                <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
+                  {label}
+                </GumroadText>
+                <GumroadText level="caption" as="p" color={colors['ink-muted']}>
+                  {t(row.descKey)}
+                </GumroadText>
+              </Box>
+              <Switch
+                checked={comfort[row.key]}
+                onCheckedChange={(checked) => writeComfort({ [row.key]: checked })}
+                aria-label={label}
+              />
+            </Flex>
+          );
+        })}
+      </Flex>
+
+      {/* Less common options, closed by default */}
+      <Box mt="4">
+        <button
+          type="button"
+          className="vela-text-action"
+          aria-expanded={moreOpen}
+          aria-controls={moreId}
+          onClick={() => setMoreOpen((open) => !open)}
+        >
+          {t('simplifySettings.moreOptions', { defaultValue: 'Mais opções de aparência' })}
+        </button>
+        <div id={moreId} hidden={!moreOpen} style={{ marginTop: spacing.md }}>
+          {/* 7. Visual Style Swatches */}
       <Box mb="5">
         <GumroadText level="body-sm" as="p" style={sectionHeadingStyle}>
           {t('settings.appearance.styleLabel', { defaultValue: 'Visual style' })}
@@ -314,7 +412,7 @@ export default function AppearanceSettingsCard() {
         </div>
       </Box>
 
-      {/* 3. Accent Palette Swatches */}
+          {/* 8. Accent Palette Swatches */}
       <Box mb="5">
         <GumroadText level="body-sm" as="p" style={sectionHeadingStyle}>
           {t('settings.appearance.accentLabel', { defaultValue: 'Accent color' })}
@@ -361,71 +459,8 @@ export default function AppearanceSettingsCard() {
         </Flex>
       </Box>
 
-      {/* 4. Text Size & Reduced Motion */}
-      <Flex direction="column" gap="3">
-        <Flex
-          align="center"
-          justify="between"
-          gap="3"
-          wrap="wrap"
-          style={{
-            padding: spacing.sm,
-            border: borders.default,
-            borderRadius: radii.md,
-            backgroundColor: colors.canvas,
-          }}
-        >
-          <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
-            {t('settings.appearance.textScaleLabel', { defaultValue: 'Text size' })}
-          </GumroadText>
-          <Flex
-            gap="2"
-            role="group"
-            aria-label={t('settings.appearance.textScaleGroupLabel', { defaultValue: 'Text size comfort' })}
-          >
-            {TEXT_SCALE_OPTIONS.map((opt) => (
-              <GumroadButton
-                key={opt.value}
-                variant={textScale === opt.value ? 'primary' : 'secondary'}
-                size="sm"
-                onClick={() => setTextScale(opt.value)}
-                aria-pressed={textScale === opt.value}
-                style={{ borderRadius: radii.pill, fontSize: opt.sampleSize }}
-              >
-                {t(opt.labelKey, { defaultValue: opt.defaultLabel })}
-              </GumroadButton>
-            ))}
-          </Flex>
-        </Flex>
-
-        <Flex
-          align="center"
-          justify="between"
-          gap="3"
-          style={{
-            padding: spacing.sm,
-            border: borders.default,
-            borderRadius: radii.md,
-            backgroundColor: colors.canvas,
-          }}
-        >
-          <Box>
-            <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
-              {t('settings.appearance.reducedMotionLabel', { defaultValue: 'Reduce motion' })}
-            </GumroadText>
-            <GumroadText level="caption" as="p" color={colors['ink-muted']}>
-              {t('settings.appearance.reducedMotionDesc', {
-                defaultValue: 'Minimizes animations and transitions for sensory comfort.',
-              })}
-            </GumroadText>
-          </Box>
-          <Switch
-            checked={reducedMotion}
-            onCheckedChange={setReducedMotion}
-            aria-label={t('settings.appearance.reducedMotionLabel', { defaultValue: 'Reduce motion' })}
-          />
-        </Flex>
-      </Flex>
+        </div>
+      </Box>
     </section>
   );
 }

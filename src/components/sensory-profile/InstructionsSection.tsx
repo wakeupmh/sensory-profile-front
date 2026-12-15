@@ -2,7 +2,6 @@ import React from "react";
 import { Box } from "@radix-ui/themes";
 import { colors, radii } from "../../theme/tokens";
 import { useTranslation } from "react-i18next";
-import type { Instrument } from "../../instruments/types";
 import GumroadHeading, { GumroadText } from "../design-system/GumroadHeading";
 
 // Chaves em assessmentForm.instructions.options.<key>.{label,description}
@@ -15,29 +14,8 @@ const responseOptions = [
   { key: 'notApplicable', color: "#F3E8FF", fontColor: "#222" },
 ];
 
-interface InstructionsSectionProps {
-  instrument?: Instrument;
-}
-
-const InstructionsSection: React.FC<InstructionsSectionProps> = ({ instrument }) => {
+const InstructionsSection: React.FC = () => {
   const { t } = useTranslation();
-
-  // Escalas de frequência são específicas do Perfil Sensorial; M-CHAT-R usa sim/não
-  // e o M-CHAT-R/F usa passou/falhou, então as instruções precisam ser outras.
-  const binaryScale = (instrument?.scale?.options.length ?? 0) === 2;
-  if (binaryScale) {
-    const isFollowup = !!instrument?.parentInstrumentId;
-    return (
-      <Box mb="6">
-        <GumroadHeading level="title-lg" as="h2" style={{ marginBottom: '12px' }}>
-          {t('assessmentForm.instructions.title')}
-        </GumroadHeading>
-        <GumroadText level="body-md" as="p">
-          {t(isFollowup ? 'assessmentForm.instructions.followup' : 'assessmentForm.instructions.yesNo')}
-        </GumroadText>
-      </Box>
-    );
-  }
 
   return (
   <Box mb="6">

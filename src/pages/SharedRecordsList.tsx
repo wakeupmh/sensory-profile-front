@@ -14,7 +14,7 @@ import type {
   SharedAnamneseSummary,
   SharedAssessmentSummary,
 } from '../types/professionals';
-import { getInstrument } from '../instruments';
+import { getInstrument, isInstrumentSupported } from '../instruments';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
@@ -52,7 +52,8 @@ const SharedRecordsList: React.FC = () => {
         throw a.status === 'rejected' ? a.reason : (b as PromiseRejectedResult).reason;
       }
       setAnamneses(anamneseList);
-      setAssessments(assessmentList);
+      // Questionários removidos ficam ocultos (os dados continuam no servidor).
+      setAssessments(assessmentList.filter((a) => isInstrumentSupported(a.instrumentId)));
       setPartialError(anyFailed);
       setError(null);
     } catch (err) {

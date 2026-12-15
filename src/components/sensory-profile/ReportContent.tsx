@@ -4,63 +4,37 @@ import { parseLocalDate } from '../../utils/date';
 import { FormData, SensoryItem } from "./types";
 import AssessmentVisualSummary from "./AssessmentVisualSummary";
 import { getContrastInk } from "./contrast";
-import { DEFAULT_INSTRUMENT_ID, getInstrument, getSectionsForItemIds } from "../../instruments";
+import { getInstrument } from "../../instruments";
 import type { ClassificationBand, InstrumentSection } from "../../instruments/types";
 
 interface ReportContentProps {
   formData: FormData;
-  assessmentId?: string;
 }
 
-const quadrants = {
-  seeking:     { title: "Busca Sensorial",        color: "#f4a261" },
-  avoiding:    { title: "Evitação Sensorial",     color: "#4361ee" },
-  sensitivity: { title: "Sensibilidade Sensorial", color: "#6a994e" },
-  registration:{ title: "Registro Sensorial",     color: "#d62828" },
-};
-
-const defaultScaleOptions = getInstrument(DEFAULT_INSTRUMENT_ID).scale?.options ?? [];
-
-const SP2_FALLBACK_VALUE_MAP: Record<string, number> = Object.fromEntries(
-  defaultScaleOptions.map((o) => [o.value, o.numeric]),
-);
-
-const SP2_FALLBACK_SCALE_OPTIONS = defaultScaleOptions.map(({ value, label }) => ({
-  value,
-  label,
-}));
-
-const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId }) => {
+const ReportContent: React.FC<ReportContentProps> = ({ formData }) => {
   const { t, i18n } = useTranslation();
   const dateFmt = useMemo(() => new Intl.DateTimeFormat(i18n.language || 'pt-BR'), [i18n.language]);
   const instrument = getInstrument(formData.instrumentId);
 
-  // Seções efetivas: instrumentos com seções dinâmicas (M-CHAT-R/F) derivam das respostas
-  const sections: InstrumentSection[] = useMemo(() => {
-    const itemIds = Object.values(formData.sections ?? {}).flatMap((s) => (s.items ?? []).map((i) => i.id));
-    return getSectionsForItemIds(instrument, itemIds);
-  }, [instrument, formData.sections]);
+  const sections: InstrumentSection[] = instrument.sections;
+
+  const maxScorePerItem = Math.max(0, ...(instrument.scale?.options ?? []).map((o) => o.numeric));
 
   const hasBands =
     instrument.defaultBands.length > 0 || sections.some((s) => (s.bands?.length ?? 0) > 0);
 
   const responseValueMap = useMemo(() => {
-    if (!instrument?.scale?.options) {
-      return SP2_FALLBACK_VALUE_MAP;
-    }
     const map: Record<string, number> = {};
-    for (const opt of instrument.scale.options) {
+    for (const opt of instrument.scale?.options ?? []) {
       map[opt.value] = opt.numeric;
     }
     return map;
   }, [instrument]);
 
-  const scaleOptions = useMemo(() => {
-    if (!instrument?.scale?.options) {
-      return SP2_FALLBACK_SCALE_OPTIONS;
-    }
-    return instrument.scale.options.map(o => ({ value: o.value, label: o.label }));
-  }, [instrument]);
+  const scaleOptions = useMemo(
+    () => (instrument.scale?.options ?? []).map((o) => ({ value: o.value, label: o.label })),
+    [instrument],
+  );
 
   const scoreData = useMemo(() => {
     const calculateSectionScore = (items: SensoryItem[]): number => {
@@ -75,9 +49,7 @@ const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId })
       const bands: ClassificationBand[] = section.bands ?? instrument.defaultBands;
       if (!bands || bands.length === 0) return { label: t('assessmentReport.insufficientData'), color: "#888" };
 
-      const maxPerItem = instrument.scale
-        ? Math.max(...instrument.scale.options.map((o) => o.numeric))
-        : 5; // SP-2 fallback
+      const maxPerItem = maxScorePerItem;
       const maxPossible = section.items.length * maxPerItem;
       for (const band of bands) {
         if (band.maxScoreAbs !== undefined && score <= band.maxScoreAbs) return { label: band.label, color: band.color };
@@ -89,10 +61,6 @@ const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId })
       const last = bands[bands.length - 1];
       return { label: last.label, color: last.color };
     };
-
-    const maxPerItem = instrument.scale
-      ? Math.max(...instrument.scale.options.map((o) => o.numeric))
-      : 5;
 
     return sections.map((section) => {
       const sectionData = formData.sections?.[section.key] || { items: [] };
@@ -108,12 +76,12 @@ const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId })
         sectionKey: section.key,
         section: section.title,
         score,
-        maxScore: (items.length > 0 ? items.length : section.items.length) * maxPerItem,
+        maxScore: (items.length > 0 ? items.length : section.items.length) * maxScorePerItem,
         classification: label,
         color,
       };
     });
-  }, [instrument, sections, formData.sections, responseValueMap, t]);
+  }, [instrument, sections, formData.sections, responseValueMap, maxScorePerItem, t]);
 
   const reportStyle = {
     fontFamily: "Arial, sans-serif",
@@ -181,12 +149,6 @@ const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId })
     backgroundColor: "#f5f5f5",
     fontWeight: "bold" as const,
   };
-
-  const colorBarStyle = (color: string) => ({
-    borderLeft: `4px solid ${color}`,
-    paddingLeft: "12px",
-    marginBottom: "10px",
-  });
 
   return (
     <div className="paper-surface" style={reportStyle}>
@@ -290,70 +252,16 @@ const ReportContent: React.FC<ReportContentProps> = ({ formData, assessmentId })
         </div>
       </div>
 
-      {instrument.hasQuadrants && (
-        <div style={sectionStyle} className="avoid-break section-container">
-          <h3 style={subHeaderStyle}>{t('assessmentReport.quadrants.title')}</h3>
-          <p style={{ fontStyle: "italic", marginBottom: "15px" }}>
-            {t('assessmentReport.quadrants.intro')}
-          </p>
-          <div style={{ marginTop: "15px" }}>
-            <div style={colorBarStyle(quadrants.seeking.color)}>
-              <div style={{ fontWeight: "bold", color: quadrants.seeking.color }}>{t('assessmentReport.quadrants.seeking.title')} (EX)</div>
-              <div style={{ fontSize: "14px" }}>
-                {t('assessmentReport.quadrants.seeking.description')}
-              </div>
-            </div>
-            <div style={colorBarStyle(quadrants.avoiding.color)}>
-              <div style={{ fontWeight: "bold", color: quadrants.avoiding.color }}>{t('assessmentReport.quadrants.avoiding.title')} (EV)</div>
-              <div style={{ fontSize: "14px" }}>
-                {t('assessmentReport.quadrants.avoiding.description')}
-              </div>
-            </div>
-            <div style={colorBarStyle(quadrants.sensitivity.color)}>
-              <div style={{ fontWeight: "bold", color: quadrants.sensitivity.color }}>{t('assessmentReport.quadrants.sensitivity.title')} (SN)</div>
-              <div style={{ fontSize: "14px" }}>
-                {t('assessmentReport.quadrants.sensitivity.description')}
-              </div>
-            </div>
-            <div style={colorBarStyle(quadrants.registration.color)}>
-              <div style={{ fontWeight: "bold", color: quadrants.registration.color }}>{t('assessmentReport.quadrants.registration.title')} (OB)</div>
-              <div style={{ fontSize: "14px" }}>
-                {t('assessmentReport.quadrants.registration.description')}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       <div className="page-break"></div>
 
-      {instrument.summaryComponent && (
-        <instrument.summaryComponent
-          scores={formData.scoresJson ?? scoreData}
-          instrument={instrument}
-          assessmentId={assessmentId}
-          sections={formData.sections}
-        />
-      )}
+      {hasBands && <AssessmentVisualSummary scoreRows={scoreData} />}
 
-      {/* Universal score bars + computed 4-quadrant visual chart */}
-      {hasBands && (
-        <AssessmentVisualSummary
-          instrument={instrument}
-          scoreRows={scoreData}
-          sections={formData.sections ?? {}}
-          responseValueMap={responseValueMap}
-        />
-      )}
-
-      {/* Sem faixas de classificação (ex.: M-CHAT-R) a tabela de pontuação bruta não tem significado */}
+      {/* Sem faixas de classificação a tabela de pontuação bruta não tem significado */}
       {hasBands && (
       <div style={sectionStyle} className="avoid-break section-container">
         <h3 style={subHeaderStyle}>{t('assessmentReport.scores.title')}</h3>
         <p style={{ fontStyle: "italic", marginBottom: "15px" }}>
-          {instrument.hasNormalCurve
-            ? t('assessmentReport.scores.normed')
-            : t('assessmentReport.scores.banded')}
+          {t('assessmentReport.scores.banded')}
         </p>
 
         <div style={tableScrollStyle}><table style={tableStyle}>

@@ -1,0 +1,107 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { ToastProvider } from '../context/ToastContext';
+import SmartFormFillPage from './SmartFormFillPage';
+import type { SmartFormSubmissionContext } from '../types/smartForms';
+
+const api = vi.hoisted(() => ({
+  smartFormApi: {
+    getSubmission: vi.fn(),
+    updateSubmission: vi.fn(async () => ({})),
+    completeSubmission: vi.fn(async () => ({})),
+    listSubmissions: vi.fn(async () => []),
+  },
+  smartFormPartApi: { list: vi.fn(async () => []), create: vi.fn(), remove: vi.fn() },
+  documentApi: { createUploadUrl: vi.fn(), uploadToPresignedUrl: vi.fn() },
+  appointmentApi: { list: vi.fn(async () => ({ data: [] })) },
+  appointmentPrepApi: { addQuestion: vi.fn(), removeQuestion: vi.fn() },
+  learningApi: { list: vi.fn(async () => ({ data: [] })) },
+  logApi: { getLogs: vi.fn(async () => ({ data: [] })) },
+  medicationApi: { list: vi.fn(async () => []) },
+  reminderApi: { create: vi.fn() },
+}));
+
+vi.mock('../services/api', () => api);
+// One stable getToken: a new function per render would reload the submission on every render.
+const auth = vi.hoisted(() => ({ getToken: async () => 'token' }));
+vi.mock('../context/AuthContext', () => ({ useAuthContext: () => auth }));
+vi.mock('../hooks/useDomainPage', () => ({ useDomainPage: () => ({ children: [] }) }));
+vi.mock('../components/smart-forms/PrintNudgeModal', () => ({ default: () => null }));
+
+/** A form the compiler never reached: no compile state, no plain questions, no scale groups. */
+const uncompiled = {
+  formTitle: 'Formulário antigo',
+  sections: [
+    {
+      id: 'geral',
+      title: 'Geral',
+      fields: [
+        { id: 'q1', label: 'Nome da criança', type: 'text' },
+        { id: 'q2', label: 'Campo da escola', type: 'text', audience: 'professional' },
+      ],
+    },
+  ],
+};
+
+function context(schemaJson: unknown): SmartFormSubmissionContext {
+  return {
+    submission: {
+      id: 'sub-1',
+      templateId: 'tpl-1',
+      childId: 'child-1',
+      title: 'Formulário antigo',
+      status: 'draft',
+      answersJson: {},
+      prefillMetaJson: {},
+      layoutOverridesJson: {},
+      currentStep: 0,
+      updatedAt: '2026-01-01T00:00:00Z',
+      completedAt: null,
+    },
+    template: { schemaJson, sourceMime: 'application/pdf' },
+    pageDownloadUrls: [],
+    sourceDownloadUrl: null,
+  } as unknown as SmartFormSubmissionContext;
+}
+
+function renderPage() {
+  return render(
+    <ToastProvider>
+      <MemoryRouter initialEntries={['/forms/fill/sub-1']}>
+        <Routes>
+          <Route path="/forms/fill/:submissionId" element={<SmartFormFillPage />} />
+          <Route path="/forms" element={<p>lista</p>} />
+        </Routes>
+      </MemoryRouter>
+    </ToastProvider>,
+  );
+}
+
+describe('SmartFormFillPage', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    api.smartFormApi.getSubmission.mockResolvedValue(context(uncompiled));
+  });
+
+  it('always fills the form as a conversation, with no mode switcher, even when the form is not compiled', async () => {
+    renderPage();
+    expect(await screen.findByRole('log', { name: 'Conversa com a Vela' })).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.getByText(/Eu sou a Vela/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pedir para alguém responder' })).toBeInTheDocument();
+  });
+
+  it('uses the printed labels for the questions of a form without compiler output', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Vamos lá!' }));
+    expect(await screen.findByText('Nome da criança')).toBeInTheDocument();
+  });
+
+  it('pauses back to the forms list', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Pausar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sair sem lembrete' }));
+    expect(await screen.findByText('lista')).toBeInTheDocument();
+  });
+});

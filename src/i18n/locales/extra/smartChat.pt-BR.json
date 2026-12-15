@@ -1,0 +1,16 @@
+{
+  "smartChat": {
+    "pause": "Pausar",
+    "askSomeone": "Pedir para alguém responder",
+    "assist": {
+      "open": "Me ajuda com essa"
+    },
+    "previous": {
+      "ask": "Da última vez você respondeu {{value}} — mantém?",
+      "keep": "Sim, mantém"
+    },
+    "notes": {
+      "lead": "Pelo que a família já anotou:"
+    }
+  }
+}

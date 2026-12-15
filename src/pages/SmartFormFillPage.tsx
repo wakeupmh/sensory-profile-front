@@ -11,12 +11,7 @@ import { ErrorState } from '../components/domain/ErrorState';
 import LoadingSpinner from '../components/LoadingSpinner';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
-import SmartFormWizard from '../components/smart-forms/SmartFormWizard';
-import SimpleFillWithHelpers from '../components/smart-forms/helpers/SimpleFillWithHelpers';
-import { hasCompiledFlow } from '../components/smart-forms/simpleFlow';
-import ConversationFlow from '../components/smart-forms/conversation/ConversationFlow';
-import FillModeSwitcher from '../components/smart-forms/FillModeSwitcher';
-import { FILL_MODE_KEY, readSavedFillMode, type FillMode } from '../components/smart-forms/fillMode';
+import ConversationWithHelpers from '../components/smart-forms/conversation/ConversationWithHelpers';
 import PrintNudgeModal from '../components/smart-forms/PrintNudgeModal';
 import { colors, spacing } from '../theme/tokens';
 import ArrivalScene from '../components/smart-forms/conversation/ArrivalScene';
@@ -27,6 +22,7 @@ import type {
   SmartFormSubmissionContext,
 } from '../types/smartForms';
 
+/** Fill a smart form as a conversation with the Vela guide, whatever the form's compile state. */
 export default function SmartFormFillPage() {
   const { submissionId } = useParams();
   const [searchParams] = useSearchParams();
@@ -43,20 +39,10 @@ export default function SmartFormFillPage() {
   const [answers, setAnswers] = useState<Record<string, SmartFormAnswerValue>>({});
   const [prefillMeta, setPrefillMeta] = useState<Record<string, SmartFormPrefillEntry>>({});
   const [layoutOverrides, setLayoutOverrides] = useState<Record<string, SmartFormLayoutOverride>>({});
-  const [currentStep, setCurrentStep] = useState(0);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [completing, setCompleting] = useState(false);
   const [printOpen, setPrintOpen] = useState(searchParams.get('print') === '1');
   const [arrived, setArrived] = useState(false);
-  const [mode, setMode] = useState<FillMode | null>(readSavedFillMode);
-  const chooseMode = (next: FillMode) => {
-    setMode(next);
-    try {
-      localStorage.setItem(FILL_MODE_KEY, next);
-    } catch {
-      /* storage is optional */
-    }
-  };
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedRef = useRef(false);
@@ -72,7 +58,6 @@ export default function SmartFormFillPage() {
       setAnswers(data.submission.answersJson ?? {});
       setPrefillMeta(data.submission.prefillMetaJson ?? {});
       setLayoutOverrides(data.submission.layoutOverridesJson ?? {});
-      setCurrentStep(data.submission.currentStep ?? 0);
       loadedRef.current = true;
     } catch {
       setError(t('smartForms.fill.errLoad'));
@@ -90,7 +75,6 @@ export default function SmartFormFillPage() {
       answersJson?: Record<string, SmartFormAnswerValue>;
       prefillMetaJson?: Record<string, SmartFormPrefillEntry>;
       layoutOverridesJson?: Record<string, SmartFormLayoutOverride>;
-      currentStep?: number;
     }) => {
       if (!submissionId) return;
       setSaveStatus('saving');
@@ -116,11 +100,7 @@ export default function SmartFormFillPage() {
     if (!loadedRef.current) return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      void persistPatch({
-        answersJson: nextAnswers,
-        prefillMetaJson: mergedMeta,
-        currentStep,
-      });
+      void persistPatch({ answersJson: nextAnswers, prefillMetaJson: mergedMeta });
     }, 2000);
   };
 
@@ -130,22 +110,12 @@ export default function SmartFormFillPage() {
     };
   }, []);
 
-  const handleStepChange = (nextStep: number) => {
-    setCurrentStep(nextStep);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    void persistPatch({
-      answersJson: answers,
-      prefillMetaJson: prefillMeta,
-      currentStep: nextStep,
-    });
-  };
-
-  /** "Continuar depois": the pending autosave goes out now, then back to the forms list. */
+  /** "Pausar": the pending autosave goes out now, then back to the forms list. */
   const saveAndLeave = async () => {
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
       debounceRef.current = null;
-      await persistPatch({ answersJson: answers, prefillMetaJson: prefillMeta, currentStep });
+      await persistPatch({ answersJson: answers, prefillMetaJson: prefillMeta });
     }
     navigate('/forms');
   };
@@ -155,8 +125,8 @@ export default function SmartFormFillPage() {
     void persistPatch({ layoutOverridesJson: next });
   };
 
-  /** `harbour`: guided modes end on the arrival scene instead of a toast and the print dialog. */
-  const handleComplete = async (harbour = false) => {
+  /** The conversation ends in harbour: the arrival scene is the confirmation, the print sheet is an option. */
+  const handleComplete = async () => {
     if (!submissionId) return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     setCompleting(true);
@@ -166,18 +136,11 @@ export default function SmartFormFillPage() {
         answersJson: answers,
         prefillMetaJson: prefillMeta,
         layoutOverridesJson: layoutOverrides,
-        currentStep,
       });
       await smartFormApi.completeSubmission(token, submissionId);
       setSaveStatus('saved');
-      if (!harbour) {
-        toast.success(t('smartForms.fill.completedToast'));
-        setPrintOpen(true);
-      } else {
-        // Guided modes end in harbour: the scene is the confirmation.
-        setArrived(true);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      setArrived(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       toast.error(t('smartForms.fill.completeFail'));
     } finally {
@@ -219,9 +182,6 @@ export default function SmartFormFillPage() {
         ? [context.sourceDownloadUrl]
         : [];
 
-  const guided = hasCompiledFlow(context.template.schemaJson);
-  const activeMode: FillMode = guided ? (mode ?? 'simple') : 'classic';
-
   return (
     <Box>
       <Flex align="center" gap="3" mb="4">
@@ -242,52 +202,20 @@ export default function SmartFormFillPage() {
         )}
       </Box>
 
-      {guided && (
-        <Box mb="4">
-          <FillModeSwitcher mode={activeMode} onChange={chooseMode} guidedAvailable={guided} />
-        </Box>
-      )}
-
       {arrived ? (
         <ArrivalScene childName={childName} onPrint={() => setPrintOpen(true)} onReview={() => setArrived(false)} />
-      ) : activeMode === 'simple' ? (
-        <SimpleFillWithHelpers
-          submission={context.submission}
-          onLeave={() => void saveAndLeave()}
-          schema={context.template.schemaJson}
-          answers={answers}
-          prefillMeta={prefillMeta}
-          childName={childName}
-          pageUrls={effectivePageUrls}
-          saveStatus={saveStatus}
-          completing={completing}
-          onChangeAnswers={handleChangeAnswers}
-          onComplete={() => handleComplete(true)}
-        />
-      ) : activeMode === 'chat' ? (
-        <ConversationFlow
-          schema={context.template.schemaJson}
-          answers={answers}
-          prefillMeta={prefillMeta}
-          childName={childName}
-          saveStatus={saveStatus}
-          completing={completing}
-          onChangeAnswers={handleChangeAnswers}
-          onComplete={() => handleComplete(true)}
-        />
       ) : (
-        <SmartFormWizard
+        <ConversationWithHelpers
+          submission={context.submission}
           schema={context.template.schemaJson}
           answers={answers}
           prefillMeta={prefillMeta}
-          initialStep={currentStep}
-          pageUrls={effectivePageUrls}
+          childName={childName}
           saveStatus={saveStatus}
           completing={completing}
           onChangeAnswers={handleChangeAnswers}
-          onStepChange={handleStepChange}
-          onComplete={() => handleComplete(false)}
-          onOpenPrint={() => setPrintOpen(true)}
+          onComplete={handleComplete}
+          onLeave={() => void saveAndLeave()}
         />
       )}
 

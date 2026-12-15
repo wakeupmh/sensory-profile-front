@@ -419,7 +419,7 @@ const ChildProfilePage = () => {
                   label={t('p1Profile.milestones')}
                   count={stats.achievedMilestoneCount}
                   icon="🌱"
-                  href={`/development?childId=${childId}`}
+                  href={`/evolucao?aba=desenvolvimento&childId=${childId}`}
                   accentColor="#B8F0C7"
                 />
                 <DomainStatsCard
@@ -441,7 +441,7 @@ const ChildProfilePage = () => {
               </Link>
             </GumroadButton>
             <GumroadButton variant="secondary" size="md" asChild>
-              <Link to={`/goals?childId=${childId}`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              <Link to={`/evolucao?aba=metas&childId=${childId}`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                 <span aria-hidden="true">🎯</span> {t('p1Profile.goals')}
               </Link>
             </GumroadButton>

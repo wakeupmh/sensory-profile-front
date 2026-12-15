@@ -172,9 +172,5 @@ export const THERAPY_TYPE_LABELS: Record<string, string> = {
 export { LOG_TYPE_LABELS } from './logs';
 
 export const INSTRUMENT_LABELS: Record<string, string> = {
-  'crianca-3-14': 'Perfil Sensorial 2 (3-14)',
-  'crianca-pequena': 'Perfil Sensorial 2 (Criança Pequena)',
   'atec': 'ATEC',
-  'mchat-r': 'M-CHAT-R',
-  'mchat-rf-followup': 'M-CHAT-R/F Seguimento',
 };

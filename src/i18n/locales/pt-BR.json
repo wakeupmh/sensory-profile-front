@@ -87,7 +87,7 @@
     },
     "emailReminders": {
       "title": "Lembretes por e-mail",
-      "description": "Além do feed de lembretes no app, receba um e-mail quando algo estiver vencendo nos próximos dias (retornos médicos, revisões de PEI, fim de medicamento, documentos e mais).",
+      "description": "Receba e-mail quando algo vencer nos próximos dias: retornos, PEI, remédios e documentos.",
       "toggleLabel": "Receber lembretes por e-mail",
       "sentTo": "Enviado para {{email}}",
       "emailUnknown": "Seu e-mail ainda não foi identificado — acesse o app normalmente e ele será capturado automaticamente",
@@ -140,7 +140,7 @@
       },
       "anamneses": {
         "title": "Avaliações, metas e acompanhamento",
-        "description": "Aplique Perfil Sensorial 2, ATEC e M-CHAT-R, organize anamneses, terapias, saúde, educação e metas em uma linha do tempo clara."
+        "description": "Aplique o ATEC, organize anamneses, terapias, saúde, educação e metas em uma linha do tempo clara."
       },
       "reports": {
         "title": "Equipe conectada e relatório consolidado",
@@ -198,7 +198,7 @@
         "newLearning": "Novo aprendizado",
         "newLearningHint": "Salvar estratégia que funcionou",
         "newAssessment": "Nova avaliação",
-        "newAssessmentHint": "Triagem Sensorial, ATEC ou M-CHAT"
+        "newAssessmentHint": "Questionário ATEC"
       },
       "childrenTitle": "Suas crianças",
       "manageChildren": "Gerenciar crianças",
@@ -458,7 +458,7 @@
     "title": "Antes de começar",
     "updated": "Atualizamos a forma como cuidamos dos dados. Leia e confirme de novo para continuar.",
     "whatWeStore": "Este app guarda informações de saúde sobre a criança: avaliações, registros do dia a dia, consultas, medicamentos, terapias e documentos.",
-    "whyWeStore": "Esses dados servem só para você registrar o acompanhamento da criança e compartilhar com as pessoas que você escolher, como cuidadores e profissionais. Você pode exportar ou apagar tudo quando quiser, em Configurações.",
+    "whyWeStore": "Dados só para acompanhar a criança e compartilhar com quem você escolher. Exporte ou apague tudo em Configurações.",
     "readMore": "Para saber mais, leia:",
     "privacyLink": "Política de Privacidade",
     "termsLink": "Termos de Uso",
@@ -674,7 +674,7 @@
       "uploadCta": "Enviar formulário (PDF ou foto)",
       "builtInTitle": "Formulários nativos da Vela",
       "builtInSubtitle": "Inicie uma avaliação padronizada ou anamnese clínica quando precisar.",
-      "openSensory": "Triagem Sensorial / M-CHAT / ATEC",
+      "openSensory": "Questionário ATEC",
       "openAnamnese": "Anamnese clínica",
       "filterAria": "Filtrar formulários",
       "filterAll": "Todos ({{count}})",
@@ -954,30 +954,10 @@
   "instruments": {
     "ageMonthSuffix": "m",
     "ageYearSuffix": "a",
-    "crianca-3-14": {
-      "name": "Triagem Sensorial — Criança (3 a 14 anos)",
-      "shortName": "Criança (3–14)",
-      "description": "Triagem de processamento sensorial para crianças de 3 a 14 anos, organizada em 9 áreas e classificada pelos quatro quadrantes de processamento sensorial (Busca, Evitação, Sensibilidade, Registro)."
-    },
-    "crianca-pequena": {
-      "name": "Triagem Sensorial — Criança Pequena (7 a 36 meses)",
-      "shortName": "Criança Pequena (7–36m)",
-      "description": "Triagem de processamento sensorial para crianças pequenas (7 a 36 meses), organizada em 6 áreas e 48 itens. Cada item representa um dos quatro quadrantes de processamento sensorial (Busca, Evitação, Sensibilidade, Registro)."
-    },
     "atec": {
       "name": "ATEC — Lista de Avaliação de Tratamento do Autismo",
       "shortName": "ATEC",
       "description": "Lista de verificação para avaliar o tratamento do autismo, composta por 77 itens distribuídos em 4 subescalas."
-    },
-    "mchat-r": {
-      "name": "M-CHAT-R — Triagem de Autismo em Toddlers (Revisado)",
-      "shortName": "M-CHAT-R",
-      "description": "Instrumento de triagem para autismo em crianças de 16 a 30 meses. Composto por 20 perguntas sim/não respondidas pelo cuidador."
-    },
-    "mchat-rf-followup": {
-      "name": "M-CHAT-R/F — Entrevista de Acompanhamento",
-      "shortName": "M-CHAT-R/F",
-      "description": "Entrevista de acompanhamento para crianças com resultado de risco médio no M-CHAT-R. Sondagem estruturada para reclassificar itens reprovados como passou ou falhou."
     }
   },
   "legal": {

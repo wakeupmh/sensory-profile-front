@@ -32,6 +32,18 @@ export function answerLabel(
   return Array.isArray(value) ? value.map(label).join(', ') : label(value);
 }
 
+/** Whether FieldAssist has anything to offer for this question. Shared so the conversation shows its help pill only then. */
+export function hasAssist(field: SmartFormField, helpers: FillHelpers, value: SmartFormAnswerValue): boolean {
+  const unanswered = !isAnswered(value);
+  return (
+    helpers.notesFor(field).length > 0 ||
+    (helpers.previous?.answers[field.id] !== undefined && unanswered) ||
+    Boolean(helpers.asked[field.id]) ||
+    (Boolean(helpers.nextAppointment) && unanswered && field.type !== 'signature') ||
+    (delegable(field) && unanswered)
+  );
+}
+
 interface FieldAssistProps {
   field: SmartFormField;
   schema: SmartFormSchema;
@@ -61,7 +73,7 @@ export default function FieldAssist({ field, schema, value, questionText, helper
   const canAsk = Boolean(appt) && !isAnswered(value) && field.type !== 'signature';
   const canShare = delegable(field) && !isAnswered(value);
 
-  if (!notes.length && !showPrevious && !asked && !canAsk && !canShare) return null;
+  if (!hasAssist(field, helpers, value)) return null;
 
   const ask = async () => {
     setBusy(true);

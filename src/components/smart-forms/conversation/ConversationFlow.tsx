@@ -1,7 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SpeakerLoudIcon, SpeakerOffIcon, StopIcon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
-import { shortSource } from '../helpers/velaNotes';
+import { appendNote, shortSource } from '../helpers/velaNotes';
+import FieldAssist, { delegable, hasAssist } from '../helpers/FieldAssist';
+import PauseSheet from '../helpers/PauseSheet';
+import ShareQuestionsSheet from '../helpers/ShareQuestionsSheet';
+import type { FillHelpers } from '../helpers/useFillHelpers';
 import { borders, colors, fonts, radii, spacing } from '../../../theme/tokens';
 import type {
   SmartFormAnswerValue,
@@ -59,6 +63,11 @@ interface ConversationFlowProps {
     nextPrefillMeta?: Record<string, SmartFormPrefillEntry>,
   ) => void;
   onComplete: () => void;
+  /** From useFillHelpers(submission, schema): notes, last time's answers, asking someone else. Optional. */
+  helpers?: FillHelpers;
+  formTitle?: string;
+  /** Leaves the form with everything saved ("Pausar"). Pause is offered only when this is given. */
+  onLeave?: () => void;
 }
 
 const reducedMotion = () =>
@@ -104,6 +113,9 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
   completing,
   onChangeAnswers,
   onComplete,
+  helpers,
+  formTitle,
+  onLeave,
 }) => {
   const { t, i18n } = useTranslation();
   const fallbackName = t('smartForms.simple.theChild');
@@ -117,6 +129,10 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
   const [correcting, setCorrecting] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [milestone, setMilestone] = useState<number | null>(null);
+  const [assistOpen, setAssistOpen] = useState(false);
+  const [pauseOpen, setPauseOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareFor, setShareFor] = useState<string | null>(null);
   const [autoRead, setAutoRead] = useState(() => {
     try {
       return localStorage.getItem(READ_ALOUD_KEY) === '1';
@@ -174,6 +190,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
   const advance = (to: number) => {
     voice.stop();
     setCorrecting(false);
+    setAssistOpen(false);
     const next = Math.min(flow.steps.length - 1, to);
     setCursor(next);
     if (reducedMotion()) return;
@@ -344,9 +361,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
   function introLines(): string[] {
     const s = flow.stats;
     return [
-      schema.knownInstrument
-        ? t('smartForms.simple.recognized', { name: schema.knownInstrument === 'mchat-r' ? 'M-CHAT-R' : 'ATEC' })
-        : null,
+      schema.knownInstrument === 'atec' ? t('smartForms.simple.recognized', { name: 'ATEC' }) : null,
       s.prefilledCount > 0 ? t('smartForms.simple.introPrefilled', { count: s.prefilledCount }) : null,
       s.professionalCount > 0 ? t('smartForms.simple.introProfessional', { count: s.professionalCount }) : null,
       t('smartForms.simple.introRemaining', {
@@ -358,6 +373,32 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
 
   const exampleFor = (field: SmartFormField) =>
     field.example ? personalize(field.example, childName, fallbackName) : null;
+
+  // ── Helpers: last time's answer, the notes, asking someone else ─────────
+  /** Last time's answer for this question, when the caregiver hasn't answered it yet. */
+  const suggested = (field: SmartFormField): SmartFormAnswerValue | undefined => {
+    if (!helpers?.previous || isAnswered(answers[field.id])) return undefined;
+    return helpers.previous.answers[field.id];
+  };
+
+  /** Unanswered questions someone else could answer: the chosen one, its section, then the rest. */
+  const shareCandidates = (firstId: string | null) => {
+    const qs = flow.steps.filter(
+      (s): s is Extract<SimpleStep, { kind: 'question' }> =>
+        s.kind === 'question' && delegable(s.field) && (s.field.id === firstId || !isAnswered(answers[s.field.id])),
+    );
+    const first = qs.find((s) => s.field.id === firstId);
+    const rank = (s: (typeof qs)[number]) => (s.field.id === firstId ? 0 : first && s.sectionTitle === first.sectionTitle ? 1 : 2);
+    return [...qs]
+      .sort((a, b) => rank(a) - rank(b))
+      .slice(0, 30)
+      .map((s) => ({ id: s.field.id, text: questionText(s.field, childName, fallbackName) }));
+  };
+
+  const openShare = (fieldId: string | null) => {
+    setShareFor(fieldId);
+    setShareOpen(true);
+  };
 
   // ── Transcript of past turns ───────────────────────────────────────────
   const pastTurns = flow.steps.slice(0, cursor).map((st, i) => ({ st, i }));
@@ -551,6 +592,10 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     const meta = prefillMeta[field.id];
     const needsConfirm = Boolean(meta && !meta.verified && isAnswered(value)) && !correcting;
     const original = field.originalLabel && field.originalLabel !== field.plainQuestion ? field.originalLabel : null;
+    const assist = helpers !== undefined && !needsConfirm && hasAssist(field, helpers, value);
+    const suggestion = needsConfirm ? undefined : suggested(field);
+    const suggestionText = suggestion !== undefined ? answerLabel(field, schema, suggestion, words) : null;
+    const notes = helpers && !needsConfirm ? helpers.notesFor(field) : [];
     return (
       <>
         <GuideBubble
@@ -562,6 +607,11 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
             <>
               {listen}
               {original && <HelpToggle original={original} />}
+              {assist && (
+                <button type="button" aria-expanded={assistOpen} onClick={() => setAssistOpen(!assistOpen)} style={pillStyle(assistOpen)}>
+                  {t('smartChat.assist.open')}
+                </button>
+              )}
             </>
           }
         >
@@ -571,6 +621,50 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
           <GuideBubble showAvatar={false} aside={meta?.sourceLabel ? shortSource(meta, t) : undefined}>
             {t('smartForms.chat.alreadyKnow', { value: answerLabel(field, schema, value, words) })}
           </GuideBubble>
+        )}
+        {suggestion !== undefined && suggestionText && (
+          <>
+            <GuideBubble showAvatar={false}>{t('smartChat.previous.ask', { value: suggestionText })}</GuideBubble>
+            <Dock>
+              <button type="button" className="vg-chip" style={chipStyle(true)} onClick={() => onReply(field, suggestion)}>
+                {t('smartChat.previous.keep')}
+              </button>
+            </Dock>
+          </>
+        )}
+        {notes.length > 0 && (
+          <>
+            <GuideBubble showAvatar={false}>{t('smartChat.notes.lead')}</GuideBubble>
+            <Dock>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'flex-end' }}>
+                {notes.map((note) => (
+                  <button
+                    key={note}
+                    type="button"
+                    className="vg-chip"
+                    style={chipStyle(false)}
+                    onClick={() => onReply(field, appendNote(typeof value === 'string' ? value : '', note))}
+                  >
+                    {note}
+                  </button>
+                ))}
+              </div>
+            </Dock>
+          </>
+        )}
+        {assistOpen && helpers && assist && (
+          <div style={{ paddingLeft: '48px' }}>
+            <FieldAssist
+              field={field}
+              schema={schema}
+              value={value}
+              questionText={questionText(field, childName, fallbackName)}
+              helpers={helpers}
+              onAnswer={(v) => onReply(field, v)}
+              onAskedDoctor={onSkip}
+              onShare={() => openShare(field.id)}
+            />
+          </div>
         )}
         <Dock>
           {needsConfirm ? (
@@ -676,6 +770,12 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     </>
   );
 
+  // Header helpers: "Pedir para alguém responder" starts with the live question when it can be sent.
+  const liveShareId =
+    live.kind === 'question' && delegable(live.field) && !isAnswered(answers[live.field.id]) ? live.field.id : null;
+  const canAskSomeone = Boolean(helpers) && shareCandidates(null).length > 0;
+  const canPause = Boolean(helpers && onLeave) && flow.stats.remainingCount > 0 && live.kind !== 'review';
+
   const saveLabel =
     saveStatus === 'saving'
       ? t('smartForms.wizard.saving')
@@ -710,6 +810,20 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
             </button>
           )}
         </div>
+        {helpers && (canAskSomeone || canPause) && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'flex-end' }}>
+            {canAskSomeone && (
+              <button type="button" onClick={() => openShare(liveShareId)} style={pillStyle()}>
+                {t('smartChat.askSomeone')}
+              </button>
+            )}
+            {canPause && (
+              <button type="button" onClick={() => setPauseOpen(true)} style={pillStyle()}>
+                {t('smartChat.pause')}
+              </button>
+            )}
+          </div>
+        )}
         <SkyVoyage
           progress={pct}
           dayPart={dayPart(now)}
@@ -746,6 +860,30 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
         )}
         <div ref={dockRef} style={{ height: '1px' }} />
       </div>
+
+      {helpers && (
+        <>
+          <ShareQuestionsSheet
+            open={shareOpen}
+            onClose={() => setShareOpen(false)}
+            childName={childName}
+            candidates={shareCandidates(shareFor)}
+            initialIds={shareFor ? [shareFor] : []}
+            onCreate={helpers.createPart}
+          />
+          {onLeave && (
+            <PauseSheet
+              open={pauseOpen}
+              onClose={() => setPauseOpen(false)}
+              formTitle={formTitle ?? ''}
+              remaining={flow.stats.remainingCount}
+              minutes={flow.stats.estimatedMinutes}
+              onRemind={helpers.remindLater}
+              onLeave={onLeave}
+            />
+          )}
+        </>
+      )}
     </div>
   );
 };

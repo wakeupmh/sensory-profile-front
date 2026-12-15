@@ -61,7 +61,6 @@ export const atec: Instrument = {
     'O ATEC é um instrumento de avaliação e não deve ser usado como ferramenta de diagnóstico. ' +
     'Pontuações mais altas indicam maior severidade de sintomas.',
   scale: ATEC_SCALE,
-  hasNormalCurve: false,
   sections: [
     {
       key: 'fala',

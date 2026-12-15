@@ -38,7 +38,6 @@ vi.mock('../components/carer/CarerCheckIn', () => ({ default: () => null }));
 vi.mock('../components/carer/HardDayReminders', () => ({ default: () => null }));
 vi.mock('../components/dashboard/NoticedCard', () => ({ default: () => null }));
 vi.mock('../components/handoff/LastHandoffCard', () => ({ default: () => null }));
-vi.mock('../components/dashboard/QuickActionsStrip', () => ({ default: () => <div data-testid="quick-actions" /> }));
 vi.mock('../components/dashboard/ChildHubGrid', () => ({ default: () => <div data-testid="hub-grid" /> }));
 vi.mock('../components/appointment-prep/UpcomingConsultPrompt', () => ({ default: () => null }));
 vi.mock('../components/logs/OneTapLogSheet', () => ({ default: () => null }));
@@ -90,7 +89,6 @@ describe('Home em modo dia difícil', () => {
 
     expect(screen.getByTestId('calm-banner')).toHaveTextContent('Modo dia difícil ligado');
     expect(screen.queryByTestId('today-sky')).toBeNull();
-    expect(screen.queryByTestId('quick-actions')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Hoje está difícil' })).toBeNull();
   });
 

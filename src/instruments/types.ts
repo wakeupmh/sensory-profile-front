@@ -1,4 +1,3 @@
-import type { ComponentType } from 'react';
 import type { SensoryItem } from '../components/sensory-profile/types';
 
 export type Quadrant = 'EV' | 'SN' | 'EX' | 'OB';
@@ -59,38 +58,8 @@ export interface Instrument {
   citation?: string;
   sections: InstrumentSection[];
   defaultBands: ClassificationBand[];
-  /**
-   * When true, ReportContent renders the bell-curve chart (5-tier distribution).
-   * When false, only the summary table is shown.
-   */
-  hasNormalCurve?: boolean;
   /** Response scale definition for this instrument. */
   scale?: ResponseScale;
-  /** When true, instrument uses Dunn's four-quadrant model. */
-  hasQuadrants?: boolean;
-  /** When true, instrument items may have linked follow-up items. */
-  allowsLinkedFollowup?: boolean;
-  /** ID of a parent instrument (for follow-up/linked instruments). */
-  parentInstrumentId?: string;
-  /** Dynamic sections derived from parent instrument scores. */
-  dynamicSections?: (parent: { scores_json: Record<string, unknown> }) => InstrumentSection[];
-  /**
-   * Reconstrói as seções dinâmicas a partir dos IDs de item já respondidos
-   * (visualização, edição e relatório, onde a avaliação-mãe não é carregada).
-   */
-  sectionsForItemIds?: (itemIds: number[]) => InstrumentSection[];
-  /**
-   * Optional per-instrument summary block rendered near the top of the report,
-   * before the per-section breakdown. Receives the computed scoreData array and
-   * the instrument definition.
-   */
-  summaryComponent?: ComponentType<{
-    scores: unknown;
-    instrument: Instrument;
-    assessmentId?: string;
-    /** Respostas por seção, para calcular os scores no cliente quando a API não os envia. */
-    sections?: Record<string, { items: SensoryItem[] }>;
-  }>;
 }
 
 /** Build the initial SensoryItem[] for a section from its instrument definition. */

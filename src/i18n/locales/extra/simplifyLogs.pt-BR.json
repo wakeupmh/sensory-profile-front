@@ -1,0 +1,16 @@
+{
+  "simplifyLogs": {
+    "quick": {
+      "now": "Agora",
+      "changeTime": "Mudar hora"
+    },
+    "abc": {
+      "optionalHint": "Pode deixar em branco o que não souber.",
+      "allEmpty": "Preencha pelo menos um campo ou a intensidade para salvar."
+    },
+    "daily": {
+      "alreadyToday": "Já registrado hoje",
+      "saveAnyway": "Salvar mesmo assim"
+    }
+  }
+}

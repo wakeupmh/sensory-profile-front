@@ -85,21 +85,12 @@ const useFormData = (initialInstrumentId: string = DEFAULT_INSTRUMENT_ID) => {
     [],
   );
 
-  const switchInstrument = useCallback((newInstrumentId: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      instrumentId: newInstrumentId,
-      sections: buildSectionsForInstrument(newInstrumentId),
-    }));
-  }, []);
-
   return {
     formData,
     setFormData,
     updateFormData,
     updateItemResponse,
     calculateRawScore,
-    switchInstrument,
   };
 };
 

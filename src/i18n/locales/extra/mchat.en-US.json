@@ -1,42 +1,4 @@
 {
-  "mchatR": {
-    "risk": {
-      "baixo": "Low Risk",
-      "medio": "Medium Risk",
-      "alto": "High Risk"
-    },
-    "failedCount": "Items not passed: {{count}}/20",
-    "explanation": {
-      "baixo": "Low-risk result: few or no signs of autism. Keep monitoring the child's development and keep up routine pediatric visits.",
-      "medio": "Medium-risk result: the Follow-Up Interview (M-CHAT-R/F) is recommended to look more closely at the items not passed. If the risk is confirmed, seek a specialized evaluation.",
-      "alto": "High-risk result: a specialized diagnostic evaluation is needed as soon as possible. Book an appointment with a professional trained in child development (neuropediatrician, child psychiatrist or multidisciplinary team)."
-    },
-    "highRisk": {
-      "title": "Next step: specialized evaluation",
-      "body": "By protocol, the Follow-Up Interview is not indicated at this risk level. Refer the child now for a diagnostic evaluation and early intervention, without waiting for further screening. Bring this report to the appointment."
-    },
-    "startFollowup": "Start Follow-Up Interview →",
-    "failedItemsTitle": "Items not passed (position in the screening)",
-    "noFailedItems": "No items not passed."
-  },
-  "mchatFollowup": {
-    "risk": {
-      "baixo": "Low Risk",
-      "alto": "High Risk"
-    },
-    "failedCountOne": "{{count}} item still not passed after follow-up",
-    "failedCountOther": "{{count}} items still not passed after follow-up",
-    "explanation": {
-      "baixo": "After the interview, fewer than 2 items remained not passed: the screening is considered negative. Keep monitoring development and rescreen if new concerns come up.",
-      "alto": "After the interview, 2 or more items remained not passed: the screening is considered positive. Refer the child for a specialized diagnostic evaluation and early intervention."
-    },
-    "resultPerItem": "Result per item",
-    "itemLabel": "Item {{n}}",
-    "result": {
-      "passou": "Passed",
-      "falhou": "Failed"
-    }
-  },
   "assessmentForm": {
     "item": "Item",
     "description": "Description",
