@@ -81,7 +81,7 @@ export function useVoiceDictation(onText: (text: string) => void): UseVoiceDicta
     setState('sending');
     try {
       const token = await getTokenRef.current();
-      const { note, uploadUrl } = await voiceNoteApi.create(token, recording.mimeType);
+      const { note, uploadUrl } = await voiceNoteApi.create(token, recording.mimeType, recording.blob.size);
       await voiceNoteApi.uploadAudio(uploadUrl, recording.blob, recording.mimeType);
       await voiceNoteApi.startTranscription(token, note.id);
 

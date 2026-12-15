@@ -10,7 +10,9 @@ export interface AccessLogEntry {
    * terceiro — antes a tela assumia que toda linha sem nome era do próprio
    * responsável, e por isso mostrava "Você" até nas ações de outra pessoa.
    */
-  actorUserId: string;
+  actorUserId: string | null;
+  /** 'public_link' quando a leitura veio de um link público, sem sessão. */
+  via?: 'public_link' | null;
   professionalId: string | null;
   /**
    * Nome resolvido pelo backend a partir das concessões desta criança

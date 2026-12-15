@@ -368,8 +368,12 @@
       "therapy": "Terapia",
       "therapy_sessions": "Sessões de terapia",
       "goal_comment": "Nota em meta",
-      "child_goals": "Metas"
-    }
+      "child_goals": "Metas",
+      "about_shares": "Página \"Quem eu sou\" (link)",
+      "report_shares": "Resumo compartilhado (link)",
+      "smart_form_parts": "Pedido de formulário (link)"
+    },
+    "publicLink": "Alguém com o link"
   },
   "p1Caregivers": {
     "errLoad": "Não foi possível carregar os cuidadores.",

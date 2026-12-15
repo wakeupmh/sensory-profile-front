@@ -368,8 +368,12 @@
       "therapy": "Therapy",
       "therapy_sessions": "Therapy sessions",
       "goal_comment": "Goal note",
-      "child_goals": "Goals"
-    }
+      "child_goals": "Goals",
+      "about_shares": "About page (link)",
+      "report_shares": "Shared summary (link)",
+      "smart_form_parts": "Form request (link)"
+    },
+    "publicLink": "Someone with the link"
   },
   "p1Caregivers": {
     "errLoad": "Could not load caregivers.",

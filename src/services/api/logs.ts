@@ -78,8 +78,8 @@ export const logApi = {
 };
 
 export const voiceNoteApi = {
-  create: (token: string | null, mimeType: string): Promise<CreateVoiceNoteResponse> =>
-    requestData<CreateVoiceNoteResponse>('post', token, '/api/voice-notes', { mimeType }),
+  create: (token: string | null, mimeType: string, sizeBytes: number): Promise<CreateVoiceNoteResponse> =>
+    requestData<CreateVoiceNoteResponse>('post', token, '/api/voice-notes', { mimeType, sizeBytes }),
 
   startTranscription: (token: string | null, id: string): Promise<VoiceNote> =>
     requestData<VoiceNote>('post', token, `/api/voice-notes/${id}/transcribe`),
