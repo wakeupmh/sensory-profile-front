@@ -117,7 +117,16 @@ export function InvitationAcceptShell<TSuccess>({
 
       <Box style={{ position: 'relative', maxWidth: 540, margin: '0 auto' }}>
         <Flex justify="center" mb="5">
-          <span style={{ display: 'inline-flex', padding: '6px 14px', borderRadius: 999, background: 'rgba(255,255,255,0.85)' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              padding: '6px 14px',
+              borderRadius: 999,
+              background: 'rgba(255,255,255,0.85)',
+              '--color-ink': '#0A0A1A',
+              '--color-card-surface': '#FFFFFF',
+            } as CSSProperties}
+          >
             <VelaLogo size={26} />
           </span>
         </Flex>

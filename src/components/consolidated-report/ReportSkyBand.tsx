@@ -16,9 +16,18 @@ const ReportSkyBand: React.FC<ReportSkyBandProps> = ({ title, subtitle, actions 
   const { t } = useTranslation();
   const [part] = useState(() => dayPart(new Date()));
   const sky = SKIES[part];
-  const ink = part === 'dusk' || part === 'night' ? '#FFFFFF' : '#0A0A1A';
+  const isDarkSky = part === 'dusk' || part === 'night';
+  const ink = isDarkSky ? '#FFFFFF' : '#0A0A1A';
   return (
-    <header className="vela-report-band" style={{ background: sky.sky, color: ink }}>
+    <header
+      className="vela-report-band"
+      style={{
+        background: sky.sky,
+        color: ink,
+        '--color-ink': ink,
+        '--color-card-surface': isDarkSky ? '#171A21' : '#FFFFFF',
+      } as React.CSSProperties}
+    >
       <div className="vela-report-wordmark" aria-label={t('velaReport.wordmark')}>
         <VelaLogo size={20} />
       </div>
