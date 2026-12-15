@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertDialog, Box, Flex } from '@radix-ui/themes';
 import { SpeakerLoudIcon } from '@radix-ui/react-icons';
 import { dailyReportApi, logApi } from '../services/api';
 import { todayLocal } from '../utils/date';
 import type { DailyReport, SuggestedLog } from '../types/dailyReports';
+import type { LogType } from '../types/logs';
 import { useDomainPage } from '../hooks/useDomainPage';
 import { useDomainResource } from '../hooks/useDomainResource';
 import { useTranscriptionPolling } from '../hooks/useTranscriptionPolling';
@@ -17,7 +18,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import DailyReportRecorder from '../components/logs/DailyReportRecorder';
-import { DailyReportCard } from '../components/logs/DailyReportCard';
+import { DailyReportCard, readSuggestedLogs } from '../components/logs/DailyReportCard';
 import type { AudioRecording } from '../hooks/useAudioRecorder';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
 
@@ -37,6 +38,9 @@ export default function DailyReportPage() {
   const [adjustedData, setAdjustedData] = useState<Record<string, Record<string, unknown>>>({});
   const [editingSuggestion, setEditingSuggestion] = useState<string | null>(null);
   const [savingTranscript, setSavingTranscript] = useState(false);
+  // Sono/humor já registrados no dia do relato, por relato. Falha de busca = sem aviso.
+  const [existingTypes, setExistingTypes] = useState<Record<string, LogType[]>>({});
+  const checkedReports = useRef<Set<string>>(new Set());
 
   const { data, loading, error, reload: fetchReports, setData } = useDomainResource(
     (token) => dailyReportApi.list(token, effectiveChildId!),
@@ -50,6 +54,43 @@ export default function DailyReportPage() {
   );
 
   const pollTimedOut = useTranscriptionPolling(reports, setReports, getTokenRef);
+
+  // Uma vez por relato pronto: vê se já existe sono/humor da criança naquele dia, para avisar antes de duplicar.
+  useEffect(() => {
+    for (const report of reports) {
+      if (report.status !== 'ready' || checkedReports.current.has(report.id)) continue;
+      const types = [...new Set(readSuggestedLogs(report).map((s) => s.logType))].filter(
+        (type): type is LogType => type === 'sleep' || type === 'mood',
+      );
+      if (types.length === 0) continue;
+      checkedReports.current.add(report.id);
+      void (async () => {
+        try {
+          const token = await getTokenRef.current();
+          const dayStart = new Date(`${report.reportDate}T00:00:00`).toISOString();
+          const dayEnd = new Date(`${report.reportDate}T23:59:59.999`).toISOString();
+          const found = await Promise.all(
+            types.map(async (logType) => {
+              const page = await logApi.getLogs(token, {
+                childId: report.childId,
+                logType,
+                from: dayStart,
+                to: dayEnd,
+                limit: 5,
+              });
+              return (page.data ?? []).length > 0 ? logType : null;
+            }),
+          );
+          setExistingTypes((prev) => ({
+            ...prev,
+            [report.id]: found.filter((type): type is LogType => type !== null),
+          }));
+        } catch {
+          /* silencioso: sem o aviso, o registro continua possível */
+        }
+      })();
+    }
+  }, [reports, getTokenRef]);
 
   const handleFinishRecording = async (recording: AudioRecording) => {
     const token = await getTokenRef.current();
@@ -230,6 +271,7 @@ export default function DailyReportPage() {
               }}
               onRequestDelete={() => setDeleting(report)}
               savedLogs={savedLogs}
+              existingLogTypes={existingTypes[report.id]}
               savingLogKey={savingLog}
               adjustedData={adjustedData}
               editingSuggestionKey={editingSuggestion}

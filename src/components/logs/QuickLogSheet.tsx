@@ -36,6 +36,9 @@ export default function QuickLogSheet({
   const [step, setStep] = useState<'type' | 'form'>('type');
   const [selectedType, setSelectedType] = useState<LogType | null>(defaultLogType ?? null);
   const [occurredAt, setOccurredAt] = useState<string>('');
+  // A hora fica escondida ("Agora") até a pessoa pedir para mudar; sem isso, salva o momento atual.
+  const [showTime, setShowTime] = useState(false);
+  const timeVisible = showTime || !!editLog;
   const [notes, setNotes] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +91,7 @@ export default function QuickLogSheet({
       .toISOString()
       .slice(0, 16);
     setOccurredAt(local);
+    setShowTime(false);
     setStep(defaultLogType ? 'form' : 'type');
     setSelectedType(defaultLogType ?? null);
     setNotes(editLog?.notes ?? '');
@@ -104,7 +108,7 @@ export default function QuickLogSheet({
 
   const handleDataSubmit = async (data: LogData) => {
     if (!selectedType) return;
-    const when = new Date(occurredAt);
+    const when = timeVisible ? new Date(occurredAt) : new Date();
     if (Number.isNaN(when.getTime())) {
       setError(t('p2Logs.quick.invalidDate'));
       return;
@@ -139,38 +143,50 @@ export default function QuickLogSheet({
       title={editLog ? t('oneTapLog.editTitle') : step === 'form' && selectedType ? t(`p2Logs.types.${selectedType}`) : t('p2Logs.quick.title')}
     >
         <Box mb="4">
-          <label
-            htmlFor="quicklog-data-hora"
-            style={{
-              display: 'block',
-              fontFamily: fonts.display,
-              fontSize: '13px',
-              fontWeight: 600,
-              color: colors.ink,
-              marginBottom: '6px',
-            }}
-          >
-            {t('p2Logs.quick.dateTime')} <span style={{ color: colors.error }} aria-hidden="true">*</span>
-          </label>
-          <input
-            id="quicklog-data-hora"
-            type="datetime-local"
-            value={occurredAt}
-            onChange={(e) => setOccurredAt(e.target.value)}
-            style={{
-              width: '100%',
-              height: '44px',
-              padding: '0 12px',
-              backgroundColor: colors.surface,
-              border: `2px solid ${colors.ink}`,
-              borderRadius: radii.md,
-              fontFamily: fonts.display,
-              fontSize: '14px',
-              color: colors.ink,
-              boxSizing: 'border-box',
-              boxShadow: shadows['card-sm'],
-            }}
-          />
+          {timeVisible ? (
+            <>
+              <label
+                htmlFor="quicklog-data-hora"
+                style={{
+                  display: 'block',
+                  fontFamily: fonts.display,
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  color: colors.ink,
+                  marginBottom: '6px',
+                }}
+              >
+                {t('p2Logs.quick.dateTime')}
+              </label>
+              <input
+                id="quicklog-data-hora"
+                type="datetime-local"
+                value={occurredAt}
+                onChange={(e) => setOccurredAt(e.target.value)}
+                style={{
+                  width: '100%',
+                  height: '44px',
+                  padding: '0 12px',
+                  backgroundColor: colors.surface,
+                  border: `2px solid ${colors.ink}`,
+                  borderRadius: radii.md,
+                  fontFamily: fonts.display,
+                  fontSize: '14px',
+                  color: colors.ink,
+                  boxSizing: 'border-box',
+                  boxShadow: shadows['card-sm'],
+                }}
+              />
+            </>
+          ) : (
+            <Flex align="center" gap="2" style={{ fontFamily: fonts.display, fontSize: '14px', color: colors.ink }}>
+              <span style={{ fontWeight: 600 }}>{t('simplifyLogs.quick.now')}</span>
+              <span aria-hidden="true">·</span>
+              <button type="button" className="vela-text-action" onClick={() => setShowTime(true)}>
+                {t('simplifyLogs.quick.changeTime')}
+              </button>
+            </Flex>
+          )}
         </Box>
 
         {step === 'type' && (

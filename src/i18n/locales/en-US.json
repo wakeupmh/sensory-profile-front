@@ -87,7 +87,7 @@
     },
     "emailReminders": {
       "title": "Email reminders",
-      "description": "Besides the in-app reminders feed, get an email when something is coming due in the next few days (doctor follow-ups, IEP reviews, medication running out, documents, and more).",
+      "description": "Get an email when something is due soon: follow-ups, IEP reviews, medication, documents.",
       "toggleLabel": "Receive email reminders",
       "sentTo": "Sent to {{email}}",
       "emailUnknown": "Your email hasn't been identified yet — use the app normally and it'll be captured automatically",
@@ -458,7 +458,7 @@
     "title": "Before you start",
     "updated": "We have changed how we handle data. Please read and confirm again to continue.",
     "whatWeStore": "This app stores health information about the child: assessments, daily logs, appointments, medications, therapies and documents.",
-    "whyWeStore": "This data is used only so you can record the child's care and share it with the people you choose, such as caregivers and professionals. You can export or delete everything at any time in Settings.",
+    "whyWeStore": "Data is used only to track the child's care and share it with people you choose. Export or delete it in Settings.",
     "readMore": "To learn more, read:",
     "privacyLink": "Privacy Policy",
     "termsLink": "Terms of Use",

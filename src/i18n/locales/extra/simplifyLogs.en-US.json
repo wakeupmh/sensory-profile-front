@@ -1,0 +1,16 @@
+{
+  "simplifyLogs": {
+    "quick": {
+      "now": "Now",
+      "changeTime": "Change time"
+    },
+    "abc": {
+      "optionalHint": "You can leave anything you don't know blank.",
+      "allEmpty": "Fill in at least one field or the intensity to save."
+    },
+    "daily": {
+      "alreadyToday": "Already logged today",
+      "saveAnyway": "Save anyway"
+    }
+  }
+}

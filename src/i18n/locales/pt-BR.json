@@ -87,7 +87,7 @@
     },
     "emailReminders": {
       "title": "Lembretes por e-mail",
-      "description": "Além do feed de lembretes no app, receba um e-mail quando algo estiver vencendo nos próximos dias (retornos médicos, revisões de PEI, fim de medicamento, documentos e mais).",
+      "description": "Receba e-mail quando algo vencer nos próximos dias: retornos, PEI, remédios e documentos.",
       "toggleLabel": "Receber lembretes por e-mail",
       "sentTo": "Enviado para {{email}}",
       "emailUnknown": "Seu e-mail ainda não foi identificado — acesse o app normalmente e ele será capturado automaticamente",
@@ -458,7 +458,7 @@
     "title": "Antes de começar",
     "updated": "Atualizamos a forma como cuidamos dos dados. Leia e confirme de novo para continuar.",
     "whatWeStore": "Este app guarda informações de saúde sobre a criança: avaliações, registros do dia a dia, consultas, medicamentos, terapias e documentos.",
-    "whyWeStore": "Esses dados servem só para você registrar o acompanhamento da criança e compartilhar com as pessoas que você escolher, como cuidadores e profissionais. Você pode exportar ou apagar tudo quando quiser, em Configurações.",
+    "whyWeStore": "Dados só para acompanhar a criança e compartilhar com quem você escolher. Exporte ou apague tudo em Configurações.",
     "readMore": "Para saber mais, leia:",
     "privacyLink": "Política de Privacidade",
     "termsLink": "Termos de Uso",
