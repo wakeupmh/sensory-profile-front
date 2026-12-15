@@ -138,7 +138,13 @@
     "previousCountContext": "Previous period: {{count}}",
     "tapToFilter": "Tap to filter",
     "filteredBy": "Filtered: {{value}}",
-    "noFilteredMatches": "No recent occurrences match this filter."
+    "noFilteredMatches": "No recent occurrences match this filter.",
+    "crisisTitle": "During crises",
+    "avgDuration_one": "Average duration: about {{count}} minute.",
+    "avgDuration_other": "Average duration: about {{count}} minutes.",
+    "helpedTitle": "What helped most:",
+    "helpedItem_one": "{{value}} ({{count}} time)",
+    "helpedItem_other": "{{value}} ({{count}} times)"
   },
   "cDevelopment": {
     "entryType": {

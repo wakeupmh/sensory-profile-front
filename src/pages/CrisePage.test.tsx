@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import i18n from '../i18n';
@@ -13,15 +13,31 @@ const auth = vi.hoisted(() => ({
 }));
 
 const childList = vi.fn();
+const childUpdate = vi.fn();
+const getLogs = vi.fn();
 const createLog = vi.fn();
+const updateLog = vi.fn();
+const submitMock = vi.fn();
 
 vi.mock('../context/AuthContext', () => ({ useAuthContext: () => auth }));
+vi.mock('../hooks/useOfflineLogQueue', () => ({
+  useOutbox: () => ({ submit: (...args: unknown[]) => submitMock(...args) }),
+}));
 vi.mock('../services/api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../services/api')>();
   return {
     ...real,
-    childApi: { ...real.childApi, list: (...a: unknown[]) => childList(...a) },
-    logApi: { ...real.logApi, createLog: (...a: unknown[]) => createLog(...a) },
+    childApi: {
+      ...real.childApi,
+      list: (...a: unknown[]) => childList(...a),
+      update: (...a: unknown[]) => childUpdate(...a),
+    },
+    logApi: {
+      ...real.logApi,
+      getLogs: (...a: unknown[]) => getLogs(...a),
+      createLog: (...a: unknown[]) => createLog(...a),
+      updateLog: (...a: unknown[]) => updateLog(...a),
+    },
   };
 });
 
@@ -38,13 +54,15 @@ const LIA = {
   updatedAt: '',
 };
 
-function renderPage(path = '/crise') {
+function renderPage(path = '/crise?child=child-1') {
   return render(
     <ToastProvider>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/crise" element={<CrisePage />} />
           <Route path="/logs" element={<p>tela de registros</p>} />
+          <Route path="/dashboard" element={<p>início</p>} />
+          <Route path="/cuidar-de-voce" element={<p>autocuidado</p>} />
           <Route path="/children/:id" element={<p>perfil</p>} />
         </Routes>
       </MemoryRouter>
@@ -52,20 +70,110 @@ function renderPage(path = '/crise') {
   );
 }
 
+/** Acabou com a crise já anotada: devolve o payload enviado. */
+async function finishCrisis(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Acabou' }));
+  await screen.findByText('O que pode ter causado?');
+  const call = createLog.mock.calls[0] as [string, { data: Record<string, unknown>; notes: unknown; logType: string }];
+  return call[1];
+}
+
 beforeEach(async () => {
   await i18n.changeLanguage('pt-BR');
   childList.mockReset().mockResolvedValue([LIA]);
+  childUpdate.mockReset().mockResolvedValue(LIA);
+  getLogs.mockReset().mockResolvedValue({ data: [], total: 0, page: 1, limit: 100 });
   createLog.mockReset().mockImplementation(async (_t: string, payload: { childId: string }) => ({ id: 'log-1', childId: payload.childId }));
+  updateLog.mockReset().mockImplementation(async (_t: string, id: string) => ({ id }));
+  submitMock.mockReset().mockImplementation(async (_kind: string, _payload: unknown, send: (token: string | null) => Promise<unknown>) => ({
+    queued: null,
+    result: await send('token-123'),
+  }));
 });
 
-describe('CrisePage', () => {
-  it('mostra as estratégias em tópicos e o que costuma piorar, separados', async () => {
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('CrisePage: estratégias e o que piora', () => {
+  it('mostra um cartão por vez, com contagem, e o que costuma piorar', async () => {
     renderPage();
     expect(await screen.findByText('Peso nos ombros')).toBeInTheDocument();
-    expect(screen.getByText('Luz baixa')).toBeInTheDocument();
+    expect(screen.getByText('1 de 2')).toBeInTheDocument();
+    expect(screen.queryByText('Luz baixa')).toBeNull();
     expect(screen.getByRole('heading', { name: 'O que costuma piorar' })).toBeInTheDocument();
     expect(screen.getByText('secador de cabelo')).toBeInTheDocument();
     expect(screen.getByText('00:00')).toBeInTheDocument();
+  });
+
+  it('"Tentar outra" passa para a próxima e volta ao início depois da última', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await user.click(screen.getByRole('button', { name: 'Tentar outra' }));
+    expect(screen.getByText('Luz baixa')).toBeInTheDocument();
+    expect(screen.getByText('2 de 2')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tentar outra' }));
+    expect(screen.getByText('Peso nos ombros')).toBeInTheDocument();
+  });
+
+  it('"Ajudou" marca com aria-pressed e continua no mesmo cartão', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    const helped = screen.getByRole('button', { name: 'Ajudou' });
+    expect(helped).toHaveAttribute('aria-pressed', 'false');
+    await user.click(helped);
+    expect(screen.getByRole('button', { name: 'Ajudou' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Peso nos ombros')).toBeInTheDocument();
+  });
+
+  it('põe primeiro o que mais ajudou em crises passadas', async () => {
+    getLogs.mockResolvedValue({
+      data: [
+        { data: { helped: ['Luz baixa'] } },
+        { data: { helped: 'lixo' } },
+        { data: { helped: ['luz BAIXA', 7] } },
+        { data: null },
+      ],
+      total: 4,
+      page: 1,
+      limit: 100,
+    });
+    renderPage();
+    expect(await screen.findByText('Luz baixa')).toBeInTheDocument();
+    expect(screen.getByText('1 de 2')).toBeInTheDocument();
+    expect(getLogs).toHaveBeenCalledWith('token-123', { childId: 'child-1', logType: 'abc', limit: 100 });
+  });
+
+  it('o histórico que chega depois do primeiro toque não troca o cartão', async () => {
+    let resolveLogs: (v: unknown) => void = () => {};
+    getLogs.mockReturnValue(new Promise((r) => { resolveLogs = r; }));
+    const user = userEvent.setup();
+    renderPage();
+    expect(await screen.findByText('Peso nos ombros')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Ajudou/ }));
+    resolveLogs({ data: [{ data: { helped: ['Luz baixa'] } }], total: 1, page: 1, limit: 100 });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByText('Peso nos ombros')).toBeInTheDocument();
+    expect(screen.getByText('1 de 2')).toBeInTheDocument();
+  });
+
+  it('se o histórico não carrega, fica a ordem do perfil sem erro', async () => {
+    getLogs.mockRejectedValue(new Error('offline'));
+    renderPage();
+    expect(await screen.findByText('Peso nos ombros')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('triagem longa: com mais de três, fica recolhido até "Ver mais"', async () => {
+    const user = userEvent.setup();
+    childList.mockResolvedValue([{ ...LIA, sensoryTriggers: 'barulho\nluz forte\nfila\nmultidão' }]);
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    expect(screen.queryByText('multidão')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Ver mais' }));
+    expect(screen.getByText('multidão')).toBeInTheDocument();
   });
 
   it('sem estratégias, orienta a anotar depois no perfil', async () => {
@@ -80,59 +188,222 @@ describe('CrisePage', () => {
   it('com várias crianças, pede para escolher antes de mostrar o plano', async () => {
     const user = userEvent.setup();
     childList.mockResolvedValue([LIA, { ...LIA, id: 'child-2', name: 'Pedro Lima', calmingStrategies: 'Abraço firme' }]);
-    renderPage();
+    renderPage('/crise');
     await user.click(await screen.findByRole('button', { name: 'Pedro Lima' }));
     expect(await screen.findByText('Abraço firme')).toBeInTheDocument();
   });
 
-  it('"Acabou" salva a crise com a duração nas notas', async () => {
-    const user = userEvent.setup();
-    renderPage('/crise?child=child-1');
-    await screen.findByText('Peso nos ombros');
-    await user.click(screen.getByRole('button', { name: 'Acabou' }));
-
-    expect(await screen.findByText('Anotado. Você pode completar depois em Registros.')).toBeInTheDocument();
-    expect(createLog).toHaveBeenCalledTimes(1);
-    const [, payload] = createLog.mock.calls[0] as [string, { childId: string; logType: string; notes: string; data: { behavior: string } }];
-    expect(payload.childId).toBe('child-1');
-    expect(payload.logType).toBe('abc');
-    expect(payload.notes).toBe('Durou cerca de 1 minuto.');
-    expect(payload.data.behavior).toBe('Crise');
-    expect(screen.getByRole('link', { name: 'Abrir Registros' })).toHaveAttribute('href', '/logs');
-    expect(screen.getByRole('link', { name: 'Voltar ao início' })).toHaveAttribute('href', '/dashboard');
+  it('sem crianças cadastradas e com erro ao carregar, mostra a mensagem certa', async () => {
+    childList.mockResolvedValueOnce([]);
+    const { unmount } = renderPage();
+    expect(await screen.findByText('Você ainda não tem uma criança cadastrada.')).toBeInTheDocument();
+    unmount();
+    childList.mockRejectedValueOnce(new Error('500'));
+    renderPage();
+    expect(await screen.findByText('Não consegui carregar. Tente de novo.')).toBeInTheDocument();
   });
 
-  it('se salvar falha, mantém a duração e tenta de novo com a mesma', async () => {
+  it('o link de segurança abre a lista e liga para o SAMU', async () => {
     const user = userEvent.setup();
-    createLog.mockRejectedValueOnce(new Error('500'));
-    renderPage('/crise?child=child-1');
+    renderPage();
     await screen.findByText('Peso nos ombros');
-    await user.click(screen.getByRole('button', { name: 'Acabou' }));
-
-    expect(await screen.findByText(/Não consegui anotar agora/)).toBeInTheDocument();
-    expect(screen.getByText('Durou cerca de 1 minuto.')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Tentar anotar de novo' }));
-    await waitFor(() => expect(screen.getByText('Anotado. Você pode completar depois em Registros.')).toBeInTheDocument());
-    expect(createLog).toHaveBeenCalledTimes(2);
-    expect(createLog.mock.calls[1][1].notes).toBe('Durou cerca de 1 minuto.');
+    await user.click(screen.getByRole('button', { name: 'Se houver risco de se machucar' }));
+    expect(screen.getByRole('link', { name: 'Ligar para o SAMU (192)' })).toHaveAttribute('href', 'tel:192');
   });
+});
 
-  it('o cronômetro é visível e não é região viva; só o anúncio por minuto é', async () => {
-    renderPage('/crise?child=child-1');
+describe('CrisePage: cronômetro e anúncio', () => {
+  it('o cronômetro não é região viva; o anúncio a cada 5 minutos é', async () => {
+    renderPage();
     await screen.findByText('Peso nos ombros');
     const timer = screen.getByText('00:00');
     expect(timer.closest('[aria-live]')).toBeNull();
-    const liveRegions = document.querySelectorAll('[aria-live="polite"]');
-    expect(liveRegions.length).toBeGreaterThan(0);
+    const region = document.querySelector('.sr-only[aria-live="polite"]');
+    expect(region).not.toBeNull();
+    expect(region).toHaveTextContent('');
   });
 
-  it('o cronômetro anda sozinho', async () => {
+  it('ao chegar a 5 minutos, mostra a linha calma e anuncia uma vez', async () => {
     const realNow = Date.now();
-    renderPage('/crise?child=child-1');
+    renderPage();
     await screen.findByText('Peso nos ombros');
-    const spy = vi.spyOn(Date, 'now').mockReturnValue(realNow + 65_000);
-    await waitFor(() => expect(screen.getByText(/^01:0[45]$/)).toBeInTheDocument(), { timeout: 2500 });
-    spy.mockRestore();
+    vi.spyOn(Date, 'now').mockReturnValue(realNow + 5 * 60_000 + 2_000);
+    await waitFor(() => expect(document.querySelector('.sr-only[aria-live="polite"]')).toHaveTextContent('Já passaram 5 minutos.'), { timeout: 2500 });
+    expect(screen.getByText('Já passaram 5 minutos.', { selector: 'p.crise-mark' })).toBeInTheDocument();
+  });
+});
+
+describe('CrisePage: Acabou', () => {
+  it('salva na hora com durationMinutes e helped, e nada de duração nas notas', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await user.click(screen.getByRole('button', { name: 'Ajudou' }));
+    const payload = await finishCrisis(user);
+
+    expect(payload.logType).toBe('abc');
+    expect(payload.notes).toBeNull();
+    expect(payload.data.durationMinutes).toBe(1);
+    expect(payload.data.helped).toEqual(['Peso nos ombros']);
+    expect(payload.data.behavior).toBe('Crise');
+  });
+
+  it('sem nada marcado, não envia helped', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    const payload = await finishCrisis(user);
+    expect(payload.data).not.toHaveProperty('helped');
+  });
+
+  it('se o salvamento falha, mantém a tentativa e tenta de novo com o mesmo registro', async () => {
+    const user = userEvent.setup();
+    submitMock.mockRejectedValueOnce(new Error('500'));
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await user.click(screen.getByRole('button', { name: 'Acabou' }));
+    expect(await screen.findByText(/Não consegui anotar agora/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tentar anotar de novo' }));
+    expect(await screen.findByText('O que pode ter causado?')).toBeInTheDocument();
+    expect(submitMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('offline (fila): diz que vai subir sozinho e pula o momento de perguntas', async () => {
+    const user = userEvent.setup();
+    submitMock.mockResolvedValueOnce({ queued: { id: 'q-1' }, result: null });
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await user.click(screen.getByRole('button', { name: 'Acabou' }));
+    expect(await screen.findByText('Anotado. Quando a internet voltar, o registro é enviado.')).toBeInTheDocument();
+    expect(screen.queryByText('O que pode ter causado?')).toBeNull();
+    expect(screen.queryByText('Quer anotar mais? Tudo é opcional.')).toBeNull();
+  });
+});
+
+describe('CrisePage: perguntas depois de salvar', () => {
+  it('"Salvar" envia o PATCH com a causa escolhida e o que ajudou, sem humor', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await user.click(screen.getByRole('button', { name: 'Ajudou' }));
+    await finishCrisis(user);
+
+    await user.click(screen.getByRole('button', { name: 'secador de cabelo' }));
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(updateLog).toHaveBeenCalledTimes(1));
+    const [token, id, body] = updateLog.mock.calls[0] as [string, string, { logType: string; data: Record<string, unknown> }];
+    expect(token).toBe('token-123');
+    expect(id).toBe('log-1');
+    // Com logType, o servidor valida o registro ABC inteiro.
+    expect(body.logType).toBe('abc');
+    expect(body.data).toMatchObject({
+      antecedent: 'secador de cabelo',
+      behavior: 'Crise',
+      durationMinutes: 1,
+      helped: ['Peso nos ombros'],
+    });
+    expect(await screen.findByText('Anotado. Você pode completar depois em Registros.')).toBeInTheDocument();
+  });
+
+  it('"Não sei" mantém o rótulo de não informado na causa', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await finishCrisis(user);
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(updateLog).toHaveBeenCalled());
+    const body = updateLog.mock.calls[0][2] as { data: { antecedent: string } };
+    expect(body.data.antecedent).toBe('Não informado');
+  });
+
+  it('"Salvar no perfil" (marcado por padrão) acrescenta a outra coisa às estratégias', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await finishCrisis(user);
+    await user.type(screen.getByRole('textbox', { name: 'Outra coisa ajudou' }), 'Fone de ouvido');
+    expect(screen.getByRole('checkbox', { name: 'Salvar no perfil, para aparecer na próxima vez' })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(childUpdate).toHaveBeenCalledTimes(1));
+    expect(childUpdate).toHaveBeenCalledWith(
+      'child-1',
+      { calmingStrategies: '- Peso nos ombros\n- Luz baixa\nFone de ouvido' },
+      'token-123',
+    );
+    const body = updateLog.mock.calls[0][2] as { data: { helped: string[] } };
+    expect(body.data.helped).toEqual(['Fone de ouvido']);
+  });
+
+  it('desmarcando "Salvar no perfil", não mexe no perfil', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await finishCrisis(user);
+    await user.type(screen.getByRole('textbox', { name: 'Outra coisa ajudou' }), 'Fone de ouvido');
+    await user.click(screen.getByRole('checkbox', { name: 'Salvar no perfil, para aparecer na próxima vez' }));
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(updateLog).toHaveBeenCalled());
+    expect(childUpdate).not.toHaveBeenCalled();
+  });
+
+  it('"Mal" mostra o link de autocuidado e não guarda o humor', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await finishCrisis(user);
+    await user.click(screen.getByRole('button', { name: 'Mal' }));
+    const link = screen.getByRole('link', { name: 'Um minuto para você' });
+    expect(link).toHaveAttribute('href', '/cuidar-de-voce');
+
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(updateLog).toHaveBeenCalled());
+    const data = (updateLog.mock.calls[0][2] as { data: Record<string, unknown> }).data;
+    expect(Object.keys(data)).not.toContain('mood');
+    expect(Object.values(data)).not.toContain('Mal');
+  });
+
+  it('"Bem" não mostra o link de autocuidado', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await finishCrisis(user);
+    await user.click(screen.getByRole('button', { name: 'Bem' }));
+    expect(screen.queryByRole('link', { name: 'Um minuto para você' })).toBeNull();
+  });
+
+  it('erro ao salvar mostra aviso e mantém o formulário', async () => {
+    const user = userEvent.setup();
+    updateLog.mockRejectedValueOnce(new Error('500'));
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await finishCrisis(user);
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    expect(await screen.findByText('Não consegui salvar agora. Tente de novo.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeInTheDocument();
+  });
+
+  it('"Pular" vai para o fim, com os links para Registros e para o início', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await finishCrisis(user);
+    await user.click(screen.getByRole('button', { name: 'Pular' }));
+    expect(updateLog).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Abrir Registros' })).toHaveAttribute('href', '/logs');
+    const back = screen.getByRole('link', { name: 'Voltar ao início' });
+    expect(back).toHaveAttribute('href', '/dashboard');
+    expect(within(back.parentElement as HTMLElement).getByText('Anotado. Você pode completar depois em Registros.')).toBeInTheDocument();
+  });
+
+  it('depois do "Acabou", o título diz que passou e quanto durou, sem cronômetro', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    await finishCrisis(user);
+    expect(screen.getByRole('heading', { level: 1, name: 'A crise passou' })).toBeInTheDocument();
+    expect(screen.getByText(/Durou cerca de 1 minuto/)).toBeInTheDocument();
+    expect(screen.queryByTestId('crise-timer')).toBeNull();
   });
 });

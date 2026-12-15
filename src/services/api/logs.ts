@@ -1,4 +1,4 @@
-import type { BehaviorInsights, BehaviorOccurrence } from '../../types/behaviorInsights';
+import type { BehaviorInsights, BehaviorOccurrence, BehaviorTopItem } from '../../types/behaviorInsights';
 import type { ChildPatterns } from '../../types/patterns';
 import type { ChildMoments } from '../../types/moments';
 import type { ChildNoticed, Noticed } from '../../types/noticed';
@@ -128,6 +128,8 @@ type RawBehaviorInsights = Partial<
   byHour?: Record<string, number> | HourBucket[];
   recentOccurrences?: BehaviorOccurrence[];
   recentIncidents?: BehaviorOccurrence[];
+  averageDurationMinutes?: number | null;
+  topHelped?: BehaviorTopItem[];
 };
 
 function normalizeBucketMap<K extends 'weekday' | 'hour'>(
@@ -166,6 +168,8 @@ export const behaviorInsightsApi = {
       topAntecedents: raw.topAntecedents ?? [],
       topBehaviors: raw.topBehaviors ?? [],
       recent: raw.recent ?? raw.recentIncidents ?? raw.recentOccurrences ?? [],
+      averageDurationMinutes: raw.averageDurationMinutes ?? null,
+      topHelped: raw.topHelped ?? [],
     };
   },
 };

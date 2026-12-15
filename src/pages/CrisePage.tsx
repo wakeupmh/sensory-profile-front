@@ -1,29 +1,44 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, Flex } from '@radix-ui/themes';
-import GumroadButton from '../components/design-system/GumroadButton';
-import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import CalmHelpSheet from '../components/calm/CalmHelpSheet';
 import { buildOneTapPayload } from '../components/logs/OneTapLogSheet';
+import BreathingPanel from '../components/crise/BreathingPanel';
+import CrisisDebrief from '../components/crise/CrisisDebrief';
+import SafetyPanel from '../components/crise/SafetyPanel';
+import StrategyDeck from '../components/crise/StrategyDeck';
+import { useWakeLock } from '../components/crise/useWakeLock';
 import { useAuthContext } from '../context/AuthContext';
 import { useOutbox } from '../hooks/useOfflineLogQueue';
 import { LOG_KIND } from '../services/offlineLogQueue';
 import { childApi, logApi, type ChildData } from '../services/api';
 import type { CreateLogPayload } from '../types/logs';
 import { announceHardDay } from '../utils/hardDay';
-import { colors, spacing } from '../theme/tokens';
-import { durationNote, formatTimer, minutesSince, splitLines } from '../components/papeis/crise';
+import {
+  fiveMinuteMark,
+  formatTimer,
+  helpedForSave,
+  minutesSince,
+  pastHelpedFrom,
+  rankStrategies,
+  splitLines,
+  type CrisisLogData,
+} from '../components/papeis/crise';
+import '../styles/crise.css';
 
-interface Ending {
+/** Até aqui, a lista de "o que costuma piorar" aparece inteira; acima disso, fica recolhida. */
+const TRIGGERS_INLINE_MAX = 3;
+
+type Stage = 'live' | 'saving' | 'error' | 'debrief' | 'queued' | 'done';
+
+interface Pending {
   endedAt: number;
-  minutes: number;
   payload: CreateLogPayload;
 }
 
 /**
- * Tela para usar durante a crise: poucos elementos, texto grande, sem animação e sem som.
- * "Acabou" anota o registro com a duração; se falhar, a duração fica guardada para tentar de novo.
+ * Tela de crise: tela cheia, uma mão, pouca coisa para ler. "Acabou" salva na hora;
+ * depois, perguntas opcionais. Nada aqui depende de animação, som ou vibração.
  */
 export default function CrisePage() {
   const { t } = useTranslation();
@@ -38,9 +53,18 @@ export default function CrisePage() {
   const [pickedId, setPickedId] = useState(() => searchParams.get('child') ?? '');
   const [startedAt] = useState(() => Date.now());
   const [now, setNow] = useState(startedAt);
-  const [ending, setEnding] = useState<Ending | null>(null);
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [stage, setStage] = useState<Stage>('live');
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [savedLogId, setSavedLogId] = useState<string | null>(null);
+  const [helped, setHelped] = useState<string[]>([]);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [breathing, setBreathing] = useState(false);
+  const [triggersOpen, setTriggersOpen] = useState(false);
+  const [pastHelped, setPastHelped] = useState<string[][]>([]);
+  const [markLine, setMarkLine] = useState('');
+  const announcedMarkRef = useRef(0);
+
+  useWakeLock(stage === 'live' || stage === 'saving' || stage === 'error');
 
   useEffect(() => {
     let cancelled = false;
@@ -57,174 +81,251 @@ export default function CrisePage() {
     };
   }, []);
 
-  // Cronômetro: para quando a crise é anotada. Sem animação; só o número muda.
-  useEffect(() => {
-    if (ending) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [ending]);
-
   const child = children
     ? children.find((c) => c.id === pickedId) ?? (children.length === 1 ? children[0] : null)
     : null;
-  const elapsedMs = (ending ? ending.endedAt : now) - startedAt;
-  const elapsedMinutes = Math.floor(elapsedMs / 60_000);
+  const childId = child?.id;
+  const profileText = child?.calmingStrategies;
 
-  const save = async (pending: Ending) => {
-    setSaveState('saving');
+  // Histórico: o que ajudou antes vem primeiro. Se não carregar, fica a ordem do perfil.
+  useEffect(() => {
+    if (!childId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const page = await logApi.getLogs(await getTokenRef.current(), { childId, logType: 'abc', limit: 100 });
+        if (!cancelled) setPastHelped(pastHelpedFrom(Array.isArray(page?.data) ? page.data : []));
+      } catch {
+        // Silencioso: a ordem do perfil já serve.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [childId]);
+
+  const lines = useMemo(() => splitLines(profileText), [profileText]);
+  const ranked = useMemo(() => rankStrategies(lines, pastHelped), [lines, pastHelped]);
+  // Depois do primeiro toque, a ordem fica: o histórico que chega tarde não troca o cartão.
+  const [frozen, setFrozen] = useState<string[] | null>(null);
+  const strategies = frozen ?? ranked;
+  const triggers = useMemo(() => splitLines(child?.sensoryTriggers), [child?.sensoryTriggers]);
+
+  // Cronômetro: para quando a crise é anotada. Só o número muda; nenhuma região viva.
+  useEffect(() => {
+    if (pending) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [pending]);
+
+  const elapsedMs = (pending ? pending.endedAt : now) - startedAt;
+
+  // Marca de 5 em 5 minutos: a linha visível muda, e o anúncio sai uma vez por marca.
+  const mark = fiveMinuteMark(elapsedMs);
+  useEffect(() => {
+    if (mark > announcedMarkRef.current) {
+      announcedMarkRef.current = mark;
+      setMarkLine(t('papeis.crise.markLine', { count: mark }));
+    }
+  }, [mark, t]);
+
+  const save = async (current: Pending) => {
+    setStage('saving');
     try {
-      const outcome = await submit(LOG_KIND, pending.payload, (token) => logApi.createLog(token, pending.payload));
-      setSaveState('saved');
+      const outcome = await submit(LOG_KIND, current.payload, (token) => logApi.createLog(token, current.payload));
       const logId = outcome.queued ? undefined : outcome.result.id;
-      announceHardDay({ logId, childId: pending.payload.childId });
+      announceHardDay({ logId, childId: current.payload.childId });
+      if (logId) {
+        setSavedLogId(logId);
+        setStage('debrief');
+      } else {
+        setStage('queued');
+      }
     } catch {
-      setSaveState('error');
+      setStage('error');
     }
   };
 
   const finish = () => {
-    if (!child || ending) return;
+    if (!child || pending || stage !== 'live') return;
     const endedAt = Date.now();
-    const payload = buildOneTapPayload(
+    const base = buildOneTapPayload(
       'crisis',
       child.id,
       { crisis: t('oneTapLog.crisisBehavior'), notInformed: t('oneTapLog.notInformed') },
       undefined,
       new Date(startedAt),
     );
-    const minutes = minutesSince(startedAt, endedAt);
-    payload.notes = durationNote(t, minutes);
-    const pending: Ending = { endedAt, minutes, payload };
-    setEnding(pending);
-    void save(pending);
+    const helpedList = helpedForSave(helped);
+    const data: CrisisLogData = {
+      ...(base.data as CrisisLogData),
+      durationMinutes: minutesSince(startedAt, endedAt),
+    };
+    if (helpedList.length > 0) data.helped = helpedList;
+    const payload: CreateLogPayload = { ...base, data };
+    const current: Pending = { endedAt, payload };
+    setPending(current);
+    void save(current);
   };
 
-  const retry = () => {
-    if (ending) void save(ending);
-  };
+  const toggleHelped = (text: string) =>
+    setHelped((current) => (current.includes(text) ? current.filter((x) => x !== text) : [...current, text]));
 
-  const lines = splitLines(child?.calmingStrategies);
-  const triggers = splitLines(child?.sensoryTriggers);
+  const live = stage === 'live' || stage === 'saving' || stage === 'error';
+  const deckVisible = stage === 'live' && strategies.length > 0;
+  const triggersCollapsed = triggers.length > TRIGGERS_INLINE_MAX && !triggersOpen;
+  const visibleTriggers = triggersCollapsed ? triggers.slice(0, TRIGGERS_INLINE_MAX) : triggers;
 
   return (
-    <Box style={{ maxWidth: 640, margin: '0 auto' }}>
-      <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
-        {t('papeis.crise.title')}
-      </GumroadHeading>
-      <GumroadText level="body-md" as="p" color={colors.ink} style={{ marginBottom: spacing.lg }}>
-        {t('papeis.crise.intro')}
-      </GumroadText>
+    <div className="crise-page">
+      <header className="crise-top">
+        <Link to="/dashboard" className="crise-link">{t('papeis.crise.exit')}</Link>
+      </header>
 
-      {loadError && (
-        <GumroadText level="body-md" as="p" color={colors.ink}>{t('papeis.crise.loadError')}</GumroadText>
-      )}
+      <main className="crise-main">
+        {child && stage === 'live' && (
+          <p className="crise-timer" data-testid="crise-timer">
+            {formatTimer(elapsedMs)}
+          </p>
+        )}
+        {child && stage === 'live' && mark > 0 && <p className="crise-muted crise-mark">{markLine}</p>}
+        {child && <p className="sr-only" role="status" aria-live="polite">{markLine}</p>}
 
-      {children !== null && children.length === 0 && (
-        <Flex direction="column" gap="3" align="start">
-          <GumroadText level="body-md" as="p" color={colors.ink}>{t('papeis.crise.noChildren')}</GumroadText>
-          <GumroadButton variant="secondary" size="lg" asChild>
-            <Link to="/children" style={{ textDecoration: 'none' }}>{t('papeis.crise.addChild')}</Link>
-          </GumroadButton>
-        </Flex>
-      )}
+        {/* Depois do "Acabou", a tela para de pedir atenção e diz quanto durou. */}
+        <h1 className="crise-title">{pending ? t('papeis.crise.endedTitle') : t('papeis.crise.title')}</h1>
+        <p className="crise-muted crise-intro">
+          {pending ? t('papeis.crise.endedIntro', { count: minutesSince(startedAt, pending.endedAt) }) : t('papeis.crise.intro')}
+        </p>
 
-      {children !== null && children.length > 1 && !child && (
-        <section aria-labelledby="crise-pick-title" style={{ marginBottom: spacing.lg }}>
-          <h2 id="crise-pick-title" style={{ fontSize: 20, fontWeight: 700, margin: '0 0 12px' }}>
-            {t('papeis.crise.pickChild')}
-          </h2>
-          <Flex direction="column" gap="2">
+        {loadError && <p className="crise-body">{t('papeis.crise.loadError')}</p>}
+
+        {children !== null && children.length === 0 && (
+          <div className="crise-stack">
+            <p className="crise-body">{t('papeis.crise.noChildren')}</p>
+            <Link to="/children" className="crise-btn">{t('papeis.crise.addChild')}</Link>
+          </div>
+        )}
+
+        {children !== null && children.length > 1 && !child && (
+          <section aria-labelledby="crise-pick-title" className="crise-stack">
+            <h2 id="crise-pick-title" className="crise-h2">{t('papeis.crise.pickChild')}</h2>
             {children.map((c) => (
-              <GumroadButton key={c.id} variant="secondary" size="lg" onClick={() => setPickedId(c.id)}>
+              <button key={c.id} type="button" className="crise-btn" onClick={() => setPickedId(c.id)}>
                 {c.name}
-              </GumroadButton>
+              </button>
             ))}
-          </Flex>
-        </section>
-      )}
+          </section>
+        )}
+
+        {child && live && (
+          <>
+            {deckVisible ? (
+              <>
+                <h2 className="crise-h2">{t('papeis.crise.strategiesTitle')}</h2>
+                <StrategyDeck
+                  strategies={strategies}
+                  helped={helped}
+                  onToggleHelped={toggleHelped}
+                  onInteract={() => setFrozen((f) => f ?? ranked)}
+                />
+              </>
+            ) : strategies.length === 0 ? (
+              <section aria-labelledby="crise-calm-title" className="crise-stack">
+                <h2 id="crise-calm-title" className="crise-h2">{t('papeis.crise.strategiesTitle')}</h2>
+                <p className="crise-body">{t('papeis.crise.emptyStrategies')}</p>
+                <Link to={`/children/${encodeURIComponent(child.id)}`} className="crise-btn">
+                  {t('papeis.crise.profileLink')}
+                </Link>
+              </section>
+            ) : null}
+
+            {triggers.length > 0 && (
+              <section aria-labelledby="crise-triggers-title" className="crise-triggers">
+                <h2 id="crise-triggers-title" className="crise-h3">{t('papeis.crise.triggersTitle')}</h2>
+                <ul className="crise-list">
+                  {visibleTriggers.map((line) => <li key={line}>{line}</li>)}
+                </ul>
+                {triggers.length > TRIGGERS_INLINE_MAX && (
+                  <button
+                    type="button"
+                    className="crise-btn crise-btn--quiet"
+                    aria-expanded={!triggersCollapsed}
+                    onClick={() => setTriggersOpen((open) => !open)}
+                  >
+                    {triggersCollapsed ? t('papeis.crise.showTriggers') : t('papeis.crise.hideTriggers')}
+                  </button>
+                )}
+              </section>
+            )}
+
+            {breathing ? (
+              <BreathingPanel onClose={() => setBreathing(false)} />
+            ) : (
+              <button type="button" className="crise-btn" onClick={() => setBreathing(true)}>
+                {t('papeis.crise.breathe')}
+              </button>
+            )}
+
+            {stage === 'live' && <SafetyPanel />}
+
+            {stage === 'error' && (
+              <p role="alert" className="crise-error">{t('papeis.crise.saveError')}</p>
+            )}
+            {stage === 'saving' && <p className="crise-body" role="status">{t('papeis.crise.saving')}</p>}
+          </>
+        )}
+
+        {child && stage === 'queued' && (
+          <section className="crise-stack" role="status">
+            <p className="crise-body">{t('papeis.crise.queued')}</p>
+            <Link to="/dashboard" className="crise-btn">{t('papeis.crise.backHome')}</Link>
+          </section>
+        )}
+
+        {child && stage === 'debrief' && pending && savedLogId && (
+          <CrisisDebrief
+            child={child}
+            logId={savedLogId}
+            savedData={pending.payload.data as CrisisLogData}
+            strategies={strategies}
+            helpedInitial={helped}
+            notInformed={t('oneTapLog.notInformed')}
+            onDone={() => setStage('done')}
+          />
+        )}
+
+        {child && stage === 'done' && (
+          <section className="crise-stack" role="status">
+            <p className="crise-body">{t('papeis.crise.saved')}</p>
+            <Link to="/logs" className="crise-btn">{t('papeis.crise.logsLink')}</Link>
+            <Link to="/dashboard" className="crise-btn">{t('papeis.crise.backHome')}</Link>
+          </section>
+        )}
+      </main>
 
       {child && (
-        <>
-          <section aria-labelledby="crise-calm-title" style={{ marginBottom: spacing.lg }}>
-            <h2 id="crise-calm-title" style={{ fontSize: 18, fontWeight: 700, margin: '0 0 8px' }}>
-              {t('papeis.crise.strategiesTitle')}
-            </h2>
-            {lines.length > 0 ? (
-              <ul style={{ fontSize: 24, lineHeight: 1.4, margin: 0, paddingLeft: 22 }}>
-                {lines.map((line) => <li key={line} style={{ marginBottom: 6 }}>{line}</li>)}
-              </ul>
-            ) : (
-              <Flex direction="column" gap="2" align="start">
-                <GumroadText level="body-md" as="p" color={colors.ink}>{t('papeis.crise.emptyStrategies')}</GumroadText>
-                <GumroadButton variant="secondary" size="md" asChild>
-                  <Link to={`/children/${encodeURIComponent(child.id)}`} style={{ textDecoration: 'none' }}>
-                    {t('papeis.crise.profileLink')}
-                  </Link>
-                </GumroadButton>
-              </Flex>
-            )}
-            {triggers.length > 0 && (
-              <>
-                <h3 style={{ fontSize: 15, fontWeight: 600, margin: '16px 0 4px' }}>{t('papeis.crise.triggersTitle')}</h3>
-                <ul style={{ fontSize: 15, lineHeight: 1.4, margin: 0, paddingLeft: 20, opacity: 0.8 }}>
-                  {triggers.map((line) => <li key={line}>{line}</li>)}
-                </ul>
-              </>
-            )}
-          </section>
-
-          <section aria-label={t('papeis.crise.timerLabel')} style={{ marginBottom: spacing.lg }}>
-            <p style={{ margin: 0, fontSize: 16 }}>{t('papeis.crise.timerLabel')}</p>
-            <p style={{ margin: 0, fontSize: 56, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
-              {formatTimer(elapsedMs)}
-            </p>
-            {/* Anúncio discreto, no máximo um por minuto. O cronômetro em si não é região viva. */}
-            <p className="sr-only" role="status" aria-live="polite">
-              {elapsedMinutes >= 1 ? t('papeis.crise.announce', { count: elapsedMinutes }) : ''}
-            </p>
-          </section>
-
-          {saveState !== 'saved' && (
-            <Flex direction="column" gap="3">
-              <GumroadButton
-                variant="primary"
-                size="lg"
-                onClick={finish}
-                disabled={!!ending}
-                loading={saveState === 'saving'}
-              >
-                {saveState === 'saving' ? t('papeis.crise.saving') : t('papeis.crise.done')}
-              </GumroadButton>
-              <GumroadButton variant="secondary" size="lg" onClick={() => setHelpOpen(true)}>
-                {t('papeis.crise.askHelp')}
-              </GumroadButton>
-            </Flex>
+        <footer className="crise-bottom">
+          {stage === 'live' && (
+            <button type="button" className="crise-btn crise-btn--primary" onClick={finish}>
+              {t('papeis.crise.done')}
+            </button>
           )}
-
-          {saveState === 'error' && ending && (
-            <Flex direction="column" gap="2" mt="4">
-              <GumroadText level="body-md" as="p" color={colors.ink} role="alert">{t('papeis.crise.saveError')}</GumroadText>
-              <GumroadText level="body-sm" as="p" color={colors.ink}>{durationNote(t, ending.minutes)}</GumroadText>
-              <GumroadButton variant="primary" size="lg" onClick={retry}>{t('papeis.crise.retry')}</GumroadButton>
-            </Flex>
+          {stage === 'error' && pending && (
+            <button type="button" className="crise-btn crise-btn--primary" onClick={() => void save(pending)}>
+              {t('papeis.crise.retry')}
+            </button>
           )}
-
-          {saveState === 'saved' && (
-            <Flex direction="column" gap="3" mt="4" role="status">
-              <GumroadText level="body-md" as="p" color={colors.ink}>{t('papeis.crise.saved')}</GumroadText>
-              {ending && <GumroadText level="body-sm" as="p" color={colors.ink}>{durationNote(t, ending.minutes)}</GumroadText>}
-              <GumroadButton variant="secondary" size="lg" asChild>
-                <Link to="/logs" style={{ textDecoration: 'none' }}>{t('papeis.crise.logsLink')}</Link>
-              </GumroadButton>
-              <GumroadButton variant="secondary" size="lg" asChild>
-                <Link to="/dashboard" style={{ textDecoration: 'none' }}>{t('papeis.crise.backHome')}</Link>
-              </GumroadButton>
-            </Flex>
+          {stage === 'saving' && (
+            <button type="button" className="crise-btn crise-btn--primary" disabled>
+              {t('papeis.crise.saving')}
+            </button>
           )}
-
+          <button type="button" className="crise-btn" onClick={() => setHelpOpen(true)}>
+            {t('papeis.crise.askHelp')}
+          </button>
           <CalmHelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} childId={child.id} />
-        </>
+        </footer>
       )}
-    </Box>
+    </div>
   );
 }

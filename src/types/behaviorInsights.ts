@@ -24,6 +24,10 @@ export interface BehaviorInsights {
   topAntecedents: BehaviorTopItem[];
   topBehaviors: BehaviorTopItem[];
   recent: BehaviorOccurrence[];
+  /** Ausente em servidores antigos; a API normaliza para null. */
+  averageDurationMinutes?: number | null;
+  /** Ausente em servidores antigos; a API normaliza para []. */
+  topHelped?: BehaviorTopItem[];
 }
 
 export const WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];

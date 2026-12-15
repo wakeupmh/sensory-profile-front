@@ -81,7 +81,9 @@ describe('Home em modo dia difícil', () => {
     renderHome(true);
 
     const home = await screen.findByTestId('calm-home');
-    expect(within(home).getByRole('button', { name: /Registrar uma crise/ })).toBeInTheDocument();
+    const crisis = within(home).getByRole('link', { name: /Registrar uma crise/ });
+    expect(crisis).toHaveAttribute('href', '/crise');
+    expect(crisis).toHaveTextContent('Tela calma para o momento da crise. Anota a duração no fim.');
     expect(within(home).getByRole('button', { name: /Pedir ajuda/ })).toBeInTheDocument();
     expect(await screen.findByText('Risperidona')).toBeInTheDocument();
     expect(screen.getByText('Remédios de hoje')).toBeInTheDocument();

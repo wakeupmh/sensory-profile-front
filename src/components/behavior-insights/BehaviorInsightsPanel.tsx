@@ -179,6 +179,15 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
     fetchInsights();
   }, [fetchInsights]);
 
+  // Older servers omit these fields: the section stays hidden unless there is data.
+  const crisisSection = useMemo(() => {
+    const duration = insights?.averageDurationMinutes ?? null;
+    const avgMinutes = duration !== null && duration > 0 ? Math.max(1, Math.round(duration)) : null;
+    const helped = (insights?.topHelped ?? []).slice(0, 5);
+    if (avgMinutes === null && helped.length === 0) return null;
+    return { avgMinutes, helped };
+  }, [insights]);
+
   const filteredRecent = useMemo(() => {
     if (!insights) return [];
     return insights.recent.filter((occ) => matchesFilter(occ, activeFilter)).slice(0, 10);
@@ -383,6 +392,34 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
               />
             </GumroadCard>
           </Flex>
+
+          {/* Crisis details: só aparece quando o servidor trouxe algum dado */}
+          {crisisSection && (
+            <GumroadCard color="white" className="vela-paper" shadow="md" padding="lg" data-testid="crisis-insights">
+              <GumroadHeading level="title-sm" as="h3" style={{ marginBottom: spacing.sm }}>
+                {t('cInsights.crisisTitle')}
+              </GumroadHeading>
+              {crisisSection.avgMinutes !== null && (
+                <GumroadText level="body-md" as="p" style={{ marginBottom: spacing.sm }}>
+                  {t('cInsights.avgDuration', { count: crisisSection.avgMinutes })}
+                </GumroadText>
+              )}
+              {crisisSection.helped.length > 0 && (
+                <>
+                  <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginBottom: '4px' }}>
+                    {t('cInsights.helpedTitle')}
+                  </GumroadText>
+                  <ul style={{ margin: 0, paddingLeft: spacing.lg }}>
+                    {crisisSection.helped.map((item, idx) => (
+                      <li key={`${item.value}-${idx}`}>
+                        {t('cInsights.helpedItem', { value: item.value, count: item.count })}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </GumroadCard>
+          )}
 
           {/* Recent timeline */}
           <Box>
