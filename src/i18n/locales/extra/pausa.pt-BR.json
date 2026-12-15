@@ -1,0 +1,43 @@
+{
+  "pausa": {
+    "back": "Voltar",
+    "title": "Uma pausa para você",
+    "intro": "Um minuto só seu. Não precisa fazer nada certo.",
+    "valuesTitle": "O que importa para você hoje?",
+    "values": {
+      "paciencia": "Paciência",
+      "presenca": "Presença",
+      "cuidar": "Cuidar de mim",
+      "leveza": "Leveza",
+      "conexao": "Conexão",
+      "coragem": "Coragem"
+    },
+    "actions": {
+      "paciencia": "Escolha uma tarefa pequena e dê a ela o tempo que ela precisar, sem pressa para terminar.",
+      "presenca": "Escolha um momento de 5 minutos hoje só para estar junto, sem corrigir nada.",
+      "cuidar": "Antes da próxima coisa, beba um pouco de água e sente-se por um minuto.",
+      "leveza": "Escolha uma coisa pequena e deixe para amanhã, sem culpa.",
+      "conexao": "Mande uma mensagem curta para alguém de quem você gosta, só para dizer oi.",
+      "coragem": "Escolha um passo pequeno que você vem adiando e faça só a primeira parte."
+    },
+    "done": "Feito",
+    "closing": "Que bom que você parou um minuto para você.",
+    "moreIdeas": "Mais ideias para você",
+    "footnote": "Se você não estiver bem, pode ligar para o CVV, gratuito, 24 horas.",
+    "call": "Ligar 188",
+    "pending": {
+      "title": "Para completar quando puder",
+      "hint": "Crises anotadas com um toque. Dá para contar o resto agora, ou deixar como está.",
+      "crisis": "Crise"
+    },
+    "complete": {
+      "title": "Completar a crise",
+      "loading": "Carregando…",
+      "error": "Não foi possível abrir este registro agora.",
+      "notCrisis": "Este registro não é uma crise.",
+      "toDiary": "Voltar ao diário",
+      "duration_one": "durou cerca de 1 minuto",
+      "duration_other": "durou cerca de {{count}} minutos"
+    }
+  }
+}
