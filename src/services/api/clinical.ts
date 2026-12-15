@@ -54,6 +54,7 @@ import type {
 } from '../../types/therapy';
 import { createPagedResourceApi, createResourceApi, requestData, requestList, requestVoid } from '../http';
 import type { AppointmentPrep, AppointmentQuestion, UpdateQuestionPayload } from '../../types/appointmentPrep';
+import type { PrescriptionReading, ReadPrescriptionPayload } from '../../types/prescription';
 
 // ─── Terapia ────────────────────────────────────────────────────────
 
@@ -89,9 +90,16 @@ export const therapistApi = {
 
 // ─── Saúde ──────────────────────────────────────────────────────────
 
-export const medicationApi = createResourceApi<
+const medicationResource = createResourceApi<
   Medication, CreateMedicationPayload, UpdateMedicationPayload, MedicationQueryParams
 >({ basePath: '/api/medical/medications' });
+
+export const medicationApi = {
+  ...medicationResource,
+  /** "Ler receita": lê um documento já enviado da criança (PDF ou foto de receita). Nunca sugere dose. */
+  readPrescription: (token: string | null, payload: ReadPrescriptionPayload): Promise<PrescriptionReading> =>
+    requestData<PrescriptionReading>('post', token, '/api/medical/medications/read-prescription', payload),
+};
 
 export const comorbidityApi = createResourceApi<
   Comorbidity, CreateComorbidityPayload, UpdateComorbidityPayload, { childId?: string }

@@ -1,0 +1,30 @@
+{
+  "widgets": {
+    "time": {
+      "other": "Outro horário",
+      "otherLabel": "Escolha o horário",
+      "confirm": "Confirmar"
+    },
+    "number": {
+      "decrease": "Diminuir",
+      "increase": "Aumentar",
+      "label": "Quantidade",
+      "confirm": "Confirmar"
+    },
+    "yesno": {
+      "yes": "Sim",
+      "no": "Não"
+    },
+    "date": {
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "label": "Data",
+      "confirm": "Confirmar"
+    },
+    "longtext": {
+      "label": "Sua resposta",
+      "placeholder": "Escreva com calma. Pode ser mais de uma frase.",
+      "send": "Enviar"
+    }
+  }
+}

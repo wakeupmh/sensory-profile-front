@@ -87,9 +87,16 @@ export interface SmartFormField {
   autoValue?: 'today' | null;
   scaleGroupId?: string | null;
   instrumentRef?: { instrumentId: 'atec'; itemNumber: number } | null;
+  /** Reply control chosen by the compiler; absent or incompatible means the default control. */
+  widget?: SmartFormFieldWidget | null;
+  /** Unit shown after a 'number' widget, e.g. "horas". */
+  widgetUnit?: string | null;
 }
 
 export type SmartFormFieldAudience = 'caregiver' | 'professional' | 'office';
+
+/** Closed catalog of reply controls the form compiler may choose for a field. */
+export type SmartFormFieldWidget = 'chips' | 'tide' | 'time' | 'number' | 'yesno' | 'date' | 'longtext';
 
 export interface SmartFormScaleGroup {
   id: string;

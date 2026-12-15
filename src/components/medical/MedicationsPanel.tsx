@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { PlusIcon } from '@radix-ui/react-icons';
+import { FileTextIcon, PlusIcon } from '@radix-ui/react-icons';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadCard from '../design-system/GumroadCard';
 import HorizonGlyph from '../domain/HorizonGlyph';
@@ -10,6 +10,7 @@ import { GumroadText } from '../design-system/GumroadHeading';
 import GumroadModal from '../design-system/GumroadModal';
 import MedicationCard from './MedicationCard';
 import MedicationForm from './MedicationForm';
+import ReadPrescriptionFlow from './ReadPrescriptionFlow';
 import type { Medication, CreateMedicationPayload, UpdateMedicationPayload } from '../../types/medical';
 import { usePanelCrud } from '../../hooks/usePanelCrud';
 import { useToast } from '../../context/ToastContext';
@@ -26,6 +27,8 @@ interface MedicationsPanelProps {
   onAdd: (payload: CreateMedicationPayload) => Promise<void>;
   onEdit: (id: string, payload: UpdateMedicationPayload) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  /** Chamado depois que a leitura de receita salva remédios; a página recarrega a lista. */
+  onImported?: () => void | Promise<void>;
 }
 
 const MedicationsPanel: React.FC<MedicationsPanelProps> = ({
@@ -36,6 +39,7 @@ const MedicationsPanel: React.FC<MedicationsPanelProps> = ({
   onAdd,
   onEdit,
   onDelete,
+  onImported,
 }) => {
   const toast = useToast();
   const { t } = useTranslation();
@@ -53,6 +57,11 @@ const MedicationsPanel: React.FC<MedicationsPanelProps> = ({
   const { getToken } = useAuthContext();
   const [doses, setDoses] = useState<MedicationDose[]>([]);
   const [givingId, setGivingId] = useState<string | null>(null);
+  const [prescriptionOpen, setPrescriptionOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) setPrescriptionOpen(false);
+  }, [isOpen]);
 
   // Doses das últimas 24 h: o cartão mostra quando foi a última.
   useEffect(() => {
@@ -146,19 +155,32 @@ const MedicationsPanel: React.FC<MedicationsPanelProps> = ({
   return (
     <GumroadModal open={isOpen} onClose={onClose} title={t('p2Medical.meds.title')} closeDisabled={isLoading}>
       <>
-        {view === 'list' && (
+        {view === 'list' && !prescriptionOpen && (
           <>
-            <GumroadButton
-              variant="primary"
-              size="md"
-              onClick={() => setView('add')}
-              style={{ width: '100%', marginBottom: '16px' }}
-            >
-              <Flex align="center" gap="1">
-                <PlusIcon />
-                {t('p2Medical.meds.add')}
-              </Flex>
-            </GumroadButton>
+            <Flex gap="2" mb="4" wrap="wrap">
+              <GumroadButton
+                variant="primary"
+                size="md"
+                onClick={() => setView('add')}
+                style={{ flex: '1 1 160px' }}
+              >
+                <Flex align="center" gap="1">
+                  <PlusIcon />
+                  {t('p2Medical.meds.add')}
+                </Flex>
+              </GumroadButton>
+              <GumroadButton
+                variant="secondary"
+                size="md"
+                onClick={() => setPrescriptionOpen(true)}
+                style={{ flex: '1 1 160px' }}
+              >
+                <Flex align="center" gap="1">
+                  <FileTextIcon />
+                  {t('integrations.prescription.open')}
+                </Flex>
+              </GumroadButton>
+            </Flex>
 
             {medications.length === 0 ? (
               <GumroadCard color="white" className="vela-paper" padding="lg" style={{ textAlign: 'center' }}>
@@ -207,6 +229,26 @@ const MedicationsPanel: React.FC<MedicationsPanelProps> = ({
                 )}
               </Flex>
             )}
+          </>
+        )}
+
+        {view === 'list' && prescriptionOpen && (
+          <>
+            <GumroadHeading level="title-md" style={{ marginBottom: '16px' }}>
+              {t('integrations.prescription.title')}
+            </GumroadHeading>
+            <ReadPrescriptionFlow
+              childId={childId}
+              onCancel={() => setPrescriptionOpen(false)}
+              onAddByHand={() => {
+                setPrescriptionOpen(false);
+                setView('add');
+              }}
+              onSaved={async () => {
+                setPrescriptionOpen(false);
+                await onImported?.();
+              }}
+            />
           </>
         )}
 

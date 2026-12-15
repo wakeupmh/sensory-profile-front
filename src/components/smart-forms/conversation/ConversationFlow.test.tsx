@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
-import i18n from '../../../i18n';
+import i18n, { loadAppStrings } from '../../../i18n';
 import ConversationFlow from './ConversationFlow';
 import { ToastProvider } from '../../../context/ToastContext';
 import type { FillHelpers, PreviousForm } from '../helpers/useFillHelpers';
@@ -500,5 +500,106 @@ describe('a form without compiler output', () => {
   it('names the ATEC when it is the known instrument', () => {
     render(<Harness guideSchema={{ ...bare, knownInstrument: 'atec' } as SmartFormSchema} />);
     expect(screen.getByText(/Reconhecemos este questionário: ATEC/)).toBeInTheDocument();
+  });
+});
+
+describe('reply widgets chosen by the compiler', () => {
+  beforeAll(async () => {
+    await loadAppStrings(['pt-BR', 'en-US']);
+  });
+  beforeEach(async () => {
+    await i18n.changeLanguage('pt-BR');
+    vi.useFakeTimers();
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  // One question per widget, then a question whose widget is invalid, then one with none.
+  const rotina: SmartFormSchema = {
+    formTitle: 'Rotina',
+    compile: { status: 'done', cursor: 5, total: 5, version: 1 },
+    sections: [
+      {
+        id: 'rotina',
+        title: 'Rotina',
+        fields: [
+          { id: 'dorme', label: 'Hora de dormir', type: 'text', widget: 'time', plainQuestion: 'Que horas {crianca} costuma dormir?' },
+          { id: 'sono', label: 'Horas de sono', type: 'text', widget: 'number', widgetUnit: 'horas', plainQuestion: 'Quantas horas {crianca} dorme?' },
+          { id: 'mora', label: 'Mora com irmãos', type: 'boolean', widget: 'yesno', plainQuestion: '{crianca} mora com irmãos?' },
+          { id: 'escola', label: 'Escola', type: 'text', widget: 'tide', plainQuestion: 'Qual é a escola?' },
+          { id: 'extra', label: 'Algo mais', type: 'text', plainQuestion: 'Algo mais para contar?' },
+        ],
+      },
+    ],
+  };
+
+  it('shows the time widget for the live question and transcribes the answer as a time', () => {
+    render(<Harness guideSchema={rotina} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Vamos lá!' }));
+    flush();
+    expect(screen.getByText('Que horas Lucas costuma dormir?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '21:30' }));
+    flush();
+    expect(screen.getByRole('button', { name: 'Mudar resposta: 21:30' })).toBeInTheDocument();
+  });
+
+  it('stores the widget answer in the field type format (a string for text, a boolean for boolean)', () => {
+    const onChangeAnswers = vi.fn();
+    render(
+      <ToastProvider>
+        <ConversationFlow
+          schema={rotina}
+          answers={{}}
+          prefillMeta={{}}
+          childName="Lucas Mendes"
+          saveStatus="idle"
+          onChangeAnswers={onChangeAnswers}
+          onComplete={vi.fn()}
+        />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Vamos lá!' }));
+    flush();
+    fireEvent.click(screen.getByRole('button', { name: '20:00' }));
+    expect(onChangeAnswers).toHaveBeenLastCalledWith({ dorme: '20:00' }, undefined);
+  });
+
+  it('uses the number widget with its unit, then the yes/no widget', () => {
+    render(<Harness guideSchema={rotina} initialAnswers={{ dorme: '21:30' }} />);
+    expect(screen.getByText('Quantas horas Lucas dorme?')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Quantas horas Lucas dorme?' }), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+    flush();
+    expect(screen.getByRole('button', { name: 'Mudar resposta: 8 horas' })).toBeInTheDocument();
+
+    expect(screen.getByText('Lucas mora com irmãos?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Sim' }));
+    flush();
+    expect(screen.getByRole('button', { name: 'Mudar resposta: Sim' })).toBeInTheDocument();
+  });
+
+  it('skips a widget question with the same Pular chip as the default controls', () => {
+    render(<Harness guideSchema={rotina} initialAnswers={{ dorme: '21:30', sono: '8' }} />);
+    expect(screen.getByText('Lucas mora com irmãos?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Pular' }));
+    flush();
+    expect(screen.getByText('Qual é a escola?')).toBeInTheDocument();
+  });
+
+  it('falls back to the text composer when the widget does not fit the field', () => {
+    render(<Harness guideSchema={rotina} initialAnswers={{ dorme: '21:30', sono: '8', mora: true }} />);
+    expect(screen.getByText('Qual é a escola?')).toBeInTheDocument();
+    const box = screen.getByRole('textbox', { name: 'Qual é a escola?' });
+    fireEvent.change(box, { target: { value: 'Escola Alfa' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+    flush();
+    expect(screen.getByRole('button', { name: 'Mudar resposta: Escola Alfa' })).toBeInTheDocument();
+  });
+
+  it('uses the default control when no widget is given', () => {
+    render(<Harness guideSchema={rotina} initialAnswers={{ dorme: '21:30', sono: '8', mora: true, escola: 'Alfa' }} />);
+    expect(screen.getByText('Algo mais para contar?')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Algo mais para contar?' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Algo mais para contar?' })).toBeNull();
   });
 });

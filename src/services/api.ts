@@ -77,6 +77,8 @@ export { learningApi } from './api/learnings';
 export { aboutApi, aboutShareUrl } from './api/about';
 
 export { handoffApi } from './api/handoff';
+export { calendarFeedApi } from './api/calendarFeed';
+export type { CalendarFeedData } from './api/calendarFeed';
 export { medicationDoseApi } from './api/medicationDoses';
 
 export { smartFormApi, smartFormPartApi } from './api/smartForms';
