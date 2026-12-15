@@ -31,7 +31,16 @@ const SharedPageFrame: React.FC<SharedPageFrameProps> = ({ title, subtitle, acti
       <header className="vela-shared-sky" style={{ background: sky.sky, color: skyInk }}>
         <div style={{ maxWidth, margin: '0 auto', padding: '20px 20px 36px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <span className="vela-shared-logo" style={{ background: 'rgba(255,255,255,0.85)', borderRadius: 999, padding: '4px 12px 4px 8px' }}>
+            <span
+              className="vela-shared-logo"
+              style={{
+                background: 'rgba(255,255,255,0.85)',
+                borderRadius: 999,
+                padding: '4px 12px 4px 8px',
+                '--color-ink': '#0A0A1A',
+                '--color-card-surface': '#FFFFFF',
+              } as React.CSSProperties}
+            >
               <VelaLogo size={24} />
             </span>
             {actions && <div className="vela-shared-actions" style={{ display: 'flex', gap: 8 }}>{actions}</div>}

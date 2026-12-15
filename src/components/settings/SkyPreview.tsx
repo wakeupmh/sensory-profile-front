@@ -1,6 +1,5 @@
 import React from 'react';
 import { SKIES, waveSvg } from '../smart-forms/conversation/SkyVoyage';
-import { dayPart } from '../smart-forms/conversation/companion';
 import { VelaMark } from '../brand/VelaMark';
 
 interface SkyPreviewProps {
@@ -16,12 +15,16 @@ interface SkyPreviewProps {
 
 /** A tiny sky card with Vela's sail: a tangible preview of a theme choice. Decorative. */
 const SkyPreview: React.FC<SkyPreviewProps> = ({ dark, accent, bold = false, width = 56, height = 36 }) => {
-  const c = SKIES[dark ? 'night' : dayPart(new Date())];
+  // Light preview must always show a bright daytime sky (never dark night sky at night),
+  // and pin ink/surface locally so the boat never renders black-on-navy or white-on-sky.
+  const c = SKIES[dark ? 'night' : 'day'];
   const style = {
     width,
     height,
     background: c.sky,
-    '--color-accent': accent,
+    '--color-ink': dark ? '#EAECEF' : '#0A0A1A',
+    '--color-card-surface': dark ? '#171A21' : '#FFFFFF',
+    ...(accent ? { '--color-accent': accent } : {}),
   } as React.CSSProperties;
   return (
     <span

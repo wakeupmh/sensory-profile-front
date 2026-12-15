@@ -39,7 +39,8 @@ const LandingPage = () => {
   const { session } = useAuthContext();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
-  const sky = SKIES[isDark ? 'night' : dayPart(new Date())];
+  const nowPart = dayPart(new Date());
+  const sky = SKIES[isDark ? 'night' : nowPart === 'dawn' ? 'dawn' : 'day'];
 
   const handleStart = () => {
     if (session) navigate('/dashboard');
@@ -102,7 +103,13 @@ const LandingPage = () => {
       </Box>
 
       {/* Hero: under the sky of the hour */}
-      <section className="vs-landing-hero" style={{ background: sky.sky }}>
+      <section
+        className="vs-landing-hero"
+        style={{
+          background: sky.sky,
+          '--color-ink': isDark ? '#EAECEF' : '#0A0A1A',
+        } as React.CSSProperties}
+      >
         <Box
           px={{ initial: '4', sm: '6', md: '8' }}
           py={{ initial: '7', md: '9' }}

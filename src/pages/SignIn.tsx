@@ -42,14 +42,15 @@ export default function SignIn() {
   }, [session, navigate, from]);
 
   const part = dayPart(new Date());
+  const skyKey = isDark ? 'night' : part === 'dawn' ? 'dawn' : 'day';
   return (
     <Flex
       direction="column"
-      // The sky at the visitor's own hour, the same one the app opens on.
-      style={{ minHeight: '100vh', position: 'relative', overflow: 'hidden', background: SKIES[isDark ? 'night' : part].sky }}
+      // Light mode always stays on a light sky even at night; dark mode uses the night sky.
+      style={{ minHeight: '100vh', position: 'relative', overflow: 'hidden', background: SKIES[skyKey].sky }}
     >
-      <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '18vh', background: SKIES[isDark ? 'night' : part].sea }}>
-        <div className="vs-wave" style={{ position: 'absolute', left: 0, right: 0, top: -7, height: 8, backgroundImage: waveSvg(SKIES[isDark ? 'night' : part].sea), backgroundRepeat: 'repeat-x' }} />
+      <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '18vh', background: SKIES[skyKey].sea }}>
+        <div className="vs-wave" style={{ position: 'absolute', left: 0, right: 0, top: -7, height: 8, backgroundImage: waveSvg(SKIES[skyKey].sea), backgroundRepeat: 'repeat-x' }} />
       </div>
       <Flex justify="end" style={{ width: '100%', padding: '16px 20px 0' }}>
         <ThemeToggleButton />
