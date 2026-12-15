@@ -44,6 +44,7 @@
     "errLoad": "Não foi possível carregar o perfil da criança. Tente de novo.",
     "errSave": "Não foi possível salvar a criança. Tente de novo.",
     "discard": "Descartar alterações?",
+    "discardConfirm": "Descartar",
     "back": "Voltar",
     "birth": "Nascimento: {{date}}",
     "share": "Compartilhar",
@@ -518,16 +519,5 @@
   },
   "p1Hooks": {
     "loadError": "Não foi possível carregar os dados. Tente de novo."
-  },
-  "outbox": {
-    "offline": "Sem conexão",
-    "waiting_one": "1 registro aguardando",
-    "waiting_other": "{{count}} registros aguardando",
-    "failed_one": "1 registro não enviado",
-    "failed_other": "{{count}} registros não enviados",
-    "pendingTag": "pendente",
-    "failedTag": "não enviado",
-    "retry": "Tentar de novo",
-    "discard": "Descartar"
   }
 }

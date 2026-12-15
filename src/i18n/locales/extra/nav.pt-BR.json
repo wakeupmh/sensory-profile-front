@@ -31,11 +31,6 @@
       "documents": "Documentos"
     }
   },
-  "notFound": {
-    "title": "Fora do mapa",
-    "message": "Esta página não existe ou mudou de lugar. O farol mostra o caminho de volta.",
-    "back": "Voltar ao início"
-  },
   "delegation": {
     "banner": "Modo cuidador — gerenciando dados de {{name}}",
     "exit": "Sair do modo cuidador",

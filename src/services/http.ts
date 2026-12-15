@@ -23,7 +23,12 @@ api.interceptors.response.use(
     if (!axios.isCancel(error)) {
       const url = error.config?.url ?? 'unknown';
       const method = (error.config?.method ?? 'unknown').toUpperCase();
-      console.error(`[API] ${method} ${url} failed:`, error.response?.status, error.message);
+      const status = error.response?.status;
+      // 503 on push public-key is an expected feature-availability probe when VAPID isn't configured.
+      const isExpectedPushUnavailable = status === 503 && url.includes('/push-subscriptions/public-key');
+      if (!isExpectedPushUnavailable) {
+        console.error(`[API] ${method} ${url} failed:`, status, error.message);
+      }
     }
     return Promise.reject(error);
   },

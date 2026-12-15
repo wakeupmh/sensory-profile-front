@@ -44,6 +44,7 @@
     "errLoad": "Error loading the child profile. Please try again.",
     "errSave": "Error saving child. Please try again.",
     "discard": "Discard changes?",
+    "discardConfirm": "Discard",
     "back": "Back",
     "birth": "Born: {{date}}",
     "share": "Share",
@@ -518,16 +519,5 @@
   },
   "p1Hooks": {
     "loadError": "Error loading data. Please try again."
-  },
-  "outbox": {
-    "offline": "No connection",
-    "waiting_one": "1 log waiting",
-    "waiting_other": "{{count}} logs waiting",
-    "failed_one": "1 log not sent",
-    "failed_other": "{{count}} logs not sent",
-    "pendingTag": "pending",
-    "failedTag": "not sent",
-    "retry": "Try again",
-    "discard": "Discard"
   }
 }
