@@ -453,6 +453,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
         schema={schema}
         value={answers[field.id]}
         questionLabel={guideText(flow.steps[i])}
+        childName={childName}
         onAnswer={(v) => onReply(field, v)}
         onSkip={() => setEditing(null)}
       />
@@ -683,6 +684,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
               schema={schema}
               value={value}
               questionLabel={guideText(live)}
+              childName={childName}
               onAnswer={(v) => onReply(field, v)}
               onSkip={onSkip}
             />

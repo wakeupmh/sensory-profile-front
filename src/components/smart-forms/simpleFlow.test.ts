@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { SmartFormAnswerValue, SmartFormPrefillEntry, SmartFormSchema } from '../../types/smartForms';
+import type { SmartFormAnswerValue, SmartFormField, SmartFormPrefillEntry, SmartFormSchema } from '../../types/smartForms';
 import {
+  answerLabel,
   buildSimpleFlow,
   choiceOptions,
   crossedMilestone,
   firstPendingStepIndex,
+  pickWidget,
   questionText,
   spokenQuestion,
 } from './simpleFlow';
@@ -133,5 +135,63 @@ describe('simpleFlow', () => {
     expect(spokenQuestion('Lucas tapa os ouvidos?', 'Ex.: na festa.', ['Sim', 'Não'], 'As opções são:')).toBe(
       'Lucas tapa os ouvidos? na festa. As opções são: Sim; Não.',
     );
+  });
+});
+
+describe('pickWidget', () => {
+  const two = [
+    { value: 'sim', label: 'Sim' },
+    { value: 'nao', label: 'Não' },
+  ];
+  const three = [...two, { value: 'x', label: 'Às vezes' }];
+  const f = (over: Partial<SmartFormField>): SmartFormField => ({ id: 'q', label: 'Q', type: 'text', ...over });
+
+  // [field, expected widget or null]
+  const table: Array<[string, SmartFormField, ReturnType<typeof pickWidget>]> = [
+    ['time on text', f({ type: 'text', widget: 'time' }), 'time'],
+    ['time on textarea', f({ type: 'textarea', widget: 'time' }), null],
+    ['time on boolean', f({ type: 'boolean', widget: 'time' }), null],
+    ['number on text', f({ type: 'text', widget: 'number', widgetUnit: 'horas' }), 'number'],
+    ['number on date', f({ type: 'date', widget: 'number' }), null],
+    ['yesno on boolean', f({ type: 'boolean', widget: 'yesno' }), 'yesno'],
+    ['yesno on 2-option choice', f({ type: 'single_choice', options: two, widget: 'yesno' }), 'yesno'],
+    ['yesno on 3-option choice', f({ type: 'single_choice', options: three, widget: 'yesno' }), null],
+    ['yesno on text', f({ type: 'text', widget: 'yesno' }), null],
+    ['tide on scale', f({ type: 'scale', widget: 'tide' }), 'tide'],
+    ['tide on grouped choice', f({ type: 'single_choice', options: three, scaleGroupId: 'sg_1', widget: 'tide' }), 'tide'],
+    ['tide on ungrouped choice', f({ type: 'single_choice', options: three, widget: 'tide' }), null],
+    ['tide on text', f({ type: 'text', widget: 'tide' }), null],
+    ['date on text', f({ type: 'text', widget: 'date' }), 'date'],
+    ['date on date', f({ type: 'date', widget: 'date' }), 'date'],
+    ['date on textarea', f({ type: 'textarea', widget: 'date' }), null],
+    ['longtext on text', f({ type: 'text', widget: 'longtext' }), 'longtext'],
+    ['longtext on textarea', f({ type: 'textarea', widget: 'longtext' }), 'longtext'],
+    ['longtext on date', f({ type: 'date', widget: 'longtext' }), null],
+    ['chips on single choice', f({ type: 'single_choice', options: three, widget: 'chips' }), 'chips'],
+    ['chips on multi choice', f({ type: 'multi_choice', options: three, widget: 'chips' }), 'chips'],
+    ['chips on text', f({ type: 'text', widget: 'chips' }), null],
+    ['unknown widget', f({ type: 'text', widget: 'slider' as SmartFormField['widget'] }), null],
+    ['constructor name is not a widget', f({ type: 'text', widget: 'constructor' as SmartFormField['widget'] }), null],
+    ['widget absent', f({ type: 'text' }), null],
+    ['widget null', f({ type: 'text', widget: null }), null],
+  ];
+
+  it.each(table)('%s', (_name, field, expected) => {
+    expect(pickWidget(field)).toBe(expected);
+  });
+});
+
+describe('answerLabel for widgets', () => {
+  const words = { yes: 'Sim', no: 'Não', na: 'Não se aplica', signed: 'Assinado' };
+  const sch = { sections: [] } as SmartFormSchema;
+  it('labels a time, a number with its unit, a yes/no and a date the way the transcript shows them', () => {
+    expect(answerLabel({ id: 't', label: 'Hora', type: 'text', widget: 'time' }, sch, '21:30', words)).toBe('21:30');
+    expect(answerLabel({ id: 'n', label: 'Sono', type: 'text', widget: 'number', widgetUnit: 'horas' }, sch, '8', words)).toBe('8 horas');
+    expect(answerLabel({ id: 'n', label: 'Sono', type: 'text', widget: 'number' }, sch, '8', words)).toBe('8');
+    expect(answerLabel({ id: 'b', label: 'B', type: 'boolean', widget: 'yesno' }, sch, true, words)).toBe('Sim');
+    expect(answerLabel({ id: 'd', label: 'D', type: 'text', widget: 'date' }, sch, '2026-03-12', words)).toBe('12/03/2026');
+  });
+  it('ignores a widget that does not fit the field', () => {
+    expect(answerLabel({ id: 'n', label: 'Sono', type: 'textarea', widget: 'number', widgetUnit: 'horas' }, sch, '8', words)).toBe('8');
   });
 });

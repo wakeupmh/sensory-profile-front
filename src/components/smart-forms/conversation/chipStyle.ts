@@ -20,3 +20,12 @@ export const chipStyle = (selected: boolean): React.CSSProperties => ({
   textAlign: 'left',
   cursor: 'pointer',
 });
+
+/** The "Pular" chip: dashed and quiet, so it never reads as an answer. */
+export const skipChipStyle: React.CSSProperties = {
+  ...chipStyle(false),
+  border: '1.5px dashed var(--color-border)',
+  backgroundColor: 'transparent',
+  color: colors['ink-muted'],
+  fontWeight: 600,
+};

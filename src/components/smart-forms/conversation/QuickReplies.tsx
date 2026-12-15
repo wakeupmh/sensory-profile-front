@@ -5,9 +5,15 @@ import { borders, colors, fonts, radii, spacing } from '../../../theme/tokens';
 import type { SmartFormAnswerValue, SmartFormField, SmartFormSchema } from '../../../types/smartForms';
 import DictateButton from '../../design-system/DictateButton';
 import SignaturePadInput from '../SignaturePadInput';
-import { choiceOptions } from '../simpleFlow';
-import { chipStyle } from './chipStyle';
-import TideScale from './TideScale';
+import { choiceOptions, pickWidget } from '../simpleFlow';
+import { chipStyle, skipChipStyle } from './chipStyle';
+import DateWidget from './widgets/DateWidget';
+import LongTextWidget from './widgets/LongTextWidget';
+import NumberWidget from './widgets/NumberWidget';
+import TideWidget, { tideChoices } from './widgets/TideWidget';
+import TimeWidget from './widgets/TimeWidget';
+import YesNoWidget from './widgets/YesNoWidget';
+import type { WidgetProps } from './widgets/types';
 
 interface QuickRepliesProps {
   field: SmartFormField;
@@ -17,15 +23,9 @@ interface QuickRepliesProps {
   /** `label` is what the transcript shows for this answer. */
   onAnswer: (value: SmartFormAnswerValue, label: string) => void;
   onSkip: () => void;
+  /** Child's first name, for widgets that personalize their copy. */
+  childName?: string;
 }
-
-const skipStyle: React.CSSProperties = {
-  ...chipStyle(false),
-  border: '1.5px dashed var(--color-border)',
-  backgroundColor: 'transparent',
-  color: colors['ink-muted'],
-  fontWeight: 600,
-};
 
 const Dots: React.FC<{ level?: number | null }> = ({ level }) =>
   level == null ? null : (
@@ -50,16 +50,46 @@ const Dots: React.FC<{ level?: number | null }> = ({ level }) =>
  * The reply area under the guide's question: tap chips for choices,
  * a composer (type or dictate) for text, a date picker or signature pad.
  */
-const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, questionLabel, onAnswer, onSkip }) => {
+const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, questionLabel, onAnswer, onSkip, childName = '' }) => {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(typeof value === 'string' || typeof value === 'number' ? String(value) : '');
   const [multi, setMulti] = useState<string[]>(Array.isArray(value) ? value.map(String) : []);
 
   const skip = (
-    <button type="button" onClick={onSkip} style={skipStyle}>
+    <button type="button" onClick={onSkip} style={skipChipStyle}>
       {t('smartForms.chat.skip')}
     </button>
   );
+
+  // The compiler's widget, when it fits this field (anything else is the default control below).
+  // Tide is the default for rated single choices; "chips" keeps the plain chip row.
+  const widget = pickWidget(field);
+  const widgetProps: WidgetProps = {
+    field,
+    value,
+    schema,
+    childName,
+    questionLabel,
+    onAnswer: (v) => onAnswer(v, String(v)),
+    onSkip,
+  };
+  const useTide = Boolean(tideChoices(field, schema)) && (widget === 'tide' || (widget == null && field.type === 'single_choice'));
+  if (useTide) return <TideWidget {...widgetProps} />;
+  const widgetBody =
+    widget === 'time' ? <TimeWidget {...widgetProps} />
+    : widget === 'number' ? <NumberWidget {...widgetProps} />
+    : widget === 'yesno' ? <YesNoWidget {...widgetProps} />
+    : widget === 'date' ? <DateWidget {...widgetProps} />
+    : widget === 'longtext' ? <LongTextWidget {...widgetProps} />
+    : null;
+  if (widgetBody) {
+    return (
+      <div style={{ display: 'grid', gap: spacing.xs, width: '100%' }}>
+        {widgetBody}
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>{skip}</div>
+      </div>
+    );
+  }
 
   const wrap = (children: React.ReactNode, role?: string) => (
     <div
@@ -73,31 +103,6 @@ const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, quest
   );
 
   if (field.type === 'single_choice') {
-    const all = choiceOptions(field, schema);
-    const rated = all.filter((o): o is typeof o & { level: number } => o.level != null);
-    // A frequency scale is answered on the horizon; anything off the scale ("não se aplica") stays a chip.
-    if (rated.length >= 3) {
-      const offScale = all.filter((o) => o.level == null);
-      return (
-        <div style={{ display: 'grid', gap: spacing.sm, width: '100%' }}>
-          <TideScale
-            options={[...rated].sort((a, b) => a.level - b.level)}
-            value={typeof value === 'string' ? value : null}
-            questionLabel={questionLabel}
-            hint={t('smartForms.chat.tideHint')}
-            onAnswer={onAnswer}
-          />
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'flex-end' }}>
-            {offScale.map((o) => (
-              <button key={o.value} type="button" className="vg-chip" style={chipStyle(value === o.value)} onClick={() => onAnswer(o.value, o.label)}>
-                {o.label}
-              </button>
-            ))}
-            {skip}
-          </div>
-        </div>
-      );
-    }
     return wrap(
       <>
         {choiceOptions(field, schema).map((o, i) => (

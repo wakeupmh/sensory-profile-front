@@ -5,6 +5,7 @@
 import type {
   SmartFormAnswerValue,
   SmartFormField,
+  SmartFormFieldWidget,
   SmartFormPrefillEntry,
   SmartFormScaleGroup,
   SmartFormSchema,
@@ -197,6 +198,36 @@ export function spokenQuestion(
   return parts.join(' ');
 }
 
+/**
+ * Whether a field can take a given reply widget. Mirrors the backend's check
+ * (applyCompileChunk): a widget is only kept when it fits the field's type.
+ */
+const WIDGET_FITS: Record<SmartFormFieldWidget, (f: SmartFormField) => boolean> = {
+  time: (f) => f.type === 'text',
+  number: (f) => f.type === 'text',
+  yesno: (f) => f.type === 'boolean' || (f.type === 'single_choice' && (f.options?.length ?? 0) === 2),
+  tide: (f) => f.type === 'scale' || (f.type === 'single_choice' && Boolean(f.scaleGroupId)),
+  date: (f) => f.type === 'date' || f.type === 'text',
+  longtext: (f) => f.type === 'text' || f.type === 'textarea',
+  chips: (f) => f.type === 'single_choice' || f.type === 'multi_choice',
+};
+
+/**
+ * The reply widget to show for a field, or null for the default control.
+ * Unknown widgets and widgets that don't fit the field's type fall back to null.
+ */
+export function pickWidget(field: SmartFormField): SmartFormFieldWidget | null {
+  const w = field.widget;
+  if (!w || !Object.prototype.hasOwnProperty.call(WIDGET_FITS, w)) return null;
+  return WIDGET_FITS[w](field) ? w : null;
+}
+
+/** Whether a string is a calendar date in YYYY-MM-DD form. */
+const isIsoDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/** YYYY-MM-DD as DD/MM/YYYY for the transcript. */
+export const dateLabel = (iso: string) => iso.split('-').reverse().join('/');
+
 /** Human-readable label for an answer, used in the conversation transcript. */
 export function answerLabel(
   field: SmartFormField,
@@ -205,6 +236,9 @@ export function answerLabel(
   words: { yes: string; no: string; na: string; signed: string },
 ): string | null {
   if (!isAnswered(value)) return null;
+  const widget = pickWidget(field);
+  if (widget === 'number' && field.widgetUnit && typeof value !== 'boolean') return `${value} ${field.widgetUnit}`;
+  if (widget === 'date' && isIsoDate(value)) return dateLabel(String(value));
   switch (field.type) {
     case 'single_choice':
       return choiceOptions(field, schema).find((o) => o.value === value)?.label ?? String(value);
@@ -217,10 +251,8 @@ export function answerLabel(
       return value === true ? words.yes : value === false ? words.no : words.na;
     case 'signature':
       return words.signed;
-    case 'date': {
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
-      return m ? `${m[3]}/${m[2]}/${m[1]}` : String(value);
-    }
+    case 'date':
+      return isIsoDate(value) ? dateLabel(String(value)) : String(value);
     default:
       return String(value);
   }

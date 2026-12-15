@@ -1,0 +1,30 @@
+{
+  "widgets": {
+    "time": {
+      "other": "Another time",
+      "otherLabel": "Choose the time",
+      "confirm": "Confirm"
+    },
+    "number": {
+      "decrease": "Decrease",
+      "increase": "Increase",
+      "label": "Amount",
+      "confirm": "Confirm"
+    },
+    "yesno": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "date": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "label": "Date",
+      "confirm": "Confirm"
+    },
+    "longtext": {
+      "label": "Your answer",
+      "placeholder": "Take your time. It can be more than one sentence.",
+      "send": "Send"
+    }
+  }
+}
