@@ -44,7 +44,7 @@
       "copy": "Copy link",
       "copied": "Link copied",
       "copyError": "I could not copy the link. Select it and copy manually.",
-      "privacy": "Anyone with this link can see the times. Titles are discreet: no doctor names or medications.",
+      "privacy": "Anyone with this link can see the times and reminder titles. Appointments show only as \"Appointment\", with no doctor or notes.",
       "regenerate": "Generate new link",
       "regenerateConfirm": "The old link will stop working. Generate a new one?",
       "regenerateYes": "Yes, generate new",

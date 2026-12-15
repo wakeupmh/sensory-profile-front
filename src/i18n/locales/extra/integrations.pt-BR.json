@@ -44,7 +44,7 @@
       "copy": "Copiar link",
       "copied": "Link copiado",
       "copyError": "Não consegui copiar o link. Selecione e copie manualmente.",
-      "privacy": "Quem tiver este link vê os horários. Os títulos são discretos: sem nome de médico nem remédios.",
+      "privacy": "Quem tiver este link vê os horários e os títulos dos lembretes. Consultas aparecem só como \"Consulta\", sem médico nem anotações.",
       "regenerate": "Gerar novo link",
       "regenerateConfirm": "O link antigo deixa de funcionar. Gerar um novo?",
       "regenerateYes": "Sim, gerar novo",
