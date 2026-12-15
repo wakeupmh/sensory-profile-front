@@ -32,6 +32,7 @@ import {
 } from '../simpleFlow';
 import { useReadAloud } from '../useReadAloud';
 import { AnswerBubble, GuideBubble, TypingDots } from './ChatBubbles';
+import FreeTalkPanel from './FreeTalkPanel';
 import type { GuideMood } from './GuideAvatar';
 import QuickReplies from './QuickReplies';
 import { chipStyle } from './chipStyle';
@@ -65,6 +66,8 @@ interface ConversationFlowProps {
   onComplete: () => void;
   /** From useFillHelpers(submission, schema): notes, last time's answers, asking someone else. Optional. */
   helpers?: FillHelpers;
+  /** Submission id for organic free-talk multi-field extraction & inline plain-language explain. */
+  submissionId?: string;
   formTitle?: string;
   /** Leaves the form with everything saved ("Pausar"). Pause is offered only when this is given. */
   onLeave?: () => void;
@@ -114,6 +117,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
   onChangeAnswers,
   onComplete,
   helpers,
+  submissionId,
   formTitle,
   onLeave,
 }) => {
@@ -463,6 +467,18 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     </div>
   );
 
+  const onApplyBatch = (patch: Record<string, SmartFormAnswerValue>) => {
+    const nextAnswers = { ...answers, ...patch };
+    const nextMeta = { ...prefillMeta };
+    for (const fieldId of Object.keys(patch)) {
+      if (nextMeta[fieldId]) nextMeta[fieldId] = { ...nextMeta[fieldId], verified: true };
+    }
+    onChangeAnswers(nextAnswers, nextMeta);
+    const nextFlow = buildSimpleFlow(schema, nextAnswers, nextMeta);
+    const nextIdx = firstPendingStepIndex(nextFlow, nextAnswers, nextMeta);
+    setCursor(Math.min(nextFlow.steps.length - 1, Math.max(cursor + 1, nextIdx)));
+  };
+
   // ── The live turn ──────────────────────────────────────────────────────
   const mood: GuideMood = voice.speaking ? 'talking' : milestone != null ? 'happy' : 'idle';
   const listen = voice.supported ? (
@@ -690,6 +706,17 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
             />
           )}
         </Dock>
+        {submissionId && !needsConfirm && (
+          <FreeTalkPanel
+            key={`freetalk-${field.id}`}
+            submissionId={submissionId}
+            field={field}
+            schema={schema}
+            childName={childName}
+            onApplyBatch={onApplyBatch}
+            onAnswerCurrent={(v) => onReply(field, v)}
+          />
+        )}
       </>
     );
   };

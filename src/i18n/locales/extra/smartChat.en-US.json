@@ -11,6 +11,20 @@
     },
     "notes": {
       "lead": "From what the family has already noted:"
+    },
+    "freeTalk": {
+      "trigger": "Tell it my way",
+      "explain": "What does this mean?",
+      "placeholder": "Speak or type freely — I can fill several questions at once (e.g., sleep, routine, sensitivities, medications)...",
+      "send": "Share with Vela",
+      "thinking": "Listening and organizing thoughtfully…",
+      "cardTitle": "Here's what I gathered — tap any item to uncheck before saving:",
+      "confirm_one": "Confirm 1 answer",
+      "confirm_other": "Confirm {{count}} answers",
+      "cancel": "Not now",
+      "nothingExtracted": "I didn't spot exact form fields from that — you can answer directly above or share another detail.",
+      "error": "Couldn't reach Vela right now. You can keep answering directly above.",
+      "examplesLead": "Examples you can tap to answer:"
     }
   }
 }

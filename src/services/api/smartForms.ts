@@ -4,6 +4,7 @@ import type {
   CreateSmartFormTemplateResponse,
   ListSmartFormSubmissionsParams,
   PublicSmartFormPart,
+  SmartFormAnswerValue,
   SmartFormPart,
   SmartFormPartAnswer,
   SmartFormSubmission,
@@ -78,6 +79,28 @@ export const smartFormApi = {
 
   completeSubmission: (token: string | null, id: string): Promise<SmartFormSubmission> =>
     requestData<SmartFormSubmission>('post', token, `/api/smart-forms/submissions/${id}/complete`),
+
+  converse: (
+    token: string | null,
+    id: string,
+    payload: {
+      mode: 'extract' | 'explain';
+      message?: string;
+      currentFieldId?: string;
+      childName?: string;
+      locale?: 'pt-BR' | 'en-US';
+    },
+  ): Promise<{
+    empathyReply: string;
+    extracted: Array<{
+      fieldId: string;
+      fieldLabel: string;
+      value: SmartFormAnswerValue;
+      displayLabel: string;
+    }>;
+    clarification: string | null;
+    suggestedReplies: string[];
+  }> => requestData('post', token, `/api/smart-forms/submissions/${id}/converse`, payload),
 
   deleteSubmission: (token: string | null, id: string): Promise<void> =>
     requestVoid('delete', token, `/api/smart-forms/submissions/${id}`),
