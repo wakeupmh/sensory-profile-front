@@ -38,6 +38,8 @@ export interface CreateDailyReportPayload {
   childId: string;
   reportDate: string;
   mimeType: string;
+  /** Tamanho do áudio: o backend amarra a URL de envio a ele. */
+  sizeBytes: number;
 }
 
 export interface CreateDailyReportResponse {

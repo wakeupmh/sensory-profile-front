@@ -27,6 +27,12 @@ describe('scrubEvent', () => {
     ]);
   });
 
+  it('hides the token of every shared-link route', () => {
+    expect(scrubUrl('/about/abc123')).toBe('/about/:token');
+    expect(scrubUrl('/f/abc123?x=1')).toBe('/f/:token');
+    expect(scrubUrl('/consolidated/shared/abc123')).toBe('/consolidated/shared/:token');
+  });
+
   it('leaves a plain path alone', () => {
     expect(scrubUrl('/children/42/ficha')).toBe('/children/42/ficha');
   });

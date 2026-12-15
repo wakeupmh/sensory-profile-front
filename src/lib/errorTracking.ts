@@ -9,10 +9,10 @@ let sentry: Promise<typeof import('@sentry/react')> | null = null;
 
 // Links compartilhados levam o token de acesso no caminho; quem tem o token
 // lê o registro, então ele não pode ir para um serviço de terceiros.
-const SHARED_TOKEN = /\/(anamnese|consolidated)\/shared\/[^/?#]+/g;
+const SHARED_TOKEN = /\/(anamnese\/shared|consolidated\/shared|about|f)\/[^/?#]+/g;
 
 export function scrubUrl(url: string): string {
-  return url.split(/[?#]/)[0].replace(SHARED_TOKEN, '/$1/shared/:token');
+  return url.split(/[?#]/)[0].replace(SHARED_TOKEN, '/$1/:token');
 }
 
 function scrubBreadcrumb(crumb: Breadcrumb): Breadcrumb | null {

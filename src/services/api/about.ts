@@ -16,7 +16,7 @@ export const aboutApi = {
   listShares: (token: string | null, childId: string, signal?: AbortSignal): Promise<AboutShare[]> =>
     requestList<AboutShare>('get', token, `${base(childId)}/shares`, undefined, signal ? { signal } : undefined),
 
-  createShare: (token: string | null, childId: string, expiresInDays: number | null): Promise<AboutShare & { token: string }> =>
+  createShare: (token: string | null, childId: string, expiresInDays: number): Promise<AboutShare & { token: string }> =>
     requestData<AboutShare & { token: string }>('post', token, `${base(childId)}/shares`, { expiresInDays }),
 
   revealToken: async (token: string | null, childId: string, id: string): Promise<string> =>

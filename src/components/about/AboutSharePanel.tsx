@@ -11,18 +11,19 @@ import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import ConfirmRevokeDialog from '../sharing/ConfirmRevokeDialog';
 import { colors, radii, spacing } from '../../theme/tokens';
 
-const EXPIRY_OPTIONS = [null, 7, 30, 90] as const;
+// Todo link público vence: o backend aceita de 1 a 365 dias.
+const EXPIRY_OPTIONS = [7, 30, 90, 365] as const;
 
 async function copy(text: string) {
   try { await navigator.clipboard?.writeText(text); } catch { /* sem área de transferência: o link fica visível */ }
 }
 
-/** Links somente leitura da página: criar (com validade opcional), copiar, tirar acesso. */
+/** Links somente leitura da página: criar (com validade), copiar, tirar acesso. */
 export default function AboutSharePanel({ childId }: { childId: string }) {
   const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
   const [shares, setShares] = useState<AboutShare[]>([]);
-  const [expiry, setExpiry] = useState<number | null>(30);
+  const [expiry, setExpiry] = useState<number>(30);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUrl, setLastUrl] = useState<string | null>(null);
@@ -81,12 +82,12 @@ export default function AboutSharePanel({ childId }: { childId: string }) {
         <label htmlFor="about-expiry" style={{ fontSize: 14 }}>{t('about.share.expiry')}</label>
         <select
           id="about-expiry"
-          value={expiry ?? ''}
-          onChange={(e) => setExpiry(e.target.value ? Number(e.target.value) : null)}
+          value={expiry}
+          onChange={(e) => setExpiry(Number(e.target.value))}
           style={{ minHeight: 44, borderRadius: radii.md, padding: '0 10px', border: `1px solid ${colors['border-subtle']}`, background: colors.surface, color: colors.ink }}
         >
           {EXPIRY_OPTIONS.map((d) => (
-            <option key={d ?? 'never'} value={d ?? ''}>{d ? t('about.share.days', { count: d }) : t('about.share.never')}</option>
+            <option key={d} value={d}>{t('about.share.days', { count: d })}</option>
           ))}
         </select>
         <GumroadButton size="md" onClick={create} disabled={busy}>{t('about.share.create')}</GumroadButton>

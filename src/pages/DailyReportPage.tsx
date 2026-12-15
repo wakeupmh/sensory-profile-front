@@ -98,6 +98,7 @@ export default function DailyReportPage() {
       childId: effectiveChildId,
       reportDate: todayLocal(),
       mimeType: recording.mimeType,
+      sizeBytes: recording.blob.size,
     });
     await dailyReportApi.uploadAudio(uploadUrl, recording.blob, recording.mimeType);
     const started = await dailyReportApi.startTranscription(token, report.id);
