@@ -11,6 +11,20 @@
     },
     "notes": {
       "lead": "Pelo que a família já anotou:"
+    },
+    "freeTalk": {
+      "trigger": "Contar do meu jeito",
+      "explain": "Como assim?",
+      "placeholder": "Fale ou escreva livremente — posso preencher várias perguntas de uma vez (ex.: sono, rotina, sensibilidade, remédios)...",
+      "send": "Enviar para a Vela",
+      "thinking": "Ouvindo e organizando com carinho…",
+      "cardTitle": "Entendi isso da sua fala — toque para ajustar antes de salvar:",
+      "confirm_one": "Confirmar 1 resposta",
+      "confirm_other": "Confirmar {{count}} respostas",
+      "cancel": "Agora não",
+      "nothingExtracted": "Não encontrei campos exatos para preencher com isso — você pode continuar respondendo abaixo ou contar mais um detalhe.",
+      "error": "Não consegui conversar agora. Você pode responder direto pelos botões acima.",
+      "examplesLead": "Exemplos que você pode tocar para responder:"
     }
   }
 }
