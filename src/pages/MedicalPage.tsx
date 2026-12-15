@@ -271,6 +271,7 @@ export default function MedicalPage() {
         onAdd={handleAddMedication}
         onEdit={handleEditMedication}
         onDelete={handleDeleteMedication}
+        onImported={fetchMedications}
       />
 
       <ComorbiditiesPanel

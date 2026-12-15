@@ -26,6 +26,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import AppearanceSettingsCard from '../components/settings/AppearanceSettingsCard';
 import DeleteAccountModal from '../components/settings/DeleteAccountModal';
 import InstallAppCard from '../components/settings/InstallAppCard';
+import CalendarFeedCard from '../components/settings/CalendarFeedCard';
 
 const LANGUAGE_OPTIONS: { value: SupportedLanguage; labelKey: string }[] = [
   { value: 'pt-BR', labelKey: 'settings.language.ptBR' },
@@ -308,6 +309,8 @@ export default function SettingsPage() {
         )}
       </section>
       ) : null}
+
+      <CalendarFeedCard />
 
       <InstallAppCard />
 
