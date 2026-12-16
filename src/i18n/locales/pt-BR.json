@@ -974,6 +974,23 @@
       "print": "Imprimir ou salvar",
       "review": "Rever respostas",
       "home": "Voltar ao início"
+    },
+    "wait": {
+      "title": "Enquanto a Vela lê",
+      "pagesAria": "{{done}} de {{total}} páginas lidas",
+      "found_one": "{{count}} pergunta encontrada até agora",
+      "found_other": "{{count}} perguntas encontradas até agora",
+      "nextLabel": "O que vem a seguir",
+      "nextTip": "Outra dica",
+      "tip1": "Você vai responder uma pergunta por vez, no seu ritmo.",
+      "tip2": "Prefere falar? Toque em Ditar e responda com a voz.",
+      "tip3": "O que a Vela já sabe do perfil de {{child}} vem pré-preenchido, e você só confirma.",
+      "tip4": "As respostas são salvas enquanto você preenche: dá para parar e voltar depois.",
+      "tip5": "No final, é só imprimir ou salvar em PDF.",
+      "breathe": "Respirar junto enquanto espera",
+      "breatheIn": "Inspire…",
+      "breatheOut": "Solte devagar…",
+      "breatheStop": "Parar de respirar junto"
     }
   },
   "instruments": {

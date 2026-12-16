@@ -12,6 +12,7 @@ import GumroadInput from '../design-system/GumroadInput';
 import SkyVoyage from './conversation/SkyVoyage';
 import { dayPart } from './conversation/companion';
 import { overallProgress, type SmartFormParseProgress } from './parseProgress';
+import WaitingCompanion from './WaitingCompanion';
 
 export type { SmartFormParseProgress } from './parseProgress';
 
@@ -127,6 +128,8 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
             {t(`smartForms.upload.reassure${reassure + 1}`)}
           </GumroadText>
 
+          <WaitingCompanion progress={progress} pages={inspected?.pages ?? []} childName={childName} />
+
           <Flex direction="column" gap="2" style={{ width: '100%', textAlign: 'left' }}>
             {stages.map((s, idx) => {
               const done = idx < activeIdx;
@@ -156,6 +159,7 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
               );
             })}
           </Flex>
+
         </Flex>
       </GumroadCard>
     );

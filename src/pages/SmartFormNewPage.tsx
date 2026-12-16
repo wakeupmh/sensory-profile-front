@@ -13,7 +13,7 @@ import { colors, spacing } from '../theme/tokens';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import SmartFormUploader from '../components/smart-forms/SmartFormUploader';
-import { runWithConcurrency, type SmartFormParseProgress } from '../components/smart-forms/parseProgress';
+import { foundQuestions, runWithConcurrency, type SmartFormParseProgress } from '../components/smart-forms/parseProgress';
 import type { InspectedUpload } from '../components/smart-forms/pdfExport';
 
 const POLL_INTERVAL_MS = 2200;
@@ -104,6 +104,7 @@ export default function SmartFormNewPage() {
           throw new Error(t('smartForms.upload.errParseTimeout'));
         }
         const compile = current.schemaJson?.compile;
+        const found = foundQuestions(current.schemaJson);
         setProgress(
           current.parsedPagesCount >= current.pageCount && compile?.status === 'pending'
             ? {
@@ -112,8 +113,9 @@ export default function SmartFormNewPage() {
                 totalPages: current.pageCount,
                 compiledFields: compile.cursor,
                 totalFields: compile.total,
+                foundQuestions: found,
               }
-            : { stage: 'identifying', parsedPages: current.parsedPagesCount, totalPages: current.pageCount },
+            : { stage: 'identifying', parsedPages: current.parsedPagesCount, totalPages: current.pageCount, foundQuestions: found },
         );
         await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
         if (unmountedRef.current) return;

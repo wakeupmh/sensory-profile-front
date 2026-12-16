@@ -974,6 +974,23 @@
       "print": "Print or keep",
       "review": "Review answers",
       "home": "Back to home"
+    },
+    "wait": {
+      "title": "While Vela reads",
+      "pagesAria": "{{done}} of {{total}} pages read",
+      "found_one": "{{count}} question found so far",
+      "found_other": "{{count}} questions found so far",
+      "nextLabel": "What comes next",
+      "nextTip": "Another tip",
+      "tip1": "You will answer one question at a time, at your own pace.",
+      "tip2": "Rather talk? Tap Dictate and answer with your voice.",
+      "tip3": "What Vela already knows from {{child}}'s profile comes pre-filled, and you just confirm.",
+      "tip4": "Answers are saved as you go: you can stop and come back later.",
+      "tip5": "At the end, just print it or save it as a PDF.",
+      "breathe": "Breathe together while you wait",
+      "breatheIn": "Breathe in…",
+      "breatheOut": "Let it out slowly…",
+      "breatheStop": "Stop breathing together"
     }
   },
   "instruments": {

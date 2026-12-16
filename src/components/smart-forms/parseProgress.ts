@@ -10,6 +10,20 @@ export interface SmartFormParseProgress {
   /** Plain-language compile progress (fields), during `translating`. */
   compiledFields?: number;
   totalFields?: number;
+  /** Questions found so far, in reading order: the plain version once compiled. */
+  foundQuestions?: string[];
+}
+
+interface SchemaLike {
+  sections?: Array<{ fields?: Array<{ label: string; plainQuestion?: string | null }> }>;
+}
+
+/** The questions the AI has found so far, for the live list while the caregiver waits. */
+export function foundQuestions(schema: SchemaLike | null | undefined): string[] {
+  return (schema?.sections ?? [])
+    .flatMap((sec) => sec.fields ?? [])
+    .map((f) => (f.plainQuestion || f.label || '').trim())
+    .filter(Boolean);
 }
 
 /** Where each stage starts and ends on the one 0–100 voyage the boat sails. */
