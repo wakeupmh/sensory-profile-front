@@ -121,7 +121,24 @@ async function rasterizePdfPages(bytes: Uint8Array, pageCount: number): Promise<
   const total = Math.min(pageCount, pdf.numPages, SMART_FORM_MAX_PAGES);
   const pages: RasterizedPage[] = [];
 
-  for (let i = 1; i <= total; i += 1) {
+  // iOS Safari caps the memory all canvases may hold together; a 10-page PDF
+  // kept ten full-size canvases alive until GC and could fail mid-way. Each
+  // canvas is released as soon as its JPEG exists, and pdf.js frees its pages.
+  try {
+    for (let i = 1; i <= total; i += 1) {
+      pages.push(await rasterizePdfPage(pdf, i));
+    }
+  } finally {
+    void loadingTask.destroy();
+  }
+
+  return pages;
+}
+
+type PdfDoc = Awaited<ReturnType<Awaited<ReturnType<typeof getPdfJs>>['getDocument']>['promise']>;
+
+async function rasterizePdfPage(pdf: PdfDoc, i: number): Promise<RasterizedPage> {
+  {
     const page = await pdf.getPage(i);
     const unscaled = page.getViewport({ scale: 1 });
     const scale = Math.min(2, RENDER_MAX_WIDTH_PX / Math.max(1, unscaled.width));
@@ -135,16 +152,16 @@ async function rasterizePdfPages(bytes: Uint8Array, pageCount: number): Promise<
 
     await page.render({ canvasContext: ctx, viewport, canvas }).promise;
     const blob = await canvasToJpegBlob(canvas);
-    pages.push({
-      pageNumber: i,
-      blob,
-      previewUrl: URL.createObjectURL(blob),
-      width: canvas.width,
-      height: canvas.height,
-    });
+    const { width, height } = canvas;
+    releaseCanvas(canvas);
+    page.cleanup();
+    return { pageNumber: i, blob, previewUrl: URL.createObjectURL(blob), width, height };
   }
+}
 
-  return pages;
+function releaseCanvas(canvas: HTMLCanvasElement): void {
+  canvas.width = 0;
+  canvas.height = 0;
 }
 
 async function rasterizeImageFile(file: File, pageNumber: number): Promise<RasterizedPage> {
@@ -186,6 +203,7 @@ async function rasterizeImageFile(file: File, pageNumber: number): Promise<Raste
   }
 
   const blob = await canvasToJpegBlob(canvas);
+  releaseCanvas(canvas);
   return {
     pageNumber,
     blob,

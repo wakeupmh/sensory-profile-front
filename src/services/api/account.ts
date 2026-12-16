@@ -118,8 +118,9 @@ export const notificationApi = {
   setCalmUntil: (token: string | null, calmUntil: string | null): Promise<NotificationPreferences> =>
     requestData<NotificationPreferences>('put', token, '/api/notifications/preferences', { calmUntil }),
 
-  getPushPublicKey: async (token: string | null): Promise<string> =>
-    (await requestData<{ publicKey: string }>('get', token, '/api/notifications/push-subscriptions/public-key')).publicKey,
+  /** `null` when this deployment has no push keys (older servers answered 503 instead). */
+  getPushPublicKey: async (token: string | null): Promise<string | null> =>
+    (await requestData<{ publicKey: string | null }>('get', token, '/api/notifications/push-subscriptions/public-key')).publicKey ?? null,
 
   subscribeToPush: (token: string | null, subscription: PushSubscriptionPayload): Promise<void> =>
     requestVoid('post', token, '/api/notifications/push-subscriptions', subscription),

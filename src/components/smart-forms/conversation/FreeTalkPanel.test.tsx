@@ -83,6 +83,33 @@ describe('FreeTalkPanel', () => {
     expect(onApplyBatch).toHaveBeenCalledWith({ f_sound: 'always' });
   });
 
+  it('names the child in chip labels instead of showing {crianca}', async () => {
+    mockConverse.mockResolvedValue({
+      empathyReply: 'Obrigada por contar.',
+      extracted: [{ fieldId: 'f_sound', fieldLabel: '{crianca} tapa os ouvidos', value: 'always', displayLabel: 'Quase sempre' }],
+      clarification: null,
+      suggestedReplies: [],
+    });
+    render(
+      <FreeTalkPanel
+        submissionId="sub-1"
+        field={field}
+        schema={schema}
+        childName="Lucas Souza"
+        onApplyBatch={vi.fn()}
+        onAnswerCurrent={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Contar do meu jeito/i }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Tapa os ouvidos sempre' } });
+    fireEvent.click(screen.getByRole('button', { name: /Enviar para a Vela/i }));
+
+    await waitFor(() => expect(screen.getByTestId('generative-extract-card')).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: /Lucas tapa os ouvidos/ })).toBeInTheDocument();
+    expect(screen.queryByText(/\{crianca\}/)).not.toBeInTheDocument();
+  });
+
   it('explains the current question and lets the caregiver tap an example to answer', async () => {
     mockConverse.mockResolvedValue({
       empathyReply: 'Claro, te explico sem pressa.',

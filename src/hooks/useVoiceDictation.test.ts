@@ -38,7 +38,7 @@ vi.mock('./useAudioRecorder', async () => {
   };
 });
 
-const { useVoiceDictation } = await import('./useVoiceDictation');
+const { useVoiceDictation, normalizeAudioMime } = await import('./useVoiceDictation');
 
 const RECORDING = { blob: new Blob(['x']), mimeType: 'audio/webm', durationSeconds: 3 };
 
@@ -165,5 +165,40 @@ describe('useVoiceDictation', () => {
     await act(async () => { await result.current.stop(); });
     await waitFor(() => expect(onText).toHaveBeenCalledWith('nova fala'));
     await waitFor(() => expect(result.current.state).toBe('idle'));
+  });
+
+  it('rides out one dropped poll instead of losing the dictation', async () => {
+    get
+      .mockRejectedValueOnce(new Error('4G caiu'))
+      .mockResolvedValue({ id: 'v1', status: 'ready', transcript: 'chegou', error: null });
+    const onText = vi.fn();
+    const { result } = renderHook(() => useVoiceDictation(onText));
+
+    await act(async () => { await result.current.stop(); });
+    await waitFor(() => expect(onText).toHaveBeenCalledWith('chegou'), { timeout: 8000 });
+    expect(result.current.error).toBeNull();
+  }, 10000);
+
+  it('offers a retry that resends the same recording without recording again', async () => {
+    create.mockRejectedValueOnce(new Error('offline'));
+    get.mockResolvedValue({ id: 'v1', status: 'ready', transcript: 'de novo', error: null });
+    const onText = vi.fn();
+    const { result } = renderHook(() => useVoiceDictation(onText));
+
+    await act(async () => { await result.current.stop(); });
+    await waitFor(() => expect(result.current.canRetry).toBe(true));
+
+    await act(async () => { await result.current.retry(); });
+    await waitFor(() => expect(onText).toHaveBeenCalledWith('de novo'));
+    expect(recorderStop).toHaveBeenCalledTimes(1);
+    expect(uploadAudio).toHaveBeenCalledWith('https://s3.example/put', RECORDING.blob, 'audio/webm');
+    expect(result.current.canRetry).toBe(false);
+  });
+
+  it('sends iPhone audio with a type the server accepts', () => {
+    expect(normalizeAudioMime('video/mp4')).toBe('audio/mp4');
+    expect(normalizeAudioMime('audio/x-m4a')).toBe('audio/mp4');
+    expect(normalizeAudioMime('audio/webm;codecs=opus')).toBe('audio/webm');
+    expect(normalizeAudioMime('')).toBe('audio/webm');
   });
 });

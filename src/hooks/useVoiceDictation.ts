@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import i18n from '../i18n';
 import { voiceNoteApi } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
-import { isAudioRecordingSupported, useAudioRecorder } from './useAudioRecorder';
+import { isAudioRecordingSupported, useAudioRecorder, type AudioRecording } from './useAudioRecorder';
 
 export type DictationState = 'idle' | 'recording' | 'sending' | 'transcribing';
 
@@ -12,6 +12,18 @@ const POLL_INTERVAL_MS = 2000;
  * dizer isso do que deixar o botão girando para sempre.
  */
 const POLL_TIMEOUT_MS = 90_000;
+/** Uma oscilação de rede no meio do polling (comum no 4G) não deve perder o ditado. */
+const MAX_POLL_ERRORS = 3;
+
+/**
+ * O Safari do iOS às vezes rotula um áudio AAC como `video/mp4` ou `audio/x-m4a`;
+ * o servidor só aceita tipos de áudio, e o conteúdo é o mesmo.
+ */
+export function normalizeAudioMime(mime: string): string {
+  const base = mime.split(';')[0].trim().toLowerCase();
+  if (base === 'video/mp4' || base === 'audio/x-m4a' || base === 'audio/m4a') return 'audio/mp4';
+  return base || 'audio/webm';
+}
 
 export interface UseVoiceDictation {
   isSupported: boolean;
@@ -19,6 +31,9 @@ export interface UseVoiceDictation {
   /** Segundos gravados; só significativo enquanto `state === 'recording'`. */
   seconds: number;
   error: string | null;
+  /** Há uma gravação que falhou no envio/transcrição e pode ser reenviada sem regravar. */
+  canRetry: boolean;
+  retry: () => Promise<void>;
   start: () => Promise<void>;
   stop: () => Promise<void>;
   cancel: () => void;
@@ -47,6 +62,8 @@ export function useVoiceDictation(onText: (text: string) => void): UseVoiceDicta
   const [state, setState] = useState<DictationState>('idle');
   const [error, setError] = useState<string | null>(null);
   const abandoned = useRef(false);
+  const lastRecording = useRef<AudioRecording | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
 
   // Um ditado abandonado (folha fechada, componente desmontado) não deve
   // despejar texto num campo que já não existe nem manter o polling vivo.
@@ -60,6 +77,8 @@ export function useVoiceDictation(onText: (text: string) => void): UseVoiceDicta
   const start = useCallback(async () => {
     abandoned.current = false;
     setError(null);
+    lastRecording.current = null;
+    setCanRetry(false);
     const started = await recorder.start();
     if (started) setState('recording');
   }, [recorder]);
@@ -70,6 +89,67 @@ export function useVoiceDictation(onText: (text: string) => void): UseVoiceDicta
     setState('idle');
   }, [recorder]);
 
+  const send = useCallback(async (recording: AudioRecording) => {
+    const fail = (message: string) => {
+      lastRecording.current = recording;
+      setCanRetry(true);
+      setState('idle');
+      setError(message);
+    };
+
+    setError(null);
+    setCanRetry(false);
+    setState('sending');
+    let note: { id: string };
+    try {
+      const mimeType = normalizeAudioMime(recording.mimeType);
+      const token = await getTokenRef.current();
+      const created = await voiceNoteApi.create(token, mimeType, recording.blob.size);
+      note = created.note;
+      await voiceNoteApi.uploadAudio(created.uploadUrl, recording.blob, mimeType);
+      await voiceNoteApi.startTranscription(token, note.id);
+    } catch {
+      fail(i18n.t('dictation.transcriptionNetworkError'));
+      return;
+    }
+
+    setState('transcribing');
+    const deadline = Date.now() + POLL_TIMEOUT_MS;
+    let pollErrors = 0;
+    for (;;) {
+      if (abandoned.current) return;
+      await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+      if (abandoned.current) return;
+
+      let current;
+      try {
+        current = await voiceNoteApi.get(await getTokenRef.current(), note.id);
+        pollErrors = 0;
+      } catch {
+        pollErrors += 1;
+        if (pollErrors >= MAX_POLL_ERRORS) {
+          fail(i18n.t('dictation.transcriptionNetworkError'));
+          return;
+        }
+        continue;
+      }
+      if (current.status === 'ready' && current.transcript) {
+        lastRecording.current = null;
+        onTextRef.current(current.transcript);
+        setState('idle');
+        return;
+      }
+      if (current.status === 'failed') {
+        fail(current.error ?? i18n.t('dictation.transcriptionFailed'));
+        return;
+      }
+      if (Date.now() > deadline) {
+        fail(i18n.t('dictation.transcriptionTimeout'));
+        return;
+      }
+    }
+  }, []);
+
   const stop = useCallback(async () => {
     const recording = await recorder.stop();
     if (!recording) {
@@ -77,49 +157,23 @@ export function useVoiceDictation(onText: (text: string) => void): UseVoiceDicta
       setError(i18n.t('dictation.nothingRecorded'));
       return;
     }
+    await send(recording);
+  }, [recorder, send]);
 
-    setState('sending');
-    try {
-      const token = await getTokenRef.current();
-      const { note, uploadUrl } = await voiceNoteApi.create(token, recording.mimeType, recording.blob.size);
-      await voiceNoteApi.uploadAudio(uploadUrl, recording.blob, recording.mimeType);
-      await voiceNoteApi.startTranscription(token, note.id);
-
-      setState('transcribing');
-      const deadline = Date.now() + POLL_TIMEOUT_MS;
-      for (;;) {
-        if (abandoned.current) return;
-        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
-        if (abandoned.current) return;
-
-        const current = await voiceNoteApi.get(await getTokenRef.current(), note.id);
-        if (current.status === 'ready' && current.transcript) {
-          onTextRef.current(current.transcript);
-          setState('idle');
-          return;
-        }
-        if (current.status === 'failed') {
-          setState('idle');
-          setError(current.error ?? i18n.t('dictation.transcriptionFailed'));
-          return;
-        }
-        if (Date.now() > deadline) {
-          setState('idle');
-          setError(i18n.t('dictation.transcriptionTimeout'));
-          return;
-        }
-      }
-    } catch {
-      setState('idle');
-      setError(i18n.t('dictation.transcriptionNetworkError'));
-    }
-  }, [recorder]);
+  const retry = useCallback(async () => {
+    const recording = lastRecording.current;
+    if (!recording) return;
+    abandoned.current = false;
+    await send(recording);
+  }, [send]);
 
   return {
     isSupported: isAudioRecordingSupported(),
     state,
     seconds: recorder.seconds,
     error: error ?? recorder.error,
+    canRetry,
+    retry,
     start,
     stop,
     cancel,

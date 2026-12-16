@@ -59,18 +59,45 @@ export default function DictateButton({ onText, fieldLabel }: DictateButtonProps
 
       {/* role=status: o texto chega segundos depois, então o progresso precisa
           ser anunciado a quem não está olhando para o botão. */}
-      {(busy || dictation.error) && (
-        <span
-          role="status"
-          style={{
-            fontFamily: fonts.display,
-            fontSize: '11px',
-            color: colors['ink-muted'],
-            fontStyle: 'italic',
-          }}
-        >
-          {dictation.error ?? t('cDesignSystem.dictateWait')}
-        </span>
+      {(recording || busy || dictation.error) && (
+        <Flex align="center" gap="2" role="status">
+          {(recording || busy) && (
+            <span aria-hidden="true" className={recording ? 'dictate-pulse dictate-pulse--live' : 'dictate-pulse'}>
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
+          <span style={{ fontFamily: fonts.display, fontSize: '11px', color: colors['ink-muted'], fontStyle: 'italic' }}>
+            {dictation.error ??
+              (recording
+                ? t('cDesignSystem.dictateListening')
+                : dictation.state === 'transcribing'
+                  ? t('cDesignSystem.dictateWait')
+                  : t('cDesignSystem.dictate.sending'))}
+          </span>
+          {dictation.error && dictation.canRetry && (
+            <button
+              type="button"
+              onClick={() => void dictation.retry()}
+              style={{
+                minHeight: '32px',
+                padding: '2px 10px',
+                fontFamily: fonts.display,
+                fontSize: '11px',
+                fontWeight: 700,
+                color: colors.ink,
+                background: 'transparent',
+                border: `1.5px solid ${colors.ink}`,
+                borderRadius: radii.pill,
+                cursor: 'pointer',
+              }}
+            >
+              {t('cDesignSystem.dictateRetry')}
+            </button>
+          )}
+        </Flex>
       )}
     </Flex>
   );

@@ -9,15 +9,24 @@ import GumroadButton from '../design-system/GumroadButton';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import GumroadInput from '../design-system/GumroadInput';
-import LoadingSpinner from '../LoadingSpinner';
+import SkyVoyage from './conversation/SkyVoyage';
+import { dayPart } from './conversation/companion';
+import { overallProgress, type SmartFormParseProgress } from './parseProgress';
 
-export interface SmartFormParseProgress {
-  stage: 'reading' | 'identifying' | 'translating' | 'prefilling';
-  parsedPages: number;
-  totalPages: number;
-  /** Plain-language compile progress (fields), during the `translating` stage. */
-  compiledFields?: number;
-  totalFields?: number;
+export type { SmartFormParseProgress } from './parseProgress';
+
+const REASSURE_COUNT = 4;
+const REASSURE_EVERY_MS = 6000;
+
+/** Calm words while the AI reads: they change slowly, and never move on the screen. */
+function useRotatingIndex(active: boolean, count: number, everyMs: number): number {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (!active) return undefined;
+    const id = window.setInterval(() => setI((n) => (n + 1) % count), everyMs);
+    return () => window.clearInterval(id);
+  }, [active, count, everyMs]);
+  return i;
 }
 
 interface SmartFormUploaderProps {
@@ -50,6 +59,7 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
 
   // Photos taken one at a time with the camera accumulate into one multi-page form.
   const [cameraPhotos, setCameraPhotos] = useState<File[]>([]);
+  const reassure = useRotatingIndex(progress !== null, REASSURE_COUNT, REASSURE_EVERY_MS);
 
   const handleCameraPhoto = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -82,7 +92,7 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
 
   if (progress) {
     const stages: Array<{ key: SmartFormParseProgress['stage']; label: string }> = [
-      { key: 'reading', label: t('smartForms.upload.stageReading') },
+      { key: 'uploading', label: t('smartForms.upload.stageReading') },
       { key: 'identifying', label: t('smartForms.upload.stageIdentifying') },
       { key: 'translating', label: t('smartForms.upload.stageTranslating') },
       { key: 'prefilling', label: t('smartForms.upload.stagePrefilling', { child: childName }) },
@@ -92,19 +102,30 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
     return (
       <GumroadCard color="cream" shadow="md" padding="xl">
         <Flex direction="column" align="center" gap="4" style={{ maxWidth: '480px', margin: '0 auto', textAlign: 'center' }}>
-          <LoadingSpinner size="large" />
+          <Box style={{ width: '100%' }}>
+            <SkyVoyage progress={overallProgress(progress)} dayPart={dayPart(new Date())} label={t('smartForms.upload.voyageAria')} />
+          </Box>
           <Box>
             <GumroadHeading level="title-lg" as="h2">
               {t('smartForms.upload.parsingTitle')}
             </GumroadHeading>
             <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginTop: '4px' }}>
-              {progress.stage === 'identifying' && progress.totalPages > 0
-                ? t('smartForms.upload.pagesProgress', { parsed: progress.parsedPages, total: progress.totalPages })
+              {progress.stage === 'uploading' && progress.totalPages > 0
+                ? t('smartForms.upload.uploadProgress', { done: progress.uploadedPages ?? 0, total: progress.totalPages })
+                : progress.stage === 'identifying' && progress.totalPages > 0
+                ? t('smartForms.upload.pagesProgress', {
+                    parsed: Math.min(progress.parsedPages + 1, progress.totalPages),
+                    total: progress.totalPages,
+                  })
                 : progress.stage === 'translating' && progress.totalFields
                   ? t('smartForms.upload.translateProgress', { done: progress.compiledFields ?? 0, total: progress.totalFields })
                   : t('smartForms.upload.parsingSubtitle')}
             </GumroadText>
           </Box>
+
+          <GumroadText key={reassure} level="body-sm" as="p" aria-live="off" className="sf-reassure" color={colors['ink-muted']}>
+            {t(`smartForms.upload.reassure${reassure + 1}`)}
+          </GumroadText>
 
           <Flex direction="column" gap="2" style={{ width: '100%', textAlign: 'left' }}>
             {stages.map((s, idx) => {
@@ -113,6 +134,7 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
               return (
                 <Flex
                   key={s.key}
+                  className={current ? 'sf-stage--current' : undefined}
                   align="center"
                   gap="2"
                   style={{

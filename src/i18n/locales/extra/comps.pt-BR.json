@@ -6,13 +6,15 @@
     "goToStep": "Ir para a etapa {{number}}: {{label}}",
     "dictateStopAria": "Parar o ditado de {{field}}",
     "dictateStartAria": "Ditar {{field}} por voz",
-    "dictateWait": "O texto aparece aqui em instantes.",
+    "dictateWait": "Transcrevendo… o texto aparece aqui em instantes.",
     "dictate": {
       "idle": "Ditar",
       "recording": "Parar",
       "sending": "Enviando…",
       "transcribing": "Transcrevendo…"
-    }
+    },
+    "dictateListening": "Ouvindo… toque em Parar quando terminar.",
+    "dictateRetry": "Tentar de novo"
   },
   "cDomain": {
     "retry": "Tentar de novo",

@@ -47,6 +47,9 @@ export async function subscribeToPush(token: string | null): Promise<void> {
   if (existing) await existing.unsubscribe();
 
   const publicKey = await notificationApi.getPushPublicKey(token);
+  if (!publicKey) {
+    throw new Error(i18n.t('settings.push.unsupportedError'));
+  }
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(publicKey),
