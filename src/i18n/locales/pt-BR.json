@@ -737,8 +737,8 @@
       "startMagicParse": "Organizar com IA e pré-preencher",
       "parsingTitle": "Preparando seu formulário guiado",
       "parsingSubtitle": "Isso leva apenas alguns segundos.",
-      "pagesProgress": "Identificando página {{parsed}} de {{total}}…",
-      "stageReading": "Lendo páginas",
+      "pagesProgress": "Lendo a página {{parsed}} de {{total}}…",
+      "stageReading": "Enviando as páginas",
       "stageIdentifying": "Identificando seções e campos",
       "stagePrefilling": "Pré-preenchendo com o perfil de {{child}}",
       "readyToast": "Formulário pronto! Confira os itens pré-preenchidos.",
@@ -749,9 +749,15 @@
       "errParseFailed": "Não foi possível ler os campos deste arquivo. Tente páginas mais nítidas.",
       "errParseTimeout": "A leitura demorou mais que o esperado. Confira em Formulários em instantes.",
       "stageTranslating": "Traduzindo as perguntas para linguagem simples",
-      "translateProgress": "Deixando as perguntas mais fáceis: {{done}} de {{total}}…",
+      "translateProgress": "Simplificando as perguntas: {{done}} de {{total}}…",
       "takePhoto": "Tirar foto do formulário com a câmera",
-      "takeAnotherPhoto": "Tirar foto da próxima página ({{count}} já tirada(s))"
+      "takeAnotherPhoto": "Tirar foto da próxima página ({{count}} já tirada(s))",
+      "uploadProgress": "Enviando página {{done}} de {{total}}…",
+      "voyageAria": "Progresso da leitura do formulário",
+      "reassure1": "Pode respirar: a Vela está lendo com calma, página por página.",
+      "reassure2": "Formulários longos levam um pouco mais. Tudo certo por aqui.",
+      "reassure3": "Você pode deixar a tela aberta e pegar um copo d'água.",
+      "reassure4": "Depois você revisa cada resposta, com calma, antes de usar o formulário."
     },
     "fill": {
       "loading": "Carregando formulário…",

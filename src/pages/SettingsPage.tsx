@@ -111,8 +111,8 @@ export default function SettingsPage() {
     (async () => {
       try {
         const token = await getTokenRef.current();
-        await notificationApi.getPushPublicKey(token);
-        if (!cancelled) setPushServerEnabled(true);
+        const key = await notificationApi.getPushPublicKey(token);
+        if (!cancelled) setPushServerEnabled(key !== null);
       } catch {
         if (!cancelled) setPushServerEnabled(false);
       }

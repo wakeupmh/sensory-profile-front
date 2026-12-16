@@ -12,13 +12,15 @@ import { ErrorState } from '../components/domain/ErrorState';
 import { colors, spacing } from '../theme/tokens';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
-import SmartFormUploader, { type SmartFormParseProgress } from '../components/smart-forms/SmartFormUploader';
+import SmartFormUploader from '../components/smart-forms/SmartFormUploader';
+import { runWithConcurrency, type SmartFormParseProgress } from '../components/smart-forms/parseProgress';
 import type { InspectedUpload } from '../components/smart-forms/pdfExport';
 
 const POLL_INTERVAL_MS = 2200;
 // Page extraction + plain-language compile of a long questionnaire (~100 items)
 // takes several polls; each poll is bounded server-side.
 const MAX_POLL_WAIT_MS = 480_000;
+const PAGE_UPLOAD_CONCURRENCY = 2;
 
 export default function SmartFormNewPage() {
   const { t } = useTranslation();
@@ -51,7 +53,8 @@ export default function SmartFormNewPage() {
   const handleStartUpload = async ({ inspected, title }: { inspected: InspectedUpload; title: string }) => {
     if (!effectiveChildId) return;
     setError(null);
-    setProgress({ stage: 'reading', parsedPages: 0, totalPages: inspected.pageCount });
+    const totalPages = inspected.pages.length || inspected.pageCount;
+    setProgress({ stage: 'uploading', uploadedPages: 0, parsedPages: 0, totalPages });
 
     try {
       const token = await getTokenRef.current();
@@ -65,10 +68,15 @@ export default function SmartFormNewPage() {
       });
 
       await smartFormApi.uploadSourceFile(sourceUploadUrl, inspected.sourceFile);
-      await Promise.all(
-        inspected.pages.map((p, idx) =>
-          pageUploadUrls[idx] ? smartFormApi.uploadPageBlob(pageUploadUrls[idx], p.blob, 'image/jpeg') : Promise.resolve(),
-        ),
+      await runWithConcurrency(
+        inspected.pages,
+        PAGE_UPLOAD_CONCURRENCY,
+        async (p, idx) => {
+          if (pageUploadUrls[idx]) await smartFormApi.uploadPageBlob(pageUploadUrls[idx], p.blob, 'image/jpeg');
+        },
+        (uploadedPages) => {
+          if (!unmountedRef.current) setProgress({ stage: 'uploading', uploadedPages, parsedPages: 0, totalPages });
+        },
       );
 
       setProgress({ stage: 'identifying', parsedPages: 0, totalPages: inspected.pageCount });

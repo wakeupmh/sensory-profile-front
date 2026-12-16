@@ -6,13 +6,15 @@
     "goToStep": "Go to step {{number}}: {{label}}",
     "dictateStopAria": "Stop dictating {{field}}",
     "dictateStartAria": "Dictate {{field}} by voice",
-    "dictateWait": "The text will appear here shortly.",
+    "dictateWait": "Transcribing… the text will appear here shortly.",
     "dictate": {
       "idle": "Dictate",
       "recording": "Stop",
       "sending": "Sending…",
       "transcribing": "Transcribing…"
-    }
+    },
+    "dictateListening": "Listening… tap Stop when you're done.",
+    "dictateRetry": "Try again"
   },
   "cDomain": {
     "retry": "Try again",

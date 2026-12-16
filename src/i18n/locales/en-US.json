@@ -737,8 +737,8 @@
       "startMagicParse": "Organize with AI & Pre-fill",
       "parsingTitle": "Preparing your guided form",
       "parsingSubtitle": "This usually takes a few seconds.",
-      "pagesProgress": "Identifying page {{parsed}} of {{total}}...",
-      "stageReading": "Reading pages",
+      "pagesProgress": "Reading page {{parsed}} of {{total}}…",
+      "stageReading": "Uploading the pages",
       "stageIdentifying": "Identifying sections & fields",
       "stagePrefilling": "Pre-filling from {{child}}'s profile",
       "readyToast": "Form ready! Review pre-filled items as you go.",
@@ -749,9 +749,15 @@
       "errParseFailed": "Could not read fields from this file. Try clearer pages.",
       "errParseTimeout": "Parsing is taking longer than expected. Check Forms Hub shortly.",
       "stageTranslating": "Rewriting the questions in plain language",
-      "translateProgress": "Making the questions easier: {{done}} of {{total}}...",
+      "translateProgress": "Simplifying the questions: {{done}} of {{total}}…",
       "takePhoto": "Take a photo of the form with the camera",
-      "takeAnotherPhoto": "Take a photo of the next page ({{count}} taken)"
+      "takeAnotherPhoto": "Take a photo of the next page ({{count}} taken)",
+      "uploadProgress": "Uploading page {{done}} of {{total}}…",
+      "voyageAria": "Form reading progress",
+      "reassure1": "Take a breath: Vela is reading calmly, one page at a time.",
+      "reassure2": "Long forms take a little longer. All is well here.",
+      "reassure3": "You can leave this screen open and grab a glass of water.",
+      "reassure4": "Afterwards you review every answer, at your own pace, before using the form."
     },
     "fill": {
       "loading": "Loading form...",

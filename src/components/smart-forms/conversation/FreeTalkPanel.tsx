@@ -8,6 +8,7 @@ import type { SmartFormAnswerValue, SmartFormField, SmartFormSchema } from '../.
 import DictateButton from '../../design-system/DictateButton';
 import { GuideBubble, TypingDots } from './ChatBubbles';
 import { chipStyle } from './chipStyle';
+import { personalize } from '../simpleFlow';
 
 export interface ExtractedItem {
   fieldId: string;
@@ -335,7 +336,7 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
                 >
                   {on && <CheckIcon aria-hidden="true" />}
                   <span>
-                    <strong style={{ fontWeight: 700 }}>{item.fieldLabel}:</strong> {item.displayLabel}
+                    <strong style={{ fontWeight: 700 }}>{personalize(item.fieldLabel, childName, t('smartForms.simple.theChild'))}:</strong> {item.displayLabel}
                   </span>
                 </button>
               );
