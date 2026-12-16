@@ -297,13 +297,13 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
 
           {pageUrls.length > 1 && (
             <Flex justify="center" align="center" gap="3" mb="3" className="screen-only">
-              <GumroadButton variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} style={{ height: '32px', padding: '0 10px' }}>
+              <GumroadButton variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label={t('smartForms.preview.prevPage')} style={{ minHeight: '44px', minWidth: '44px', padding: '0 10px' }}>
                 <ChevronLeftIcon aria-hidden="true" />
               </GumroadButton>
               <GumroadText level="caption" as="span" style={{ fontWeight: 700 }}>
                 {t('smartForms.preview.pageCounter', { current: page, total: pageUrls.length })}
               </GumroadText>
-              <GumroadButton variant="secondary" size="sm" disabled={page >= pageUrls.length} onClick={() => setPage((p) => p + 1)} style={{ height: '32px', padding: '0 10px' }}>
+              <GumroadButton variant="secondary" size="sm" disabled={page >= pageUrls.length} onClick={() => setPage((p) => p + 1)} aria-label={t('smartForms.preview.nextPage')} style={{ minHeight: '44px', minWidth: '44px', padding: '0 10px' }}>
                 <ChevronRightIcon aria-hidden="true" />
               </GumroadButton>
             </Flex>

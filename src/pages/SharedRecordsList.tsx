@@ -158,10 +158,10 @@ const SharedRecordsList: React.FC = () => {
                   {anamneses.map((a) => (
                     <SharedRow
                       key={a.id}
-                      title={a.title || t('p2Share.records.anamnese')}
+                      title={a.childName || t('p2Share.records.anamnese')}
                       to={`/shared/anamnese/${a.id}`}
                       icon={<ClipboardIcon />}
-                      meta={t('p2Share.records.meta', { created: formatDate(a.createdAt, i18n.language), shared: formatDate(a.grantedAt, i18n.language) })}
+                      meta={t('p2Share.records.meta', { created: formatDate(a.createdAt, i18n.language), shared: formatDate(a.sharedAt, i18n.language) })}
                     />
                   ))}
                 </Flex>
@@ -185,7 +185,7 @@ const SharedRecordsList: React.FC = () => {
                         title={a.childName || t('p2Share.records.assessment')}
                         to={`/shared/assessment/${a.id}`}
                         icon={<FileTextIcon />}
-                        meta={t('p2Share.records.meta', { created: formatDate(a.createdAt, i18n.language), shared: formatDate(a.grantedAt, i18n.language) })}
+                        meta={t('p2Share.records.meta', { created: formatDate(a.assessmentDate, i18n.language), shared: formatDate(a.sharedAt, i18n.language) })}
                         badge={instrumentLabel}
                       />
                     );

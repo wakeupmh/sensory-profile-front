@@ -93,9 +93,26 @@ export default function WeeklyPracticeCard({ childId }: WeeklyPracticeCardProps)
         <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ flex: '1 1 220px' }}>
           {t('diarioExtras.practice.footnote')}
         </GumroadText>
-        <GumroadButton variant="ghost" size="md" onClick={swapPractice}>
+        {/* A text action, aligned with the text above it, like the sleep card's link. */}
+        <button
+          type="button"
+          onClick={swapPractice}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            minHeight: '44px',
+            padding: 0,
+            border: 'none',
+            background: 'none',
+            color: colors.ink,
+            font: 'inherit',
+            fontWeight: 700,
+            textDecoration: 'underline',
+            cursor: 'pointer',
+          }}
+        >
           {t('diarioExtras.practice.swap')}
-        </GumroadButton>
+        </button>
       </div>
     </GumroadCard>
   );

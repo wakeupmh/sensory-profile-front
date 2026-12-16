@@ -61,18 +61,43 @@ export async function aiRequest<T>(
   }
 }
 
+/** What GET/POST /api/consolidated/ai-summaries sends for one saved summary. */
+interface RawAISummary {
+  id: string;
+  childId: string;
+  periodFrom: string;
+  periodTo: string;
+  modelId: string;
+  content: string;
+  createdAt: string;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function toAISummaryRecord(raw: RawAISummary): AISummaryRecord {
+  const span = new Date(raw.periodTo).getTime() - new Date(raw.periodFrom).getTime();
+  return {
+    id: raw.id,
+    childId: raw.childId,
+    periodDays: Number.isFinite(span) ? Math.max(1, Math.round(span / DAY_MS)) : 0,
+    model: raw.modelId ?? '',
+    summary: raw.content ?? '',
+    createdAt: raw.createdAt,
+  };
+}
+
 export const aiSummaryApi = {
   list: async (token: string | null, childId: string, signal?: AbortSignal): Promise<AISummaryRecord[]> => {
-    const { data } = await aiRequest<AISummaryRecord[]>('get', token, '/api/consolidated/ai-summaries', undefined, { childId }, signal);
-    return data ?? [];
+    const { data } = await aiRequest<RawAISummary[]>('get', token, '/api/consolidated/ai-summaries', undefined, { childId }, signal);
+    return (data ?? []).map(toAISummaryRecord);
   },
 
   generate: async (
     token: string | null,
     payload: GenerateAISummaryPayload,
   ): Promise<{ record: AISummaryRecord; rateLimit: AIRateLimitInfo }> => {
-    const { data, rateLimit } = await aiRequest<AISummaryRecord>('post', token, '/api/consolidated/ai-summaries', payload);
-    return { record: data, rateLimit };
+    const { data, rateLimit } = await aiRequest<RawAISummary>('post', token, '/api/consolidated/ai-summaries', payload);
+    return { record: toAISummaryRecord(data), rateLimit };
   },
 };
 
@@ -84,7 +109,7 @@ export const aiQuestionApi = {
 };
 
 interface RawConsultationBrief {
-  brief?: RawConsultationBrief;
+  brief?: RawConsultationBrief | string;
   whatChanged?: string;
   changesSinceLastVisit?: string;
   changes?: string;
@@ -101,7 +126,9 @@ export const consultationBriefApi = {
     payload: GenerateConsultationBriefPayload,
   ): Promise<{ brief: ConsultationBrief; rateLimit: AIRateLimitInfo }> => {
     const { data, rateLimit } = await aiRequest<RawConsultationBrief>('post', token, '/api/consolidated/consultation-brief', payload);
-    const raw: RawConsultationBrief = data?.brief ?? data ?? {};
+    const rawBrief: RawConsultationBrief | string | undefined = data?.brief ?? data;
+    const raw: RawConsultationBrief =
+      typeof rawBrief === 'string' ? { whatChanged: rawBrief } : (rawBrief ?? {});
     const rawQuestions = raw.suggestedQuestions ?? raw.questions;
     const brief: ConsultationBrief = {
       whatChanged: raw.whatChanged ?? raw.changesSinceLastVisit ?? raw.changes ?? '',

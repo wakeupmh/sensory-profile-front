@@ -43,7 +43,7 @@ const PERIOD_OPTIONS = [30, 60, 90];
 function childProfileToFormValue(profile: ChildProfile): ChildFormValue {
   return {
     name: profile.child.name,
-    birthDate: profile.child.dateOfBirth ?? '',
+    birthDate: profile.child.birthDate ?? '',
     gender: profile.child.gender ?? '',
     nationalIdentity: profile.child.nationalIdentity ?? '',
     otherInfo: profile.child.notes ?? '',
@@ -217,9 +217,9 @@ const ChildProfilePage = () => {
                 <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs, wordBreak: 'break-word' }}>
                   {child.name}
                 </GumroadHeading>
-                {child.dateOfBirth && (
+                {child.birthDate && (
                   <GumroadText level="body-sm" as="p" style={{ opacity: 0.75 }}>
-                    {t('p1Profile.birth', { date: formatLocalDate(child.dateOfBirth, i18n.language) })}
+                    {t('p1Profile.birth', { date: formatLocalDate(child.birthDate, i18n.language) })}
                   </GumroadText>
                 )}
               </Box>
