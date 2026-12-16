@@ -13,13 +13,16 @@ import { colors, spacing } from '../theme/tokens';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import SmartFormUploader from '../components/smart-forms/SmartFormUploader';
-import { runWithConcurrency, type SmartFormParseProgress } from '../components/smart-forms/parseProgress';
+import { foundQuestions, runWithConcurrency, type SmartFormParseProgress } from '../components/smart-forms/parseProgress';
 import type { InspectedUpload } from '../components/smart-forms/pdfExport';
 
 const POLL_INTERVAL_MS = 2200;
-// Page extraction + plain-language compile of a long questionnaire (~100 items)
-// takes several polls; each poll is bounded server-side.
-const MAX_POLL_WAIT_MS = 480_000;
+// A dense page can take a few polls (the server reads the rest of a cut
+// reply, retries a passing failure), so a long form has no fixed deadline:
+// it only gives up when nothing has moved for a while. Each poll is bounded
+// server-side well below this.
+const MAX_STALL_MS = 150_000;
+const MAX_POLL_WAIT_MS = 20 * 60_000;
 const PAGE_UPLOAD_CONCURRENCY = 2;
 
 export default function SmartFormNewPage() {
@@ -83,15 +86,25 @@ export default function SmartFormNewPage() {
       let current = await smartFormApi.startParsing(await getTokenRef.current(), template.id);
 
       const deadline = Date.now() + MAX_POLL_WAIT_MS;
+      const signature = (tpl: typeof current) =>
+        `${tpl.status}|${tpl.parsedPagesCount}|${tpl.schemaJson?.compile?.cursor ?? ''}|${tpl.updatedAt}`;
+      let lastSignature = signature(current);
+      let lastMovedAt = Date.now();
       while (current.status !== 'ready') {
         if (unmountedRef.current) return;
         if (current.status === 'failed') {
           throw new Error(current.errorMessage ?? t('smartForms.upload.errParseFailed'));
         }
-        if (Date.now() > deadline) {
+        const now = signature(current);
+        if (now !== lastSignature) {
+          lastSignature = now;
+          lastMovedAt = Date.now();
+        }
+        if (Date.now() > deadline || Date.now() - lastMovedAt > MAX_STALL_MS) {
           throw new Error(t('smartForms.upload.errParseTimeout'));
         }
         const compile = current.schemaJson?.compile;
+        const found = foundQuestions(current.schemaJson);
         setProgress(
           current.parsedPagesCount >= current.pageCount && compile?.status === 'pending'
             ? {
@@ -100,8 +113,9 @@ export default function SmartFormNewPage() {
                 totalPages: current.pageCount,
                 compiledFields: compile.cursor,
                 totalFields: compile.total,
+                foundQuestions: found,
               }
-            : { stage: 'identifying', parsedPages: current.parsedPagesCount, totalPages: current.pageCount },
+            : { stage: 'identifying', parsedPages: current.parsedPagesCount, totalPages: current.pageCount, foundQuestions: found },
         );
         await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
         if (unmountedRef.current) return;
