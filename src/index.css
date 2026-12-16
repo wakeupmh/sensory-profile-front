@@ -860,9 +860,13 @@ a {
 }
 @keyframes vela-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes vela-rise { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
-.vela-page { animation: vela-arrive var(--dur-arrive) var(--ease-settle) both; }
+/* `backwards`, not `both`: a transform left on after the animation makes the
+   page a containing block, so a position:fixed child (the consent gate, a FAB,
+   a full-screen sheet) is laid out inside the page instead of the viewport,
+   and gets cut off. */
+.vela-page { animation: vela-arrive var(--dur-arrive) var(--ease-settle) backwards; }
 /* Cards on a page arrive one after another, like a breath out. */
-.vela-page .gumroad-card { animation: vela-rise 0.5s var(--ease-settle) both; }
+.vela-page .gumroad-card { animation: vela-rise 0.5s var(--ease-settle) backwards; }
 .vela-page .gumroad-card:nth-of-type(2) { animation-delay: 50ms; }
 .vela-page .gumroad-card:nth-of-type(3) { animation-delay: 100ms; }
 .vela-page .gumroad-card:nth-of-type(4) { animation-delay: 150ms; }

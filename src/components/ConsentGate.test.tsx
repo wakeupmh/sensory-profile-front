@@ -55,7 +55,7 @@ describe('ConsentGate', () => {
     const user = userEvent.setup();
     renderGate();
 
-    const box = await screen.findByRole('checkbox', { name: /Sou o responsável legal pela criança/ });
+    const box = await screen.findByRole('checkbox', { name: /Tenho a responsabilidade legal pela criança/ });
     const proceed = screen.getByRole('button', { name: 'Concordar e continuar' });
     expect(box).not.toBeChecked();
     expect(proceed).toBeDisabled();
