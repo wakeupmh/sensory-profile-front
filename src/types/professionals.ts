@@ -35,9 +35,10 @@ export interface ResourceShare {
 /** Item returned by GET /api/shared/anamneses (read-only listing). */
 export interface SharedAnamneseSummary {
   id: string;
-  title: string;
+  childName?: string;
+  caregiverName?: string;
   createdAt: string;
-  grantedAt: string;
+  sharedAt: string;
 }
 
 /** Item returned by GET /api/shared/assessments (read-only listing). */
@@ -45,6 +46,7 @@ export interface SharedAssessmentSummary {
   id: string;
   childName?: string;
   instrumentId?: string;
-  createdAt: string;
-  grantedAt: string;
+  childAge?: number | null;
+  assessmentDate: string;
+  sharedAt: string;
 }

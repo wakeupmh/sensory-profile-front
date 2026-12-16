@@ -8,6 +8,7 @@ import { DelegationProvider } from "./context/DelegationContext.tsx";
 import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { ToastProvider } from "./context/ToastContext.tsx";
 import { initErrorTracking } from "./lib/errorTracking";
+import { checkForNewBuild } from "./utils/freshness";
 import { applyComfort } from "./utils/comfort";
 import "./styles/comfort.css";
 
@@ -24,6 +25,12 @@ if ('serviceWorker' in navigator) {
     }
   });
 }
+
+// Build antigo vindo de cache (service worker ou navegador): recarrega uma vez.
+void checkForNewBuild({ reason: 'load' });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void checkForNewBuild({ reason: 'return' });
+});
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <ThemeProvider>

@@ -83,10 +83,10 @@
     },
     "instructions": {
       "title": "INSTRUÇÕES",
-      "intro": "As páginas a seguir contêm afirmações que descrevem como as crianças podem agir. Leia cada frase e selecione a opção que melhor descreve a frequência na qual seu/sua filho(a) demonstra esses comportamentos.",
+      "intro": "As páginas a seguir contêm afirmações que descrevem como as crianças podem agir. Leia cada frase e selecione a opção que melhor descreve a frequência na qual a criança demonstra esses comportamentos.",
       "introBold": "Marque uma opção para cada afirmação.",
       "guidelines": "Use estas orientações para marcar suas respostas:",
-      "whenOpportunity": "Quando tem a oportunidade, meu filho(a)...",
+      "whenOpportunity": "Quando tem a oportunidade, a criança...",
       "yesNo": "Responda cada pergunta com Sim ou Não, pensando no comportamento habitual da criança. Se o comportamento aconteceu só uma ou duas vezes e não é habitual, responda como se ele não acontecesse. Marque uma opção para cada pergunta.",
       "followup": "Para cada item reprovado na triagem, leia a pergunta original e faça a sondagem ao cuidador seguindo o roteiro. Em seguida, marque Passou ou Falhou conforme a regra indicada no roteiro.",
       "options": {

@@ -14,7 +14,7 @@ vi.mock('../context/ToastContext', () => ({
 }));
 
 const profile = (id: string, name: string) => ({
-  child: { id, name, dateOfBirth: null, gender: null, nationalIdentity: null, notes: null, createdAt: '2026-01-01' },
+  child: { id, name, birthDate: null, gender: null, nationalIdentity: null, notes: null, createdAt: '2026-01-01' },
   stats: { assessmentCount: 0, logCount: 0, therapySessionCount: 0, activeMedicationCount: 0, achievedMilestoneCount: 0, educationPlanCount: 0 },
 });
 vi.mock('../services/api', () => ({

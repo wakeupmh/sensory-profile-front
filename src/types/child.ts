@@ -10,7 +10,7 @@ export interface ChildProfile {
   child: {
     id: string;
     name: string;
-    dateOfBirth: string | null;
+    birthDate: string | null;
     gender: string | null;
     nationalIdentity: string | null;
     notes: string | null;
