@@ -78,6 +78,9 @@ export default function SignIn() {
         </div>
         {!supabase ? <LoadingSpinner /> : <Auth
           supabaseClient={supabase}
+          // Where the confirmation / reset e-mail sends people back. Without it
+          // Supabase falls back to its configured Site URL (it was localhost).
+          redirectTo={`${window.location.origin}/dashboard`}
           appearance={{
             theme: ThemeSupa,
             variables: {

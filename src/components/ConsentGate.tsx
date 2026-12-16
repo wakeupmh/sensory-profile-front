@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
@@ -76,8 +77,11 @@ export default function ConsentGate({ children }: { children: ReactNode }) {
 }
 
 // Cobre a navegação do Layout: até aceitar, não há para onde ir além de sair.
+// Rendered at the theme root, not inside the page: the page has an entrance
+// animation, and a transformed ancestor would trap this fixed layer in it.
 function FullPage({ children }: { children: ReactNode }) {
-  return (
+  const root = typeof document !== 'undefined' ? document.querySelector('.radix-themes') ?? document.body : null;
+  const layer = (
     <Flex
       justify="center"
       align="center"
@@ -86,6 +90,7 @@ function FullPage({ children }: { children: ReactNode }) {
       <Box style={{ maxWidth: 560, width: '100%', margin: 'auto' }}>{children}</Box>
     </Flex>
   );
+  return root ? createPortal(layer, root) : layer;
 }
 
 function SignOutButton() {
