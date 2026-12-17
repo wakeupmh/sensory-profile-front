@@ -111,7 +111,7 @@ const Menu: React.FC = () => {
         paddingTop: 'env(safe-area-inset-top, 0px)',
       }}
     >
-      <header>
+      <header className="vela-topbar">
         <Flex
           justify="between"
           align="center"

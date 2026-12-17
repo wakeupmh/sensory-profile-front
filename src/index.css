@@ -64,7 +64,7 @@ textarea, input, select, button { font-family: inherit; }
   --radius-pill: 9999px;
 
   /* Typography */
-  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Z-Index */
@@ -1007,7 +1007,7 @@ a {
 }
 .driver-popover.vela-tour .driver-popover-title {
   display: flex; align-items: center; gap: 8px;
-  font-family: 'Space Grotesk', -apple-system, sans-serif; font-size: 19px; font-weight: 700; line-height: 1.25;
+  font-family: 'Fraunces Variable', Georgia, serif; font-size: 19px; font-weight: 700; line-height: 1.25;
 }
 .driver-popover.vela-tour .vela-tour__mark { flex-shrink: 0; color: var(--color-ink); }
 .driver-popover.vela-tour .driver-popover-description { font-size: 15px; line-height: 1.5; color: var(--color-ink-muted); margin-top: 6px; }
@@ -1673,3 +1673,111 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
   :root:not([data-reduced-motion="true"]) .vela-ripple::before { background: currentColor; animation: vela-ripple-disc 650ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
   :root:not([data-reduced-motion="true"]) .vela-ripple::after { border: 1.5px solid currentColor; animation: vela-ripple-ring 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 60ms backwards; opacity: 0; }
 }
+
+/* ─── Mar vivo ────────────────────────────────────────────────
+   Every screen floats on the sea. A fixed sky-and-sea layer (LivingSea)
+   sits behind the app; the page is a frosted sheet laid on the water, the
+   top bar and the bottom bar are glass, and the main actions are drops of
+   sea. The playful style keeps its flat canvas. */
+.living-sea { display: none; }
+:root[data-style="calm"] .living-sea {
+  display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: var(--sea);
+  --horizon: calc(env(safe-area-inset-top, 0px) + 96px);
+}
+:root[data-style="calm"] .vela-shell { background-color: transparent !important; }
+:root[data-style="calm"] { background-color: var(--color-canvas); }
+.living-sea__sky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--horizon) + 4px); background: var(--sky); }
+.living-sea__sun {
+  position: absolute; right: 14%; top: calc(env(safe-area-inset-top, 0px) + 18px); width: 40px; height: 40px; border-radius: 50%;
+  background: var(--sun); box-shadow: 0 0 36px 16px var(--glow);
+  animation: living-glow 9s ease-in-out infinite alternate;
+}
+.living-sea__star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #F3F0DC; }
+.living-sea__cloud { opacity: 0.85; }
+.living-sea__waves { position: absolute; left: 0; right: 0; top: calc(var(--horizon) - 14px); height: 18px; }
+.living-sea__wave { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background-repeat: repeat-x; background-size: 80px 100%; animation: living-drift 16s linear infinite; }
+.living-sea__wave--back { bottom: 5px; opacity: 0.85; background-size: 120px 100%; animation-duration: 26s; animation-direction: reverse; }
+/* The child's week shapes the water: a calm week is a long low swell, a rough one is short and tall. */
+:root[data-sea="calm"] .living-sea__wave { animation-duration: 26s; transform: scaleY(0.6); transform-origin: bottom; }
+:root[data-sea="choppy"] .living-sea__wave { animation-duration: 10s; transform: scaleY(1.25); transform-origin: bottom; }
+:root[data-sea="rough"] .living-sea__wave { animation-duration: 7s; transform: scaleY(1.6); transform-origin: bottom; }
+.living-sea__deep {
+  position: absolute; left: 0; right: 0; top: var(--horizon); bottom: 0;
+  background:
+    radial-gradient(120% 40% at 20% 0%, color-mix(in srgb, white 18%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--sea) 0%, color-mix(in srgb, var(--sea) 70%, var(--color-canvas)) 45%, color-mix(in srgb, var(--sea) 45%, var(--color-canvas)) 100%);
+}
+/* Light playing on the water, slowly. */
+.living-sea__deep::before {
+  content: ""; position: absolute; inset: -20% -30%;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, white 22%, transparent), transparent) 10% 20% / 46% 18% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, white 16%, transparent), transparent) 70% 45% / 52% 16% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, white 14%, transparent), transparent) 30% 75% / 40% 14% no-repeat;
+  animation: living-shimmer 24s ease-in-out infinite alternate;
+}
+@keyframes living-drift { to { background-position-x: 240px; } }
+@keyframes living-shimmer { from { transform: translate3d(-4%, 0, 0); } to { transform: translate3d(6%, -3%, 0); } }
+@keyframes living-glow { from { box-shadow: 0 0 30px 12px var(--glow); } to { box-shadow: 0 0 46px 22px var(--glow); } }
+@keyframes living-blob {
+  0%, 100% { border-radius: 52% 48% 46% 54% / 55% 50% 50% 45%; }
+  33% { border-radius: 46% 54% 55% 45% / 48% 56% 44% 52%; }
+  66% { border-radius: 55% 45% 48% 52% / 52% 46% 54% 48%; }
+}
+
+/* Glass bars: the sky shows through the top, the sea through the bottom. */
+:root[data-style="calm"] .vela-topbar {
+  background-color: color-mix(in srgb, var(--color-canvas) 55%, transparent) !important;
+  border-bottom: 1px solid color-mix(in srgb, white 35%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+}
+:root[data-style="calm"] .bottom-nav {
+  background-color: color-mix(in srgb, var(--color-canvas) 72%, transparent) !important;
+  border-top: 1px solid color-mix(in srgb, white 40%, transparent) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+}
+
+/* The page: a frosted sheet on the water. The frost lives on a pseudo-element:
+   backdrop-filter on the sheet itself would trap the page's fixed children
+   (the FAB, full-screen sheets) inside it. */
+:root[data-style="calm"] .vela-main {
+  position: relative; isolation: isolate;
+  margin: 8px -8px 0; padding-top: 24px; padding-left: 20px; padding-right: 20px;
+  min-height: calc(100dvh - 140px);
+}
+:root[data-style="calm"] .vela-main::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 28px;
+  background: color-mix(in srgb, var(--color-canvas) 86%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 70%, transparent), 0 24px 60px -20px rgba(8, 30, 60, 0.35);
+}
+:root[data-theme="dark"][data-style="calm"] .vela-main::before { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px -20px rgba(0, 0, 0, 0.6); }
+@media (min-width: 768px) { :root[data-style="calm"] .vela-main { margin-inline: -24px; padding-inline: 32px; } }
+
+/* Titles in a soft serif. */
+:root[data-style="calm"] :is(h1, h2) { font-variation-settings: "SOFT" 100; letter-spacing: -0.015em !important; }
+:root[data-style="calm"] .vela-main h1 { font-weight: 600 !important; }
+
+/* Main actions are drops of sea: deep water with a lit top, soft on press. */
+:root[data-style="calm"] .gumroad-btn[data-variant="primary"] {
+  background: linear-gradient(180deg, #2C86A0 0%, #1B6077 100%) !important;
+  color: #FFFFFF !important; border: 0 !important; border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 18px -8px rgba(20, 90, 115, 0.7) !important;
+}
+:root[data-style="calm"] .gumroad-btn[data-variant="primary"]:active:not(:disabled) { border-radius: 22px 16px 20px 18px !important; }
+:root[data-style="calm"] :is(.vela-fab, .vela-daily__fab) {
+  background: radial-gradient(circle at 35% 30%, #4FB1C9 0%, #1F6E86 70%) !important;
+  color: #FFFFFF !important; border: 0 !important;
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.35), 0 12px 24px -8px rgba(20, 90, 115, 0.7) !important;
+  border-radius: 52% 48% 46% 54% / 55% 50% 50% 45%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style="calm"]:not([data-reduced-motion="true"]) :is(.vela-fab, .vela-daily__fab) { animation: living-blob 8s ease-in-out infinite; }
+}
+/* Dark mode sails at night, whatever the clock says. */
+:root[data-style="calm"][data-theme="dark"] .living-sea {
+  --sky: linear-gradient(180deg, #0C1634 0%, #1C2757 70%, #2B3772 100%) !important;
+  --sea: #16234B !important; --wave: #2C3C73 !important; --sun: #F3F0DC !important; --glow: rgba(243,240,220,0.3) !important;
+}
+:root[data-style="calm"][data-theme="dark"] .living-sea__cloud { opacity: 0.12; }

@@ -8,13 +8,15 @@ import OfflineIndicator from './OfflineIndicator';
 import VelaTour from './tour/VelaTour';
 import HardDayMoment from './carer/HardDayMoment';
 import CalmBanner from './calm/CalmBanner';
+import LivingSea from './brand/LivingSea';
 import { colors } from '../theme/tokens';
 
 const Layout = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   return (
-    <Box style={{ minHeight: '100dvh', backgroundColor: colors.canvas, paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' }}>
+    <Box className="vela-shell" style={{ minHeight: '100dvh', isolation: 'isolate', backgroundColor: colors.canvas, paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' }}>
+      <LivingSea />
       <a href="#main-content" className="skip-link">
         {t('navExtra.skipToContent')}
       </a>

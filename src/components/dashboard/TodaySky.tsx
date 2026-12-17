@@ -80,6 +80,10 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
   // The sea reflects the last week. It stays 'steady' until the week arrives,
   // and when the request fails.
   const [sea, setSea] = useState<SeaReading>({ state: 'steady', sampleDays: 0 });
+  // The sea behind every screen (LivingSea) takes the same shape.
+  useEffect(() => {
+    document.documentElement.dataset.sea = sea.state;
+  }, [sea.state]);
   const pending = useRef<{ level: Level; key: string } | null>(null);
 
   const time = (iso: string) =>
@@ -209,7 +213,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
         <p style={{ position: 'relative', margin: 0, fontFamily: fonts.display, fontSize: '15px', fontWeight: 600, opacity: 0.85 }}>
           {t(`sky.greet.${greetingKey(now)}`)}
         </p>
-        <h1 id="today-sky-ask" style={{ position: 'relative', margin: `${spacing.xxs} 0 0`, maxWidth: '78%', fontFamily: fonts.display, fontSize: '28px', lineHeight: 1.15, fontWeight: 700, letterSpacing: '-0.01em' }}>
+        <h1 id="today-sky-ask" style={{ position: 'relative', margin: `${spacing.xxs} 0 0`, maxWidth: '78%', fontFamily: fonts.serif, fontSize: '30px', lineHeight: 1.12, fontWeight: 600, letterSpacing: '-0.01em' }}>
           {t(quiet ? 'sky.askNight' : 'sky.ask', { name })}
         </h1>
         {shown && (
