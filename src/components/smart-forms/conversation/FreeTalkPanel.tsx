@@ -1,14 +1,21 @@
-import React, { useState } from 'react';
-import { CheckIcon, ChatBubbleIcon, QuestionMarkCircledIcon } from '@radix-ui/react-icons';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  CheckIcon,
+  ChatBubbleIcon,
+  Cross2Icon,
+  Pencil1Icon,
+  QuestionMarkCircledIcon,
+} from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '../../../context/AuthContext';
 import { smartFormApi } from '../../../services/api/smartForms';
 import { borders, colors, fonts, radii, shadows, spacing } from '../../../theme/tokens';
 import type { SmartFormAnswerValue, SmartFormField, SmartFormSchema } from '../../../types/smartForms';
 import DictateButton from '../../design-system/DictateButton';
+import { choiceOptions, isAnswered, personalize } from '../simpleFlow';
 import { GuideBubble, TypingDots } from './ChatBubbles';
-import { chipStyle } from './chipStyle';
-import { personalize } from '../simpleFlow';
+import { chipStyle, disabledChipStyle } from './chipStyle';
+import { DomainIcon, detectFieldDomain, detectOptionCue } from './domainCues';
 
 export interface ExtractedItem {
   fieldId: string;
@@ -22,17 +29,32 @@ interface FreeTalkPanelProps {
   field: SmartFormField;
   schema: SmartFormSchema;
   childName: string;
+  /** Current form answers, used to compute how many unanswered questions the batch will skip. */
+  answers?: Record<string, SmartFormAnswerValue>;
   /** Applies a batch of confirmed extracted answers (fieldId -> value). */
   onApplyBatch: (answers: Record<string, SmartFormAnswerValue>) => void;
   /** Applies a single answer to the current field (e.g. from a tappable example). */
   onAnswerCurrent: (value: SmartFormAnswerValue) => void;
 }
 
+const prefersReducedMotion = (): boolean =>
+  typeof window !== 'undefined' &&
+  (Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) ||
+    document.documentElement.dataset.reducedMotion === 'true');
+
+function findSchemaField(schema: SmartFormSchema, fieldId: string): SmartFormField | undefined {
+  for (const section of schema.sections ?? []) {
+    const found = (section.fields ?? []).find((f) => f.id === fieldId);
+    if (found) return found;
+  }
+  return undefined;
+}
+
 /**
  * Organic, human-to-human generative layer inside ConversationFlow:
- * - "Contar do meu jeito": caregiver speaks or types naturally; Vela reflects
- *   empathically and renders an editable visual confirmation card for all
- *   extracted fields at once.
+ * - First-class "Contar do meu jeito" companion bar: caregiver speaks or types
+ *   naturally; Vela reflects empathically and renders an interactive, inline-
+ *   editable visual confirmation card showing how many questions it skips.
  * - "Como assim?": Vela explains the current question in warm everyday language
  *   with tappable example chips.
  */
@@ -41,12 +63,15 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
   field,
   schema,
   childName,
+  answers,
   onApplyBatch,
   onAnswerCurrent,
 }) => {
   const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
   const locale: 'pt-BR' | 'en-US' = i18n.language?.startsWith('en') ? 'en-US' : 'pt-BR';
+  const fallbackName = t('smartForms.simple.theChild');
+  const reduced = prefersReducedMotion();
 
   const [composerOpen, setComposerOpen] = useState(false);
   const [message, setMessage] = useState('');
@@ -57,6 +82,28 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
   const [suggestedReplies, setSuggestedReplies] = useState<string[]>([]);
   const [extracted, setExtracted] = useState<ExtractedItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState('');
+  const composerRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!composerOpen) return;
+    composerRef.current?.scrollIntoView?.({
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  }, [composerOpen]);
+
+  useEffect(() => {
+    if (extracted.length === 0 && !empathyReply) return;
+    resultRef.current?.scrollIntoView?.({
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  }, [extracted.length, empathyReply]);
+
+  const formatText = (text: string) => personalize(text, childName, fallbackName);
 
   const resetResult = () => {
     setError(null);
@@ -65,6 +112,8 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
     setSuggestedReplies([]);
     setExtracted([]);
     setSelectedIds(new Set());
+    setEditingFieldId(null);
+    setEditDraft('');
   };
 
   const runConverse = async (mode: 'extract' | 'explain', text?: string) => {
@@ -79,14 +128,19 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
         childName,
         locale,
       });
-      setEmpathyReply(res.empathyReply);
-      setClarification(res.clarification);
-      setSuggestedReplies(res.suggestedReplies ?? []);
-      setExtracted(res.extracted ?? []);
-      setSelectedIds(new Set((res.extracted ?? []).map((item) => item.fieldId)));
+      setEmpathyReply(res.empathyReply ? formatText(res.empathyReply) : null);
+      setClarification(res.clarification ? formatText(res.clarification) : null);
+      setSuggestedReplies((res.suggestedReplies ?? []).map((r) => formatText(r)));
+      const nextExtracted = (res.extracted ?? []).map((item) => ({
+        ...item,
+        fieldLabel: formatText(item.fieldLabel),
+        displayLabel: formatText(item.displayLabel),
+      }));
+      setExtracted(nextExtracted);
+      setSelectedIds(new Set(nextExtracted.map((item) => item.fieldId)));
       if (mode === 'extract') {
         setMessage('');
-        if ((res.extracted ?? []).length > 0) setComposerOpen(false);
+        if (nextExtracted.length > 0) setComposerOpen(false);
       }
     } catch {
       setError(t('smartChat.freeTalk.error'));
@@ -102,6 +156,51 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
       else next.add(fieldId);
       return next;
     });
+  };
+
+  const startEdit = (item: ExtractedItem) => {
+    setEditingFieldId(item.fieldId);
+    const initial =
+      typeof item.value === 'string' || typeof item.value === 'number'
+        ? String(item.value)
+        : item.displayLabel;
+    setEditDraft(initial);
+  };
+
+  const cancelEdit = () => {
+    setEditingFieldId(null);
+    setEditDraft('');
+  };
+
+  const applyItemEdit = (fieldId: string, nextValue: SmartFormAnswerValue, nextDisplayLabel: string) => {
+    setExtracted((prev) =>
+      prev.map((item) =>
+        item.fieldId === fieldId
+          ? { ...item, value: nextValue, displayLabel: formatText(nextDisplayLabel) }
+          : item,
+      ),
+    );
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      next.add(fieldId);
+      return next;
+    });
+    setEditingFieldId(null);
+    setEditDraft('');
+  };
+
+  const commitTextEdit = (item: ExtractedItem) => {
+    const trimmed = editDraft.trim();
+    if (!trimmed) {
+      cancelEdit();
+      return;
+    }
+    const targetField = findSchemaField(schema, item.fieldId);
+    const shouldBeNumber =
+      (typeof item.value === 'number' || targetField?.type === 'scale' || targetField?.widget === 'number') &&
+      !Number.isNaN(Number(trimmed));
+    const nextValue: SmartFormAnswerValue = shouldBeNumber ? Number(trimmed) : trimmed;
+    applyItemEdit(item.fieldId, nextValue, trimmed);
   };
 
   const handleConfirmBatch = () => {
@@ -147,11 +246,264 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
   };
 
   const selectedCount = selectedIds.size;
+  const skipCount = answers
+    ? extracted.filter((item) => selectedIds.has(item.fieldId) && !isAnswered(answers[item.fieldId])).length
+    : selectedCount;
+
+  const renderInlineEditor = (item: ExtractedItem, label: string) => {
+    const targetField = findSchemaField(schema, item.fieldId);
+
+    if (targetField?.type === 'single_choice') {
+      const opts = choiceOptions(targetField, schema);
+      if (opts.length > 0) {
+        return (
+          <div
+            data-testid={`inline-editor-${item.fieldId}`}
+            style={{
+              display: 'grid',
+              gap: spacing.xs,
+              width: '100%',
+              padding: '10px 12px',
+              borderRadius: radii.md,
+              border: `1.5px solid ${colors.accent}`,
+              backgroundColor: colors.canvas,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs }}>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: colors.ink }}>{label}</span>
+              <button
+                type="button"
+                aria-label={t('smartChat.freeTalk.cancelEdit')}
+                onClick={cancelEdit}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: radii.pill,
+                  border: borders.hairline,
+                  backgroundColor: colors.surface,
+                  color: colors['ink-muted'],
+                  cursor: 'pointer',
+                }}
+              >
+                <Cross2Icon aria-hidden="true" />
+              </button>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+              {opts.map((opt) => {
+                const isCurrent = item.value === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={isCurrent}
+                    onClick={() => applyItemEdit(item.fieldId, opt.value, opt.label)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      minHeight: '36px',
+                      padding: '6px 12px',
+                      borderRadius: radii.pill,
+                      border: isCurrent ? `2px solid ${colors.accent}` : borders.hairline,
+                      backgroundColor: isCurrent ? colors['accent-soft'] : colors.surface,
+                      color: colors.ink,
+                      fontFamily: fonts.body,
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {isCurrent && <CheckIcon aria-hidden="true" />}
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
+    }
+
+    if (targetField?.type === 'boolean') {
+      const boolOpts: Array<[SmartFormAnswerValue, string]> = [
+        [true, t('smartForms.wizard.yes')],
+        [false, t('smartForms.wizard.no')],
+        ['na', t('smartForms.wizard.na')],
+      ];
+      return (
+        <div
+          data-testid={`inline-editor-${item.fieldId}`}
+          style={{
+            display: 'grid',
+            gap: spacing.xs,
+            width: '100%',
+            padding: '10px 12px',
+            borderRadius: radii.md,
+            border: `1.5px solid ${colors.accent}`,
+            backgroundColor: colors.canvas,
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: colors.ink }}>{label}</span>
+            <button
+              type="button"
+              aria-label={t('smartChat.freeTalk.cancelEdit')}
+              onClick={cancelEdit}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '28px',
+                height: '28px',
+                borderRadius: radii.pill,
+                border: borders.hairline,
+                backgroundColor: colors.surface,
+                color: colors['ink-muted'],
+                cursor: 'pointer',
+              }}
+            >
+              <Cross2Icon aria-hidden="true" />
+            </button>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            {boolOpts.map(([val, optLabel]) => {
+              const isCurrent = item.value === val;
+              return (
+                <button
+                  key={String(val)}
+                  type="button"
+                  aria-pressed={isCurrent}
+                  onClick={() => applyItemEdit(item.fieldId, val, optLabel)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    minHeight: '36px',
+                    padding: '6px 12px',
+                    borderRadius: radii.pill,
+                    border: isCurrent ? `2px solid ${colors.accent}` : borders.hairline,
+                    backgroundColor: isCurrent ? colors['accent-soft'] : colors.surface,
+                    color: colors.ink,
+                    fontFamily: fonts.body,
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {isCurrent && <CheckIcon aria-hidden="true" />}
+                  {optLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <form
+        data-testid={`inline-editor-${item.fieldId}`}
+        onSubmit={(e) => {
+          e.preventDefault();
+          commitTextEdit(item);
+        }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '6px',
+          width: '100%',
+          padding: '8px 10px',
+          borderRadius: radii.md,
+          border: `1.5px solid ${colors.accent}`,
+          backgroundColor: colors.canvas,
+        }}
+      >
+        <span style={{ fontSize: '13px', fontWeight: 700, color: colors.ink }}>{label}:</span>
+        <input
+          type="text"
+          aria-label={label}
+          value={editDraft}
+          placeholder={t('smartChat.freeTalk.editHint')}
+          autoFocus
+          onChange={(e) => setEditDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') cancelEdit();
+          }}
+          style={{
+            flex: '1 1 120px',
+            minWidth: '100px',
+            minHeight: '34px',
+            padding: '4px 10px',
+            borderRadius: radii.sm,
+            border: borders.hairline,
+            backgroundColor: colors.surface,
+            color: colors.ink,
+            fontFamily: fonts.body,
+            fontSize: '14px',
+          }}
+        />
+        <button
+          type="submit"
+          aria-label={t('smartChat.freeTalk.saveEdit')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: '34px',
+            minHeight: '34px',
+            borderRadius: radii.sm,
+            border: 'none',
+            backgroundColor: colors.accent,
+            color: colors['ink-on-brand'],
+            cursor: 'pointer',
+          }}
+        >
+          <CheckIcon aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label={t('smartChat.freeTalk.cancelEdit')}
+          onClick={cancelEdit}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: '34px',
+            minHeight: '34px',
+            borderRadius: radii.sm,
+            border: borders.hairline,
+            backgroundColor: colors.surface,
+            color: colors['ink-muted'],
+            cursor: 'pointer',
+          }}
+        >
+          <Cross2Icon aria-hidden="true" />
+        </button>
+      </form>
+    );
+  };
 
   return (
     <div style={{ display: 'grid', gap: spacing.xs, marginTop: spacing.xs }}>
-      {/* Organic helper triggers */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'flex-end' }}>
+      {/* First-class natural companion bar ("Contar do meu jeito" + "Como assim?") */}
+      <div
+        data-testid="free-talk-companion-bar"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: spacing.xs,
+          padding: '8px 10px',
+          borderRadius: radii.lg,
+          border: composerOpen ? `1.5px solid ${colors.accent}` : borders.hairline,
+          backgroundColor: composerOpen ? colors['accent-soft'] : colors.surface,
+          boxShadow: shadows['card-sm'],
+        }}
+      >
         <button
           type="button"
           disabled={busy}
@@ -161,23 +513,61 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
             setError(null);
           }}
           style={{
-            display: 'inline-flex',
+            flex: '1 1 220px',
+            display: 'flex',
             alignItems: 'center',
-            gap: '6px',
+            gap: '10px',
             minHeight: '44px',
-            padding: '6px 14px',
-            borderRadius: radii.pill,
-            border: composerOpen ? `2px solid ${colors.accent}` : borders.hairline,
-            backgroundColor: composerOpen ? colors['accent-soft'] : colors.surface,
+            padding: '4px 6px',
+            borderRadius: radii.md,
+            border: 'none',
+            backgroundColor: 'transparent',
             color: colors.ink,
             fontFamily: fonts.body,
-            fontSize: '13px',
-            fontWeight: 600,
+            textAlign: 'left',
             cursor: busy ? 'progress' : 'pointer',
           }}
         >
-          <ChatBubbleIcon aria-hidden="true" />
-          {t('smartChat.freeTalk.trigger')}
+          <span
+            aria-hidden="true"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '34px',
+              height: '34px',
+              borderRadius: radii.pill,
+              flexShrink: 0,
+              backgroundColor: composerOpen
+                ? colors.accent
+                : 'color-mix(in srgb, var(--color-accent) 16%, transparent)',
+              color: composerOpen ? colors['ink-on-brand'] : colors.ink,
+            }}
+          >
+            <ChatBubbleIcon width={16} height={16} />
+          </span>
+          <span style={{ display: 'grid', gap: '1px', minWidth: 0 }}>
+            <span
+              style={{
+                fontFamily: fonts.display,
+                fontSize: '14px',
+                fontWeight: 700,
+                color: colors.ink,
+                lineHeight: 1.25,
+              }}
+            >
+              {t('smartChat.freeTalk.trigger')}
+            </span>
+            <span
+              style={{
+                fontSize: '12.5px',
+                color: colors['ink-muted'],
+                lineHeight: 1.3,
+              }}
+            >
+              {t('smartChat.freeTalk.companionHint')}
+            </span>
+          </span>
         </button>
 
         <button
@@ -192,12 +582,13 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
             padding: '6px 14px',
             borderRadius: radii.pill,
             border: borders.hairline,
-            backgroundColor: 'transparent',
-            color: colors['ink-muted'],
+            backgroundColor: colors.canvas,
+            color: colors.ink,
             fontFamily: fonts.body,
             fontSize: '13px',
             fontWeight: 600,
             cursor: busy ? 'progress' : 'pointer',
+            flexShrink: 0,
           }}
         >
           <QuestionMarkCircledIcon aria-hidden="true" />
@@ -208,6 +599,8 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
       {/* Free-talk composer (voice + natural text) */}
       {composerOpen && (
         <div
+          ref={composerRef}
+          className={reduced ? undefined : 'vg-msg-in'}
           style={{
             backgroundColor: colors.surface,
             border: `1.5px solid ${colors.accent}`,
@@ -236,6 +629,7 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
               fontSize: '16px',
               lineHeight: 1.5,
               padding: spacing.sm,
+              boxSizing: 'border-box',
             }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' }}>
@@ -246,7 +640,7 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
             <div style={{ display: 'flex', gap: spacing.xs }}>
               <button
                 type="button"
-                className="vg-chip"
+                className={reduced ? undefined : 'vg-chip'}
                 style={chipStyle(false)}
                 disabled={busy}
                 onClick={() => setComposerOpen(false)}
@@ -255,8 +649,8 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
               </button>
               <button
                 type="button"
-                className="vg-chip"
-                style={chipStyle(true)}
+                className={reduced ? undefined : 'vg-chip'}
+                style={busy || !message.trim() ? disabledChipStyle : chipStyle(true)}
                 disabled={busy || !message.trim()}
                 onClick={() => void runConverse('extract', message.trim())}
               >
@@ -295,7 +689,9 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
       {/* Generative multi-field confirmation card */}
       {extracted.length > 0 && (
         <div
+          ref={resultRef}
           data-testid="generative-extract-card"
+          className={reduced ? undefined : 'vg-msg-in'}
           style={{
             marginLeft: '48px',
             backgroundColor: colors.surface,
@@ -307,50 +703,132 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
             gap: spacing.sm,
           }}
         >
-          <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: colors['ink-muted'] }}>
-            {t('smartChat.freeTalk.cardTitle')}
-          </p>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: spacing.xs,
+              flexWrap: 'wrap',
+            }}
+          >
+            <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: colors['ink-muted'] }}>
+              {t('smartChat.freeTalk.cardTitle')}
+            </p>
+            {skipCount > 0 && (
+              <span
+                data-testid="generative-skip-count"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  padding: '3px 10px',
+                  borderRadius: radii.pill,
+                  backgroundColor: colors['accent-soft'],
+                  color: colors.ink,
+                  fontFamily: fonts.display,
+                  fontSize: '12px',
+                  fontWeight: 700,
+                }}
+              >
+                {t('smartChat.freeTalk.skipCount', { count: skipCount })}
+              </span>
+            )}
+          </div>
+
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs }}>
-            {extracted.map((item) => {
+            {extracted.map((item, idx) => {
+              const personalizedLabel = formatText(item.fieldLabel);
+              const personalizedDisplay = formatText(item.displayLabel);
+              if (editingFieldId === item.fieldId) {
+                return (
+                  <React.Fragment key={item.fieldId}>
+                    {renderInlineEditor(item, personalizedLabel)}
+                  </React.Fragment>
+                );
+              }
               const on = selectedIds.has(item.fieldId);
+              const targetField = findSchemaField(schema, item.fieldId);
+              const cue =
+                (targetField ? detectFieldDomain(targetField) : null) ??
+                detectOptionCue(personalizedLabel, item.fieldId);
               return (
-                <button
+                <div
                   key={item.fieldId}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggleItem(item.fieldId)}
+                  role="group"
+                  aria-label={personalizedLabel}
+                  className={reduced ? undefined : 'vg-chip'}
                   style={{
                     display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '8px 12px',
+                    alignItems: 'stretch',
                     borderRadius: radii.md,
                     border: on ? `2px solid ${colors.accent}` : borders.hairline,
                     backgroundColor: on ? colors['accent-soft'] : colors.canvas,
-                    color: colors.ink,
-                    opacity: on ? 1 : 0.55,
-                    fontFamily: fonts.body,
-                    fontSize: '13px',
-                    cursor: 'pointer',
-                    textAlign: 'left',
+                    opacity: on ? 1 : 0.6,
+                    overflow: 'hidden',
+                    animationDelay: reduced ? undefined : `${idx * 45}ms`,
                   }}
                 >
-                  {on && <CheckIcon aria-hidden="true" />}
-                  <span>
-                    <strong style={{ fontWeight: 700 }}>{personalize(item.fieldLabel, childName, t('smartForms.simple.theChild'))}:</strong> {item.displayLabel}
-                  </span>
-                </button>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleItem(item.fieldId)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '8px 10px 8px 12px',
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: colors.ink,
+                      fontFamily: fonts.body,
+                      fontSize: '13px',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    {on && <CheckIcon aria-hidden="true" />}
+                    {cue && !on && <DomainIcon kind={cue} size={14} />}
+                    <span>
+                      <strong style={{ fontWeight: 700 }}>{personalizedLabel}:</strong> {personalizedDisplay}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid={`edit-extracted-${item.fieldId}`}
+                    aria-label={t('smartChat.freeTalk.editItem')}
+                    onClick={() => startEdit(item)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '0 10px',
+                      border: 'none',
+                      borderLeft: borders.hairline,
+                      backgroundColor: 'transparent',
+                      color: colors['ink-muted'],
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Pencil1Icon width={13} height={13} aria-hidden="true" />
+                  </button>
+                </div>
               );
             })}
           </div>
+
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.xs, flexWrap: 'wrap' }}>
-            <button type="button" className="vg-chip" style={chipStyle(false)} onClick={resetResult}>
+            <button
+              type="button"
+              className={reduced ? undefined : 'vg-chip'}
+              style={chipStyle(false)}
+              onClick={resetResult}
+            >
               {t('smartChat.freeTalk.cancel')}
             </button>
             <button
               type="button"
-              className="vg-chip"
-              style={chipStyle(true)}
+              className={reduced ? undefined : 'vg-chip'}
+              style={selectedCount === 0 ? disabledChipStyle : chipStyle(true)}
               disabled={selectedCount === 0}
               onClick={handleConfirmBatch}
             >
@@ -362,17 +840,20 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
 
       {/* Tappable example chips from "Como assim?" */}
       {suggestedReplies.length > 0 && extracted.length === 0 && (
-        <div style={{ marginLeft: '48px', display: 'grid', gap: spacing.xs }}>
+        <div
+          className={reduced ? undefined : 'vg-msg-in'}
+          style={{ marginLeft: '48px', display: 'grid', gap: spacing.xs }}
+        >
           <p style={{ margin: 0, fontSize: '12px', fontWeight: 600, color: colors['ink-muted'] }}>
             {t('smartChat.freeTalk.examplesLead')}
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs }}>
-            {suggestedReplies.map((example) => (
+            {suggestedReplies.map((example, idx) => (
               <button
                 key={example}
                 type="button"
-                className="vg-chip"
-                style={chipStyle(false)}
+                className={reduced ? undefined : 'vg-chip'}
+                style={{ ...chipStyle(false), animationDelay: reduced ? undefined : `${idx * 40}ms` }}
                 onClick={() => handlePickExample(example)}
               >
                 {example}

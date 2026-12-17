@@ -29,3 +29,13 @@ export const skipChipStyle: React.CSSProperties = {
   color: colors['ink-muted'],
   fontWeight: 600,
 };
+
+/** Harmonized disabled state for primary action chips in both Light & Dark modes. */
+export const disabledChipStyle: React.CSSProperties = {
+  ...chipStyle(false),
+  border: borders.hairline,
+  backgroundColor: colors.surface,
+  color: colors['ink-muted'],
+  opacity: 0.72,
+  cursor: 'not-allowed',
+};

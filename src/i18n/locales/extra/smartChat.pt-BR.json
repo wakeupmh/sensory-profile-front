@@ -12,13 +12,28 @@
     "notes": {
       "lead": "Pelo que a família já anotou:"
     },
+    "domain": {
+      "sensory": "Sensorial",
+      "sleep": "Sono",
+      "routine": "Rotina",
+      "medication": "Medicação e cuidados",
+      "feeding": "Alimentação",
+      "communication": "Comunicação e emoções"
+    },
     "freeTalk": {
       "trigger": "Contar do meu jeito",
+      "companionHint": "Fale ou escreva livremente — preencho várias perguntas de uma vez",
       "explain": "Como assim?",
       "placeholder": "Fale ou escreva livremente — posso preencher várias perguntas de uma vez (ex.: sono, rotina, sensibilidade, remédios)...",
       "send": "Enviar para a Vela",
       "thinking": "Ouvindo e organizando com carinho…",
       "cardTitle": "Entendi isso da sua fala — toque para ajustar antes de salvar:",
+      "skipCount_one": "Pula 1 pergunta",
+      "skipCount_other": "Pula {{count}} perguntas",
+      "editItem": "Editar resposta",
+      "saveEdit": "Salvar ajuste",
+      "cancelEdit": "Cancelar edição",
+      "editHint": "Ajuste o valor se quiser",
       "confirm_one": "Confirmar 1 resposta",
       "confirm_other": "Confirmar {{count}} respostas",
       "cancel": "Agora não",

@@ -12,13 +12,28 @@
     "notes": {
       "lead": "From what the family has already noted:"
     },
+    "domain": {
+      "sensory": "Sensory",
+      "sleep": "Sleep",
+      "routine": "Routine",
+      "medication": "Medication & care",
+      "feeding": "Feeding",
+      "communication": "Communication & feelings"
+    },
     "freeTalk": {
       "trigger": "Tell it my way",
+      "companionHint": "Speak or write freely — I'll fill several questions at once",
       "explain": "What does this mean?",
       "placeholder": "Speak or type freely — I can fill several questions at once (e.g., sleep, routine, sensitivities, medications)...",
       "send": "Share with Vela",
       "thinking": "Listening and organizing thoughtfully…",
-      "cardTitle": "Here's what I gathered — tap any item to uncheck before saving:",
+      "cardTitle": "Here's what I gathered — tap to toggle or edit before saving:",
+      "skipCount_one": "Skips 1 question",
+      "skipCount_other": "Skips {{count}} questions",
+      "editItem": "Edit answer",
+      "saveEdit": "Save change",
+      "cancelEdit": "Cancel edit",
+      "editHint": "Adjust the value if needed",
       "confirm_one": "Confirm 1 answer",
       "confirm_other": "Confirm {{count}} answers",
       "cancel": "Not now",

@@ -36,6 +36,7 @@ import FreeTalkPanel from './FreeTalkPanel';
 import type { GuideMood } from './GuideAvatar';
 import QuickReplies from './QuickReplies';
 import { chipStyle } from './chipStyle';
+import { DomainEyebrow, detectFieldDomain } from './domainCues';
 import SkyVoyage from './SkyVoyage';
 import {
   STUCK_AFTER_MS,
@@ -613,12 +614,14 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     const suggestion = needsConfirm ? undefined : suggested(field);
     const suggestionText = suggestion !== undefined ? answerLabel(field, schema, suggestion, words) : null;
     const notes = helpers && !needsConfirm ? helpers.notesFor(field) : [];
+    const domain = detectFieldDomain(field, live.sectionTitle);
     return (
       <>
         <GuideBubble
           mood={mood}
           emphasis
           headingRef={liveRef}
+          eyebrow={domain ? <DomainEyebrow domain={domain} label={t(`smartChat.domain.${domain}`)} /> : undefined}
           aside={exampleFor(field)}
           actions={
             <>
@@ -713,6 +716,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
             field={field}
             schema={schema}
             childName={childName}
+            answers={answers}
             onApplyBatch={onApplyBatch}
             onAnswerCurrent={(v) => onReply(field, v)}
           />
@@ -814,45 +818,68 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
           ? t('smartForms.wizard.saveError')
           : '';
 
+  const compactHeaderPill = (on = false): React.CSSProperties => ({
+    ...pillStyle(on),
+    minHeight: '36px',
+    padding: '4px 12px',
+    fontSize: '13px',
+    whiteSpace: 'nowrap',
+    flexShrink: 0,
+  });
+
   return (
     <div style={{ maxWidth: '640px', margin: '0 auto' }}>
       <div
         style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 2,
-          padding: `${spacing.xs} 0`,
+          padding: `${spacing.xs} ${spacing.xs}`,
           backgroundColor: colors.canvas,
           display: 'grid',
-          gap: '6px',
+          gap: '8px',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs }}>
-          <span style={{ fontSize: '14px', color: colors['ink-muted'] }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: spacing.xs,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span style={{ fontSize: '14px', color: colors['ink-muted'], paddingLeft: '2px' }}>
             {t('smartForms.simple.progress', { answered, total })}
             {saveLabel && <span aria-live="polite"> · {saveLabel}</span>}
           </span>
-          {voice.supported && (
-            <button type="button" onClick={toggleAutoRead} aria-pressed={autoRead} style={pillStyle(autoRead)}>
-              {autoRead ? <SpeakerLoudIcon aria-hidden="true" /> : <SpeakerOffIcon aria-hidden="true" />}
-              {autoRead ? t('smartForms.simple.readAloudOn') : t('smartForms.simple.readAloudOff')}
-            </button>
+          {(voice.supported || (helpers && (canAskSomeone || canPause))) && (
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'nowrap',
+                gap: '6px',
+                overflowX: 'auto',
+                maxWidth: '100%',
+                scrollbarWidth: 'none',
+              }}
+            >
+              {voice.supported && (
+                <button type="button" onClick={toggleAutoRead} aria-pressed={autoRead} style={compactHeaderPill(autoRead)}>
+                  {autoRead ? <SpeakerLoudIcon aria-hidden="true" /> : <SpeakerOffIcon aria-hidden="true" />}
+                  {autoRead ? t('smartForms.simple.readAloudOn') : t('smartForms.simple.readAloudOff')}
+                </button>
+              )}
+              {helpers && canAskSomeone && (
+                <button type="button" onClick={() => openShare(liveShareId)} style={compactHeaderPill()}>
+                  {t('smartChat.askSomeone')}
+                </button>
+              )}
+              {helpers && canPause && (
+                <button type="button" onClick={() => setPauseOpen(true)} style={compactHeaderPill()}>
+                  {t('smartChat.pause')}
+                </button>
+              )}
+            </div>
           )}
         </div>
-        {helpers && (canAskSomeone || canPause) && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'flex-end' }}>
-            {canAskSomeone && (
-              <button type="button" onClick={() => openShare(liveShareId)} style={pillStyle()}>
-                {t('smartChat.askSomeone')}
-              </button>
-            )}
-            {canPause && (
-              <button type="button" onClick={() => setPauseOpen(true)} style={pillStyle()}>
-                {t('smartChat.pause')}
-              </button>
-            )}
-          </div>
-        )}
         <SkyVoyage
           progress={pct}
           dayPart={dayPart(now)}

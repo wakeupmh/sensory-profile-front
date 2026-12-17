@@ -6,7 +6,8 @@ import type { SmartFormAnswerValue, SmartFormField, SmartFormSchema } from '../.
 import DictateButton from '../../design-system/DictateButton';
 import SignaturePadInput from '../SignaturePadInput';
 import { choiceOptions, pickWidget } from '../simpleFlow';
-import { chipStyle, skipChipStyle } from './chipStyle';
+import { chipStyle, disabledChipStyle, skipChipStyle } from './chipStyle';
+import { DomainBadge, detectOptionCue, type CueKind } from './domainCues';
 import DateWidget from './widgets/DateWidget';
 import LongTextWidget from './widgets/LongTextWidget';
 import NumberWidget from './widgets/NumberWidget';
@@ -105,20 +106,31 @@ const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, quest
   if (field.type === 'single_choice') {
     return wrap(
       <>
-        {choiceOptions(field, schema).map((o, i) => (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={value === o.value}
-            onClick={() => onAnswer(o.value, o.label)}
-            style={{ ...chipStyle(value === o.value), animationDelay: `${i * 40}ms` }}
-            className="vg-chip"
-          >
-            {o.label}
-            <Dots level={o.level} />
-          </button>
-        ))}
+        {choiceOptions(field, schema).map((o, i) => {
+          const cue = o.level == null ? detectOptionCue(o.label, o.value) : null;
+          const selected = value === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onAnswer(o.value, o.label)}
+              style={{ ...chipStyle(selected), animationDelay: `${i * 40}ms` }}
+              className="vg-chip"
+            >
+              {cue ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <DomainBadge kind={cue} selected={selected} />
+                  <span>{o.label}</span>
+                </span>
+              ) : (
+                o.label
+              )}
+              <Dots level={o.level} />
+            </button>
+          );
+        })}
         {skip}
       </>,
       'radiogroup',
@@ -126,26 +138,32 @@ const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, quest
   }
 
   if (field.type === 'boolean') {
-    const opts: Array<[SmartFormAnswerValue, string]> = [
-      [true, t('smartForms.wizard.yes')],
-      [false, t('smartForms.wizard.no')],
-      ['na', t('smartForms.wizard.na')],
+    const opts: Array<[SmartFormAnswerValue, string, CueKind]> = [
+      [true, t('smartForms.wizard.yes'), 'yes'],
+      [false, t('smartForms.wizard.no'), 'no'],
+      ['na', t('smartForms.wizard.na'), 'na'],
     ];
     return wrap(
       <>
-        {opts.map(([v, label], i) => (
-          <button
-            key={String(v)}
-            type="button"
-            role="radio"
-            aria-checked={value === v}
-            onClick={() => onAnswer(v, label)}
-            style={{ ...chipStyle(value === v), animationDelay: `${i * 40}ms` }}
-            className="vg-chip"
-          >
-            {label}
-          </button>
-        ))}
+        {opts.map(([v, label, cue], i) => {
+          const selected = value === v;
+          return (
+            <button
+              key={String(v)}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onAnswer(v, label)}
+              style={{ ...chipStyle(selected), animationDelay: `${i * 40}ms` }}
+              className="vg-chip"
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <DomainBadge kind={cue} selected={selected} />
+                <span>{label}</span>
+              </span>
+            </button>
+          );
+        })}
         {skip}
       </>,
       'radiogroup',
@@ -183,6 +201,7 @@ const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, quest
       <>
         {opts.map((o) => {
           const on = multi.includes(o.value);
+          const cue = detectOptionCue(o.label, o.value);
           return (
             <button
               key={o.value}
@@ -193,9 +212,9 @@ const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, quest
               style={chipStyle(on)}
               className="vg-chip"
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                {on && <CheckIcon aria-hidden="true" />}
-                {o.label}
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                {on ? <CheckIcon aria-hidden="true" /> : cue ? <DomainBadge kind={cue} selected={false} /> : null}
+                <span>{o.label}</span>
               </span>
             </button>
           );
@@ -204,7 +223,7 @@ const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, quest
           type="button"
           disabled={multi.length === 0}
           onClick={() => onAnswer(multi, opts.filter((o) => multi.includes(o.value)).map((o) => o.label).join(', '))}
-          style={{ ...chipStyle(true), opacity: multi.length === 0 ? 0.5 : 1 }}
+          style={multi.length === 0 ? disabledChipStyle : chipStyle(true)}
         >
           {t('smartForms.chat.send')}
         </button>
@@ -219,7 +238,12 @@ const QuickReplies: React.FC<QuickRepliesProps> = ({ field, schema, value, quest
         <SignaturePadInput value={typeof value === 'string' ? value : ''} onChange={(v) => setDraft(v)} fieldLabel={questionLabel} />
         <div style={{ display: 'flex', gap: spacing.xs, justifyContent: 'flex-end' }}>
           {skip}
-          <button type="button" disabled={!draft} onClick={() => onAnswer(draft, t('smartForms.chat.signed'))} style={chipStyle(true)}>
+          <button
+            type="button"
+            disabled={!draft}
+            onClick={() => onAnswer(draft, t('smartForms.chat.signed'))}
+            style={!draft ? disabledChipStyle : chipStyle(true)}
+          >
             {t('smartForms.chat.send')}
           </button>
         </div>
