@@ -1,16 +1,19 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import i18n from '../../i18n';
 import NoticedCard from './NoticedCard';
 import type { ChildData } from '../../services/api';
 import type { ChildNoticed } from '../../types/noticed';
 
 const getNoticed = vi.fn();
+const createLearning = vi.fn();
 vi.mock('../../context/AuthContext', () => ({
   useAuthContext: () => ({ getToken: async () => 'tok' }),
 }));
 vi.mock('../../services/api', () => ({
   noticedApi: { get: (...a: unknown[]) => getNoticed(...a) },
+  learningApi: { create: (...a: unknown[]) => createLearning(...a) },
 }));
 
 const kid = (id: string, name = 'Lucas Mendes'): ChildData => ({
@@ -27,6 +30,7 @@ beforeAll(async () => {
 beforeEach(() => {
   localStorage.clear();
   getNoticed.mockReset();
+  createLearning.mockReset().mockResolvedValue({ id: 'l1' });
 });
 
 describe('NoticedCard', () => {
@@ -93,5 +97,24 @@ describe('NoticedCard', () => {
     getNoticed.mockResolvedValue(notice('c1', { key: 'noticed.pattern.sleep_short', params: {} }));
     render(<NoticedCard childrenList={[kid('c1')]} />);
     expect(await screen.findByText('Noites mais curtas e crises costumam aparecer juntas. Vale olhar com calma.')).toBeTruthy();
+  });
+
+  it('lets the parent save the observation as a learning in 1 tap and jump to patterns', async () => {
+    getNoticed.mockResolvedValue(notice('c1', { key: 'noticed.longer_sleep', params: { gainMinutes: 30, thisWeek: 540, lastWeek: 510 } }));
+    render(
+      <MemoryRouter>
+        <NoticedCard childrenList={[kid('c1', 'Lucas Mendes')]} />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('link', { name: 'Ver padrões' })).toHaveAttribute('href', '/children/c1');
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar como aprendizado' }));
+    expect(await screen.findByText(/Guardado nos aprendizados/)).toBeTruthy();
+    expect(createLearning).toHaveBeenCalledWith('tok', expect.objectContaining({
+      childId: 'c1',
+      category: 'routine',
+      outcome: 'effective',
+      sourceType: 'system',
+    }));
+    expect(screen.getByRole('link', { name: 'Ver aprendizados' })).toHaveAttribute('href', '/evolucao?aba=aprendizados');
   });
 });

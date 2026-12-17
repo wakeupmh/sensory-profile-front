@@ -19,6 +19,8 @@ interface GuideBubbleProps {
   mood?: GuideMood;
   /** Secondary line under the main text (example, hint). */
   aside?: React.ReactNode;
+  /** Quiet domain cue rendered above the main text. */
+  eyebrow?: React.ReactNode;
   /** Extra controls under the bubble (listen, didn't understand…). */
   actions?: React.ReactNode;
   /** The live question: rendered bigger. */
@@ -31,6 +33,7 @@ export const GuideBubble: React.FC<GuideBubbleProps> = ({
   showAvatar = true,
   mood = 'idle',
   aside,
+  eyebrow,
   actions,
   emphasis,
   headingRef,
@@ -49,6 +52,7 @@ export const GuideBubble: React.FC<GuideBubbleProps> = ({
           boxShadow: 'var(--shadow-card-sm)',
         }}
       >
+        {eyebrow}
         <p
           ref={headingRef}
           tabIndex={headingRef ? -1 : undefined}

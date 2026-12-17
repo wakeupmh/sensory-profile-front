@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
@@ -9,7 +9,7 @@ import {
   Cross2Icon,
   PlusIcon,
 } from '@radix-ui/react-icons';
-import { behaviorInsightsApi } from '../../services/api';
+import { behaviorInsightsApi, learningApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { BehaviorInsights, BehaviorOccurrence, BehaviorTopItem } from '../../types/behaviorInsights';
 import { borders, colors, spacing, radii, tapTargetStyle, fonts } from '../../theme/tokens';
@@ -79,6 +79,14 @@ function buildHourBlockData(byHour: Record<string, number>): BarDatum[] {
   });
 }
 
+function findPeak(data: BarDatum[]): BarDatum | null {
+  let best: BarDatum | null = null;
+  for (const d of data) {
+    if (d.value > 0 && (!best || d.value > best.value)) best = d;
+  }
+  return best;
+}
+
 function formatOccurredAt(iso: string, lang: string): string {
   return new Date(iso).toLocaleString(lang, {
     day: '2-digit',
@@ -133,8 +141,8 @@ const TopChips: React.FC<{
               color: isSelected ? colors['accent-ink'] : colors['ink-on-brand'],
               border: borders.default,
               borderRadius: radii.pill,
-              padding: '4px 12px',
-              minHeight: '32px',
+              padding: '6px 14px',
+              minHeight: '36px',
               fontFamily: fonts.display,
               fontSize: '12px',
               fontWeight: 700,
@@ -158,6 +166,9 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<ActiveFilter | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
+  const [savedHelped, setSavedHelped] = useState<Record<string, 'idle' | 'saving' | 'saved' | 'error'>>({});
+  const copyTimer = useRef<number | null>(null);
 
   const fetchInsights = useCallback(async () => {
     if (!childId) return;
@@ -179,6 +190,36 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
     fetchInsights();
   }, [fetchInsights]);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    };
+  }, []);
+
+  const weekdayData = useMemo(
+    () => (insights ? buildWeekdayData(insights.byWeekday, t) : []),
+    [insights, t],
+  );
+  const hourBlockData = useMemo(
+    () => (insights ? buildHourBlockData(insights.byHour) : []),
+    [insights],
+  );
+  const peakWeekday = useMemo(() => findPeak(weekdayData), [weekdayData]);
+  const peakHourBlock = useMemo(() => findPeak(hourBlockData), [hourBlockData]);
+
+  const rhythmSentence = useMemo(() => {
+    if (peakWeekday && peakHourBlock) {
+      return t('cInsights.rhythmBoth', { day: peakWeekday.label, hour: peakHourBlock.label });
+    }
+    if (peakWeekday) {
+      return t('cInsights.rhythmDayOnly', { day: peakWeekday.label });
+    }
+    if (peakHourBlock) {
+      return t('cInsights.rhythmHourOnly', { hour: peakHourBlock.label });
+    }
+    return null;
+  }, [peakWeekday, peakHourBlock, t]);
+
   // Older servers omit these fields: the section stays hidden unless there is data.
   const crisisSection = useMemo(() => {
     const duration = insights?.averageDurationMinutes ?? null;
@@ -187,6 +228,60 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
     if (avgMinutes === null && helped.length === 0) return null;
     return { avgMinutes, helped };
   }, [insights]);
+
+  const copySummary = async () => {
+    if (!insights) return;
+    const lines = [
+      t('cInsights.copyHeader', { days }),
+      t('cInsights.copyLineCount', { count: insights.totalCount }),
+    ];
+    if (rhythmSentence) lines.push(rhythmSentence);
+    if (insights.topAntecedents.length > 0) {
+      lines.push(
+        t('cInsights.copyLineTriggers', {
+          items: insights.topAntecedents.slice(0, 3).map((i) => i.value).join(', '),
+        }),
+      );
+    }
+    if (crisisSection && crisisSection.helped.length > 0) {
+      lines.push(
+        t('cInsights.copyLineHelped', {
+          items: crisisSection.helped.slice(0, 3).map((i) => i.value).join(', '),
+        }),
+      );
+    }
+    if (crisisSection?.avgMinutes !== null && crisisSection?.avgMinutes !== undefined) {
+      lines.push(t('cInsights.avgDuration', { count: crisisSection.avgMinutes }));
+    }
+    try {
+      await navigator.clipboard?.writeText(lines.join('\n'));
+      setCopiedSummary(true);
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopiedSummary(false), 2500);
+    } catch {
+      // Clipboard indisponível.
+    }
+  };
+
+  const saveHelpedAsLearning = async (item: BehaviorTopItem) => {
+    const current = savedHelped[item.value];
+    if (current === 'saving' || current === 'saved') return;
+    setSavedHelped((prev) => ({ ...prev, [item.value]: 'saving' }));
+    try {
+      const token = await getToken();
+      await learningApi.create(token, {
+        childId,
+        category: 'behavior',
+        outcome: 'effective',
+        sourceType: 'system',
+        title: t('cInsights.savedTitlePrefix', { value: item.value }),
+        summary: t('cInsights.savedSummary', { count: item.count, days }),
+      });
+      setSavedHelped((prev) => ({ ...prev, [item.value]: 'saved' }));
+    } catch {
+      setSavedHelped((prev) => ({ ...prev, [item.value]: 'error' }));
+    }
+  };
 
   const filteredRecent = useMemo(() => {
     if (!insights) return [];
@@ -265,7 +360,10 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
         <Flex direction="column" gap="4">
           {/* Summary */}
           <GumroadCard color="white" className="vela-paper" shadow="md" padding="lg">
-            <GumroadText level="body-md" as="p" className="vela-insight-sentence" style={{ marginBottom: spacing.md }}>
+            <GumroadText level="caption" as="p" color={colors['ink-muted']} style={{ margin: `0 0 ${spacing.xxs}`, fontWeight: 700 }}>
+              {t('cInsights.quickSummaryHeading')}
+            </GumroadText>
+            <GumroadText level="body-md" as="p" className="vela-insight-sentence" style={{ margin: `0 0 ${rhythmSentence ? spacing.xs : spacing.md}`, fontWeight: 500 }}>
               {insights.percentChange === null
                 ? t('velaCards.insightsSteady', { count: insights.totalCount })
                 : insights.percentChange > 0
@@ -274,6 +372,50 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
                     ? t('velaCards.insightsFewer', { count: insights.totalCount })
                     : t('velaCards.insightsSteady', { count: insights.totalCount })}
             </GumroadText>
+            {rhythmSentence && (
+              <GumroadText
+                level="body-sm"
+                as="p"
+                color={colors['ink-muted']}
+                style={{ margin: `0 0 ${spacing.md}` }}
+              >
+                {rhythmSentence}
+              </GumroadText>
+            )}
+
+            {/* What helps vs What triggers — 5-second scannable strip */}
+            {((crisisSection && crisisSection.helped.length > 0) || insights.topAntecedents.length > 0) && (
+              <Flex
+                gap="3"
+                wrap="wrap"
+                data-testid="insights-helps-triggers"
+                style={{
+                  background: colors['surface-cream'],
+                  color: colors.ink,
+                  borderRadius: radii.md,
+                  padding: spacing.md,
+                  marginBottom: spacing.md,
+                }}
+              >
+                {crisisSection && crisisSection.helped.length > 0 && (
+                  <Box style={{ flex: '1 1 200px' }}>
+                    <QuietTag tone="mint">{t('cInsights.whatHelpsLabel')}</QuietTag>
+                    <GumroadText level="body-sm" as="p" style={{ margin: `${spacing.xxs} 0 0`, fontWeight: 500 }}>
+                      {crisisSection.helped.slice(0, 3).map((item) => item.value).join(' · ')}
+                    </GumroadText>
+                  </Box>
+                )}
+                {insights.topAntecedents.length > 0 && (
+                  <Box style={{ flex: '1 1 200px' }}>
+                    <QuietTag tone="peach">{t('cInsights.whatTriggersLabel')}</QuietTag>
+                    <GumroadText level="body-sm" as="p" style={{ margin: `${spacing.xxs} 0 0`, fontWeight: 500 }}>
+                      {insights.topAntecedents.slice(0, 3).map((item) => item.value).join(' · ')}
+                    </GumroadText>
+                  </Box>
+                )}
+              </Flex>
+            )}
+
             <Flex justify="between" align="center" wrap="wrap" gap="4">
               <Box>
                 <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginBottom: '4px' }}>
@@ -289,7 +431,7 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
                     align="center"
                     gap="1"
                     style={{
-                      color: insights.percentChange > 0 ? colors['brand-salmon'] : colors.success,
+                      color: insights.percentChange > 0 ? colors.error : colors.ink,
                       fontWeight: 700,
                       fontSize: '15px',
                     }}
@@ -316,12 +458,35 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
                 </Box>
               )}
             </Flex>
+
+            <Flex
+              align="center"
+              gap="3"
+              wrap="wrap"
+              style={{
+                marginTop: spacing.md,
+                paddingTop: spacing.sm,
+                borderTop: borders.hairline,
+              }}
+            >
+              <button
+                type="button"
+                className="vela-text-action"
+                onClick={() => void copySummary()}
+                style={{ paddingLeft: 0 }}
+              >
+                {copiedSummary ? `✓ ${t('cInsights.copiedSummary')}` : t('cInsights.copySummary')}
+              </button>
+              <Link to={`/consolidated/${encodeURIComponent(childId)}`} className="vela-text-action" style={{ paddingLeft: 0 }}>
+                {t('cInsights.takeToConsult')}
+              </Link>
+            </Flex>
           </GumroadCard>
 
           {/* Distribution charts */}
           <Flex gap="4" wrap="wrap">
             <GumroadCard color="white" className="vela-paper" shadow="md" padding="lg" style={{ flex: '1 1 280px' }}>
-              <Flex justify="between" align="center" mb="2" gap="2">
+              <Flex justify="between" align="center" mb="1" gap="2">
                 <GumroadHeading level="title-sm" as="h3">
                   {t('cInsights.byWeekday')}
                 </GumroadHeading>
@@ -329,9 +494,14 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
                   {t('cInsights.tapToFilter', { defaultValue: 'Tap to filter' })}
                 </GumroadText>
               </Flex>
+              {peakWeekday && (
+                <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ margin: `0 0 ${spacing.xs}` }}>
+                  {t('cInsights.peakLabel', { label: peakWeekday.label, count: peakWeekday.value })}
+                </GumroadText>
+              )}
               <SimpleBarChart
                 label={t('cInsights.byWeekday')}
-                data={buildWeekdayData(insights.byWeekday, t)}
+                data={weekdayData}
                 accentColor={colors['brand-cyan']}
                 selectedKey={activeFilter?.kind === 'weekday' ? String(activeFilter.value) : null}
                 onSelect={(key) => {
@@ -346,7 +516,7 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
             </GumroadCard>
 
             <GumroadCard color="white" className="vela-paper" shadow="md" padding="lg" style={{ flex: '1 1 280px' }}>
-              <Flex justify="between" align="center" mb="2" gap="2">
+              <Flex justify="between" align="center" mb="1" gap="2">
                 <GumroadHeading level="title-sm" as="h3">
                   {t('cInsights.byHour')}
                 </GumroadHeading>
@@ -354,9 +524,14 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
                   {t('cInsights.tapToFilter', { defaultValue: 'Tap to filter' })}
                 </GumroadText>
               </Flex>
+              {peakHourBlock && (
+                <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ margin: `0 0 ${spacing.xs}` }}>
+                  {t('cInsights.peakLabel', { label: peakHourBlock.label, count: peakHourBlock.value })}
+                </GumroadText>
+              )}
               <SimpleBarChart
                 label={t('cInsights.byHour')}
-                data={buildHourBlockData(insights.byHour)}
+                data={hourBlockData}
                 accentColor={colors['brand-yellow']}
                 selectedKey={activeFilter?.kind === 'hourBlock' ? activeFilter.value : null}
                 onSelect={(key) => {
@@ -410,11 +585,36 @@ const BehaviorInsightsPanel: React.FC<BehaviorInsightsPanelProps> = ({ childId }
                     {t('cInsights.helpedTitle')}
                   </GumroadText>
                   <ul style={{ margin: 0, paddingLeft: spacing.lg }}>
-                    {crisisSection.helped.map((item, idx) => (
-                      <li key={`${item.value}-${idx}`}>
-                        {t('cInsights.helpedItem', { value: item.value, count: item.count })}
-                      </li>
-                    ))}
+                    {crisisSection.helped.map((item, idx) => {
+                      const state = savedHelped[item.value] ?? 'idle';
+                      return (
+                        <li key={`${item.value}-${idx}`} style={{ marginBottom: spacing.xxs }}>
+                          <Flex align="center" gap="2" wrap="wrap">
+                            <span>{t('cInsights.helpedItem', { value: item.value, count: item.count })}</span>
+                            {state === 'saved' ? (
+                              <GumroadText level="caption" as="span" color={colors.ink} style={{ fontWeight: 600 }}>
+                                ✓ {t('cInsights.savedLearning')}
+                              </GumroadText>
+                            ) : (
+                              <button
+                                type="button"
+                                className="vela-text-action"
+                                onClick={() => void saveHelpedAsLearning(item)}
+                                disabled={state === 'saving'}
+                                style={{ paddingLeft: 0 }}
+                              >
+                                {state === 'saving' ? t('cInsights.savingLearning') : t('cInsights.saveLearning')}
+                              </button>
+                            )}
+                            {state === 'error' && (
+                              <GumroadText level="caption" as="span" color={colors.error}>
+                                {t('cInsights.saveError')}
+                              </GumroadText>
+                            )}
+                          </Flex>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </>
               )}

@@ -1,14 +1,18 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n, { loadAppStrings } from '../../i18n';
 import BehaviorInsightsPanel from './BehaviorInsightsPanel';
 import type { BehaviorInsights } from '../../types/behaviorInsights';
 
 const get = vi.fn();
+const createLearning = vi.fn();
 const auth = { getToken: async () => 'tok' };
 vi.mock('../../context/AuthContext', () => ({ useAuthContext: () => auth }));
-vi.mock('../../services/api', () => ({ behaviorInsightsApi: { get: (...a: unknown[]) => get(...a) } }));
+vi.mock('../../services/api', () => ({
+  behaviorInsightsApi: { get: (...a: unknown[]) => get(...a) },
+  learningApi: { create: (...a: unknown[]) => createLearning(...a) },
+}));
 
 const base: BehaviorInsights = {
   totalCount: 4,
@@ -33,7 +37,10 @@ beforeAll(async () => {
   await loadAppStrings(['pt-BR', 'en-US']);
   await i18n.changeLanguage('pt-BR');
 });
-beforeEach(() => get.mockReset());
+beforeEach(() => {
+  get.mockReset();
+  createLearning.mockReset().mockResolvedValue({ id: 'l1' });
+});
 
 describe('BehaviorInsightsPanel: seção "Nas crises"', () => {
   it('fica escondida sem dados de duração nem de ajuda', async () => {
@@ -92,5 +99,41 @@ describe('BehaviorInsightsPanel: seção "Nas crises"', () => {
     expect(await screen.findByText('Padrões de comportamento')).toBeInTheDocument();
     expect(screen.getByText('Ocorrências no período')).toBeInTheDocument();
     expect(screen.queryByText('Nas crises')).toBeNull();
+  });
+
+  it('mostra resumo em 5 segundos (ritmo, o que ajuda e o que aciona) e permite copiar ou guardar aprendizado', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    get.mockResolvedValue({
+      ...base,
+      totalCount: 6,
+      byWeekday: { '2': 4, '4': 2 },
+      byHour: { '17': 5, '9': 1 },
+      topAntecedents: [{ value: 'Barulho alto', count: 3 }],
+      averageDurationMinutes: 8,
+      topHelped: [{ value: 'Luz baixa', count: 3 }],
+    });
+    renderPanel();
+
+    expect(await screen.findByText('Os episódios aparecem mais em Ter e no horário 16–19h.')).toBeInTheDocument();
+    const strip = screen.getByTestId('insights-helps-triggers');
+    expect(strip).toHaveTextContent('O que mais ajuda');
+    expect(strip).toHaveTextContent('Luz baixa');
+    expect(strip).toHaveTextContent('O que costuma acionar');
+    expect(strip).toHaveTextContent('Barulho alto');
+    expect(screen.getByRole('link', { name: 'Levar para a consulta' })).toHaveAttribute('href', '/consolidated/c1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar resumo para a equipe' }));
+    expect(await screen.findByText(/Resumo copiado/)).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Luz baixa'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar como aprendizado' }));
+    expect(await screen.findByText(/Guardado/)).toBeInTheDocument();
+    expect(createLearning).toHaveBeenCalledWith('tok', expect.objectContaining({
+      childId: 'c1',
+      category: 'behavior',
+      outcome: 'effective',
+      sourceType: 'system',
+    }));
   });
 });

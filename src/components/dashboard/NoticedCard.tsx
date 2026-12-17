@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link, useInRouterContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Flex, IconButton } from '@radix-ui/themes';
 import { useAuthContext } from '../../context/AuthContext';
-import { noticedApi } from '../../services/api';
+import { learningApi, noticedApi } from '../../services/api';
 import type { ChildData } from '../../services/api';
 import type { Noticed } from '../../types/noticed';
 import GumroadCard from '../design-system/GumroadCard';
@@ -31,11 +32,13 @@ interface Picked { childId: string; name: string; noticed: Noticed }
  */
 const NoticedCard: React.FC<{ childrenList: ChildData[] } & MomentSlotProps> = ({ childrenList, active = true, onAvailability }) => {
   const { t } = useTranslation();
+  const inRouter = useInRouterContext();
   const { getToken } = useAuthContext();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
   const [picked, setPicked] = useState<Picked | null>(null);
   const [settled, setSettled] = useState(false);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const reportRef = useRef(onAvailability);
   reportRef.current = onAvailability;
   const ids = childrenList.slice(0, MAX_CHILDREN).map((c) => c.id).join(',');
@@ -91,16 +94,76 @@ const NoticedCard: React.FC<{ childrenList: ChildData[] } & MomentSlotProps> = (
     setPicked(null);
   };
 
+  const saveAsLearning = async () => {
+    if (saveState === 'saving' || saveState === 'saved') return;
+    setSaveState('saving');
+    try {
+      const token = await getTokenRef.current();
+      const isPattern = noticed.key.startsWith('noticed.pattern.');
+      const isSleep = noticed.key.includes('sleep');
+      await learningApi.create(token, {
+        childId,
+        category: isSleep ? 'routine' : 'behavior',
+        outcome: isPattern ? 'hypothesis' : 'effective',
+        sourceType: 'system',
+        title: `${t('noticed.title')} — ${name}`,
+        summary: text,
+      });
+      setSaveState('saved');
+    } catch {
+      setSaveState('error');
+    }
+  };
+
   return (
-    <GumroadCard color="cream" shadow="none" padding="md" style={{ marginBottom: spacing.lg }}>
+    <GumroadCard
+      color="cream"
+      shadow="none"
+      padding="md"
+      style={{ marginBottom: spacing.lg, borderLeft: `4px solid ${colors.accent}` }}
+    >
       <Flex align="start" gap="3" data-testid="noticed-card">
-        <Flex direction="column" gap="1" style={{ flex: 1 }}>
-          <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ margin: 0 }}>
+        <Flex direction="column" gap="2" style={{ flex: 1 }}>
+          <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ margin: 0, fontWeight: 600 }}>
             {t('noticed.title')}
           </GumroadText>
           <GumroadText level="body-md" as="p" style={{ margin: 0 }}>
             {text}
           </GumroadText>
+          <Flex align="center" gap="3" wrap="wrap">
+            {saveState === 'saved' ? (
+              <>
+                <GumroadText level="body-sm" as="span" color={colors.ink} style={{ fontWeight: 600 }}>
+                  ✓ {t('noticed.savedLearning')}
+                </GumroadText>
+                {inRouter && (
+                  <Link to="/evolucao?aba=aprendizados" className="vela-text-action" style={{ paddingLeft: 0 }}>
+                    {t('noticed.openLearnings')}
+                  </Link>
+                )}
+              </>
+            ) : (
+              <button
+                type="button"
+                className="vela-text-action"
+                onClick={() => void saveAsLearning()}
+                disabled={saveState === 'saving'}
+                style={{ paddingLeft: 0 }}
+              >
+                {saveState === 'saving' ? t('noticed.savingLearning') : t('noticed.saveLearning')}
+              </button>
+            )}
+            {inRouter && (
+              <Link to={`/children/${encodeURIComponent(childId)}`} className="vela-text-action" style={{ paddingLeft: 0 }}>
+                {t('noticed.seePatterns')}
+              </Link>
+            )}
+          </Flex>
+          {saveState === 'error' && (
+            <GumroadText level="caption" as="p" color={colors.error} style={{ margin: 0 }}>
+              {t('noticed.saveError')}
+            </GumroadText>
+          )}
         </Flex>
         <IconButton
           variant="ghost"

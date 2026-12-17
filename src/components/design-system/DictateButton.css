@@ -1,0 +1,282 @@
+/* Organic voice dictation controls — aligned with Mar vivo calm-notebook aesthetic,
+   AA+ contrast in Light & Dark modes, and strict reduced-motion support. */
+
+.dictate-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.dictate-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dictate-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 9px 16px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-family: var(--font-display, inherit);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-ink);
+  background-color: var(--color-card-surface);
+  border: var(--border-width, 1.5px) solid var(--color-border);
+  border-radius: var(--radius-pill, 9999px);
+  box-shadow: var(--shadow-button);
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms ease;
+}
+
+.dictate-btn:hover:not(:disabled) {
+  border-color: var(--color-ink);
+}
+
+.dictate-btn:focus-visible,
+.dictate-cancel:focus-visible,
+.dictate-retry:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.dictate-btn--recording {
+  color: var(--color-ink-on-brand);
+  background-color: var(--color-brand-salmon);
+  border: var(--border-width-thick, 2px) solid var(--color-ink-on-brand);
+  box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.45);
+  animation: dictate-halo 2.2s ease-in-out infinite;
+}
+
+.dictate-btn--busy {
+  color: var(--color-ink);
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-border);
+  cursor: progress;
+}
+
+.dictate-timer {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.dictate-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px 12px;
+  font-family: var(--font-display, inherit);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  background: transparent;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-pill, 9999px);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.dictate-cancel:hover {
+  color: var(--color-ink);
+  border-color: var(--color-border);
+}
+
+.dictate-live-bubble {
+  margin: 0;
+  max-width: min(100%, 420px);
+  align-self: stretch;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-ink);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  animation: dictate-surface 220ms ease-out both;
+}
+
+.dictate-status-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dictate-status-text {
+  font-family: var(--font-display, inherit);
+  font-size: 12px;
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+
+.dictate-status-text--error {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--color-error);
+}
+
+/* Organic 5-bar waveform: scales smoothly with live mic level while listening,
+   and breathes gently while sending/transcribing. */
+.dictate-wave {
+  --voice-level: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 16px;
+}
+
+.dictate-wave__bar {
+  display: block;
+  width: 3px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: center;
+  transition: transform 90ms ease-out, opacity 140ms ease;
+}
+
+.dictate-wave--listening {
+  color: var(--color-brand-salmon);
+}
+
+.dictate-wave--listening .dictate-wave__bar {
+  animation: dictate-wave-breathe 1.3s ease-in-out infinite;
+}
+
+.dictate-wave--listening .dictate-wave__bar:nth-child(1) {
+  height: calc(5px + var(--voice-level) * 7px);
+  animation-delay: 0s;
+}
+.dictate-wave--listening .dictate-wave__bar:nth-child(2) {
+  height: calc(7px + var(--voice-level) * 9px);
+  animation-delay: 0.14s;
+}
+.dictate-wave--listening .dictate-wave__bar:nth-child(3) {
+  height: calc(9px + var(--voice-level) * 10px);
+  animation-delay: 0.28s;
+}
+.dictate-wave--listening .dictate-wave__bar:nth-child(4) {
+  height: calc(7px + var(--voice-level) * 9px);
+  animation-delay: 0.42s;
+}
+.dictate-wave--listening .dictate-wave__bar:nth-child(5) {
+  height: calc(5px + var(--voice-level) * 7px);
+  animation-delay: 0.56s;
+}
+
+.dictate-wave--busy {
+  color: var(--color-accent);
+}
+
+.dictate-wave--busy .dictate-wave__bar {
+  height: 6px;
+  opacity: 0.45;
+  animation: dictate-busy-breathe 1.6s ease-in-out infinite;
+}
+
+.dictate-wave--busy .dictate-wave__bar:nth-child(2) { animation-delay: 0.18s; }
+.dictate-wave--busy .dictate-wave__bar:nth-child(3) { animation-delay: 0.36s; }
+.dictate-wave--busy .dictate-wave__bar:nth-child(4) { animation-delay: 0.54s; }
+.dictate-wave--busy .dictate-wave__bar:nth-child(5) { animation-delay: 0.72s; }
+
+.dictate-retry {
+  min-height: 44px;
+  padding: 4px 14px;
+  font-family: var(--font-display, inherit);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-ink);
+  background: var(--color-card-surface);
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-pill, 9999px);
+  cursor: pointer;
+}
+
+@keyframes dictate-halo {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.42);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 107, 107, 0);
+  }
+}
+
+@keyframes dictate-wave-breathe {
+  0%, 100% {
+    transform: scaleY(0.75);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleY(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes dictate-busy-breathe {
+  0%, 100% {
+    transform: scaleY(0.7);
+    opacity: 0.38;
+  }
+  50% {
+    transform: scaleY(1.25);
+    opacity: 0.95;
+  }
+}
+
+@keyframes dictate-surface {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Honor BOTH OS prefers-reduced-motion and in-app data-reduced-motion="true". */
+@media (prefers-reduced-motion: reduce) {
+  .dictate-btn--recording,
+  .dictate-wave__bar,
+  .dictate-live-bubble {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .dictate-btn--recording {
+    box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.35);
+  }
+
+  .dictate-wave__bar {
+    height: 8px !important;
+    opacity: 0.85;
+  }
+}
+
+:root[data-reduced-motion="true"] .dictate-btn--recording,
+:root[data-reduced-motion="true"] .dictate-wave__bar,
+:root[data-reduced-motion="true"] .dictate-live-bubble {
+  animation: none !important;
+  transition: none !important;
+}
+
+:root[data-reduced-motion="true"] .dictate-btn--recording {
+  box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.35);
+}
+
+:root[data-reduced-motion="true"] .dictate-wave__bar {
+  height: 8px !important;
+  opacity: 0.85;
+}
