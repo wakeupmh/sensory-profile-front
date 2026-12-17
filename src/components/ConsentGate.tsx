@@ -85,7 +85,7 @@ function FullPage({ children }: { children: ReactNode }) {
     <Flex
       justify="center"
       align="center"
-      style={{ position: 'fixed', inset: 0, zIndex: 1050, overflowY: 'auto', background: colors.canvas, padding: spacing.lg }}
+      style={{ position: 'fixed', inset: 0, zIndex: 1050, overflowY: 'auto', background: colors.canvas, padding: spacing.lg, paddingTop: `calc(${spacing.lg} + env(safe-area-inset-top, 0px))`, paddingBottom: `calc(${spacing.lg} + env(safe-area-inset-bottom, 0px))` }}
     >
       <Box style={{ maxWidth: 560, width: '100%', margin: 'auto' }}>{children}</Box>
     </Flex>

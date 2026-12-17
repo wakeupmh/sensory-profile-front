@@ -294,7 +294,7 @@ export default function DailyReportPage() {
           className="vela-daily__fab"
           style={{
             position: 'fixed',
-            bottom: '80px',
+            bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))',
             right: '20px',
             width: '56px',
             height: '56px',

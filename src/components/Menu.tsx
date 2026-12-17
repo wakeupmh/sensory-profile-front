@@ -107,9 +107,11 @@ const Menu: React.FC = () => {
         zIndex: zIndex.menu,
         backgroundColor: colors.canvas,
         borderBottom: borders.default,
+        // Installed on the home screen, the bar must clear the clock and island.
+        paddingTop: 'env(safe-area-inset-top, 0px)',
       }}
     >
-      <header>
+      <header className="vela-topbar">
         <Flex
           justify="between"
           align="center"
@@ -118,7 +120,7 @@ const Menu: React.FC = () => {
           style={{ maxWidth: '1200px', margin: '0 auto' }}
         >
           <Flex align="center" gap="5">
-            <Link to="/dashboard" aria-label={t('brand.name')} style={{ textDecoration: 'none' }}>
+            <Link to="/dashboard" className="vela-logo" aria-label={t('brand.name')} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
               <VelaLogo size={28} name={t('brand.name')} />
             </Link>
 
@@ -172,7 +174,7 @@ const Menu: React.FC = () => {
                         left: 0,
                         minWidth: '460px',
                         maxWidth: 'calc(100vw - 32px)',
-                        maxHeight: 'calc(100vh - 96px)',
+                        maxHeight: 'calc(100dvh - 96px)',
                         overflowY: 'auto',
                         background: colors.surface,
                         border: borders.default,

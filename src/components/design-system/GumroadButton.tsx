@@ -88,6 +88,7 @@ const GumroadButton = React.forwardRef<HTMLButtonElement, GumroadButtonProps>(
         disabled={isDisabled}
         aria-busy={loading || undefined}
         className={`gumroad-btn${className ? ' ' + className : ''}`}
+        data-variant={variant}
         asChild={asChild}
         style={baseStyle}
         aria-pressed={ariaPressed}

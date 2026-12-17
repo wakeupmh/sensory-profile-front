@@ -73,17 +73,20 @@ export const spacing = {
 
 // ─── Typography ───────────────────────────────────────────
 export const fonts = {
-  display: "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  // UI text (buttons, labels, captions): the same family as the body.
+  display: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  // Titles: a soft serif, warmer than a geometric sans.
+  serif: "'Fraunces Variable', 'Iowan Old Style', Georgia, serif",
   body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
 } as const;
 
 export const typography = {
-  'display-xl': { size: '56px', weight: 700, lh: 1.05, ls: '-0.02em', font: fonts.display },
-  'display-lg': { size: '40px', weight: 700, lh: 1.1, ls: '-0.02em', font: fonts.display },
-  'display-md': { size: '32px', weight: 700, lh: 1.15, ls: '-0.01em', font: fonts.display },
-  'display-sm': { size: '24px', weight: 700, lh: 1.2, ls: '-0.01em', font: fonts.display },
-  'title-lg': { size: '20px', weight: 600, lh: 1.3, ls: '-0.01em', font: fonts.display },
-  'title-md': { size: '18px', weight: 600, lh: 1.35, ls: '0', font: fonts.display },
+  'display-xl': { size: '56px', weight: 700, lh: 1.05, ls: '-0.02em', font: fonts.serif },
+  'display-lg': { size: '40px', weight: 700, lh: 1.1, ls: '-0.02em', font: fonts.serif },
+  'display-md': { size: '32px', weight: 700, lh: 1.15, ls: '-0.01em', font: fonts.serif },
+  'display-sm': { size: '24px', weight: 700, lh: 1.2, ls: '-0.01em', font: fonts.serif },
+  'title-lg': { size: '20px', weight: 600, lh: 1.3, ls: '-0.01em', font: fonts.serif },
+  'title-md': { size: '18px', weight: 600, lh: 1.35, ls: '0', font: fonts.serif },
   'title-sm': { size: '16px', weight: 600, lh: 1.4, ls: '0', font: fonts.display },
   'body-lg': { size: '18px', weight: 400, lh: 1.6, ls: '0', font: fonts.body },
   'body-md': { size: '16px', weight: 400, lh: 1.6, ls: '0', font: fonts.body },

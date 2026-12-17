@@ -1,7 +1,7 @@
+import Fold from '../design-system/Fold';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import GumroadButton from '../design-system/GumroadButton';
-import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import { colors, spacing } from '../../theme/tokens';
 import {
@@ -58,10 +58,7 @@ export default function WeeklyPracticeCard({ childId }: WeeklyPracticeCardProps)
   }
 
   return (
-    <GumroadCard shadow="sm" padding="md" color="white">
-      <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.sm }}>
-        {t('diarioExtras.practice.title')}
-      </GumroadHeading>
+    <Fold title={t('diarioExtras.practice.title')} meta={t(`diarioExtras.practice.items.${practiceId}.title`)}>
 
       <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ fontWeight: 700 }}>
         {t(`diarioExtras.practice.items.${practiceId}.moment`)}
@@ -114,6 +111,6 @@ export default function WeeklyPracticeCard({ childId }: WeeklyPracticeCardProps)
           {t('diarioExtras.practice.swap')}
         </button>
       </div>
-    </GumroadCard>
+    </Fold>
   );
 }

@@ -1,3 +1,4 @@
+import Fold from '../design-system/Fold';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex } from '@radix-ui/themes';
@@ -40,14 +41,14 @@ export default function RightsSectionCard({ section, checked, onToggle }: Rights
   );
 
   return (
-    <section className="rights-card" aria-labelledby={`${baseId}-title`}>
+    <section aria-labelledby={`${baseId}-title`}>
+    <Fold
+      titleId={`${baseId}-title`}
+      className="rights-fold"
+      title={t(`rights.sections.${section.id}.title`)}
+      meta={<span aria-live="polite">{t('rights.page.progress', { done, total: ids.length })}</span>}
+    >
       <Flex direction="column" gap="3">
-        <div className="rights-card__head">
-          <h2 id={`${baseId}-title`} className="rights-card__title">{t(`rights.sections.${section.id}.title`)}</h2>
-          <span className="rights-card__progress" aria-live="polite">
-            {t('rights.page.progress', { done, total: ids.length })}
-          </span>
-        </div>
         <GumroadText level="body-sm" as="p" color={colors.ink}>
           {t(`rights.sections.${section.id}.summary`)}
         </GumroadText>
@@ -66,6 +67,7 @@ export default function RightsSectionCard({ section, checked, onToggle }: Rights
 
         <p className="rights-card__disclaimer">{t('rights.disclaimer')}</p>
       </Flex>
+    </Fold>
     </section>
   );
 }

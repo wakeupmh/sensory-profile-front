@@ -8,13 +8,15 @@ import OfflineIndicator from './OfflineIndicator';
 import VelaTour from './tour/VelaTour';
 import HardDayMoment from './carer/HardDayMoment';
 import CalmBanner from './calm/CalmBanner';
+import LivingSea from './brand/LivingSea';
 import { colors } from '../theme/tokens';
 
 const Layout = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   return (
-    <Box style={{ minHeight: '100vh', backgroundColor: colors.canvas }}>
+    <Box className="vela-shell" style={{ minHeight: '100dvh', isolation: 'isolate', backgroundColor: colors.canvas, paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' }}>
+      <LivingSea />
       <a href="#main-content" className="skip-link">
         {t('navExtra.skipToContent')}
       </a>
@@ -33,7 +35,7 @@ const Layout = () => {
       >
         {/* outline suprimido: o alvo do skip link recebe foco programático,
             não precisa de anel em volta do conteúdo inteiro */}
-        <main id="main-content" tabIndex={-1} style={{ paddingBottom: '80px', outline: 'none' }}>
+        <main id="main-content" tabIndex={-1} className="vela-main" style={{ outline: 'none' }}>
           {/* Each screen arrives (soft rise) instead of snapping in. */}
           <div key={pathname} className="vela-page">
             <Outlet />

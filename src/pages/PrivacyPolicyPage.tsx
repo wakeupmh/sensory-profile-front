@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
   const { t } = useTranslation();
 
   return (
-    <Box style={{ minHeight: '100vh', backgroundColor: colors.canvas }}>
+    <Box style={{ minHeight: '100dvh', backgroundColor: colors.canvas }}>
       <Box
         style={{
           borderBottom: `2px solid ${colors.ink}`,

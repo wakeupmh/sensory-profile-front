@@ -105,7 +105,7 @@ export function InvitationAcceptShell<TSuccess>({
     <Box
       data-testid="invitation-sky"
       data-daypart={part}
-      style={{ position: 'relative', minHeight: '100vh', overflow: 'hidden', background: sky.sky, padding: `${spacing.xl} ${spacing.md} 22vh` }}
+      style={{ position: 'relative', minHeight: '100dvh', overflow: 'hidden', background: sky.sky, padding: `${spacing.xl} ${spacing.md} 22vh` }}
     >
       {part === 'night' &&
         STARS.map(([x, y], i) => (

@@ -1,11 +1,11 @@
+import Fold from '../design-system/Fold';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useDomainResource } from '../../hooks/useDomainResource';
 import { logApi } from '../../services/api';
 import GumroadButton from '../design-system/GumroadButton';
-import GumroadCard from '../design-system/GumroadCard';
-import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
+import { GumroadText } from '../design-system/GumroadHeading';
 import { colors, spacing } from '../../theme/tokens';
 import { normalizeSupportedLanguage } from '../../i18n';
 import type { DailyLog } from '../../types/logs';
@@ -75,10 +75,7 @@ export default function SleepSummaryCard({ childId, childName }: SleepSummaryCar
   const formatNumber = (value: number) => value.toLocaleString(locale, { maximumFractionDigits: 1 });
 
   return (
-    <GumroadCard shadow="sm" padding="md" color="white">
-      <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.sm }}>
-        {t('diarioExtras.sleep.title')}
-      </GumroadHeading>
+    <Fold title={t('diarioExtras.sleep.title')}>
 
       {loading && !data && (
         <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
@@ -156,6 +153,6 @@ export default function SleepSummaryCard({ childId, childName }: SleepSummaryCar
           </div>
         </>
       )}
-    </GumroadCard>
+    </Fold>
   );
 }

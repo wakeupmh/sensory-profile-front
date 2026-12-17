@@ -128,7 +128,7 @@ const ChildHubGrid: React.FC<ChildHubGridProps> = ({ childrenList }) => {
                       </Box>
                     </Flex>
 
-                    <GumroadButton variant="primary" size="sm" asChild>
+                    <GumroadButton variant="secondary" size="sm" asChild>
                       <Link
                         to={`/children/${child.id}`}
                         style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}

@@ -7,7 +7,8 @@ import { useAuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { colors, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
-import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
+import Fold from '../design-system/Fold';
+import { GumroadText } from '../design-system/GumroadHeading';
 
 /** https://… vira webcal://… (o que as agendas do celular e do computador abrem). */
 export function toWebcalUrl(url: string): string {
@@ -94,11 +95,7 @@ export default function CalendarFeedCard() {
   const quietAction: CSSProperties = { textDecoration: 'underline', padding: '0 4px' };
 
   return (
-    <section className="vs-calm-card" style={{ marginTop: spacing.lg }}>
-      <Flex align="center" gap="2" mb="3">
-        <CalendarIcon />
-        <GumroadHeading level="title-md" as="h2">{t('integrations.calendar.title')}</GumroadHeading>
-      </Flex>
+    <Fold icon={<CalendarIcon />} title={t('integrations.calendar.title')}>
 
       {loading ? (
         <GumroadText level="body-sm" as="p" role="status" style={{ opacity: 0.6 }}>
@@ -173,6 +170,6 @@ export default function CalendarFeedCard() {
           )}
         </>
       )}
-    </section>
+    </Fold>
   );
 }

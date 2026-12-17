@@ -18,6 +18,7 @@
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
   background: var(--crise-bg);
   color: var(--crise-text);
   font-size: 1.125rem;

@@ -1,10 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Flex } from '@radix-ui/themes';
-import GumroadCard from '../design-system/GumroadCard';
-import GumroadButton from '../design-system/GumroadButton';
-import { GumroadText } from '../design-system/GumroadHeading';
-import VelaMark from '../brand/VelaMark';
+import { Cross2Icon } from '@radix-ui/react-icons';
 import { spacing } from '../../theme/tokens';
 
 /** The Home tour stores its state under this key; hints wait until it is done. */
@@ -58,21 +54,11 @@ export default function SectionHint({ id, children }: { id: string; children: st
   if (!open) return null;
 
   return (
-    <div role="note" className="vela-hint" data-hint={id} style={{ marginBottom: spacing.md }}>
-      <GumroadCard color="cream" shadow="sm" padding="md">
-        <Flex align="center" gap="3" wrap="wrap">
-          <span style={{ display: 'flex', flexShrink: 0 }}>
-            <VelaMark size={22} />
-          </span>
-          <GumroadText level="body-sm" as="p" style={{ flex: 1, minWidth: 180, margin: 0 }}>
-            {children}
-          </GumroadText>
-          <GumroadButton variant="secondary" size="sm" onClick={dismiss} style={{ minHeight: 44 }}>
-            <span aria-hidden="true">×</span>
-            {t('hints.dismiss')}
-          </GumroadButton>
-        </Flex>
-      </GumroadCard>
+    <div role="note" className="vela-hint" data-hint={id} style={{ marginBottom: spacing.sm }}>
+      <p className="vela-hint__text">{children}</p>
+      <button type="button" className="vela-hint__close" onClick={dismiss} aria-label={t('hints.dismiss')}>
+        <Cross2Icon aria-hidden="true" />
+      </button>
     </div>
   );
 }

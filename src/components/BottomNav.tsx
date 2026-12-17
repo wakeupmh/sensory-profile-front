@@ -262,7 +262,9 @@ const BottomNav: React.FC = () => {
                   style={tabStyle(active)}
                   aria-current={active ? 'page' : undefined}
                 >
-                  <Icon width={22} height={22} style={{ flexShrink: 0 }} />
+                  <span className={active ? 'vela-nav-icon vela-nav-icon--on' : 'vela-nav-icon'} style={{ display: 'inline-flex' }}>
+                    <Icon width={22} height={22} style={{ flexShrink: 0 }} />
+                  </span>
                   <span>{t(tab.labelKey)}</span>
                   {active && (
                     <svg className="vela-nav-wave" width="28" height="6" viewBox="0 0 28 6" aria-hidden="true" focusable="false">
