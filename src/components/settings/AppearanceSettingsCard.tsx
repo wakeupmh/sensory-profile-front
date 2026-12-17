@@ -20,7 +20,8 @@ import {
 import { borders, colors, radii, spacing } from '../../theme/tokens';
 import SkyPreview from './SkyPreview';
 import GumroadButton from '../design-system/GumroadButton';
-import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
+import Fold from '../design-system/Fold';
+import { GumroadText } from '../design-system/GumroadHeading';
 
 const MODE_OPTIONS: { value: ThemePreference; labelKey: string; icon: React.ReactNode }[] = [
   { value: 'light', labelKey: 'settings.appearance.light', icon: <SunIcon /> },
@@ -118,16 +119,12 @@ export default function AppearanceSettingsCard() {
   const motionLabel = t('settings.appearance.reducedMotionLabel', { defaultValue: 'Reduce motion' });
 
   return (
-    <section className="vs-calm-card" style={{ marginBottom: spacing.lg }} data-testid="appearance-card">
-      <Flex align="start" justify="between" gap="3" wrap="wrap" mb="1">
-        <Box>
-          <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xxs }}>
-            {t('simplifySettings.cardTitle', { defaultValue: 'Aparência e conforto' })}
-          </GumroadHeading>
-          <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
-            {t('simplifySettings.cardDescription', { defaultValue: 'Tamanho do texto, tema e ajustes para ficar mais calmo.' })}
-          </GumroadText>
-        </Box>
+    <Fold
+      data-testid="appearance-card"
+      title={t('simplifySettings.cardTitle', { defaultValue: 'Aparência e conforto' })}
+      meta={t('simplifySettings.cardDescription', { defaultValue: 'Tamanho do texto, tema e ajustes para ficar mais calmo.' })}
+    >
+      <Flex align="start" justify="end" gap="3" wrap="wrap" mb="1">
         {isCustomized && (
           <GumroadButton
             variant="ghost"
@@ -455,6 +452,6 @@ export default function AppearanceSettingsCard() {
 
         </div>
       </Box>
-    </section>
+    </Fold>
   );
 }

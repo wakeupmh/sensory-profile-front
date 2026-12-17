@@ -5,7 +5,7 @@
     },
     "page": {
       "title": "Rights",
-      "subtitle": "Step by step and documents for some common rights. Your progress is saved on this device, for each child.",
+      "subtitle": "Step by step and documents. Your progress is saved here.",
       "progress": "{{done}} of {{total}} done"
     },
     "stepsTitle": "Step by step",

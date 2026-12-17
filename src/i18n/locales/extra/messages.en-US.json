@@ -5,7 +5,7 @@
     },
     "page": {
       "title": "Ready messages",
-      "subtitle": "Ready-made texts for school, doctor, therapist, health plan and family. You can edit everything before sending.",
+      "subtitle": "Ready-made texts to send. You edit them first.",
       "intro": "Choose the child. The texts use what is already in the app. If some data is missing, that line is left out.",
       "noChildren": "Add a child to use the messages.",
       "loadError": "Some data could not be loaded. The texts show without it.",
@@ -230,6 +230,8 @@
           }
         ]
       }
-    }
+    },
+    "count_one": "{{count}} message",
+    "count_other": "{{count}} messages"
   }
 }

@@ -126,9 +126,6 @@ export default function DiarioPage() {
         >
           {t('diario.register')}
         </GumroadButton>
-        <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
-          {t('diario.registerHint')}
-        </GumroadText>
       </Flex>
 
       {linkChildId && <PendingCrisesCard childId={linkChildId} />}
@@ -173,7 +170,7 @@ export default function DiarioPage() {
       </section>
 
       {linkChildId && (
-        <Flex direction="column" gap="3" mb="6">
+        <Flex direction="column" mb="6">
           <WeeklyPracticeCard childId={linkChildId} />
           <SleepSummaryCard childId={linkChildId} />
         </Flex>

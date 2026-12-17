@@ -1781,3 +1781,44 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
   --sea: #16234B !important; --wave: #2C3C73 !important; --sun: #F3F0DC !important; --glow: rgba(243,240,220,0.3) !important;
 }
 :root[data-style="calm"][data-theme="dark"] .living-sea__cloud { opacity: 0.12; }
+
+/* ─── Fold: one row until opened ─────────────────────────────── */
+.vela-fold { border-top: 1px solid var(--color-border-subtle); }
+.vela-fold + .vela-fold { border-top-color: var(--color-border-subtle); }
+.vela-fold__summary {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 14px 4px 14px 0;
+  cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent;
+}
+.vela-fold__summary::-webkit-details-marker { display: none; }
+.vela-fold__summary:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 8px; }
+.vela-fold__icon { display: inline-flex; color: var(--color-ink-muted); }
+.vela-fold__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vela-fold__title { margin: 0; font-family: 'Fraunces Variable', Georgia, serif; font-variation-settings: "SOFT" 100; font-size: 19px; font-weight: 600; line-height: 1.25; color: var(--color-ink); letter-spacing: -0.01em; }
+.vela-fold__meta { font-size: 13px; color: var(--color-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vela-fold__chev {
+  flex: none; width: 9px; height: 9px; margin-right: 6px;
+  border-right: 1.5px solid var(--color-ink-muted); border-bottom: 1.5px solid var(--color-ink-muted);
+  transform: translateY(-2px) rotate(45deg); transition: transform 380ms var(--ease-spring, ease);
+}
+.vela-fold[open] > .vela-fold__summary .vela-fold__chev { transform: translateY(2px) rotate(225deg); }
+.vela-fold__body { padding: 0 0 24px; }
+.vela-fold--danger .vela-fold__title { color: var(--color-error); }
+/* A fold drawn by an old card keeps no box of its own inside. */
+.vela-fold__body > .gumroad-card:first-child { border-top: 0 !important; padding-top: 0 !important; background-image: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion="true"]) .vela-fold[open] > .vela-fold__body { animation: vela-surface 420ms var(--ease-settle) both; }
+  :root:not([data-reduced-motion="true"]) { interpolate-size: allow-keywords; }
+  :root:not([data-reduced-motion="true"]) .vela-fold::details-content { block-size: 0; overflow-y: clip; transition: block-size 380ms var(--ease-settle), content-visibility 380ms allow-discrete; }
+  :root:not([data-reduced-motion="true"]) .vela-fold[open]::details-content { block-size: auto; }
+}
+
+/* ─── Air: more room between things ───────────────────────────
+   Bigger page titles with room under them, taller rows, wider gaps
+   between sections. Fewer things per screen, each easier to see. */
+:root[data-style="calm"] .vela-main { padding-top: 32px; }
+:root[data-style="calm"] .vela-main h1 { font-size: clamp(30px, 8vw, 36px) !important; line-height: 1.1 !important; margin-bottom: 10px !important; }
+:root[data-style="calm"] .vela-main h1 + p { margin-bottom: 28px !important; }
+:root[data-style="calm"] .vela-main .gumroad-card { padding-top: 20px !important; padding-bottom: 20px !important; }
+:root[data-style="calm"] .vela-main > .vela-page > * > section,
+:root[data-style="calm"] .vela-main > .vela-page > * > .vela-fold:first-of-type { margin-top: 12px; }
+:root[data-style="calm"] .vela-main :is(h2) + :is(.rt-Flex, ul, div) { margin-top: 4px; }

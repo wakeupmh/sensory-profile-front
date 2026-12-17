@@ -113,7 +113,9 @@
       "description": "Adicione a Vela à tela inicial para abrir mais rápido, como um app.",
       "button": "Instalar a Vela",
       "iosInstructions": "No iPhone ou iPad: toque em Compartilhar no Safari e depois em \"Adicionar à Tela de Início\"."
-    }
+    },
+    "foldOn": "Ligado",
+    "foldOff": "Desligado"
   },
   "landing": {
     "hero": {

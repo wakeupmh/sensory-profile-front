@@ -113,7 +113,9 @@
       "description": "Add Vela to your home screen to open it faster, like an app.",
       "button": "Install Vela",
       "iosInstructions": "On iPhone or iPad: tap Share in Safari, then \"Add to Home Screen\"."
-    }
+    },
+    "foldOn": "On",
+    "foldOff": "Off"
   },
   "landing": {
     "hero": {

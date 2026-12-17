@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { DownloadIcon } from '@radix-ui/react-icons';
 import { spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
-import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
+import Fold from '../design-system/Fold';
+import { GumroadText } from '../design-system/GumroadHeading';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -57,10 +58,7 @@ export default function InstallAppCard() {
   };
 
   return (
-    <section className="vs-calm-card" style={{ marginTop: spacing.lg }} aria-label={t('settings.install.title')}>
-      <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
-        {t('settings.install.title')}
-      </GumroadHeading>
+    <Fold title={t('settings.install.title')}>
       <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginBottom: spacing.md }}>
         {ios && !deferred ? t('settings.install.iosInstructions') : t('settings.install.description')}
       </GumroadText>
@@ -72,6 +70,6 @@ export default function InstallAppCard() {
           </GumroadButton>
         </Flex>
       ) : null}
-    </section>
+    </Fold>
   );
 }

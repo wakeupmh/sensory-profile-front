@@ -43,6 +43,8 @@ test.describe('family journey', () => {
     await expect(page.getByText('1 registro no mês')).toBeVisible();
 
     await page.goto('/settings');
+    // Language waits folded: open it first.
+    await page.locator('summary', { hasText: 'Idioma' }).click();
     const lang = page.getByRole('group', { name: 'Idioma do aplicativo' });
     await lang.getByRole('button', { name: 'Inglês (EUA)' }).click();
     await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
@@ -52,6 +54,7 @@ test.describe('family journey', () => {
     await expect(page.getByText('1 log this month')).toBeVisible();
 
     await page.goto('/settings');
+    await page.locator('summary', { hasText: 'Language' }).click();
     await page.getByRole('group', { name: 'App language' }).getByRole('button', { name: /Portuguese/ }).click();
     await expect(page.getByRole('heading', { name: 'Configurações', level: 1 })).toBeVisible();
   });

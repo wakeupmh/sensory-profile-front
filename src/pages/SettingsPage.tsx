@@ -21,6 +21,7 @@ import {
 } from '../services/pushNotifications';
 import { borders, colors, radii, spacing } from '../theme/tokens';
 import GumroadButton from '../components/design-system/GumroadButton';
+import Fold from '../components/design-system/Fold';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import AppearanceSettingsCard from '../components/settings/AppearanceSettingsCard';
@@ -168,11 +169,13 @@ export default function SettingsPage() {
 
       <AppearanceSettingsCard />
 
-      <section className="vs-calm-card" style={{ marginBottom: spacing.lg }}>
-        <Flex align="center" gap="2" mb="1">
-          <GlobeIcon />
-          <GumroadHeading level="title-md" as="h2">{t('settings.language.title')}</GumroadHeading>
-        </Flex>
+      <Fold
+        icon={<GlobeIcon />}
+        title={t('settings.language.title')}
+        meta={langOverride === 'auto'
+          ? t('settings.language.auto', { defaultValue: 'Idioma do navegador' })
+          : t(LANGUAGE_OPTIONS.find((o) => o.value === langOverride)?.labelKey ?? 'settings.language.title')}
+      >
         <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginBottom: spacing.md }}>
           {t('settings.language.description')}
         </GumroadText>
@@ -205,7 +208,7 @@ export default function SettingsPage() {
             </GumroadButton>
           ))}
         </Flex>
-      </section>
+      </Fold>
 
       {loading ? (
         <Flex justify="center" py="6"><LoadingSpinner size="medium" text={t('settings.loading')} /></Flex>
@@ -220,11 +223,11 @@ export default function SettingsPage() {
           </Flex>
         </section>
       ) : preferences ? (
-        <section className="vs-calm-card">
-          <Flex align="center" gap="2" mb="3">
-            <EnvelopeClosedIcon />
-            <GumroadHeading level="title-md" as="h2">{t('settings.emailReminders.title')}</GumroadHeading>
-          </Flex>
+        <Fold
+          icon={<EnvelopeClosedIcon />}
+          title={t('settings.emailReminders.title')}
+          meta={preferences.reminderEmailsEnabled ? t('settings.foldOn') : t('settings.foldOff')}
+        >
           <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginBottom: spacing.md }}>
             {t('settings.emailReminders.description')}
           </GumroadText>
@@ -255,25 +258,20 @@ export default function SettingsPage() {
               aria-label={t('settings.emailReminders.toggleLabel')}
             />
           </Flex>
-        </section>
+        </Fold>
       ) : null}
 
-      <section className="vs-calm-card" style={{ marginTop: spacing.lg }}>
-        <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>{t('carerTide.title')}</GumroadHeading>
+      <Fold title={t('carerTide.title')}>
         <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginBottom: spacing.md }}>
           {t('carerTide.settingsDescription')}
         </GumroadText>
         <GumroadButton variant="secondary" size="md" asChild>
           <Link to="/settings/como-voce-esta" style={{ textDecoration: 'none' }}>{t('carerTide.open')}</Link>
         </GumroadButton>
-      </section>
+      </Fold>
 
       {pushServerEnabled ? (
-      <section className="vs-calm-card" style={{ marginTop: spacing.lg }}>
-        <Flex align="center" gap="2" mb="3">
-          <BellIcon />
-          <GumroadHeading level="title-md" as="h2">{t('settings.push.title')}</GumroadHeading>
-        </Flex>
+      <Fold icon={<BellIcon />} title={t('settings.push.title')} meta={pushSubscribed ? t('settings.foldOn') : t('settings.foldOff')}>
         <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginBottom: spacing.md }}>
           {t('settings.push.description')}
         </GumroadText>
@@ -303,17 +301,14 @@ export default function SettingsPage() {
             />
           </Flex>
         )}
-      </section>
+      </Fold>
       ) : null}
 
       <CalendarFeedCard />
 
       <InstallAppCard />
 
-      <section className="vs-calm-card" style={{ marginTop: spacing.lg }}>
-        <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
-          {t('p2Settings.privacy.title')}
-        </GumroadHeading>
+      <Fold title={t('p2Settings.privacy.title')}>
         <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginBottom: spacing.md }}>
           {t('p2Settings.privacy.description')}
         </GumroadText>
@@ -325,15 +320,9 @@ export default function SettingsPage() {
           <Link to="/privacidade" style={{ color: colors.ink, fontSize: '14px' }}>{t('p2Settings.privacy.policy')}</Link>
           <Link to="/termos" style={{ color: colors.ink, fontSize: '14px' }}>{t('p2Settings.privacy.terms')}</Link>
         </Flex>
-      </section>
+      </Fold>
 
-      <section
-        className="vs-calm-card"
-        style={{ marginTop: spacing.lg, border: `1px solid ${colors.error}` }}
-      >
-        <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
-          {t('p2Settings.danger.title')}
-        </GumroadHeading>
+      <Fold tone="danger" title={t('p2Settings.danger.title')}>
         <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginBottom: spacing.md }}>
           {t('p2Settings.danger.description')}
         </GumroadText>
@@ -345,7 +334,7 @@ export default function SettingsPage() {
         >
           {t('p2Settings.danger.button')}
         </GumroadButton>
-      </section>
+      </Fold>
 
       <DeleteAccountModal open={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} />
     </Box>

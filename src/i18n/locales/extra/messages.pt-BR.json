@@ -5,7 +5,7 @@
     },
     "page": {
       "title": "Mensagens prontas",
-      "subtitle": "Textos prontos para escola, médico, terapia, plano e família. Você pode editar tudo antes de enviar.",
+      "subtitle": "Textos prontos para enviar. Você edita antes.",
       "intro": "Escolha a criança. Os textos usam o que já está no app. Se faltar algum dado, a linha some.",
       "noChildren": "Cadastre uma criança para usar as mensagens.",
       "loadError": "Não foi possível carregar alguns dados. Os textos aparecem sem eles.",
@@ -230,6 +230,8 @@
           }
         ]
       }
-    }
+    },
+    "count_one": "{{count}} mensagem",
+    "count_other": "{{count}} mensagens"
   }
 }

@@ -1,10 +1,11 @@
+import Fold from '../design-system/Fold';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Flex } from '@radix-ui/themes';
 import GumroadButton from '../design-system/GumroadButton';
 import DictateButton from '../design-system/DictateButton';
-import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
+import { GumroadText } from '../design-system/GumroadHeading';
 import TideScale from '../smart-forms/conversation/TideScale';
 import { carerApi } from '../../services/api/carer';
 import { useAuthContext } from '../../context/AuthContext';
@@ -116,13 +117,7 @@ export default function CarerCheckIn({ active = true, onAvailability }: MomentSl
   };
 
   return (
-    <section style={cardStyle} aria-label={t('carer.question')} data-testid="carer-checkin">
-      <GumroadHeading level="title-sm" as="h2">
-        {t('carer.question')}
-      </GumroadHeading>
-      <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, margin: `${spacing.xxs} 0 ${spacing.sm}` }}>
-        {t('carer.private')}
-      </GumroadText>
+    <Fold title={t('carer.question')} meta={t('carer.private')} data-testid="carer-checkin" className="carer-fold">
       <TideScale
         options={carerTideOptions(t)}
         value={level ? String(level) : null}
@@ -165,6 +160,6 @@ export default function CarerCheckIn({ active = true, onAvailability }: MomentSl
           {t('carer.notNow')}
         </button>
       </Flex>
-    </section>
+    </Fold>
   );
 }

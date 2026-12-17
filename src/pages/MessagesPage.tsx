@@ -1,3 +1,4 @@
+import Fold from '../components/design-system/Fold';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
@@ -79,9 +80,6 @@ export default function MessagesPage() {
         <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
           {t('messages.page.subtitle')}
         </GumroadText>
-        <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
-          {t('messages.page.intro')}
-        </GumroadText>
       </Flex>
 
       <ChildSelector
@@ -100,14 +98,16 @@ export default function MessagesPage() {
       {!childrenLoaded || (source.loading && !values) ? (
         <DomainListSkeleton />
       ) : (
-        <Flex direction="column" gap="6" className="messages-page">
+        <Flex direction="column" className="messages-page">
           {DESTINATIONS.map((destination) => {
             const items = scenariosFor(destination);
             return (
               <section key={destination} className="messages-page__group" aria-labelledby={`dest-${destination}`}>
-                <h2 id={`dest-${destination}`} className="messages-page__group-title">
-                  {t(`messages.destinations.${destination}`)}
-                </h2>
+                <Fold
+                  titleId={`dest-${destination}`}
+                  title={t(`messages.destinations.${destination}`)}
+                  meta={t('messages.count', { count: items.length })}
+                >
                 <Flex direction="column" gap="3">
                   {items.map((scenario) => {
                     const title = t(`messages.items.${scenario.id}.title`);
@@ -128,6 +128,7 @@ export default function MessagesPage() {
                     );
                   })}
                 </Flex>
+                </Fold>
               </section>
             );
           })}
