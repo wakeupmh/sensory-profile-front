@@ -200,6 +200,56 @@ describe('useVoiceDictation', () => {
     expect(normalizeAudioMime('video/mp4')).toBe('audio/mp4');
     expect(normalizeAudioMime('audio/x-m4a')).toBe('audio/mp4');
     expect(normalizeAudioMime('audio/webm;codecs=opus')).toBe('audio/webm');
+    expect(normalizeAudioMime('video/webm;codecs=opus')).toBe('audio/webm');
     expect(normalizeAudioMime('')).toBe('audio/webm');
+  });
+
+  it('ignores a concurrent double-tap on start() so only one recording begins', async () => {
+    let resolveStart!: (ok: boolean) => void;
+    recorderStart.mockImplementation(
+      () => new Promise<boolean>((resolve) => { resolveStart = resolve; }),
+    );
+    const { result } = renderHook(() => useVoiceDictation(vi.fn()));
+
+    let first!: Promise<void>;
+    let second!: Promise<void>;
+    act(() => {
+      first = result.current.start();
+      second = result.current.start();
+    });
+    resolveStart(true);
+    await act(async () => {
+      await Promise.all([first, second]);
+    });
+
+    expect(recorderStart).toHaveBeenCalledTimes(1);
+    expect(result.current.state).toBe('recording');
+    expect(result.current.audioLevel).toBe(0);
+  });
+
+  it('ignores a concurrent double-tap on stop() instead of triggering a phantom error', async () => {
+    let resolveStop!: (rec: typeof RECORDING | null) => void;
+    recorderStop.mockImplementation(
+      () => new Promise<typeof RECORDING | null>((resolve) => { resolveStop = resolve; }),
+    );
+    get.mockResolvedValue({ id: 'v1', status: 'ready', transcript: 'sem erro', error: null });
+    const onText = vi.fn();
+    const { result } = renderHook(() => useVoiceDictation(onText));
+
+    let first!: Promise<void>;
+    let second!: Promise<void>;
+    act(() => {
+      first = result.current.stop();
+      second = result.current.stop();
+    });
+    expect(result.current.state).toBe('sending');
+    resolveStop(RECORDING);
+    await act(async () => {
+      await Promise.all([first, second]);
+    });
+
+    await waitFor(() => expect(onText).toHaveBeenCalledWith('sem erro'));
+    expect(recorderStop).toHaveBeenCalledTimes(1);
+    expect(result.current.error).toBeNull();
   });
 });
