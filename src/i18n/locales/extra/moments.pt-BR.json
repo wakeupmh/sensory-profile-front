@@ -1,6 +1,8 @@
 {
   "moments": {
     "dismiss": "Fechar",
+    "copy": "Copiar para compartilhar",
+    "copied": "Copiado",
     "win": {
       "calm": {
         "3": "Três dias sem crise. Vento a favor para {{name}}.",

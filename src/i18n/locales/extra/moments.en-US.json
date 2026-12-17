@@ -1,6 +1,8 @@
 {
   "moments": {
     "dismiss": "Close",
+    "copy": "Copy to share",
+    "copied": "Copied",
     "win": {
       "calm": {
         "3": "Three days without a crisis. Fair wind for {{name}}.",

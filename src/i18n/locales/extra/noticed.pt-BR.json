@@ -2,6 +2,12 @@
   "noticed": {
     "title": "Você reparou?",
     "dismiss": "Fechar",
+    "seePatterns": "Ver padrões",
+    "saveLearning": "Guardar como aprendizado",
+    "savingLearning": "Guardando…",
+    "savedLearning": "Guardado nos aprendizados",
+    "saveError": "Não deu para guardar agora.",
+    "openLearnings": "Ver aprendizados",
     "longer_sleep": "Em média, {{name}} dormiu {{gainMinutes}} minutos a mais por noite essa semana. Algo ajudou?",
     "pattern": {
       "sleep_short": "Noites mais curtas e crises costumam aparecer juntas. Vale olhar com calma.",

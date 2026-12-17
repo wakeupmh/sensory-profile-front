@@ -2,6 +2,12 @@
   "noticed": {
     "title": "Did you notice?",
     "dismiss": "Close",
+    "seePatterns": "See patterns",
+    "saveLearning": "Save as learning",
+    "savingLearning": "Saving…",
+    "savedLearning": "Saved to learnings",
+    "saveError": "Could not save right now.",
+    "openLearnings": "See learnings",
     "longer_sleep": "On average, {{name}} slept {{gainMinutes}} minutes more per night this week. Did something help?",
     "pattern": {
       "sleep_short": "Shorter nights and crises tend to show up together. Worth a calm look.",

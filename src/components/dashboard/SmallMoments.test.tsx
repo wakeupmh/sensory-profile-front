@@ -151,4 +151,14 @@ describe('SmallMoments', () => {
     await waitFor(() => expect(markSeen).toHaveBeenCalled());
     expect(screen.getByTestId('small-win')).toBeInTheDocument();
   });
+
+  it('permite copiar uma pequena vitória em um toque para compartilhar', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    renderIt();
+    await screen.findByTestId('small-win');
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar para compartilhar' }));
+    expect(await screen.findByText(/Copiado/)).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith('Uma semana sem crise. Que travessia.');
+  });
 });

@@ -88,6 +88,8 @@ const SmallMoments: React.FC<{ childrenList: ChildData[] } & MomentSlotProps> = 
   const [win, setWin] = useState<Picked<Win> | null>(null);
   const [memory, setMemory] = useState<Picked<Memory> | null>(null);
   const [settled, setSettled] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimer = useRef<number | null>(null);
   const reportRef = useRef(onAvailability);
   reportRef.current = onAvailability;
   const ids = childrenList.slice(0, MAX_CHILDREN).map((c) => c.id).join(',');
@@ -141,7 +143,24 @@ const SmallMoments: React.FC<{ childrenList: ChildData[] } & MomentSlotProps> = 
     if (settled) reportRef.current?.(win !== null || memory !== null);
   }, [settled, win, memory]);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    };
+  }, []);
+
   if (!active || (!win && !memory)) return null;
+
+  const copyMoment = async (id: string, textToCopy: string) => {
+    try {
+      await navigator.clipboard?.writeText(textToCopy);
+      setCopiedId(id);
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopiedId(null), 2500);
+    } catch {
+      // Clipboard indisponível: silêncio calmo.
+    }
+  };
 
   const winText = (p: Picked<Win>) => {
     const w = p.item;
@@ -161,11 +180,21 @@ const SmallMoments: React.FC<{ childrenList: ChildData[] } & MomentSlotProps> = 
     <Flex direction="column" gap="2" style={{ marginBottom: spacing.lg }}>
       {win && (
         <GumroadCard color="cream" shadow="none" padding="md">
-          <Flex align="center" gap="3" data-testid="small-win">
+          <Flex align="start" gap="3" data-testid="small-win">
             {win.item.kind === 'calm_streak' ? <VelaMark size={32} /> : <Star />}
-            <GumroadText level="body-md" as="p" style={{ flex: 1, margin: 0 }}>
-              {winText(win)}
-            </GumroadText>
+            <Flex direction="column" gap="1" style={{ flex: 1 }}>
+              <GumroadText level="body-md" as="p" style={{ margin: 0 }}>
+                {winText(win)}
+              </GumroadText>
+              <button
+                type="button"
+                className="vela-text-action"
+                onClick={() => void copyMoment(win.item.id, winText(win))}
+                style={{ alignSelf: 'flex-start', paddingLeft: 0 }}
+              >
+                {copiedId === win.item.id ? `✓ ${t('moments.copied')}` : t('moments.copy')}
+              </button>
+            </Flex>
             <Dismiss label={t('moments.dismiss')} onClick={() => setWin(null)} />
           </Flex>
         </GumroadCard>
@@ -184,9 +213,26 @@ const SmallMoments: React.FC<{ childrenList: ChildData[] } & MomentSlotProps> = 
                 <GumroadText level="body-md" as="p" style={{ margin: 0, fontWeight: 600 }}>{memory.item.title}</GumroadText>
               )}
               <GumroadText level="body-md" as="p" style={{ margin: 0 }}>{memory.item.text}</GumroadText>
-              <Link to={memoryLink(memory.item)} className="vela-text-action" style={{ paddingLeft: 0 }}>
-                {t('moments.memory.open')}
-              </Link>
+              <Flex align="center" gap="3" wrap="wrap">
+                <Link to={memoryLink(memory.item)} className="vela-text-action" style={{ paddingLeft: 0 }}>
+                  {t('moments.memory.open')}
+                </Link>
+                <button
+                  type="button"
+                  className="vela-text-action"
+                  onClick={() =>
+                    void copyMoment(
+                      memory.item.id,
+                      [memory.item.title && memory.item.kind !== 'daily_log' ? memory.item.title : null, memory.item.text]
+                        .filter(Boolean)
+                        .join(' — '),
+                    )
+                  }
+                  style={{ paddingLeft: 0 }}
+                >
+                  {copiedId === memory.item.id ? `✓ ${t('moments.copied')}` : t('moments.copy')}
+                </button>
+              </Flex>
             </Flex>
             <Dismiss
               label={t('moments.dismiss')}
