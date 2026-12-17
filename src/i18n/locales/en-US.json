@@ -469,6 +469,7 @@
   },
   "dictation": {
     "nothingRecorded": "Nothing was recorded.",
+    "nothingHeard": "I didn't hear any words. Try speaking closer to the microphone.",
     "transcriptionFailed": "We couldn't turn your speech into text. Try again or type it.",
     "transcriptionTimeout": "Transcription took too long. Please try again.",
     "transcriptionNetworkError": "Could not transcribe audio. Check your connection."

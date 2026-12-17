@@ -65,7 +65,7 @@ const GoalCard: React.FC<GoalCardProps> = ({ goal, summary, onCheckIn }) => {
               style={{
                 position: 'relative',
                 zIndex: 1,
-                minHeight: '40px',
+                minHeight: '44px',
                 padding: '6px 16px',
                 borderRadius: radii.pill,
                 border: `2px solid ${colors.ink}`,

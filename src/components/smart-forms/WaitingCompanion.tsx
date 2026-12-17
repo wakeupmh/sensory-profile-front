@@ -112,7 +112,7 @@ const WaitingCompanion: React.FC<WaitingCompanionProps> = ({ progress, pages, ch
   );
 };
 
-/** 4 s in, 6 s out: the circle grows and shrinks by CSS; under reduced motion only the words change. */
+/** 4 s in, 6 s out: the circle grows and shrinks by CSS; under reduced motion it stays still and only the words change. */
 const Breath: React.FC = () => {
   const { t } = useTranslation();
   const [phase, setPhase] = useState<'in' | 'out'>('in');
@@ -123,7 +123,9 @@ const Breath: React.FC = () => {
   return (
     <>
       <div className="sf-breath__circle" data-phase={phase} aria-hidden="true" />
-      <p className="sf-breath__text" aria-live="polite">
+      {/* Not a live region: a screen reader calling "inspire… expire" every
+          few seconds would be the opposite of a breath. */}
+      <p className="sf-breath__text">
         {phase === 'in' ? t('smartForms.wait.breatheIn') : t('smartForms.wait.breatheOut')}
       </p>
     </>

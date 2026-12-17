@@ -20,6 +20,9 @@ interface DictateButtonProps {
  * segundos, e travar a digitação nesse intervalo trocaria uma conveniência por
  * uma espera obrigatória.
  */
+/** Only the tail of a long dictation fits under the button. */
+const LIVE_TAIL = 160;
+
 export default function DictateButton({ onText, fieldLabel }: DictateButtonProps) {
   const { t } = useTranslation();
   const dictation = useVoiceDictation(onText);
@@ -41,7 +44,8 @@ export default function DictateButton({ onText, fieldLabel }: DictateButtonProps
           display: 'flex',
           alignItems: 'center',
           gap: '4px',
-          padding: '4px 10px',
+          minHeight: '44px',
+          padding: '4px 14px',
           fontFamily: fonts.display,
           fontSize: '12px',
           fontWeight: 600,
@@ -56,6 +60,15 @@ export default function DictateButton({ onText, fieldLabel }: DictateButtonProps
         <span aria-hidden="true">{recording ? '⏹️' : '🎙️'}</span>
         {recording ? `${t('cDesignSystem.dictate.recording')} ${formatDuration(dictation.seconds)}` : t(`cDesignSystem.dictate.${dictation.state}`)}
       </button>
+
+      {/* O que já foi ouvido, enquanto a pessoa fala. Fora da região role=status
+          de propósito: um leitor de tela anunciando cada palavra parcial
+          atropelaria a própria fala; o texto final entra no campo. */}
+      {dictation.liveText && (recording || busy) && (
+        <p className="dictate-live" data-testid="dictate-live">
+          {dictation.liveText.length > LIVE_TAIL ? `…${dictation.liveText.slice(-LIVE_TAIL)}` : dictation.liveText}
+        </p>
+      )}
 
       {/* role=status: o texto chega segundos depois, então o progresso precisa
           ser anunciado a quem não está olhando para o botão. */}
@@ -82,8 +95,8 @@ export default function DictateButton({ onText, fieldLabel }: DictateButtonProps
               type="button"
               onClick={() => void dictation.retry()}
               style={{
-                minHeight: '32px',
-                padding: '2px 10px',
+                minHeight: '44px',
+                padding: '2px 14px',
                 fontFamily: fonts.display,
                 fontSize: '11px',
                 fontWeight: 700,

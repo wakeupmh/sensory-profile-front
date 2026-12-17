@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import axios from 'axios';
 import { childApi, type ChildData } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
 import { useDomainResource } from './useDomainResource';
@@ -79,18 +78,10 @@ export function useDomainPage() {
     }
   }, [urlChildId, setSelectedChildId]);
 
-  // Falha que não seja 401 vira `childrenError` com "tentar de novo" — antes
-  // era engolida e a página ficava em branco para sempre.
-  const childrenResource = useDomainResource(async (token) => {
-    try {
-      return await childApi.list(token);
-    } catch (err) {
-      if (axios.isAxiosError(err) && err.response?.status === 401) {
-        window.location.href = '/sign-in';
-      }
-      throw err;
-    }
-  }, []);
+  // Falha vira `childrenError` com "tentar de novo" — antes era engolida e a
+  // página ficava em branco para sempre. Um 401 é tratado de um lugar só
+  // (services/http + AuthProvider), que sai e limpa o aparelho.
+  const childrenResource = useDomainResource((token) => childApi.list(token), []);
   const children = childrenResource.data ?? NO_CHILDREN;
   const childrenLoaded = childrenResource.data !== null;
 

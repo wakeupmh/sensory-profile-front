@@ -469,6 +469,7 @@
   },
   "dictation": {
     "nothingRecorded": "Nada foi gravado.",
+    "nothingHeard": "Não ouvi nenhuma palavra. Tente falar mais perto do microfone.",
     "transcriptionFailed": "Não conseguimos transformar sua fala em texto. Tente de novo ou escreva.",
     "transcriptionTimeout": "A transcrição demorou demais. Tente de novo.",
     "transcriptionNetworkError": "Não foi possível transcrever o áudio. Verifique a conexão."
@@ -740,7 +741,7 @@
       "pagesProgress": "Lendo a página {{parsed}} de {{total}}…",
       "stageReading": "Enviando as páginas",
       "stageIdentifying": "Identificando seções e campos",
-      "stagePrefilling": "Pré-preenchendo com o perfil de {{child}}",
+      "stagePrefilling": "Pré-preenchendo com o que a Vela sabe sobre {{child}}",
       "readyToast": "Formulário pronto! Confira os itens pré-preenchidos.",
       "errTooLarge": "O arquivo ultrapassa o limite de {{mb}} MB.",
       "errTooManyPages": "Envie até {{max}} páginas por vez.",
@@ -951,12 +952,12 @@
         "4": "Agora umas perguntas de outra parte: {{section}}."
       },
       "reactionHigh": {
-        "0": "Pelo que você marcou, isso aparece bastante no dia a dia de {{child}}. Obrigada por contar.",
+        "0": "Pelo que você marcou, {{child}} vive isso bastante no dia a dia. Obrigada por contar.",
         "1": "Entendi: essas coisas acontecem muitas vezes com {{child}}. Anotei tudo.",
         "2": "Você contou que isso é bem frequente para {{child}}. Isso ajuda o profissional a entender."
       },
       "reactionLow": {
-        "0": "Pelo que você marcou, isso quase não aparece no dia a dia de {{child}}.",
+        "0": "Pelo que você marcou, {{child}} quase não vive isso no dia a dia.",
         "1": "Entendi: essas coisas são raras para {{child}}. Anotado.",
         "2": "Você contou que isso acontece pouco com {{child}}. Obrigada."
       },
@@ -984,7 +985,7 @@
       "nextTip": "Outra dica",
       "tip1": "Você vai responder uma pergunta por vez, no seu ritmo.",
       "tip2": "Prefere falar? Toque em Ditar e responda com a voz.",
-      "tip3": "O que a Vela já sabe do perfil de {{child}} vem pré-preenchido, e você só confirma.",
+      "tip3": "O que a Vela já sabe sobre {{child}} vem pré-preenchido, e você só confirma.",
       "tip4": "As respostas são salvas enquanto você preenche: dá para parar e voltar depois.",
       "tip5": "No final, é só imprimir ou salvar em PDF.",
       "breathe": "Respirar junto enquanto espera",

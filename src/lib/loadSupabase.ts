@@ -9,8 +9,16 @@ const waiting = new Set<(c: SupabaseClient) => void>();
 
 export function loadSupabase(): Promise<SupabaseClient> {
   if (!client) {
-    client = import('./supabase').then((m) => m.supabase);
-    void client.then((c) => waiting.forEach((cb) => cb(c)));
+    const loading = import('./supabase').then((m) => m.supabase);
+    client = loading;
+    loading.then(
+      (c) => waiting.forEach((cb) => cb(c)),
+      // Rede caiu no meio do download (comum no celular): esquece a tentativa
+      // para a próxima chamada baixar de novo, em vez de falhar para sempre.
+      () => {
+        if (client === loading) client = null;
+      },
+    );
   }
   return client;
 }
@@ -19,7 +27,7 @@ export function loadSupabase(): Promise<SupabaseClient> {
 export function onSupabaseLoaded(cb: (c: SupabaseClient) => void): () => void {
   if (client) {
     let active = true;
-    void client.then((c) => active && cb(c));
+    client.then((c) => active && cb(c)).catch(() => {});
     return () => {
       active = false;
     };

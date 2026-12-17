@@ -69,6 +69,9 @@ export function useOfflineLogQueue({ onRejected }: { onRejected?: (count: number
     try {
       const { failed } = await flushOutbox(owner, () => getTokenRef.current(), { force });
       if (failed > 0) onRejectedRef.current?.(failed);
+    } catch {
+      // Sem token ou rede no meio: os registros continuam na fila e a
+      // próxima tentativa (online, foco, intervalo) leva de novo.
     } finally {
       setSyncing(false);
     }
