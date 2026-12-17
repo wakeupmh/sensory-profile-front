@@ -99,13 +99,13 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
   const { session, isLoaded } = useAuthContext();
   const location = useLocation();
 
-  if (!isLoaded) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}><LoadingSpinner /></div>;
+  if (!isLoaded) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100dvh' }}><LoadingSpinner /></div>;
   if (!session) return <Navigate to="/sign-in" state={{ from: location }} replace />;
   return <ConsentGate>{children}</ConsentGate>;
 }
 
 const RouteFallback = () => (
-  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100dvh' }}>
     <LoadingSpinner />
   </div>
 );

@@ -11,10 +11,15 @@ import { initErrorTracking } from "./lib/errorTracking";
 import { checkForNewBuild } from "./utils/freshness";
 import { applyComfort } from "./utils/comfort";
 import "./styles/comfort.css";
+import { installRipple } from './lib/ripple';
+import { installIosViewport } from "./lib/iosViewport";
 
 initErrorTracking();
 // Conforto (cores, silêncio, linguagem literal) vale desde o primeiro desenho.
 applyComfort();
+// Teclado, áreas seguras e zoom no iPhone (ver lib/iosViewport).
+installIosViewport();
+installRipple();
 
 if ('serviceWorker' in navigator) {
   document.addEventListener('visibilitychange', () => {

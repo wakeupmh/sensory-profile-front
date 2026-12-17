@@ -61,7 +61,7 @@ const LandingPage = () => {
   const cardBorder = borders.hairline;
 
   return (
-    <Box style={{ backgroundColor: colors.canvas, minHeight: '100vh' }}>
+    <Box style={{ backgroundColor: colors.canvas, minHeight: '100dvh', paddingTop: 'env(safe-area-inset-top, 0px)' }}>
       {/* Top Bar */}
       <Box
         asChild

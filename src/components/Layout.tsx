@@ -14,7 +14,7 @@ const Layout = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   return (
-    <Box style={{ minHeight: '100vh', backgroundColor: colors.canvas }}>
+    <Box style={{ minHeight: '100dvh', backgroundColor: colors.canvas, paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' }}>
       <a href="#main-content" className="skip-link">
         {t('navExtra.skipToContent')}
       </a>
@@ -33,7 +33,7 @@ const Layout = () => {
       >
         {/* outline suprimido: o alvo do skip link recebe foco programático,
             não precisa de anel em volta do conteúdo inteiro */}
-        <main id="main-content" tabIndex={-1} style={{ paddingBottom: '80px', outline: 'none' }}>
+        <main id="main-content" tabIndex={-1} className="vela-main" style={{ outline: 'none' }}>
           {/* Each screen arrives (soft rise) instead of snapping in. */}
           <div key={pathname} className="vela-page">
             <Outlet />

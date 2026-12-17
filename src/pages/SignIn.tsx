@@ -47,7 +47,7 @@ export default function SignIn() {
     <Flex
       direction="column"
       // Light mode always stays on a light sky even at night; dark mode uses the night sky.
-      style={{ minHeight: '100vh', position: 'relative', overflow: 'hidden', background: SKIES[skyKey].sky }}
+      style={{ minHeight: '100dvh', paddingTop: 'env(safe-area-inset-top, 0px)', position: 'relative', overflow: 'hidden', background: SKIES[skyKey].sky }}
     >
       <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '18vh', background: SKIES[skyKey].sea }}>
         <div className="vs-wave" style={{ position: 'absolute', left: 0, right: 0, top: -7, height: 8, backgroundImage: waveSvg(SKIES[skyKey].sea), backgroundRepeat: 'repeat-x' }} />

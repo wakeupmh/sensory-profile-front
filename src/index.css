@@ -672,7 +672,7 @@ a {
 
 .toast-viewport {
   position: fixed;
-  bottom: 80px; /* acima da BottomNav no mobile */
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)); /* acima da BottomNav no mobile */
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-toast);
@@ -944,7 +944,7 @@ a {
 }
 
 /* swarm-a: shared links */
-.vela-shared { min-height: 100vh; background: var(--color-surface-cream, #FBF8F2); }
+.vela-shared { min-height: 100vh; min-height: 100dvh; background: var(--color-surface-cream, #FBF8F2); }
 @media (prefers-reduced-motion: reduce) {
   .vela-shared .vs-wave { animation: none !important; }
 }
@@ -1484,4 +1484,192 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 .sf-breath__text { margin: 0; font-size: 15px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .sf-breath__circle, .sf-breath__circle[data-phase] { transform: scale(0.8); transition: none; }
+}
+
+/* ─── iPhone: espaço da barra de baixo, do "+" e do teclado ───────── */
+/* O fim de cada tela rola para cima da barra (64px + área do gesto) e do
+   botão "+" (56px), em vez de ficar escondido atrás deles. */
+.vela-main { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+/* Com o teclado aberto, a barra e o "+" saem do caminho (lib/iosViewport). */
+.keyboard-open .bottom-nav,
+.keyboard-open .vela-fab,
+.keyboard-open .vela-daily__fab { display: none !important; }
+
+/* ─── Caderno calmo ───────────────────────────────────────────
+   The calm style (the default) reads like a notebook page, not a stack of
+   boxes: sections sit on the page, separated by a hairline; tinted cards
+   become a thin rule in the margin; links to other pages are rows with a
+   chevron. Pages draw cards with GumroadCard, so this one place changes them
+   all. Sheets and dialogs live outside .vela-main and keep their surface. */
+:root[data-style="calm"] .vela-main .gumroad-card {
+  background: transparent !important;
+  color: var(--color-ink) !important;
+  border: 0 !important;
+  border-top: 1px solid var(--color-border-subtle) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 16px 0 !important;
+}
+:root[data-style="calm"] .vela-main .gumroad-card .gumroad-card { padding: 12px 0 !important; }
+:root[data-style="calm"] .vela-main .gumroad-card .gumroad-card:first-child { border-top: 0 !important; padding-top: 0 !important; }
+:root[data-style="calm"] .vela-main .gumroad-card:is([data-color="cyan"], [data-color="mint"], [data-color="lavender"], [data-color="peach"], [data-color="yellow"]) {
+  border-top: 0 !important;
+  border-left: 2px solid var(--color-accent) !important;
+  padding: 4px 0 4px 14px !important;
+  margin: 12px 0;
+}
+:root[data-style="calm"] .vela-main .gumroad-card:is([data-color="salmon"], .vela-alert, [role="alert"]) {
+  border-top: 0 !important;
+  border-left: 2px solid var(--color-error) !important;
+  padding: 4px 0 4px 14px !important;
+  margin: 12px 0;
+}
+:root[data-style="calm"] .vela-main .gumroad-card-interactive:hover,
+:root[data-style="calm"] .vela-main .gumroad-card-interactive:focus-visible { transform: none; box-shadow: none !important; }
+/* A card that is a link to another page: a row with a chevron. */
+:root[data-style="calm"] .vela-main a > .gumroad-card,
+:root[data-style="calm"] .vela-main .gumroad-card[role="button"] { position: relative; padding-right: 28px !important; }
+:root[data-style="calm"] .vela-main a > .gumroad-card::after,
+:root[data-style="calm"] .vela-main .gumroad-card[role="button"]::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--color-ink-muted);
+  border-top: 1.5px solid var(--color-ink-muted);
+  transform: translateY(-50%) rotate(45deg);
+}
+:root[data-style="calm"] .vela-main a:hover > .gumroad-card { background-color: color-mix(in srgb, var(--color-ink) 3%, transparent) !important; }
+/* Rows in a stack touch: the hairline is the only separation. */
+:root[data-style="calm"] .vela-main .rt-Flex:has(> a > .gumroad-card) { gap: 0 !important; }
+:root[data-style="calm"] .vela-main .vela-paper,
+:root[data-style="calm"] .vela-main .vela-row,
+:root[data-style="calm"] .vela-main .vela-notice {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--color-border-subtle) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+/* Buttons: soft rectangles, not pills; secondary ones are drawn with a hairline. */
+:root[data-style="calm"] .gumroad-btn { border-radius: 12px !important; box-shadow: none !important; }
+:root[data-style="calm"] .gumroad-btn[data-variant="secondary"],
+:root[data-style="calm"] .gumroad-btn[data-variant="on-color"] {
+  background: transparent !important;
+  border: 1px solid var(--color-border) !important;
+}
+:root[data-style="calm"] .gumroad-btn:hover:not(:disabled) { transform: none; }
+/* One-time hints: a quiet line, not a box. */
+.vela-hint { display: flex; align-items: flex-start; gap: 8px; color: var(--color-ink-muted); font-size: 14px; line-height: 1.5; }
+.vela-hint__text { flex: 1; margin: 0; padding-top: 11px; }
+.vela-hint__close {
+  flex: none; width: 44px; height: 44px; margin: 0 -10px 0 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; background: none; color: var(--color-ink-muted); border-radius: 12px; cursor: pointer;
+}
+.vela-hint__close:hover { background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.vela-hint__close:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 0; }
+/* A secondary action as words, not a button: muted, underlined, thumb-sized. */
+.vela-quiet-link {
+  min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 14px; color: var(--color-ink-muted);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-border);
+}
+.vela-quiet-link:hover { color: var(--color-ink); }
+.vela-quiet-link:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 4px; }
+:root[data-style="calm"] .vela-main .vs-calm-card {
+  background: transparent; border: 0; border-top: 1px solid var(--color-border-subtle);
+  border-radius: 0; box-shadow: none; padding: 20px 0;
+}
+:root[data-style="calm"] .vela-main .vs-calm-card[role="alert"] { border-top: 0; border-left: 2px solid var(--color-error); padding: 4px 0 4px 14px; }
+:root[data-style="calm"] .vela-main :is(.scenario-item, .rights-card) {
+  background: transparent; border: 0; border-top: 1px solid var(--color-border-subtle);
+  border-radius: 0; padding-left: 0; padding-right: 0;
+}
+:root[data-style="calm"] .vela-main .messages-page__group > * + * .scenario-item,
+:root[data-style="calm"] .vela-main .rights-page { gap: 0 !important; }
+/* A plain link drawn as a row of a list. */
+.vela-row-link {
+  position: relative; display: flex; flex-direction: column; gap: 2px; min-height: 56px; justify-content: center;
+  padding: 12px 28px 12px 0; border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-ink); text-decoration: none;
+}
+.vela-row-link::after {
+  content: ""; position: absolute; right: 6px; top: 50%; width: 8px; height: 8px;
+  border-right: 1.5px solid var(--color-ink-muted); border-top: 1.5px solid var(--color-ink-muted);
+  transform: translateY(-50%) rotate(45deg);
+}
+.vela-row-link:hover { background-color: color-mix(in srgb, var(--color-ink) 3%, transparent); }
+.vela-row-link:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+/* ─── Movimento orgânico ─────────────────────────────────────
+   The page is drawn as you go: hairlines are inked from left to right and
+   rows rise and settle as they come into view; a touch leaves a ring on the
+   water (src/lib/ripple.ts); things give like a spring under the finger.
+   Everything here sits behind "motion allowed" (the OS setting and the
+   app's own Reduce animations switch), so none of it exists otherwise. */
+@keyframes vela-ink { from { background-size: 0% 1px; } to { background-size: 100% 1px; } }
+@keyframes vela-surface { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes vela-breathe { from { opacity: 0; filter: blur(6px); transform: translateY(6px); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes vela-ripple-disc { from { transform: scale(0); opacity: 0.14; } to { transform: scale(1); opacity: 0; } }
+@keyframes vela-ripple-ring { from { transform: scale(0.15); opacity: 0.35; } to { transform: scale(1.05); opacity: 0; } }
+@keyframes vela-nav-hop { 0% { transform: none; } 35% { transform: translateY(-5px) scale(1.08); } 70% { transform: translateY(1px) scale(0.98); } 100% { transform: none; } }
+@keyframes vela-sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The hairline becomes ink that can be drawn. */
+  :root[data-style="calm"]:not([data-reduced-motion="true"]) .vela-main .gumroad-card:not(:is([data-color="cyan"], [data-color="mint"], [data-color="lavender"], [data-color="peach"], [data-color="yellow"], [data-color="salmon"], .vela-alert, [role="alert"])),
+  :root[data-style="calm"]:not([data-reduced-motion="true"]) .vela-main :is(.vs-calm-card:not([role="alert"]), .scenario-item, .rights-card, .vela-paper, .vela-row, .vela-notice),
+  :root:not([data-reduced-motion="true"]) .vela-row-link {
+    border-top-color: transparent !important;
+    background-image: linear-gradient(var(--color-border-subtle), var(--color-border-subtle)) !important;
+    background-repeat: no-repeat !important;
+    background-origin: border-box !important;
+    background-clip: border-box !important;
+    background-position: 0 0 !important;
+    background-size: 100% 1px !important;
+    animation: vela-ink 0.9s var(--ease-settle) backwards, vela-surface 0.6s var(--ease-settle) backwards;
+  }
+  :root[data-style="calm"]:not([data-reduced-motion="true"]) .vela-main .gumroad-card .gumroad-card:first-child { background-image: none !important; }
+  /* Where the browser can follow the scroll, rows arrive as they come into view. */
+  @supports (animation-timeline: view()) {
+    :root[data-style="calm"]:not([data-reduced-motion="true"]) .vela-main .gumroad-card:not(:is([data-color="cyan"], [data-color="mint"], [data-color="lavender"], [data-color="peach"], [data-color="yellow"], [data-color="salmon"], .vela-alert, [role="alert"])),
+  :root[data-style="calm"]:not([data-reduced-motion="true"]) .vela-main :is(.vs-calm-card:not([role="alert"]), .scenario-item, .rights-card, .vela-paper, .vela-row, .vela-notice),
+  :root:not([data-reduced-motion="true"]) .vela-row-link {
+      animation: vela-ink linear both, vela-surface linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 10% cover 30%, entry 0% entry 90%;
+    }
+  }
+
+  /* Page titles breathe in. */
+  :root:not([data-reduced-motion="true"]) .vela-page h1 { animation: vela-breathe 0.7s var(--ease-settle) backwards; }
+  :root:not([data-reduced-motion="true"]) .vela-hint { animation: vela-surface 0.5s var(--ease-spring) 0.3s backwards; }
+
+  /* Springs under the finger. Individual transform properties, so they add to
+     whatever an arrival animation is doing instead of fighting it. */
+  :root:not([data-reduced-motion="true"]) .gumroad-btn { transition: scale 300ms var(--ease-spring), background-color 160ms ease, color 160ms ease !important; }
+  :root:not([data-reduced-motion="true"]) .gumroad-btn:active:not(:disabled) { scale: 0.95; transition-duration: 90ms !important; }
+  :root:not([data-reduced-motion="true"]) :is(.vela-main a > .gumroad-card, .vela-row-link) { transition: translate 340ms var(--ease-spring), background-color 200ms ease; }
+  :root:not([data-reduced-motion="true"]) :is(.vela-main a:active > .gumroad-card, .vela-row-link:active) { translate: 4px 0; transition-duration: 90ms; }
+  :root:not([data-reduced-motion="true"]) :is(.vela-main a > .gumroad-card, .vela-row-link)::after { transition: translate 380ms var(--ease-spring); }
+  :root:not([data-reduced-motion="true"]) :is(.vela-main a:hover > .gumroad-card, .vela-row-link:hover, .vela-row-link:focus-visible)::after { translate: 4px 0; }
+  :root:not([data-reduced-motion="true"]) .vela-quiet-link { transition: color 200ms ease, text-decoration-color 300ms ease, text-underline-offset 300ms var(--ease-spring); }
+  :root:not([data-reduced-motion="true"]) .vela-quiet-link:hover { text-underline-offset: 5px; text-decoration-color: currentColor; }
+  :root:not([data-reduced-motion="true"]) .rt-SwitchThumb { transition-duration: 320ms !important; transition-timing-function: var(--ease-spring) !important; }
+
+  /* The tab you land on hops, like a boat taking a small wave. */
+  :root:not([data-reduced-motion="true"]) .vela-nav-icon--on { animation: vela-nav-hop 560ms var(--ease-settle); transform-origin: 50% 100%; }
+  /* The logo's boat rocks now and then. */
+  :root:not([data-reduced-motion="true"]) .vela-logo svg { animation: vela-sway 7s ease-in-out infinite; transform-origin: 50% 90%; }
+
+  :root:not([data-reduced-motion="true"]) .vela-ripple-host { position: relative; overflow: hidden; isolation: isolate; }
+  :root:not([data-reduced-motion="true"]) .vela-ripple { position: absolute; pointer-events: none; z-index: 0; }
+  :root:not([data-reduced-motion="true"]) .vela-ripple::before,
+  :root:not([data-reduced-motion="true"]) .vela-ripple::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+  :root:not([data-reduced-motion="true"]) .vela-ripple::before { background: currentColor; animation: vela-ripple-disc 650ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+  :root:not([data-reduced-motion="true"]) .vela-ripple::after { border: 1.5px solid currentColor; animation: vela-ripple-ring 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 60ms backwards; opacity: 0; }
 }

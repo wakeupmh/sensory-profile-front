@@ -65,6 +65,7 @@ const GumroadCard = React.forwardRef<HTMLDivElement, GumroadCardProps>(
       <Box
         ref={ref}
         className={mergedClassName}
+        data-color={color}
         style={baseStyle}
         onClick={onClick}
         role={role ?? (onClick ? 'button' : undefined)}

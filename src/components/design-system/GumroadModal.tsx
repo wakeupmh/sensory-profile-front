@@ -84,7 +84,11 @@ const GumroadModal: React.FC<GumroadModalProps> = ({
 
   const overlayStyle: React.CSSProperties = {
     position: 'fixed',
-    inset: 0,
+    // Only the part of the screen the keyboard leaves visible (iosViewport).
+    left: 0,
+    right: 0,
+    top: 'var(--vv-top, 0px)',
+    height: 'var(--vvh, 100dvh)',
     zIndex: zIndex.modal,
     display: 'flex',
     alignItems: variant === 'center' ? 'center' : 'flex-end',
@@ -101,7 +105,7 @@ const GumroadModal: React.FC<GumroadModalProps> = ({
           boxShadow: shadows['card-hover'],
           width: '100%',
           maxWidth,
-          maxHeight: '85vh',
+          maxHeight: 'calc(var(--vvh, 100dvh) * 0.88 - env(safe-area-inset-top, 0px))',
           overflowY: 'auto',
           padding: spacing.xl,
           ...style,
@@ -114,7 +118,7 @@ const GumroadModal: React.FC<GumroadModalProps> = ({
           boxShadow: shadows['card-hover'],
           width: '100%',
           maxWidth,
-          maxHeight: '90vh',
+          maxHeight: 'calc(var(--vvh, 100dvh) - 24px - env(safe-area-inset-top, 0px))',
           overflowY: 'auto',
           padding: spacing.xl,
           paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',

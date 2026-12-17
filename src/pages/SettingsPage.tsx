@@ -230,10 +230,8 @@ export default function SettingsPage() {
           </GumroadText>
 
           <Flex align="center" justify="between" gap="3" style={{
-            padding: spacing.sm,
-            border: borders.default,
-            borderRadius: radii.md,
-            backgroundColor: colors.canvas,
+            padding: `${spacing.sm} 0`,
+            borderTop: borders.hairline,
           }}>
             <Box>
               <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
@@ -290,10 +288,8 @@ export default function SettingsPage() {
           </GumroadText>
         ) : (
           <Flex align="center" justify="between" gap="3" style={{
-            padding: spacing.sm,
-            border: borders.default,
-            borderRadius: radii.md,
-            backgroundColor: colors.canvas,
+            padding: `${spacing.sm} 0`,
+            borderTop: borders.hairline,
           }}>
             <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
               {t('settings.push.toggleLabel')}

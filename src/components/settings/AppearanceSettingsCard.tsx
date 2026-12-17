@@ -17,7 +17,7 @@ import {
   type ThemePreference,
   type VisualStyle,
 } from '../../context/ThemeContext';
-import { borders, colors, radii, shadows, spacing } from '../../theme/tokens';
+import { borders, colors, radii, spacing } from '../../theme/tokens';
 import SkyPreview from './SkyPreview';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
@@ -77,10 +77,8 @@ const COMFORT_ROWS: { key: keyof ComfortPrefs; labelKey: string; descKey: string
 ];
 
 const rowStyle: React.CSSProperties = {
-  padding: spacing.sm,
-  border: borders.default,
-  borderRadius: radii.md,
-  backgroundColor: colors.canvas,
+  padding: `${spacing.sm} 0`,
+  borderTop: borders.hairline,
 };
 
 const sectionHeadingStyle: React.CSSProperties = {
@@ -152,11 +150,7 @@ export default function AppearanceSettingsCard() {
         style={{
           marginTop: spacing.md,
           marginBottom: spacing.lg,
-          padding: `${spacing.sm} ${spacing.md}`,
-          borderRadius: radii.md,
-          backgroundColor: colors.canvas,
-          border: borders.default,
-          boxShadow: shadows['card-sm'],
+          padding: `${spacing.sm} 0`,
         }}
       >
         <Flex align="center" gap="2">

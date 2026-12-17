@@ -28,7 +28,6 @@ import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import { DashboardSkeleton } from '../components/skeletons/PageSkeletons';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { formatDateTime, formatShortDate } from '../utils/date';
-import HorizonGlyph from '../components/domain/HorizonGlyph';
 import { useNightTone } from '../hooks/useNightTone';
 import { useCalmMode } from '../components/calm/useCalmMode';
 import CalmHome from '../components/calm/CalmHome';
@@ -310,24 +309,23 @@ const Home = () => {
           </Flex>
         </GumroadCard>
       ) : assessments.length === 0 ? (
-        <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
-          <Flex direction="column" align="center" gap="4">
-            <HorizonGlyph size={56} />
+        <section style={{ borderTop: `1px solid ${colors['border-subtle']}`, paddingTop: spacing.md }}>
+          <Flex direction="column" align="start" gap="3">
             <Box>
-              <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.xs }}>
+              <GumroadHeading level="title-sm" as="h2" style={{ marginBottom: spacing.xxs }}>
                 {t('dashboard.empty.noAssessments.title')}
               </GumroadHeading>
               <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
                 {t('dashboard.empty.noAssessments.description', { action: t('dashboard.empty.noAssessments.cta') })}
               </GumroadText>
             </Box>
-            <GumroadButton variant="primary" size="md" asChild>
+            <GumroadButton variant="secondary" size="md" asChild>
               <Link to="/assessment/new" style={{ textDecoration: 'none' }}>
                 {t('dashboard.empty.noAssessments.cta')}
               </Link>
             </GumroadButton>
           </Flex>
-        </GumroadCard>
+        </section>
       ) : (
         <>
         {!isList && (

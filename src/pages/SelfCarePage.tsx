@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box } from '@radix-ui/themes';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
-import { colors, radii, spacing } from '../theme/tokens';
+import { colors, spacing } from '../theme/tokens';
 
 const TIPS = ['pause', 'breathe', 'ask', 'small', 'cvv'] as const;
 
@@ -20,7 +20,7 @@ export default function SelfCarePage() {
       </GumroadText>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: spacing.sm }}>
         {TIPS.map((tip) => (
-          <li key={tip} style={{ border: `1px solid ${colors['border-subtle']}`, borderRadius: radii.xl, padding: spacing.md }}>
+          <li key={tip} style={{ borderTop: `1px solid ${colors['border-subtle']}`, padding: `${spacing.md} 0` }}>
             <GumroadHeading level="title-sm" as="h2">{t(`selfCare.tips.${tip}.title`)}</GumroadHeading>
             <GumroadText level="body-sm" as="p" style={{ marginTop: spacing.xxs }}>
               {t(`selfCare.tips.${tip}.text`)}
