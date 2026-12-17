@@ -34,6 +34,7 @@ vi.mock('./useAudioRecorder', async () => {
       start: recorderStart,
       stop: recorderStop,
       cancel: recorderCancel,
+      getStream: () => null,
     }),
   };
 });

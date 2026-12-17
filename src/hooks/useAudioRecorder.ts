@@ -40,6 +40,8 @@ export interface UseAudioRecorder {
   /** Encerra e devolve a gravação, ou null se nada foi capturado. */
   stop: () => Promise<AudioRecording | null>;
   cancel: () => void;
+  /** The live microphone stream while recording (for live transcription), else null. */
+  getStream: () => MediaStream | null;
 }
 
 export function useAudioRecorder(): UseAudioRecorder {
@@ -164,7 +166,9 @@ export function useAudioRecorder(): UseAudioRecorder {
     setIsRecording(false);
   }, [releaseStream]);
 
-  return { isRecording, seconds, error, start, stop, cancel };
+  const getStream = useCallback(() => streamRef.current, []);
+
+  return { isRecording, seconds, error, start, stop, cancel, getStream };
 }
 
 export function formatDuration(totalSeconds: number): string {

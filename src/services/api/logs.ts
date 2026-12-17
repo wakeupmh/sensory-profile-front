@@ -88,6 +88,14 @@ export const voiceNoteApi = {
     requestData<VoiceNote>('get', token, `/api/voice-notes/${id}`, undefined, signal ? { signal } : undefined),
 
   uploadAudio: putPresignedBlob,
+
+  /** A one-minute URL to stream the dictation straight to Transcribe. */
+  startLive: (token: string | null): Promise<{ url: string; sampleRate: number; expiresAt: string }> =>
+    requestData('post', token, '/api/voice-notes/live'),
+
+  /** Punctuation pass for text transcribed live; returns the text unchanged on any server-side hiccup. */
+  polish: (token: string | null, text: string, signal?: AbortSignal): Promise<{ text: string }> =>
+    requestData('post', token, '/api/voice-notes/polish', { text }, signal ? { signal } : undefined),
 };
 
 export const dailyReportApi = {

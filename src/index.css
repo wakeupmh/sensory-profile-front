@@ -1446,6 +1446,7 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 
 /* Dictation: four soft bars. They breathe while listening, sit still while
    the text is on its way, and stop under reduced motion. */
+.dictate-live { margin: 0; max-width: min(100%, 420px); align-self: stretch; text-align: left; font-size: 15px; line-height: 1.4; color: var(--color-ink, #111); background: rgba(166, 218, 226, 0.25); border-radius: 10px; padding: 8px 10px; overflow-wrap: anywhere; }
 .dictate-pulse { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
 .dictate-pulse i { display: block; width: 3px; height: 5px; border-radius: 2px; background: currentColor; opacity: 0.55; }
 .dictate-pulse--live { color: #FF7A59; }
