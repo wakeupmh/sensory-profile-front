@@ -7,12 +7,13 @@ import type { ChildData } from '../../services/api';
 import type { MoodData } from '../../types/logs';
 import { MOOD_EMOJI } from '../../utils/logSummary';
 import { colors, fonts, radii, spacing } from '../../theme/tokens';
+import Swell from '../brand/Swell';
 import TideScale from '../smart-forms/conversation/TideScale';
 import { SKIES, STARS, cloudStyle } from '../smart-forms/conversation/SkyVoyage';
 import { dayPart, greetingKey } from '../smart-forms/conversation/companion';
 import { confirmTap } from '../../utils/haptics';
 import { computeSeaState, seaWindowFrom } from './seaState';
-import type { SeaReading, SeaState } from './seaState';
+import type { SeaReading } from './seaState';
 
 const CHILD_KEY = 'vela.sky.child';
 type Level = 1 | 2 | 3 | 4 | 5;
@@ -30,21 +31,6 @@ const startOfToday = () => {
   d.setHours(0, 0, 0, 0);
   return d.toISOString();
 };
-/**
- * The sea's shape per state, drawn as a repeating tile. Calm is a long, low
- * swell; rough is short, taller waves. `drift` is the one-way loop in seconds.
- */
-const SEA_SHAPES: Record<SeaState, { w: number; h: number; d: string; drift: number }> = {
-  calm: { w: 120, h: 10, d: 'M0 5 Q30 2 60 5 T120 5 V10 H0 Z', drift: 40 },
-  steady: { w: 40, h: 8, d: 'M0 4 Q10 0 20 4 T40 4 V8 H0 Z', drift: 30 },
-  choppy: { w: 28, h: 10, d: 'M0 5 Q7 1 14 5 T28 5 V10 H0 Z', drift: 24 },
-  rough: { w: 20, h: 10, d: 'M0 6 Q5 0 10 6 T20 6 V10 H0 Z', drift: 20 },
-};
-const seaTile = (color: string, shape: (typeof SEA_SHAPES)[SeaState]) =>
-  `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='${shape.w}' height='${shape.h}' viewBox='0 0 ${shape.w} ${shape.h}'><path d='${shape.d}' fill='${color}'/></svg>`,
-  )}")`;
-
 const newKey = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
 
@@ -252,22 +238,13 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
           </div>
         )}
         {/* The sea meets the answer below. */}
-        <div aria-hidden="true" data-sea-state={sea.state} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 18, background: sky.sea }}>
-          <div
-            className="vs-sea"
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              top: -(SEA_SHAPES[sea.state].h - 1),
-              height: SEA_SHAPES[sea.state].h,
-              backgroundImage: seaTile(sky.sea, SEA_SHAPES[sea.state]),
-              backgroundRepeat: 'repeat-x',
-              ['--sea-tile' as string]: `${SEA_SHAPES[sea.state].w}px`,
-              ['--sea-drift' as string]: `${SEA_SHAPES[sea.state].drift}s`,
-            }}
-          />
-        </div>
+        <Swell
+          sea={sky.sea}
+          wave={sky.wave}
+          state={sea.state}
+          height={42}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
+        />
         {/* The sea's state, for screen readers only: nothing is drawn as a label. */}
         <span className="sr-only">{t('sky.sea.label', { state: t(`sky.sea.${sea.state}`) })}</span>
       </div>

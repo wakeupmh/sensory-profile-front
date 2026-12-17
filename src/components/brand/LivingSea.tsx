@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { SKIES, STARS, cloudStyle, waveSvg } from '../smart-forms/conversation/SkyVoyage';
+import { SKIES, STARS, cloudStyle } from '../smart-forms/conversation/SkyVoyage';
+import Swell from './Swell';
+import type { SeaState } from '../dashboard/seaState';
 import { dayPart } from '../smart-forms/conversation/companion';
 import type { DayPart } from '../smart-forms/conversation/companion';
 
@@ -11,6 +13,11 @@ import type { DayPart } from '../smart-forms/conversation/companion';
  * Purely decorative: hidden from assistive tech, still for reduced motion.
  */
 const clock = () => new Date();
+const SEA_STATES: readonly SeaState[] = ['calm', 'steady', 'choppy', 'rough'];
+const readSea = (): SeaState => {
+  const v = document.documentElement.dataset.sea as SeaState | undefined;
+  return v && SEA_STATES.includes(v) ? v : 'steady';
+};
 
 export default function LivingSea({ now = clock }: { now?: () => Date }) {
   const [part, setPart] = useState<DayPart>(() => dayPart(now()));
@@ -23,6 +30,15 @@ export default function LivingSea({ now = clock }: { now?: () => Date }) {
   useEffect(() => {
     document.documentElement.dataset.daypart = part;
   }, [part]);
+
+  // Home reads the child's week and sets html[data-sea]; the swell follows it.
+  const [sea, setSea] = useState<SeaState>(() => readSea());
+  useEffect(() => {
+    const root = document.documentElement;
+    const obs = new MutationObserver(() => setSea(readSea()));
+    obs.observe(root, { attributes: true, attributeFilter: ['data-sea'] });
+    return () => obs.disconnect();
+  }, []);
 
   const c = SKIES[part];
   const vars = { '--sky': c.sky, '--sea': c.sea, '--wave': c.wave, '--sun': c.sun, '--glow': c.glow } as CSSProperties;
@@ -41,10 +57,7 @@ export default function LivingSea({ now = clock }: { now?: () => Date }) {
           </>
         )}
       <div className="living-sea__sun" />
-      <div className="living-sea__waves">
-        <div className="living-sea__wave living-sea__wave--back" style={{ backgroundImage: waveSvg(c.wave) }} />
-        <div className="living-sea__wave" style={{ backgroundImage: waveSvg(c.sea) }} />
-      </div>
+      <Swell className="living-sea__swell" sea="var(--sea)" wave="var(--wave)" state={sea} height={44} />
       <div className="living-sea__deep" />
     </div>
   );
