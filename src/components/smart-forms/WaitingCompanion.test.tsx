@@ -33,6 +33,13 @@ describe('WaitingCompanion — companhia enquanto a Vela lê', () => {
     expect(container.querySelector('.sf-wait__page--reading img')?.getAttribute('src')).toBe('blob:p2');
   });
 
+  it('sem nome, a dica fala de "a criança" sem tropeçar no português', () => {
+    render(<WaitingCompanion childName="" pages={pages} progress={{ stage: 'identifying', parsedPages: 0, totalPages: 3 }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Outra dica' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Outra dica' }));
+    expect(screen.getByText(/sabe sobre a criança vem pré-preenchido/)).toBeInTheDocument();
+  });
+
   it('troca de dica sozinha ou no toque, e oferece respirar junto', () => {
     vi.useFakeTimers();
     try {
@@ -43,7 +50,7 @@ describe('WaitingCompanion — companhia enquanto a Vela lê', () => {
       });
       expect(screen.getByText(/Toque em Ditar/)).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Outra dica' }));
-      expect(screen.getByText(/perfil de Lia vem pré-preenchido/)).toBeInTheDocument();
+      expect(screen.getByText(/sabe sobre Lia vem pré-preenchido/)).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: 'Respirar junto enquanto espera' }));
       expect(screen.getByText('Inspire…')).toBeInTheDocument();

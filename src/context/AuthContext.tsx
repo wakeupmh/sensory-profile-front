@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, R
 import type { Session } from '@supabase/supabase-js';
 import { hasSessionToRestore, loadSupabase, onSupabaseLoaded } from '../lib/loadSupabase';
 import { clearHealthDataFromDevice } from '../services/deviceData';
+import { setUnauthorizedHandler } from '../services/http';
 import { resetCalmState } from '../utils/calmMode';
 
 interface AuthContextValue {
@@ -44,8 +45,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Sem sessão guardada não há o que restaurar: as páginas públicas abrem
     // sem baixar o cliente, e a tela de login o carrega quando abrir.
-    if (hasSessionToRestore()) void loadSupabase();
-    else setIsLoaded(true);
+    // Se o cliente não baixar, a tela não pode girar para sempre: segue sem
+    // sessão, e a tela de login tenta baixar de novo.
+    if (hasSessionToRestore()) {
+      loadSupabase().catch(() => {
+        if (isMounted) setIsLoaded(true);
+      });
+    } else setIsLoaded(true);
 
     return () => {
       isMounted = false;
@@ -70,6 +76,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resetCalmState();
     }
   }, []);
+
+  // O servidor recusou a sessão (401). Primeiro tenta renovar: um token que
+  // venceu agora não é motivo para expulsar ninguém. Se não renovar, sai de
+  // verdade — limpando o aparelho — e volta para o login.
+  useEffect(() => {
+    let handling = false;
+    return setUnauthorizedHandler(() => {
+      if (handling) return;
+      handling = true;
+      void (async () => {
+        try {
+          const { data, error } = await (await loadSupabase()).auth.refreshSession();
+          if (!error && data.session) return;
+        } catch {
+          // Sem como renovar: segue para a saída.
+        }
+        await signOut().catch(() => {});
+        if (!window.location.pathname.startsWith('/sign-in')) window.location.assign('/sign-in');
+      })().finally(() => {
+        handling = false;
+      });
+    });
+  }, [signOut]);
 
   const value = useMemo(() => ({ session, isLoaded, getToken, signOut }), [session, isLoaded, getToken, signOut]);
 

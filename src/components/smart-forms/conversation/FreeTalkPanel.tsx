@@ -164,7 +164,7 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
-            minHeight: '38px',
+            minHeight: '44px',
             padding: '6px 14px',
             borderRadius: radii.pill,
             border: composerOpen ? `2px solid ${colors.accent}` : borders.hairline,
@@ -188,7 +188,7 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
-            minHeight: '38px',
+            minHeight: '44px',
             padding: '6px 14px',
             borderRadius: radii.pill,
             border: borders.hairline,
@@ -223,6 +223,7 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
             value={message}
             disabled={busy}
             onChange={(e) => setMessage(e.target.value)}
+            aria-label={t('smartChat.freeTalk.placeholder')}
             placeholder={t('smartChat.freeTalk.placeholder')}
             style={{
               width: '100%',
@@ -232,7 +233,7 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
               backgroundColor: colors.canvas,
               color: colors.ink,
               fontFamily: fonts.body,
-              fontSize: '15px',
+              fontSize: '16px',
               lineHeight: 1.5,
               padding: spacing.sm,
             }}

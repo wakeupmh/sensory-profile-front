@@ -90,7 +90,7 @@ const pillStyle = (on = false): React.CSSProperties => ({
   display: 'inline-flex',
   alignItems: 'center',
   gap: '6px',
-  minHeight: '40px',
+  minHeight: '44px',
   padding: '6px 14px',
   borderRadius: radii.pill,
   border: on ? `2px solid ${colors.accent}` : borders.hairline,

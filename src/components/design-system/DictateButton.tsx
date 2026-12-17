@@ -41,7 +41,8 @@ export default function DictateButton({ onText, fieldLabel }: DictateButtonProps
           display: 'flex',
           alignItems: 'center',
           gap: '4px',
-          padding: '4px 10px',
+          minHeight: '44px',
+          padding: '4px 14px',
           fontFamily: fonts.display,
           fontSize: '12px',
           fontWeight: 600,
@@ -82,8 +83,8 @@ export default function DictateButton({ onText, fieldLabel }: DictateButtonProps
               type="button"
               onClick={() => void dictation.retry()}
               style={{
-                minHeight: '32px',
-                padding: '2px 10px',
+                minHeight: '44px',
+                padding: '2px 14px',
                 fontFamily: fonts.display,
                 fontSize: '11px',
                 fontWeight: 700,

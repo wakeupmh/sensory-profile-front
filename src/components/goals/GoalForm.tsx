@@ -17,7 +17,7 @@ interface GoalFormProps {
 }
 
 const chip = (on: boolean): React.CSSProperties => ({
-  minHeight: '40px',
+  minHeight: '44px',
   padding: '6px 14px',
   borderRadius: radii.pill,
   border: `2px solid ${colors.ink}`,
@@ -50,7 +50,7 @@ const inputStyle: React.CSSProperties = {
   border: `2px solid ${colors.ink}`,
   borderRadius: radii.md,
   fontFamily: fonts.display,
-  fontSize: '14px',
+  fontSize: '16px',
   color: colors.ink,
   backgroundColor: 'transparent',
   boxSizing: 'border-box',
@@ -186,7 +186,7 @@ const GoalForm: React.FC<GoalFormProps> = ({ childId, initialValues = {}, onSubm
         )}
 
         <details open={hasDetails} style={{ borderTop: `1px solid ${colors['border-subtle']}`, paddingTop: '12px' }}>
-          <summary style={{ cursor: 'pointer', fontFamily: fonts.display, fontWeight: 600, fontSize: '14px', color: colors.ink, minHeight: '32px' }}>
+          <summary style={{ cursor: 'pointer', fontFamily: fonts.display, fontWeight: 600, fontSize: '14px', color: colors.ink, minHeight: '44px', padding: '11px 0', boxSizing: 'border-box' }}>
             {t('goalVoyage.form.more')}
           </summary>
           <Flex direction="column" gap="3" mt="3">

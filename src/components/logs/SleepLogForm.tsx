@@ -13,7 +13,7 @@ const inputStyle: React.CSSProperties = {
   borderRadius: radii.md,
   boxShadow: shadows.input,
   fontFamily: fonts.body,
-  fontSize: '15px',
+  fontSize: '16px',
   color: colors.ink,
   boxSizing: 'border-box',
 };

@@ -1475,9 +1475,12 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 .sf-wait__tip { display: flex; flex-direction: column; gap: 2px; }
 .sf-wait__tip p { margin: 0; font-size: 14px; }
 .sf-wait__tip-label { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.6; }
-.sf-wait__link { align-self: flex-start; min-height: 32px; padding: 0; background: none; border: 0; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; color: inherit; }
+.sf-wait__link { align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; color: inherit; }
 .sf-breath { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .sf-breath__circle { width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle, #A6DAE2, #3FA9C2); transform: scale(0.6); transition: transform 4s ease-in-out; }
 .sf-breath__circle[data-phase='in'] { transform: scale(1); transition-duration: 4s; }
 .sf-breath__circle[data-phase='out'] { transform: scale(0.6); transition-duration: 6s; }
 .sf-breath__text { margin: 0; font-size: 15px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .sf-breath__circle, .sf-breath__circle[data-phase] { transform: scale(0.8); transition: none; }
+}

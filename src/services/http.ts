@@ -17,9 +17,32 @@ export const api = axios.create({
   },
 });
 
+// ─── Sessão recusada pelo servidor ───────────────────────────────────
+// Um 401 numa chamada autenticada quer dizer que a sessão não vale mais.
+// Quem decide o que fazer (renovar, ou sair e limpar o aparelho) é o
+// AuthProvider; aqui só se avisa, de um lugar só, em vez de cada tela
+// redirecionar por conta própria e deixar dados de saúde para trás.
+let unauthorizedHandler: (() => void) | null = null;
+
+/** Registra quem trata um 401. Devolve o cancelamento. */
+export function setUnauthorizedHandler(handler: () => void): () => void {
+  unauthorizedHandler = handler;
+  return () => {
+    if (unauthorizedHandler === handler) unauthorizedHandler = null;
+  };
+}
+
+function sentCredentials(config: { headers?: unknown } | undefined): boolean {
+  const headers = config?.headers as Record<string, unknown> | undefined;
+  return Boolean(headers?.Authorization ?? headers?.authorization);
+}
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error?.response?.status === 401 && sentCredentials(error.config)) {
+      unauthorizedHandler?.();
+    }
     if (!axios.isCancel(error)) {
       const url = error.config?.url ?? 'unknown';
       const method = (error.config?.method ?? 'unknown').toUpperCase();

@@ -257,8 +257,14 @@ const GoalProgressChart: React.FC<GoalProgressChartProps> = ({ entries, baseline
                 tabIndex={0}
                 role="button"
                 aria-label={`${new Date(p.date).toLocaleDateString(i18n.language)}: ${p.value}${unitSuffix}`}
-                style={{ cursor: 'pointer', outline: 'none' }}
+                style={{ cursor: 'pointer' }}
                 onClick={() => setSelectedIdx((prev) => (prev === idx ? null : idx))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedIdx((prev) => (prev === idx ? null : idx));
+                }
+              }}
                 onMouseEnter={() => setSelectedIdx(idx)}
                 onMouseLeave={() => setSelectedIdx(null)}
                 onFocus={() => setSelectedIdx(idx)}

@@ -146,8 +146,14 @@ const MoodTrendChart: React.FC<MoodTrendChartProps> = ({ data, daysInMonth, aver
               tabIndex={0}
               role="button"
               aria-label={t('p2Recap.barTitle', { day, avg: dayAvg.toFixed(1) })}
-              style={{ cursor: 'pointer', outline: 'none' }}
+              style={{ cursor: 'pointer' }}
               onClick={() => setActiveDay((prev) => (prev === day ? null : day))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveDay((prev) => (prev === day ? null : day));
+                }
+              }}
               onMouseEnter={() => setActiveDay(day)}
               onMouseLeave={() => setActiveDay(null)}
               onFocus={() => setActiveDay(day)}

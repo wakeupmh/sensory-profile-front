@@ -96,7 +96,7 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
       { key: 'uploading', label: t('smartForms.upload.stageReading') },
       { key: 'identifying', label: t('smartForms.upload.stageIdentifying') },
       { key: 'translating', label: t('smartForms.upload.stageTranslating') },
-      { key: 'prefilling', label: t('smartForms.upload.stagePrefilling', { child: childName }) },
+      { key: 'prefilling', label: t('smartForms.upload.stagePrefilling', { child: childName.trim() || t('smartForms.simple.theChild') }) },
     ];
     const activeIdx = stages.findIndex((s) => s.key === progress.stage);
 

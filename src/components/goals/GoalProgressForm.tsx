@@ -40,7 +40,7 @@ const inputStyle: React.CSSProperties = {
   border: `2px solid ${colors.ink}`,
   borderRadius: radii.md,
   fontFamily: fonts.display,
-  fontSize: '14px',
+  fontSize: '16px',
   color: colors.ink,
   backgroundColor: 'transparent',
   boxSizing: 'border-box',
