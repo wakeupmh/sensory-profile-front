@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { Pencil2Icon, TrashIcon } from '@radix-ui/react-icons';
-import { colors, shadows, radii, fonts } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
@@ -26,7 +26,7 @@ const formatDate = (isoDate: string, lang: string) =>
 const iconBtnStyle: React.CSSProperties = {
   width: '32px',
   height: '32px',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   backgroundColor: colors.canvas,
   boxShadow: shadows['card-sm'],
@@ -95,7 +95,7 @@ const EducationPlanCard: React.FC<EducationPlanCardProps> = ({ plan, onEdit, onD
                 fontSize: '12px',
                 fontFamily: fonts.display,
                 fontWeight: 600,
-                border: `1.5px solid ${colors.ink}`,
+                border: borders.default,
               }}
             >
               {plan.academicYear}
@@ -112,7 +112,7 @@ const EducationPlanCard: React.FC<EducationPlanCardProps> = ({ plan, onEdit, onD
                 fontSize: '12px',
                 fontFamily: fonts.display,
                 fontWeight: 600,
-                border: `1.5px solid ${colors.ink}`,
+                border: borders.default,
               }}
             >
               {t(`cEducation.planType.${plan.planType}`, { defaultValue: EDUCATION_PLAN_TYPE_LABELS[plan.planType] })}

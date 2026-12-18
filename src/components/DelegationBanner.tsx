@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Flex } from '@radix-ui/themes';
 import { GroupIcon, ExitIcon } from '@radix-ui/react-icons';
 import { useDelegation } from '../context/DelegationContext';
-import { colors } from '../theme/tokens';
+import { borders, colors } from '../theme/tokens';
 import { GumroadText } from './design-system/GumroadHeading';
 
 const DelegationBanner: React.FC = () => {
@@ -21,7 +21,7 @@ const DelegationBanner: React.FC = () => {
       style={{
         backgroundColor: colors['brand-peach'],
         color: colors['ink-on-brand'],
-        borderBottom: `2px solid ${colors.ink}`,
+        borderBottom: borders.default,
         padding: '8px 16px',
       }}
     >
@@ -36,7 +36,7 @@ const DelegationBanner: React.FC = () => {
           display: 'inline-flex',
           alignItems: 'center',
           gap: '4px',
-          border: `1.5px solid ${colors.ink}`,
+          border: borders.default,
           borderRadius: '9999px',
           padding: '2px 10px',
           background: colors.canvas,

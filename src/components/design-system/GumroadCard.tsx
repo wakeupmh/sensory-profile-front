@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box } from '@radix-ui/themes';
-import { colors, shadows, radii, spacing } from '../../theme/tokens';
+import { borders, colors, shadows, radii, spacing } from '../../theme/tokens';
 
 type CardColor = 'cyan' | 'yellow' | 'salmon' | 'mint' | 'lavender' | 'peach' | 'cream' | 'white';
 type CardShadow = 'md' | 'lg' | 'sm' | 'none';
@@ -48,7 +48,7 @@ const GumroadCard = React.forwardRef<HTMLDivElement, GumroadCardProps>(
     const baseStyle: React.CSSProperties = {
       backgroundColor: colorMap[color],
       color: isBrandColor ? colors['ink-on-brand'] : colors.ink,
-      border: `2px solid ${colors.ink}`,
+      border: borders.default,
       borderRadius: radii.xl,
       boxShadow: shadowMap[shadow],
       padding: paddingMap[padding],

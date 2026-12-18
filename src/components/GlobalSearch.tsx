@@ -6,7 +6,7 @@ import { MagnifyingGlassIcon, PersonIcon, ActivityLogIcon, ArchiveIcon } from '@
 import GumroadModal from './design-system/GumroadModal';
 import { useAuthContext } from '../context/AuthContext';
 import { searchApi } from '../services/api';
-import { colors, radii, applyTypography } from '../theme/tokens';
+import { borders, colors, radii, applyTypography } from '../theme/tokens';
 import type { SearchResults } from '../types/search';
 
 const MIN_QUERY_LENGTH = 2;
@@ -118,7 +118,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ open, onClose }) => {
           gap="2"
           className="search-input-box"
           style={{
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             borderRadius: radii.md,
             padding: '10px 14px',
             background: colors.canvas,

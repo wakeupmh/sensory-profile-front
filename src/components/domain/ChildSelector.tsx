@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box } from '@radix-ui/themes';
-import { colors, shadows, radii, fonts } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts } from '../../theme/tokens';
 import { useOptionalTheme } from '../../context/ThemeContext';
 import type { ChildData } from '../../services/api';
 import { NoChildrenPrompt } from './NoChildrenPrompt';
@@ -63,7 +63,7 @@ export function ChildSelector({ children, selectedChildId, onChange, emptyLabel,
           height: '44px',
           padding: '0 36px 0 12px',
           backgroundColor: colors.surface,
-          border: `2px solid ${colors.ink}`,
+          border: borders.default,
           borderRadius: radii.md,
           fontFamily: fonts.display,
           fontSize: '14px',

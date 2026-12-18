@@ -3,7 +3,7 @@ import { Table, Box } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { SensoryItem, FrequencyResponse } from './types';
 import FastRadioCards from './FastRadioCards';
-import { colors, typography } from '../../theme/tokens';
+import { borders, colors, typography } from '../../theme/tokens';
 import type { ResponseScale } from '../../instruments/types';
 
 interface SensoryItemsTableProps {
@@ -29,7 +29,7 @@ const GuidanceBlock: React.FC<{ lines: string[]; title: string }> = ({ lines, ti
     style={{
       marginTop: '8px',
       padding: '12px 14px',
-      border: `2px solid ${colors.ink}`,
+      border: borders.default,
       borderRadius: '8px',
       backgroundColor: colors['surface-cream'],
       color: colors.ink,
@@ -82,7 +82,7 @@ const SensoryItemsTable: React.FC<SensoryItemsTableProps> = memo(({ items, onRes
           <div
             key={item.id}
             style={{
-              border: `2px solid ${colors.ink}`,
+              border: borders.default,
               borderRadius: '12px',
               padding: '16px',
               backgroundColor: colors.surface,

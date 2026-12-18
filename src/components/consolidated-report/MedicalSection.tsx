@@ -80,7 +80,7 @@ const MedicalSection: React.FC<Props> = ({ data }) => {
                 key={c.id}
                 style={{
                   background: colors['brand-lavender'],
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: '9999px',
                   padding: '3px 12px',
                   fontSize: '0.83rem',

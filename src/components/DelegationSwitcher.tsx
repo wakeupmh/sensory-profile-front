@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useDelegation } from '../context/DelegationContext';
-import { colors, radii, shadows, fonts } from '../theme/tokens';
+import { borders, colors, radii, shadows, fonts } from '../theme/tokens';
 
 const DelegationSwitcher: React.FC = () => {
   const { t } = useTranslation();
@@ -24,7 +24,7 @@ const DelegationSwitcher: React.FC = () => {
       style={{
         height: '36px',
         padding: '0 10px',
-        border: `2px solid ${colors.ink}`,
+        border: borders.default,
         borderRadius: radii.pill,
         backgroundColor: delegateChild ? colors['brand-peach'] : colors.canvas,
         fontFamily: fonts.display,

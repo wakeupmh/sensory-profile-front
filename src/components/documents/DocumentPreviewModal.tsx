@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { DownloadIcon, ExclamationTriangleIcon } from '@radix-ui/react-icons';
-import { colors, radii, fonts, spacing } from '../../theme/tokens';
+import { borders, colors, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import { GumroadText } from '../design-system/GumroadHeading';
 import GumroadModal from '../design-system/GumroadModal';
@@ -107,7 +107,7 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({ document, o
           mb="4"
           style={{
             padding: spacing.sm,
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             borderRadius: radii.md,
             backgroundColor: colors.surface,
           }}
@@ -135,7 +135,7 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({ document, o
                 width: '100%',
                 height: '40px',
                 padding: '0 10px',
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 borderRadius: radii.md,
                 fontFamily: fonts.display,
                 fontSize: '14px',
@@ -165,16 +165,16 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({ document, o
           </Flex>
         ) : downloadUrl ? (
           kind === 'image' ? (
-            <img src={downloadUrl} alt={document.title} style={{ maxWidth: '100%', maxHeight: '70vh', display: 'block', margin: '0 auto', borderRadius: radii.md, border: `2px solid ${colors.ink}` }} />
+            <img src={downloadUrl} alt={document.title} style={{ maxWidth: '100%', maxHeight: '70vh', display: 'block', margin: '0 auto', borderRadius: radii.md, border: borders.default }} />
           ) : kind === 'pdf' ? (
             <iframe
               src={downloadUrl}
               title={document.title}
               sandbox="allow-same-origin allow-scripts"
-              style={{ width: '100%', height: '70vh', border: `2px solid ${colors.ink}`, borderRadius: radii.md }}
+              style={{ width: '100%', height: '70vh', border: borders.default, borderRadius: radii.md }}
             />
           ) : kind === 'video' ? (
-            <video src={downloadUrl} controls style={{ width: '100%', maxHeight: '70vh', borderRadius: radii.md, border: `2px solid ${colors.ink}` }} />
+            <video src={downloadUrl} controls style={{ width: '100%', maxHeight: '70vh', borderRadius: radii.md, border: borders.default }} />
           ) : (
             <GumroadText level="body-md" as="p" style={{ opacity: 0.7 }}>
               {t('cDocuments.noPreview', { action: t('cDocuments.download') })}

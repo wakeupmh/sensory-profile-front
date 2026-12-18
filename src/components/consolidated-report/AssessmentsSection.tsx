@@ -161,7 +161,7 @@ const AssessmentsSection: React.FC<Props> = ({ data, isPublicView = false }) => 
                               height: '6px',
                               borderRadius: radii.pill,
                               backgroundColor: colors['surface-cream'],
-                              border: `1px solid ${colors.ink}`,
+                              border: borders.hairline,
                               overflow: 'hidden',
                             }}
                           >

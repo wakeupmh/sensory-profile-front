@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
-import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadModal from '../design-system/GumroadModal';
 import { useToast } from '../../context/ToastContext';
 import { confirmTap } from '../../utils/haptics';
@@ -168,7 +168,7 @@ export default function QuickLogSheet({
                   height: '44px',
                   padding: '0 12px',
                   backgroundColor: colors.surface,
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: radii.md,
                   fontFamily: fonts.display,
                   fontSize: '14px',
@@ -227,7 +227,7 @@ export default function QuickLogSheet({
                   width: '100%',
                   padding: '10px 12px',
                   backgroundColor: 'transparent',
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: radii.md,
                   fontFamily: fonts.display,
                   fontSize: '14px',
@@ -265,7 +265,7 @@ export default function QuickLogSheet({
                       height: '64px',
                       objectFit: 'cover',
                       borderRadius: radii.md,
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                     }}
                   />
                   <button
@@ -278,7 +278,7 @@ export default function QuickLogSheet({
                       fontWeight: 600,
                       color: colors.ink,
                       background: colors.surface,
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                       borderRadius: radii.md,
                       padding: '6px 12px',
                       cursor: 'pointer',
@@ -299,7 +299,7 @@ export default function QuickLogSheet({
                     fontWeight: 600,
                     color: colors.ink,
                     background: colors.surface,
-                    border: `2px solid ${colors.ink}`,
+                    border: borders.default,
                     borderRadius: radii.md,
                     padding: '8px 14px',
                     cursor: 'pointer',
@@ -334,7 +334,7 @@ export default function QuickLogSheet({
             style={{
               padding: `${spacing.sm} ${spacing.md}`,
               backgroundColor: colors['brand-salmon'],
-              border: `2px solid ${colors.ink}`,
+              border: borders.default,
               borderRadius: radii.md,
             }}
           >

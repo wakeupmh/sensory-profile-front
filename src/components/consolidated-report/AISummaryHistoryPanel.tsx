@@ -6,7 +6,7 @@ import { aiSummaryApi, AIRateLimitError } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { AISummaryRecord, AIRateLimitInfo } from '../../types/aiSummaries';
 import { AI_RATE_LIMIT_PER_HOUR } from '../../types/aiSummaries';
-import { colors, spacing, radii, shadows } from '../../theme/tokens';
+import { borders, colors, spacing, radii, shadows } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
@@ -117,7 +117,7 @@ const AISummaryHistoryPanel: React.FC<Props> = ({ childId }) => {
               onClick={() => setPeriodDays(opt)}
               style={{
                 padding: '4px 14px',
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 borderRadius: radii.pill,
                 cursor: 'pointer',
                 fontSize: '13px',

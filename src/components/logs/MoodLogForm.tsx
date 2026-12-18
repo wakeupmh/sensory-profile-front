@@ -2,7 +2,7 @@ import { MOOD_EMOJI } from '../../utils/logSummary';
 import React, { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
-import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import type { MoodData } from '../../types/logs';
 import TideScale from '../smart-forms/conversation/TideScale';
@@ -92,7 +92,7 @@ export default function MoodLogForm({ onSubmit, isLoading, initial }: MoodLogFor
                   style={{
                     padding: '6px 14px',
                     backgroundColor: isSelected ? colors['brand-lavender'] : colors.surface,
-                    border: `2px solid ${colors.ink}`,
+                    border: borders.default,
                     borderRadius: radii.pill,
                     boxShadow: isSelected ? shadows['button-active'] : shadows.button,
                     cursor: 'pointer',

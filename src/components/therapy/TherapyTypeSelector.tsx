@@ -1,7 +1,7 @@
 import React from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { colors, shadows, radii, fonts } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts } from '../../theme/tokens';
 import type { TherapyType } from '../../types/therapy';
 
 interface TherapyTypeSelectorProps {
@@ -25,7 +25,7 @@ const TherapyTypeSelector: React.FC<TherapyTypeSelectorProps> = ({ selected, onS
     minHeight: '52px',
     width: '100%',
     padding: '10px 16px',
-    border: `2px solid ${colors.ink}`,
+    border: borders.default,
     borderRadius: radii.md,
     cursor: 'pointer',
     textAlign: 'left',

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { colors, shadows, radii, fonts } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadModal from '../design-system/GumroadModal';
 import DictateButton from '../design-system/DictateButton';
@@ -37,7 +37,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   height: '44px',
   padding: '0 12px',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   fontFamily: fonts.display,
   fontSize: '16px',

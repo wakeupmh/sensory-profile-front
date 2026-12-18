@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState, CSSProperties } from 'react';
-import { colors, shadows, radii, typography } from '../../theme/tokens';
+import { borders, colors, shadows, radii, typography } from '../../theme/tokens';
 import type { ResponseScale } from '../../instruments/types';
 
 interface RadioOption {
@@ -108,7 +108,7 @@ const FastRadioCards = memo(({
           const style: CSSProperties = {
             backgroundColor: isSelected ? bg : colors.surface,
             color: isSelected ? textColor : colors.ink,
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             borderRadius: radii.md,
             boxShadow: isSelected ? shadows['card-sm'] : shadows.input,
             padding: '12px',

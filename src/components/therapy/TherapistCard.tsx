@@ -2,7 +2,7 @@ import React from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import { Pencil1Icon, TrashIcon } from '@radix-ui/react-icons';
-import { colors, shadows, radii, fonts } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading from '../design-system/GumroadHeading';
 import { GumroadText } from '../design-system/GumroadHeading';
@@ -26,7 +26,7 @@ const SPECIALTY_COLORS = {
 const iconBtnStyle: React.CSSProperties = {
   width: '32px',
   height: '32px',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   backgroundColor: colors.canvas,
   boxShadow: shadows['card-sm'],

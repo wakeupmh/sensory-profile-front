@@ -6,7 +6,7 @@ import { sharedNotesApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { ProfessionalNote } from '../../types/professionalNotes';
 import type { RecentSession } from '../../types/consolidatedReport';
-import { colors, radii, shadows, fonts } from '../../theme/tokens';
+import { borders, colors, radii, shadows, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import DictateButton from '../design-system/DictateButton';
@@ -23,7 +23,7 @@ const textareaStyle: React.CSSProperties = {
   width: '100%',
   minHeight: '80px',
   padding: '10px 12px',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   fontFamily: fonts.body,
   fontSize: '16px',
@@ -150,7 +150,7 @@ const MyNotesPanel: React.FC<MyNotesPanelProps> = ({ childId, therapySessions = 
                 style={{
                   height: '36px',
                   padding: '0 10px',
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: radii.md,
                   fontFamily: fonts.body,
                   fontSize: '13px',
@@ -217,7 +217,7 @@ const MyNotesPanel: React.FC<MyNotesPanelProps> = ({ childId, therapySessions = 
                         onClick={() => startEdit(note)}
                         type="button"
                         aria-label={t('p2Notes.editLabel')}
-                        style={{ width: '26px', height: '26px', border: `1.5px solid ${colors.ink}`, borderRadius: radii.sm, backgroundColor: colors.canvas, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                        style={{ width: '26px', height: '26px', border: borders.default, borderRadius: radii.sm, backgroundColor: colors.canvas, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                       >
                         <Pencil1Icon width={12} height={12} />
                       </button>
@@ -227,7 +227,7 @@ const MyNotesPanel: React.FC<MyNotesPanelProps> = ({ childId, therapySessions = 
                         type="button"
                         aria-label={t('p2Notes.removeAria')}
                         className="vela-icon-btn quiet-danger"
-                        style={{ width: '26px', height: '26px', border: `1.5px solid ${colors.ink}`, borderRadius: radii.sm, backgroundColor: colors.canvas, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                        style={{ width: '26px', height: '26px', border: borders.default, borderRadius: radii.sm, backgroundColor: colors.canvas, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                       >
                         <TrashIcon width={12} height={12} />
                       </button>

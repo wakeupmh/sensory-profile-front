@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { colors, fonts, radii, spacing } from '../../../theme/tokens';
+import { borders, colors, fonts, radii, spacing } from '../../../theme/tokens';
 import GumroadButton from '../../design-system/GumroadButton';
 import { SKIES, STARS, waveSvg } from './SkyVoyage';
 import { dayPart } from './companion';
@@ -29,7 +29,7 @@ const ArrivalScene: React.FC<ArrivalSceneProps> = ({ childName, onPrint, onRevie
   }, []);
 
   return (
-    <section aria-labelledby="arrival-title" className="sky-rise" style={{ borderRadius: '24px', overflow: 'hidden', border: `2px solid ${colors.ink}`, background: colors.surface }}>
+    <section aria-labelledby="arrival-title" className="sky-rise" style={{ borderRadius: '24px', overflow: 'hidden', border: borders.default, background: colors.surface }}>
       <div aria-hidden="true" style={{ position: 'relative', height: 190, background: sky.sky }}>
         {part === 'night' &&
           STARS.map(([x, y], i) => (

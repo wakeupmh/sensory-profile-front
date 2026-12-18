@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { EDUCATION_PLAN_TYPE_LABELS, SCHOOL_COMM_TYPE_LABELS } from '../../types/education';
 import type { ConsolidatedEducation } from '../../types/consolidatedReport';
-import { colors, itemCardStyle } from '../../theme/tokens';
+import { borders, colors, itemCardStyle } from '../../theme/tokens';
 
 interface Props {
   data: ConsolidatedEducation;
@@ -50,7 +50,7 @@ const EducationSection: React.FC<Props> = ({ data }) => {
                 <span
                   style={{
                     background: PLAN_TYPE_COLORS[plan.planType] ?? '#eee',
-                    border: `1px solid ${colors.ink}`,
+                    border: borders.hairline,
                     borderRadius: '6px',
                     padding: '1px 8px',
                     fontSize: '0.78rem',
@@ -90,7 +90,7 @@ const EducationSection: React.FC<Props> = ({ data }) => {
                   <span
                     style={{
                       background: colors['brand-yellow'],
-                      border: `1px solid ${colors.ink}`,
+                      border: borders.hairline,
                       borderRadius: '6px',
                       padding: '1px 8px',
                       fontSize: '0.75rem',

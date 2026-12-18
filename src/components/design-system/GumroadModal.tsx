@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Theme, Flex, Box } from '@radix-ui/themes';
 import { Cross2Icon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
-import { colors, shadows, radii, spacing, zIndex, applyTypography, fonts } from '../../theme/tokens';
+import { borders, colors, shadows, radii, spacing, zIndex, applyTypography, fonts } from '../../theme/tokens';
 import { ACCENT_RADIX_MAP, useOptionalTheme } from '../../context/ThemeContext';
 import GumroadButton from './GumroadButton';
 
@@ -27,7 +27,7 @@ export interface GumroadModalProps {
 const closeButtonStyle: React.CSSProperties = {
   background: 'none',
   color: colors.ink,
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   minWidth: '44px',
   minHeight: '44px',
@@ -100,7 +100,7 @@ const GumroadModal: React.FC<GumroadModalProps> = ({
     variant === 'center'
       ? {
           backgroundColor: colors.canvas,
-          border: `2px solid ${colors.ink}`,
+          border: borders.default,
           borderRadius: radii.lg,
           boxShadow: shadows['card-hover'],
           width: '100%',
@@ -112,7 +112,7 @@ const GumroadModal: React.FC<GumroadModalProps> = ({
         }
       : {
           backgroundColor: colors.canvas,
-          border: `2px solid ${colors.ink}`,
+          border: borders.default,
           borderBottom: 'none',
           borderRadius: `${radii.xl} ${radii.xl} 0 0`,
           boxShadow: shadows['card-hover'],
@@ -181,7 +181,7 @@ const GumroadModal: React.FC<GumroadModalProps> = ({
                   style={{
                     padding: spacing.md,
                     backgroundColor: colors['brand-yellow'],
-                    border: `2px solid ${colors.ink}`,
+                    border: borders.default,
                     borderRadius: radii.md,
                     boxShadow: shadows['card-sm'],
                   }}

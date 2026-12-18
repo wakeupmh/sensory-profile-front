@@ -5,7 +5,7 @@ import { Box, Flex } from '@radix-ui/themes';
 import { ChatBubbleIcon, InfoCircledIcon, PaperPlaneIcon } from '@radix-ui/react-icons';
 import { aiQuestionApi, AIRateLimitError } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
-import { colors, spacing, radii, shadows, fonts } from '../../theme/tokens';
+import { borders, colors, spacing, radii, shadows, fonts } from '../../theme/tokens';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 
 interface Props {
@@ -110,7 +110,7 @@ const AIQuestionChat: React.FC<Props> = ({ childId, periodDays = 90 }) => {
                   alignSelf: 'flex-start',
                   maxWidth: '85%',
                   backgroundColor: colors.surface,
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   boxShadow: shadows['card-sm'],
                   borderRadius: `${radii.lg} ${radii.lg} ${radii.lg} ${radii.xs}`,
                   padding: '10px 16px',
@@ -141,7 +141,7 @@ const AIQuestionChat: React.FC<Props> = ({ childId, periodDays = 90 }) => {
               flex: 1,
               height: '44px',
               padding: '0 14px',
-              border: `2px solid ${colors.ink}`,
+              border: borders.default,
               borderRadius: radii.pill,
               backgroundColor: colors.surface,
               color: colors.ink,
@@ -159,7 +159,7 @@ const AIQuestionChat: React.FC<Props> = ({ childId, periodDays = 90 }) => {
               height: '44px',
               flexShrink: 0,
               borderRadius: radii.full,
-              border: `2px solid ${colors.ink}`,
+              border: borders.default,
               backgroundColor: colors['brand-cyan'],
               color: colors['ink-on-brand'],
               cursor: sending || retrySeconds > 0 ? 'not-allowed' : 'pointer',

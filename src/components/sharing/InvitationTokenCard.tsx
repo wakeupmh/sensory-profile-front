@@ -6,7 +6,7 @@ import { CopyIcon, CheckIcon, ClipboardIcon } from '@radix-ui/react-icons';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
-import { colors, spacing } from '../../theme/tokens';
+import { borders, colors, spacing } from '../../theme/tokens';
 
 interface InvitationTokenCardProps {
   token: string;
@@ -72,7 +72,7 @@ const InvitationTokenCard: React.FC<InvitationTokenCardProps> = ({ token, profes
           onFocus={(e) => e.currentTarget.select()}
           style={{
             backgroundColor: colors.surface,
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             borderRadius: '12px',
             fontFamily: 'monospace',
             fontSize: '13px',

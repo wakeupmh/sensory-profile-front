@@ -236,6 +236,9 @@ const Menu: React.FC = () => {
                   style={{
                     ...navLinkStyle(false),
                     padding: '8px',
+                    minWidth: '44px',
+                    minHeight: '44px',
+                    justifyContent: 'center',
                   }}
                 >
                   <MagnifyingGlassIcon width={18} height={18} />

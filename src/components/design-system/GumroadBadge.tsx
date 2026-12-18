@@ -1,6 +1,6 @@
 import React from 'react';
 import { Badge } from '@radix-ui/themes';
-import { colors, radii, typography } from '../../theme/tokens';
+import { borders, colors, radii, typography } from '../../theme/tokens';
 
 type BadgeColor = 'yellow' | 'cyan' | 'salmon' | 'mint' | 'lavender' | 'peach' | 'cream' | 'ink';
 
@@ -30,7 +30,7 @@ const GumroadBadge: React.FC<GumroadBadgeProps> = ({ children, color = 'yellow',
       style={{
         backgroundColor: palette.bg,
         color: palette.text,
-        border: `2px solid ${colors.ink}`,
+        border: borders.default,
         borderRadius: radii.pill,
         padding: '4px 12px',
         fontFamily: typography.caption.font,

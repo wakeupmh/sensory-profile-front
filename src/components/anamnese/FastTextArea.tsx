@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useId, useRef, memo } from 'react';
 import { Flex, TextArea } from '@radix-ui/themes';
-import { colors, shadows, radii, typography } from '../../theme/tokens';
+import { borders, colors, shadows, radii, typography } from '../../theme/tokens';
 import DictateButton from '../design-system/DictateButton';
 
 interface FastTextAreaProps {
@@ -115,7 +115,7 @@ const FastTextArea = memo(({
         style={{
           backgroundColor: colors.canvas,
           color: colors.ink,
-          border: `2px solid ${colors.ink}`,
+          border: borders.default,
           borderRadius: radii.md,
           boxShadow: shadows.input,
           padding: '12px 16px',

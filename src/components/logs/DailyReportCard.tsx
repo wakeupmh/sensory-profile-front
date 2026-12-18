@@ -13,7 +13,7 @@ import { formatLocalDate } from '../../utils/date';
 import { LOG_TYPE_LABELS } from '../../types/logs';
 import type { LogType } from '../../types/logs';
 import type { DailyReport, SuggestedLog } from '../../types/dailyReports';
-import { colors, spacing, shadows, radii, fonts } from '../../theme/tokens';
+import { borders, colors, spacing, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import QuietTag from '../domain/QuietTag';
@@ -161,7 +161,7 @@ export function DailyReportCard({
       )}
 
       {expanded && (
-        <Box mt="4" style={{ borderTop: `2px solid ${colors.ink}`, paddingTop: spacing.md }}>
+        <Box mt="4" style={{ borderTop: borders.default, paddingTop: spacing.md }}>
           {readStringList(report.structured?.highlights).length > 0 ? (
             <Box mb="3">
               <GumroadHeading level="title-sm" as="h4">{t('p1Daily.highlights')}</GumroadHeading>
@@ -201,7 +201,7 @@ export function DailyReportCard({
                     <Box
                       key={key}
                       style={{
-                        border: `2px solid ${colors.ink}`,
+                        border: borders.default,
                         borderRadius: radii.md,
                         padding: spacing.sm,
                       }}
@@ -283,7 +283,7 @@ export function DailyReportCard({
                       minHeight: '140px',
                       padding: '10px 12px',
                       backgroundColor: 'transparent',
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                       borderRadius: radii.sm,
                       boxShadow: shadows.input,
                       fontFamily: fonts.body,

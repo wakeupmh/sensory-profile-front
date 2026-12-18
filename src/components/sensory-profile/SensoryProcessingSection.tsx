@@ -4,7 +4,7 @@ import { FormData, FrequencyResponse, SensoryItem } from './types';
 import { getInstrument } from '../../instruments';
 import { Box, TextArea } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { colors, shadows, radii, typography } from '../../theme/tokens';
+import { borders, colors, shadows, radii, typography } from '../../theme/tokens';
 import GumroadHeading from '../design-system/GumroadHeading';
 import DictateButton from '../design-system/DictateButton';
 import type { InstrumentSection, ResponseScale } from '../../instruments/types';
@@ -82,7 +82,7 @@ const SensorySection = memo(({
           style={{
             width: '100%',
             backgroundColor: colors.canvas,
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             borderRadius: radii.md,
             boxShadow: shadows.input,
             padding: '12px 16px',

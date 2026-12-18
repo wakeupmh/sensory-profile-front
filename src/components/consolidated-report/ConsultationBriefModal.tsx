@@ -6,7 +6,7 @@ import { CheckIcon, CopyIcon, FileTextIcon, InfoCircledIcon } from '@radix-ui/re
 import { consultationBriefApi, AIRateLimitError } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { ConsultationBrief } from '../../types/consultationBrief';
-import { colors, radii, fonts, spacing } from '../../theme/tokens';
+import { borders, colors, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import PrintBrandHeader from '../brand/PrintBrandHeader';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
@@ -168,7 +168,7 @@ const ConsultationBriefModal: React.FC<ConsultationBriefModalProps> = ({ isOpen,
                   onClick={() => setPeriodDays(opt)}
                   style={{
                     padding: '4px 14px',
-                    border: `2px solid ${colors.ink}`,
+                    border: borders.default,
                     borderRadius: radii.pill,
                     cursor: 'pointer',
                     fontSize: '13px',
@@ -221,7 +221,7 @@ const ConsultationBriefModal: React.FC<ConsultationBriefModalProps> = ({ isOpen,
             <Box
               id="consultation-brief-print"
               style={{
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 borderRadius: radii.md,
                 padding: spacing.lg,
                 backgroundColor: colors.surface,

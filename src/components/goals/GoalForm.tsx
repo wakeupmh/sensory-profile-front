@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { colors, shadows, radii, fonts } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import DictateButton from '../design-system/DictateButton';
 import type { Goal, CreateGoalPayload, UpdateGoalPayload, GoalDomain, GoalMeasure, GoalStatus } from '../../types/goals';
@@ -20,7 +20,7 @@ const chip = (on: boolean): React.CSSProperties => ({
   minHeight: '44px',
   padding: '6px 14px',
   borderRadius: radii.pill,
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   background: on ? colors.ink : colors.surface,
   color: on ? colors.canvas : colors.ink,
   fontFamily: fonts.display,
@@ -47,7 +47,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   height: '44px',
   padding: '0 12px',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   fontFamily: fonts.display,
   fontSize: '16px',

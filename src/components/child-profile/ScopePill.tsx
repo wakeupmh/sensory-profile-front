@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, radii } from '../../theme/tokens';
+import { borders, colors, radii } from '../../theme/tokens';
 
 interface ScopePillProps {
   label: string;
@@ -17,7 +17,7 @@ const ScopePill: React.FC<ScopePillProps> = ({ label, active, onClick, disabled 
     style={{
       padding: '5px 14px',
       borderRadius: radii.pill,
-      border: `2px solid ${colors.ink}`,
+      border: borders.default,
       backgroundColor: active ? colors['brand-cyan'] : 'transparent',
       color: colors.ink,
       fontWeight: 700,

@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { colors, radii, typography } from '../../theme/tokens';
+import { borders, colors, radii, typography } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import SensoryProcessingSection from './SensoryProcessingSection';
 import type { FormData, FrequencyResponse } from './types';
@@ -206,7 +206,7 @@ export const OneQuestionFlow: React.FC<Omit<Props, 'updateFormData' | 'disabled'
                 textAlign: 'left',
                 fontSize: '18px',
                 fontFamily: typography['body-md'].font,
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 borderRadius: radii.md,
                 background: selected ? colors.ink : colors.canvas,
                 color: selected ? colors.canvas : colors.ink,

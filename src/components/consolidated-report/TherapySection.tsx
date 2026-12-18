@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ConsolidatedTherapy } from '../../types/consolidatedReport';
 import { THERAPY_TYPE_LABELS } from '../../types/consolidatedReport';
-import { colors, fonts, itemCardStyle } from '../../theme/tokens';
+import { borders, colors, fonts, itemCardStyle } from '../../theme/tokens';
 
 interface Props {
   data: ConsolidatedTherapy;
@@ -37,7 +37,7 @@ const TherapySection: React.FC<Props> = ({ data }) => {
               key={type}
               style={{
                 background: colors['brand-cyan'],
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 borderRadius: '9999px',
                 padding: '2px 12px',
                 fontSize: '0.8rem',
@@ -65,7 +65,7 @@ const TherapySection: React.FC<Props> = ({ data }) => {
                 key={th.id}
                 style={{
                   background: colors.canvas,
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: '10px',
                   padding: '4px 12px',
                   fontSize: '0.85rem',

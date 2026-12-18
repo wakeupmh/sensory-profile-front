@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
-import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import type { FoodData } from '../../types/logs';
 
@@ -9,7 +9,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 12px',
   backgroundColor: 'transparent',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   boxShadow: shadows.input,
   fontFamily: fonts.body,
@@ -74,7 +74,7 @@ export default function FoodLogForm({ onSubmit, isLoading, initial }: FoodLogFor
                 style={{
                   padding: '8px 14px',
                   backgroundColor: meal === value ? colors['brand-peach'] : colors.surface,
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: radii.pill,
                   boxShadow: meal === value ? shadows['button-active'] : shadows.button,
                   cursor: 'pointer',

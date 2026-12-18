@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import { GumroadText } from '../design-system/GumroadHeading';
 import GumroadModal from '../design-system/GumroadModal';
@@ -33,7 +33,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   height: '44px',
   padding: '0 12px',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   fontFamily: fonts.display,
   fontSize: '14px',
@@ -179,7 +179,7 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
       maxWidth="460px"
       closeDisabled={uploading}
     >
-        <Flex align="center" gap="3" mb="4" style={{ padding: '12px', border: `2px solid ${colors.ink}`, borderRadius: radii.md, backgroundColor: colors.surface }}>
+        <Flex align="center" gap="3" mb="4" style={{ padding: '12px', border: borders.default, borderRadius: radii.md, backgroundColor: colors.surface }}>
           <DocumentTypeIcon mimeType={file.type} size={28} />
           <Flex direction="column" style={{ minWidth: 0 }}>
             <GumroadText level="body-sm" as="span" style={{ fontWeight: 600, wordBreak: 'break-word' }}>{file.name}</GumroadText>
@@ -253,7 +253,7 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
 
         {uploading && (
           <div style={{ marginBottom: spacing.md }}>
-            <div role="progressbar" aria-label={t('cDocuments.uploadProgressAria')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} style={{ width: '100%', height: '18px', border: `2px solid ${colors.ink}`, borderRadius: radii.pill, backgroundColor: colors.surface, overflow: 'hidden' }}>
+            <div role="progressbar" aria-label={t('cDocuments.uploadProgressAria')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} style={{ width: '100%', height: '18px', border: borders.default, borderRadius: radii.pill, backgroundColor: colors.surface, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${progress}%`, backgroundColor: success ? colors['brand-mint'] : colors['brand-cyan'], transition: 'width 0.15s ease' }} />
             </div>
             <GumroadText level="caption" as="p" role="status" style={{ marginTop: '4px', opacity: 0.7 }}>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { colors, fonts, radii } from '../../theme/tokens';
+import { borders, colors, fonts, radii } from '../../theme/tokens';
 import { GumroadText } from '../design-system/GumroadHeading';
 import '../../styles/docsQuick.css';
 import { DOC_TYPE_PRESETS, presetExpiry, type DocTypePreset, type DocTypePresetId } from './docTypePresets';
@@ -43,7 +43,7 @@ const DocumentTypeChips: React.FC<DocumentTypeChipsProps> = ({ onPick, disabled 
                 fontFamily: fonts.display,
                 backgroundColor: isOn ? colors['brand-lavender'] : colors.surface,
                 color: colors.ink,
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 borderRadius: radii.pill,
               }}
             >

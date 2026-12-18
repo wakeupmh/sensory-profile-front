@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { colors, fonts, radii } from '../../theme/tokens';
+import { borders, colors, fonts, radii } from '../../theme/tokens';
 import type { RasterizedPage } from './pdfExport';
 import type { SmartFormParseProgress } from './parseProgress';
 import { personalize } from './simpleFlow';
@@ -100,7 +100,7 @@ const WaitingCompanion: React.FC<WaitingCompanionProps> = ({ progress, pages, ch
             fontWeight: 600,
             color: colors.ink,
             background: colors.surface,
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             borderRadius: radii.pill,
             cursor: 'pointer',
           }}

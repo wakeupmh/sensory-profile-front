@@ -1,7 +1,7 @@
 import { memo, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from '@radix-ui/themes';
-import { colors, shadows, radii, typography } from '../../theme/tokens';
+import { borders, colors, shadows, radii, typography } from '../../theme/tokens';
 import { useOptionalTheme } from '../../context/ThemeContext';
 
 interface SelectOption {
@@ -92,7 +92,7 @@ const FastSelect = memo(({
           padding: '12px 40px 12px 16px',
           color: value === '' ? colors['ink-muted'] : colors.ink,
           backgroundColor: colors.canvas,
-          border: `2px solid ${colors.ink}`,
+          border: borders.default,
           borderRadius: radii.md,
           boxShadow: shadows.input,
           boxSizing: 'border-box',

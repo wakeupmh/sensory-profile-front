@@ -9,7 +9,7 @@ import type { CreateReminderPayload, UpcomingReminder } from '../../types/remind
 import { REMINDER_ORIGIN_ICONS } from '../../types/reminders';
 import type { ReminderPerson } from '../../types/reminders';
 import '../../styles/tasks.css';
-import { colors, radii, shadows } from '../../theme/tokens';
+import { borders, colors, radii, shadows } from '../../theme/tokens';
 import { generateICS, downloadICS, dateOnlyFromISOString } from '../../utils/ics';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
@@ -213,7 +213,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
                 gap="3"
                 style={{
                   background: colors.surface,
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: radii.md,
                   padding: '12px 14px',
                   boxShadow: shadows['card-sm'],
@@ -232,7 +232,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
                       height: '28px',
                       flexShrink: 0,
                       borderRadius: radii.full,
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                       backgroundColor: isCompleting ? colors['brand-mint'] : colors.canvas,
                       cursor: 'pointer',
                       display: 'flex',
@@ -272,7 +272,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
                         fontWeight: 700,
                         padding: '2px 8px',
                         borderRadius: radii.pill,
-                        border: `1.5px solid ${colors.ink}`,
+                        border: borders.default,
                         backgroundColor: item.origin === 'manual' ? colors['brand-lavender'] : colors['surface-cream'],
                       }}
                     >
@@ -296,7 +296,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
                     height: '28px',
                     flexShrink: 0,
                     borderRadius: radii.md,
-                    border: `2px solid ${colors.ink}`,
+                    border: borders.default,
                     backgroundColor: colors.canvas,
                     cursor: 'pointer',
                     display: 'flex',
@@ -319,7 +319,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
                       height: '28px',
                       flexShrink: 0,
                       borderRadius: radii.md,
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                       backgroundColor: colors.canvas,
                       cursor: 'pointer',
                       display: 'flex',
@@ -342,7 +342,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
                       height: '28px',
                       flexShrink: 0,
                       borderRadius: radii.md,
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                       backgroundColor: colors.canvas,
                       cursor: 'pointer',
                       display: 'flex',

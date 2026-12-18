@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from '@radix-ui/themes';
-import { colors, shadows, radii, typography } from '../../theme/tokens';
+import { borders, colors, shadows, radii, typography } from '../../theme/tokens';
 
 type ButtonVariant = 'primary' | 'secondary' | 'on-color' | 'danger' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';
@@ -33,22 +33,22 @@ const variantMap: Record<ButtonVariant, React.CSSProperties> = {
   primary: {
     backgroundColor: colors.ink,
     color: colors.surface,
-    border: `2px solid ${colors.ink}`,
+    border: borders.default,
   },
   secondary: {
     backgroundColor: colors.canvas,
     color: colors.ink,
-    border: `2px solid ${colors.ink}`,
+    border: borders.default,
   },
   'on-color': {
     backgroundColor: colors.surface,
     color: colors.ink,
-    border: `2px solid ${colors.ink}`,
+    border: borders.default,
   },
   danger: {
     backgroundColor: colors['brand-salmon'],
     color: colors['ink-on-brand'],
-    border: `2px solid ${colors.ink}`,
+    border: borders.default,
   },
   ghost: {
     backgroundColor: 'transparent',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, radii } from '../../theme/tokens';
+import { borders, radii } from '../../theme/tokens';
 
 interface GumroadSkeletonProps {
   width?: string | number;
@@ -23,7 +23,7 @@ const GumroadSkeleton: React.FC<GumroadSkeletonProps> = ({
   const base: React.CSSProperties = {
     width,
     height: height ?? (variant === 'text' ? '14px' : variant === 'circle' ? width : '48px'),
-    border: variant === 'text' ? `1.5px solid ${colors.ink}` : `2px solid ${colors.ink}`,
+    border: variant === 'text' ? borders.hairline : borders.default,
     borderRadius: variant === 'circle' ? '50%' : variant === 'text' ? radii.xs : radii.md,
     flexShrink: 0,
     ...style,

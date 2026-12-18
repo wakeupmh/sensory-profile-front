@@ -1,6 +1,6 @@
 import React from "react";
 import { Box } from "@radix-ui/themes";
-import { colors, radii } from "../../theme/tokens";
+import { borders, radii } from "../../theme/tokens";
 import { useTranslation } from "react-i18next";
 import GumroadHeading, { GumroadText } from "../design-system/GumroadHeading";
 
@@ -55,7 +55,7 @@ const InstructionsSection: React.FC = () => {
                   display: 'inline-block',
                   minWidth: 100,
                   textAlign: 'center',
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                 }}
               >
                 {t(`assessmentForm.instructions.options.${option.key}.label`)}

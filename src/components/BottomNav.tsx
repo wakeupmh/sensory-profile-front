@@ -115,7 +115,20 @@ const BottomNav: React.FC = () => {
                 <button
                   type="button"
                   aria-label={t('nav.close')}
-                  style={{ border: 'none', background: 'transparent', color: colors.ink, cursor: 'pointer', padding: '4px' }}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    color: colors.ink,
+                    cursor: 'pointer',
+                    padding: '4px',
+                    minWidth: '44px',
+                    minHeight: '44px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: '10px',
+                    margin: '-8px -8px -8px 0',
+                  }}
                 >
                   <Cross2Icon width={18} height={18} />
                 </button>
