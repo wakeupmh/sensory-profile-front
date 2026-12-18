@@ -10,6 +10,7 @@ import {
   BadgeIcon,
   ChatBubbleIcon,
   ActivityLogIcon,
+  CalendarIcon,
   DownloadIcon,
   FaceIcon, IdCardIcon,
   DotsHorizontalIcon,
@@ -17,7 +18,7 @@ import {
 import { childApi, dataExportApi } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { colors, spacing, tapTargetStyle } from '../theme/tokens';
+import { borders, colors, spacing, tapTargetStyle } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -199,26 +200,41 @@ const ChildProfilePage = () => {
             color="cream"
             shadow="md"
             padding="lg"
+            className={isEditing ? undefined : 'vela-sky-hero'}
             style={{
               marginBottom: spacing.lg,
               // The child's page opens under the caregiver's own sky; editing returns to paper.
-              ...(isEditing
-                ? {}
-                : { background: sky.sky, color: skyInk, position: 'relative', overflow: 'hidden', paddingBottom: 40 }),
+              background: isEditing ? colors['surface-cream'] : sky.sky,
+              color: isEditing ? colors.ink : skyInk,
+              padding: isEditing ? spacing.xl : `${spacing.xl} ${spacing.xl} 52px`,
+              position: 'relative',
+              overflow: 'hidden',
             }}
           >
             {!isEditing && (
-              <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 18, background: sky.sea }}>
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: 18,
+                  background: sky.sea,
+                  pointerEvents: 'none',
+                  zIndex: 0,
+                }}
+              >
                 <div className="vs-wave" style={{ position: 'absolute', left: 0, right: 0, top: -7, height: 8, backgroundImage: waveSvg(sky.sea), backgroundRepeat: 'repeat-x' }} />
               </div>
             )}
-            <Flex justify="between" align="start" gap="3" wrap="wrap">
+            <Flex justify="between" align="start" gap="3" wrap="wrap" style={{ position: 'relative', zIndex: 1 }}>
               <Box style={{ flex: '1 1 220px', minWidth: 'min(220px, 100%)' }}>
                 <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs, wordBreak: 'break-word' }}>
                   {child.name}
                 </GumroadHeading>
                 {child.birthDate && (
-                  <GumroadText level="body-sm" as="p" style={{ opacity: 0.75 }}>
+                  <GumroadText level="body-sm" as="p" color={isEditing ? colors['ink-muted'] : skyInk} style={{ opacity: isEditing ? 1 : 0.9 }}>
                     {t('p1Profile.birth', { date: formatLocalDate(child.birthDate, i18n.language) })}
                   </GumroadText>
                 )}
@@ -264,10 +280,11 @@ const ChildProfilePage = () => {
                 style={{
                   marginTop: spacing.sm,
                   padding: spacing.sm,
-                  backgroundColor: 'rgba(255,255,255,0.82)',
+                  backgroundColor: 'rgba(255,255,255,0.86)',
                   color: '#0A0A1A',
                   borderRadius: '12px',
                   position: 'relative',
+                  zIndex: 1,
                 }}
               >
                 <GumroadText level="body-sm" as="p">{child.notes}</GumroadText>
@@ -342,7 +359,7 @@ const ChildProfilePage = () => {
 
           {/* Period selector */}
           <Box style={{ marginBottom: spacing.lg }}>
-            <GumroadText level="body-sm" as="p" style={{ marginBottom: spacing.xs, opacity: 0.7, fontWeight: 600 }}>
+            <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginBottom: spacing.xs, fontWeight: 600 }}>
               {t('p1Profile.periodLabel')}
             </GumroadText>
             <Flex gap="2" wrap="wrap">
@@ -357,14 +374,14 @@ const ChildProfilePage = () => {
                   <span
                     style={{
                       padding: '6px 16px',
-                      border: `2px solid ${colors.ink}`,
+                      border: periodDays === days ? `2px solid ${colors.ink}` : borders.default,
                       borderRadius: '9999px',
                       fontFamily: 'Inter, sans-serif',
                       fontSize: '13px',
                       fontWeight: 600,
                       backgroundColor: periodDays === days ? colors.ink : 'transparent',
                       color: periodDays === days ? colors.canvas : colors.ink,
-                      transition: 'background-color 0.12s ease',
+                      transition: 'background-color 0.12s ease, border-color 0.12s ease',
                     }}
                   >
                     {t('p1Profile.days', { count: days })}
@@ -451,7 +468,8 @@ const ChildProfilePage = () => {
               </Link>
             </GumroadButton>
             <GumroadButton variant="secondary" size="md" onClick={() => setBriefModalOpen(true)}>
-              <span aria-hidden="true">🩺</span> {t('p1Profile.prepConsult')}
+              <CalendarIcon aria-hidden="true" />
+              {t('p1Profile.prepConsult')}
             </GumroadButton>
             <GumroadButton variant="secondary" size="md" asChild>
               <Link to={`/children/${childId}/turno`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>

@@ -45,6 +45,11 @@
         "title": "Papers",
         "subtitle": "Documents, deadlines and ready-made texts, in one place."
       },
+      "reports": {
+        "badge": "Reviews",
+        "title": "Progress reports & reviews",
+        "hint": "Upload therapy, school, or medical reports — Vela summarizes in plain language and updates the profile in 1 tap."
+      },
       "pack": {
         "title": "Build a pack",
         "hint": "Gather what the school, the doctor or the plan asked for."

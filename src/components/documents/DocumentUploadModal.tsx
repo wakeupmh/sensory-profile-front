@@ -9,10 +9,12 @@ import GumroadModal from '../design-system/GumroadModal';
 import DocumentTypeIcon from './DocumentTypeIcon';
 import DocumentTypeChips from './DocumentTypeChips';
 import { documentApi, appointmentApi, therapyApi, educationPlanApi, schoolCommApi } from '../../services/api';
+import { canAnalyzeDocument } from '../../services/api/documents';
 import { useAuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import type { DocumentRecord, DocumentResourceType } from '../../types/documents';
 import { DOCUMENT_RESOURCE_TYPE_LABELS, formatFileSize } from '../../types/documents';
+import './reports.css';
 
 interface ResourceOption {
   id: string;
@@ -24,7 +26,7 @@ interface DocumentUploadModalProps {
   file: File | null;
   childId: string;
   onClose: () => void;
-  onUploaded: (document: DocumentRecord) => void;
+  onUploaded: (document: DocumentRecord, options?: { autoAnalyze?: boolean }) => void;
 }
 
 const inputStyle: React.CSSProperties = {
@@ -104,6 +106,7 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [autoAnalyze, setAutoAnalyze] = useState(true);
 
   useEffect(() => {
     if (!isOpen) {
@@ -115,6 +118,7 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
       setUploading(false);
       setError(null);
       setSuccess(false);
+      setAutoAnalyze(true);
     }
   }, [isOpen]);
 
@@ -134,6 +138,11 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
 
   if (!file) return null;
 
+  const fileAnalyzable = canAnalyzeDocument({
+    mimeType: file.type || 'application/octet-stream',
+    sizeBytes: file.size,
+  });
+
   const handleUpload = async () => {
     setUploading(true);
     setError(null);
@@ -151,8 +160,9 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
       await documentApi.uploadToPresignedUrl(uploadUrl, file, setProgress);
       setSuccess(true);
       toast.success(t('cDocuments.uploaded'));
-      onUploaded(document);
-      window.setTimeout(onClose, 700);
+      const shouldAnalyze = fileAnalyzable && autoAnalyze;
+      onUploaded(document, { autoAnalyze: shouldAnalyze });
+      window.setTimeout(onClose, shouldAnalyze ? 200 : 700);
     } catch {
       setError(t('cDocuments.uploadError'));
     } finally {
@@ -226,6 +236,19 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
               {t('cDocuments.expiryHint')}
             </GumroadText>
           </div>
+
+          {fileAnalyzable && (
+            <label className="report-review__auto-toggle" htmlFor="docupload-auto-analyze">
+              <input
+                id="docupload-auto-analyze"
+                type="checkbox"
+                checked={autoAnalyze}
+                disabled={uploading}
+                onChange={(e) => setAutoAnalyze(e.target.checked)}
+              />
+              <span>{t('docsQuick.reports.upload.autoAnalyzeLabel')}</span>
+            </label>
+          )}
         </Flex>
 
         {uploading && (

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import { colors, spacing, typography } from '../theme/tokens';
+import '../components/documents/reports.css';
 
 interface PapeisCard {
   key: 'pack' | 'expiring' | 'documents' | 'forms' | 'messages' | 'rights';
@@ -33,6 +34,12 @@ export default function PapeisPage() {
           {t('situations.papers.page.subtitle')}
         </GumroadText>
       </Flex>
+
+      <Link to="/documents" className="reports-papeis-entry" style={{ fontFamily: typography.caption.font }}>
+        <span className="reports-papeis-entry__badge">{t('situations.papers.reports.badge')}</span>
+        <span className="reports-papeis-entry__title">{t('situations.papers.reports.title')}</span>
+        <span className="reports-papeis-entry__hint">{t('situations.papers.reports.hint')}</span>
+      </Link>
 
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
         {CARDS.map((card) => (

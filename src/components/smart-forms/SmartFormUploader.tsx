@@ -267,7 +267,7 @@ const SmartFormUploader: React.FC<SmartFormUploaderProps> = ({
                   padding: '4px 10px',
                   borderRadius: radii.pill,
                   backgroundColor: colors['accent-soft'],
-                  color: colors['accent-ink'],
+                  color: colors.ink,
                 }}
               >
                 {inspected.hasAcroform

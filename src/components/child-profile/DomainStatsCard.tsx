@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Flex } from '@radix-ui/themes';
-import { colors, radii, shadows, applyTypography } from '../../theme/tokens';
+import { borders, colors, radii, shadows, applyTypography } from '../../theme/tokens';
 import { GumroadText } from '../design-system/GumroadHeading';
 
 interface DomainStatsCardProps {
@@ -21,8 +21,10 @@ const DomainStatsCard: React.FC<DomainStatsCardProps> = ({ label, count, icon, h
         textDecoration: 'none',
         display: 'flex',
         flexDirection: 'column',
+        justifyContent: 'space-between',
+        height: '100%',
         backgroundColor: colors.surface,
-        border: `2px solid ${colors.ink}`,
+        border: borders.default,
         borderLeft: `6px solid ${accentColor}`,
         borderRadius: radii.md,
         boxShadow: shadows.card,
@@ -30,9 +32,9 @@ const DomainStatsCard: React.FC<DomainStatsCardProps> = ({ label, count, icon, h
         cursor: 'pointer',
       }}
     >
-      <Flex align="center" gap="2" style={{ marginBottom: '8px' }}>
-        <span aria-hidden="true" style={{ fontSize: '20px' }}>{icon}</span>
-        <GumroadText level="body-sm" as="span" style={{ opacity: 0.7, fontWeight: 600 }}>
+      <Flex align="center" gap="2" style={{ marginBottom: '12px' }}>
+        <span aria-hidden="true" style={{ fontSize: '20px', flexShrink: 0 }}>{icon}</span>
+        <GumroadText level="body-sm" as="span" color={colors['ink-muted']} style={{ fontWeight: 600 }}>
           {label}
         </GumroadText>
       </Flex>

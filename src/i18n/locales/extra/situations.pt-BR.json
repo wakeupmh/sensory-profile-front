@@ -45,6 +45,11 @@
         "title": "Papéis",
         "subtitle": "Documentos, prazos e textos prontos, num lugar só."
       },
+      "reports": {
+        "badge": "Devolutivas",
+        "title": "Devolutivas e relatórios",
+        "hint": "Suba relatórios da terapia, escola ou médico — a Vela resume em linguagem simples e atualiza o perfil com 1 toque."
+      },
       "pack": {
         "title": "Montar pacote",
         "hint": "Junte o que a escola, o médico ou o plano pediu."

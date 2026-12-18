@@ -73,4 +73,21 @@ describe('DocumentCard — interactions', () => {
     expect(onDelete).toHaveBeenCalledWith('doc-1');
     expect(onOpen).not.toHaveBeenCalled();
   });
+
+  it('shows and triggers "Ler e atualizar perfil" without opening preview', async () => {
+    const onOpen = vi.fn();
+    const onAnalyze = vi.fn();
+    const doc = makeDocument({ title: 'devolutiva_fono.pdf', createdAt: '2026-10-01T12:00:00.000Z' });
+    render(<DocumentCard document={doc} onOpen={onOpen} onDelete={vi.fn()} onAnalyze={onAnalyze} />);
+    expect(screen.getByText('Fonoaudiologia')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ler e atualizar perfil' }));
+    expect(onAnalyze).toHaveBeenCalledWith(doc);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('hides the analyze button for unsupported file types like video', () => {
+    const doc = makeDocument({ mimeType: 'video/mp4' });
+    render(<DocumentCard document={doc} onOpen={vi.fn()} onDelete={vi.fn()} onAnalyze={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Ler e atualizar perfil' })).not.toBeInTheDocument();
+  });
 });

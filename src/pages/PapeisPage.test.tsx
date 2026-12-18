@@ -15,6 +15,7 @@ describe('PapeisPage', () => {
 
     const links = screen.getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/documents',
       '/papeis/pacote',
       '/papeis/papelada',
       '/documents',
@@ -22,8 +23,8 @@ describe('PapeisPage', () => {
       '/mensagens',
       '/direitos',
     ]);
-    expect(links[0]).toHaveTextContent('Montar pacote');
-    expect(links[0]).toHaveTextContent('Junte o que a escola, o médico ou o plano pediu.');
-    expect(links[1]).toHaveTextContent('Papelada');
+    expect(links[1]).toHaveTextContent('Montar pacote');
+    expect(links[1]).toHaveTextContent('Junte o que a escola, o médico ou o plano pediu.');
+    expect(links[2]).toHaveTextContent('Papelada');
   });
 });

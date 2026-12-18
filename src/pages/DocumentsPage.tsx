@@ -1,8 +1,15 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex, AlertDialog } from '@radix-ui/themes';
-import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
+import { ExclamationTriangleIcon, ReaderIcon, UploadIcon } from '@radix-ui/react-icons';
 import { documentApi } from '../services/api';
+import {
+  inferDocumentSpecialty,
+  specialtyToFilterKey,
+  type ReportAnalysisResult,
+  type ReportFilterKey,
+  type ReportSpecialty,
+} from '../services/api/documents';
 import type { DocumentRecord } from '../types/documents';
 import { getExpiryStatus } from '../types/documents';
 import { useToast } from '../context/ToastContext';
@@ -19,21 +26,58 @@ import UploadDropzone from '../components/documents/UploadDropzone';
 import DocumentUploadModal from '../components/documents/DocumentUploadModal';
 import DocumentCard from '../components/documents/DocumentCard';
 import DocumentPreviewModal from '../components/documents/DocumentPreviewModal';
+import ReportAnalyzeModal from '../components/documents/ReportAnalyzeModal';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
 import RequestDocumentCard from '../components/documents/RequestDocumentCard';
+import '../components/documents/reports.css';
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
 const ACCEPTED_PREFIXES = ['application/pdf', 'image/', 'video/'];
 
+const SPECIALTY_FILTERS: readonly ReportFilterKey[] = [
+  'all',
+  'fonoaudiologia',
+  'terapia_ocupacional',
+  'psicologia',
+  'neuropediatria',
+  'escola',
+  'outro',
+] as const;
+
+interface AnalyzedMeta {
+  specialty: ReportSpecialty;
+  reportDate: string | null;
+  applied: boolean;
+}
+
+function timelineMonthKey(iso: string): string {
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T12:00:00`) : new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return '0000-00';
+  const y = parsed.getFullYear();
+  const m = String(parsed.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+function formatMonthLabel(monthKey: string, lang: string): string {
+  if (monthKey === '0000-00') return '';
+  const [y, m] = monthKey.split('-').map(Number);
+  const date = new Date(y, (m || 1) - 1, 1);
+  return date.toLocaleDateString(lang, { month: 'long', year: 'numeric' });
+}
+
 export default function DocumentsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toast = useToast();
   const { children, childrenLoaded, childrenError, reloadChildren, selectedChildId, setSelectedChildId, effectiveChildId, getTokenRef } = useDomainPage();
 
+  const quickFileInputRef = useRef<HTMLInputElement>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [previewDoc, setPreviewDoc] = useState<DocumentRecord | null>(null);
+  const [analyzingDoc, setAnalyzingDoc] = useState<DocumentRecord | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [activeFilter, setActiveFilter] = useState<ReportFilterKey>('all');
+  const [analyzedMetaById, setAnalyzedMetaById] = useState<Record<string, AnalyzedMeta>>({});
 
   const { data, loading, error, reload: fetchDocuments, setData } = useDomainResource(
     (token) => documentApi.list(token, { childId: effectiveChildId }),
@@ -42,8 +86,11 @@ export default function DocumentsPage() {
   );
 
   const documents = useMemo(() => data ?? [], [data]);
-  // Atualização otimista: o upload aparece na hora, sem esperar uma nova
-  // busca. Era `setDocuments` antes de a busca virar hook.
+  const selectedChild = useMemo(
+    () => children.find((c) => c.id === effectiveChildId) ?? null,
+    [children, effectiveChildId],
+  );
+
   const setDocuments = (update: (previous: DocumentRecord[]) => DocumentRecord[]) =>
     setData((previous) => update(previous ?? []));
 
@@ -60,14 +107,39 @@ export default function DocumentsPage() {
     setPendingFile(file);
   };
 
-  const handleUploaded = (doc: DocumentRecord) => {
+  const handleUploaded = (doc: DocumentRecord, options?: { autoAnalyze?: boolean }) => {
     setDocuments((prev) => [doc, ...prev]);
+    if (options?.autoAnalyze) {
+      setAnalyzingDoc(doc);
+    }
   };
 
   const handleUpdated = (doc: DocumentRecord) => {
     setDocuments((prev) => prev.map((d) => (d.id === doc.id ? doc : d)));
     setPreviewDoc(doc);
   };
+
+  const handleAnalyzed = useCallback((docId: string, result: ReportAnalysisResult) => {
+    setAnalyzedMetaById((prev) => ({
+      ...prev,
+      [docId]: {
+        specialty: result.specialty,
+        reportDate: result.reportDate,
+        applied: prev[docId]?.applied ?? false,
+      },
+    }));
+  }, []);
+
+  const handleApplied = useCallback((docId: string, result: ReportAnalysisResult) => {
+    setAnalyzedMetaById((prev) => ({
+      ...prev,
+      [docId]: {
+        specialty: result.specialty,
+        reportDate: result.reportDate,
+        applied: true,
+      },
+    }));
+  }, []);
 
   const handleDelete = async (id: string) => {
     setDeletingId(null);
@@ -89,13 +161,64 @@ export default function DocumentsPage() {
     [documents],
   );
 
+  const filterCounts = useMemo(() => {
+    const counts: Record<ReportFilterKey, number> = {
+      all: documents.length,
+      fonoaudiologia: 0,
+      terapia_ocupacional: 0,
+      psicologia: 0,
+      neuropediatria: 0,
+      escola: 0,
+      outro: 0,
+    };
+    for (const doc of documents) {
+      const spec = analyzedMetaById[doc.id]?.specialty ?? inferDocumentSpecialty(doc);
+      counts[specialtyToFilterKey(spec)] += 1;
+    }
+    return counts;
+  }, [documents, analyzedMetaById]);
+
+  const filteredDocuments = useMemo(() => {
+    if (activeFilter === 'all') return documents;
+    return documents.filter((doc) => {
+      const spec = analyzedMetaById[doc.id]?.specialty ?? inferDocumentSpecialty(doc);
+      return specialtyToFilterKey(spec) === activeFilter;
+    });
+  }, [documents, activeFilter, analyzedMetaById]);
+
+  // Group into calm chronological month/year timeline buckets (newest first)
+  const timelineGroups = useMemo(() => {
+    const getSortDate = (doc: DocumentRecord) =>
+      analyzedMetaById[doc.id]?.reportDate || doc.createdAt || '';
+
+    const sorted = [...filteredDocuments].sort((a, b) => {
+      const da = new Date(getSortDate(a)).getTime() || 0;
+      const db = new Date(getSortDate(b)).getTime() || 0;
+      return db - da;
+    });
+
+    const buckets = new Map<string, DocumentRecord[]>();
+    for (const doc of sorted) {
+      const key = timelineMonthKey(getSortDate(doc));
+      const existing = buckets.get(key);
+      if (existing) existing.push(doc);
+      else buckets.set(key, [doc]);
+    }
+
+    return Array.from(buckets.entries()).map(([monthKey, items]) => ({
+      monthKey,
+      label: formatMonthLabel(monthKey, i18n.language) || t('docsQuick.reports.timeline.undated'),
+      items,
+    }));
+  }, [filteredDocuments, analyzedMetaById, i18n.language, t]);
 
   if (childrenLoaded && !childrenError && children.length === 0) {
     return <NoChildrenPage title={t('p1Documents.title')} subtitle={t('p1Documents.subtitle')} />;
   }
+
   return (
     <Box>
-      <Flex justify="between" align={{ initial: 'start', sm: 'center' }} mb="6" gap="4" direction={{ initial: 'column', sm: 'row' }}>
+      <Flex justify="between" align={{ initial: 'start', sm: 'center' }} mb="5" gap="4" direction={{ initial: 'column', sm: 'row' }}>
         <Box>
           <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
             {t('p1Documents.title')}
@@ -106,14 +229,52 @@ export default function DocumentsPage() {
         </Box>
       </Flex>
 
-      <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} loading={!childrenLoaded} />
+      {/* Warm Mar vivo Hero / CTA Card */}
+      <section className="reports-hero" aria-label={t('docsQuick.reports.hero.title')}>
+        <div className="reports-hero__inner">
+          <div>
+            <span className="reports-hero__eyebrow">
+              <ReaderIcon width={12} height={12} aria-hidden="true" />
+              {t('docsQuick.reports.hero.eyebrow')}
+            </span>
+            <GumroadHeading level="title-lg" as="h2" className="reports-hero__title">
+              {t('docsQuick.reports.hero.title')}
+            </GumroadHeading>
+            <GumroadText level="body-sm" as="p" className="reports-hero__subtitle">
+              {t('docsQuick.reports.hero.subtitle')}
+            </GumroadText>
+          </div>
+          <div className="reports-hero__actions">
+            <div className="reports-hero__sail" aria-hidden="true">
+              <HorizonGlyph size={56} />
+            </div>
+            <input
+              ref={quickFileInputRef}
+              type="file"
+              accept="application/pdf,image/*"
+              style={{ display: 'none' }}
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) handleFileSelected(file);
+                e.target.value = '';
+              }}
+            />
+            <GumroadButton
+              variant="primary"
+              size="md"
+              disabled={!effectiveChildId}
+              onClick={() => quickFileInputRef.current?.click()}
+            >
+              <UploadIcon width={16} height={16} aria-hidden="true" />
+              {t('docsQuick.reports.hero.cta')}
+            </GumroadButton>
+          </div>
+        </div>
+      </section>
 
-      {effectiveChildId && (
-        <RequestDocumentCard
-          documents={documents}
-          childName={children.find((c) => c.id === effectiveChildId)?.name}
-        />
-      )}
+      <ChildSelector children={children} selectedChildId={selectedChildId} onChange={setSelectedChildId} loading={!childrenLoaded} />
 
       {expiringCount > 0 && (
         <div role="alert" className="vela-notice" style={{ marginBottom: spacing.md }}>
@@ -145,6 +306,32 @@ export default function DocumentsPage() {
             )}
           </Box>
 
+          {/* Specialty filter chips */}
+          {documents.length > 0 && (
+            <div
+              className="reports-filters"
+              role="group"
+              aria-label={t('docsQuick.reports.filters.ariaLabel')}
+            >
+              {SPECIALTY_FILTERS.map((key) => {
+                const isActive = activeFilter === key;
+                const count = filterCounts[key];
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={isActive}
+                    className="reports-chip"
+                    onClick={() => setActiveFilter(key)}
+                  >
+                    <span>{t(`docsQuick.reports.filters.${key}`)}</span>
+                    <span className="reports-chip__count">({count})</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {loading ? (
             <DocumentsGridSkeleton />
           ) : error ? (
@@ -158,13 +345,51 @@ export default function DocumentsPage() {
                 </GumroadText>
               </Flex>
             </div>
+          ) : filteredDocuments.length === 0 ? (
+            <div className="vela-learn-empty">
+              <Flex direction="column" align="center" gap="3">
+                <GumroadText level="body-sm" as="p" style={{ color: colors['ink-muted'] }}>
+                  {t('docsQuick.reports.filters.emptyFiltered')}
+                </GumroadText>
+                <GumroadButton variant="secondary" size="sm" onClick={() => setActiveFilter('all')}>
+                  {t('docsQuick.reports.filters.clear')}
+                </GumroadButton>
+              </Flex>
+            </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '16px' }}>
-              {documents.map((doc) => (
-                <DocumentCard key={doc.id} document={doc} onOpen={setPreviewDoc} onDelete={setDeletingId} />
+            <div className="reports-timeline" style={{ marginBottom: spacing.xl }}>
+              {timelineGroups.map((group) => (
+                <section key={group.monthKey} className="reports-timeline__group" aria-label={group.label}>
+                  <div className="reports-timeline__heading">
+                    <span className="reports-timeline__dot" aria-hidden="true" />
+                    <span className="reports-timeline__label">{group.label}</span>
+                  </div>
+                  <div className="reports-timeline__grid">
+                    {group.items.map((doc) => {
+                      const meta = analyzedMetaById[doc.id];
+                      return (
+                        <DocumentCard
+                          key={doc.id}
+                          document={doc}
+                          onOpen={setPreviewDoc}
+                          onDelete={setDeletingId}
+                          onAnalyze={setAnalyzingDoc}
+                          specialtyOverride={meta?.specialty}
+                          reportDateOverride={meta?.reportDate}
+                          analyzed={meta?.applied}
+                        />
+                      );
+                    })}
+                  </div>
+                </section>
               ))}
             </div>
           )}
+
+          <RequestDocumentCard
+            documents={documents}
+            childName={selectedChild?.name}
+          />
         </>
       )}
 
@@ -177,6 +402,15 @@ export default function DocumentsPage() {
       />
 
       <DocumentPreviewModal document={previewDoc} onClose={() => setPreviewDoc(null)} onUpdated={handleUpdated} />
+
+      <ReportAnalyzeModal
+        document={analyzingDoc}
+        childId={effectiveChildId}
+        childName={selectedChild?.name}
+        onClose={() => setAnalyzingDoc(null)}
+        onAnalyzed={handleAnalyzed}
+        onApplied={handleApplied}
+      />
 
       <AlertDialog.Root open={!!deletingId} onOpenChange={(open) => !open && setDeletingId(null)}>
         <AlertDialog.Content size="2">
