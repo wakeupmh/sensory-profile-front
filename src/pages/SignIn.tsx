@@ -12,7 +12,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import { useAuthContext } from '../context/AuthContext';
 import { useOptionalTheme } from '../context/ThemeContext';
 import { Box, Flex } from '@radix-ui/themes';
-import { colors, radii, shadows, typography } from '../theme/tokens';
+import { borders, colors, radii, shadows, typography } from '../theme/tokens';
 import ThemeToggleButton from '../components/design-system/ThemeToggleButton';
 
 export default function SignIn() {
@@ -60,12 +60,12 @@ export default function SignIn() {
         className="vela-auth-card"
         style={{
           background: colors.canvas,
-          border: `2px solid ${colors.ink}`,
+          border: borders.default,
           borderRadius: radii.xl,
           padding: 'clamp(24px, 6vw, 48px)',
           width: '420px',
           maxWidth: '90vw',
-          boxShadow: `8px 8px 0px ${colors.ink}`,
+          boxShadow: shadows.card,
         }}
       >
         <div style={{ marginBottom: '32px', textAlign: 'center' }}>
@@ -91,8 +91,8 @@ export default function SignIn() {
                   brandButtonText: isDark ? '#0A0A1A' : '#FFFFFF',
                   inputBackground: colors.canvas,
                   inputText: colors.ink,
-                  inputBorder: colors.ink,
-                  inputBorderFocus: colors['brand-cyan'],
+                  inputBorder: colors.border,
+                  inputBorderFocus: colors.accent,
                   inputLabelText: colors.ink,
                   inputPlaceholder: colors['ink-muted'],
                   messageText: colors.ink,
@@ -116,14 +116,14 @@ export default function SignIn() {
             },
             style: {
               button: {
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 boxShadow: shadows.button,
                 fontFamily: typography.button.font,
                 fontWeight: typography.button.weight,
                 height: '44px',
               },
               input: {
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 boxShadow: shadows.input,
                 fontFamily: typography['body-md'].font,
                 height: '48px',

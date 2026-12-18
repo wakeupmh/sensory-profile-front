@@ -14,7 +14,7 @@ import GumroadInput from '../components/design-system/GumroadInput';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import InvitationTokenCard from '../components/sharing/InvitationTokenCard';
-import { colors, spacing, radii, shadows } from '../theme/tokens';
+import { borders, colors, spacing, radii, shadows } from '../theme/tokens';
 
 export default function CaregiversPage() {
   const { t } = useTranslation();
@@ -105,7 +105,7 @@ export default function CaregiversPage() {
             {childName ? t('p1Caregivers.titleOf', { name: childName }) : t('p1Caregivers.title')}
           </GumroadHeading>
         </Flex>
-        <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
+        <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
           {t('p1Caregivers.subtitle')}
         </GumroadText>
       </Box>
@@ -113,7 +113,7 @@ export default function CaregiversPage() {
       <GumroadCard color="cream" shadow="md" padding="md" style={{ marginBottom: spacing.lg }}>
         <form onSubmit={handleInvite}>
           <Flex gap="2" align="end" wrap="wrap">
-            <Box style={{ flex: 1, minWidth: 220 }}>
+            <Box style={{ flex: 1, minWidth: 'min(220px, 100%)' }}>
               <GumroadInput
                 label={t('p1Caregivers.nameLabel')}
                 placeholder={t('p1Caregivers.namePlaceholder')}
@@ -146,7 +146,7 @@ export default function CaregiversPage() {
         </GumroadCard>
       ) : loadFailed ? null : caregivers.length === 0 ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
-          <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+          <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
             {t('p1Caregivers.empty')}
           </GumroadText>
         </GumroadCard>
@@ -159,7 +159,7 @@ export default function CaregiversPage() {
                   <Box
                     style={{
                       width: 40, height: 40, borderRadius: radii.full,
-                      backgroundColor: colors.surface, border: `2px solid ${colors.ink}`,
+                      backgroundColor: colors.surface, border: borders.default,
                       display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                       boxShadow: shadows.input,
                     }}

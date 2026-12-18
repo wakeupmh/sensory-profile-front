@@ -15,7 +15,7 @@ import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ErrorState } from '../components/domain/ErrorState';
 import type { AnamneseSummary } from '../components/anamnese/types';
-import { colors, spacing } from '../theme/tokens';
+import { borders, colors, shadows, spacing } from '../theme/tokens';
 import QuietCard from '../components/questionnaire/QuietCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
@@ -80,7 +80,7 @@ const AnamneseList = () => {
           <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
             {t('p1AnamneseList.title')}
           </GumroadHeading>
-          <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+          <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
             {t('p1AnamneseList.subtitle')}
           </GumroadText>
         </Box>
@@ -108,7 +108,7 @@ const AnamneseList = () => {
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('p1AnamneseList.emptyTitle')}
               </GumroadHeading>
-              <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+              <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
                 {t('p1AnamneseList.emptyBody')}
               </GumroadText>
             </Box>
@@ -144,10 +144,10 @@ const AnamneseList = () => {
                 </Flex>
 
                 <Flex direction="column" gap="1">
-                  <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+                  <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
                     <strong>{t('p1AnamneseList.caregiver')}</strong> {a.caregiverName}
                   </GumroadText>
-                  <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+                  <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
                     <strong>{t('p1AnamneseList.createdAt')}</strong>{' '}
                     {new Date(a.createdAt).toLocaleDateString(i18n.language)}
                   </GumroadText>
@@ -162,9 +162,12 @@ const AnamneseList = () => {
                     aria-label={t('p1AnamneseList.viewAria', { name: a.childName })}
                     style={{
                       background: colors.canvas,
-                      border: `2px solid ${colors.ink}`,
+                      color: colors.ink,
+                      border: borders.default,
                       borderRadius: '10px',
-                      boxShadow: '2px 2px 0px #0A0A1A',
+                      boxShadow: shadows.input,
+                      minWidth: '44px',
+                      minHeight: '44px',
                       cursor: 'pointer',
                     }}
                   >
@@ -180,9 +183,12 @@ const AnamneseList = () => {
                     aria-label={t('p1AnamneseList.editAria', { name: a.childName })}
                     style={{
                       background: colors['brand-cyan'],
-                      border: `2px solid ${colors.ink}`,
+                      color: colors['ink-on-brand'],
+                      border: borders.default,
                       borderRadius: '10px',
-                      boxShadow: '2px 2px 0px #0A0A1A',
+                      boxShadow: shadows.input,
+                      minWidth: '44px',
+                      minHeight: '44px',
                       cursor: 'pointer',
                     }}
                   >
@@ -199,9 +205,12 @@ const AnamneseList = () => {
                         aria-label={t('p1AnamneseList.deleteAria', { name: a.childName })}
                         style={{
                           background: colors['brand-salmon'],
-                          border: `2px solid ${colors.ink}`,
+                          color: colors['ink-on-brand'],
+                          border: borders.default,
                           borderRadius: '10px',
-                          boxShadow: '2px 2px 0px #0A0A1A',
+                          boxShadow: shadows.input,
+                          minWidth: '44px',
+                          minHeight: '44px',
                           cursor: 'pointer',
                         }}
                       >

@@ -19,7 +19,7 @@ import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { FilterPill } from '../components/domain/FilterPill';
 import { ErrorState } from '../components/domain/ErrorState';
-import { colors, spacing } from '../theme/tokens';
+import { borders, colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import QuietTag from '../components/domain/QuietTag';
@@ -239,7 +239,7 @@ export default function LogsPage() {
           <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
             {t('p1Logs.title')}
           </GumroadHeading>
-          <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
+          <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
             {t('p1Logs.subtitle')}
           </GumroadText>
         </Box>
@@ -292,7 +292,7 @@ export default function LogsPage() {
               <GumroadHeading level="title-md" as="h3" style={{ marginBottom: spacing.xs }}>
                 {t('p1Logs.emptyTitle')}
               </GumroadHeading>
-              <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+              <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
                 {t('p1Logs.emptyBody')}
               </GumroadText>
             </Box>
@@ -310,7 +310,7 @@ export default function LogsPage() {
               <GumroadCard key={entry.id} color="white" className="vela-paper" shadow="sm" padding="md">
                 <Flex justify="between" align="start" gap="2">
                   <Flex direction="column" gap="1" style={{ flex: 1, minWidth: 0 }}>
-                    <GumroadText level="body-sm" as="p" style={{ opacity: 0.6, fontSize: '12px' }}>
+                    <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ fontSize: '12px' }}>
                       {!selectedChildId && childNames.get(entry.payload.childId) ? `${childNames.get(entry.payload.childId)} · ` : ''}
                       {formatDateTime(entry.payload.occurredAt, i18n.language)}
                     </GumroadText>
@@ -349,7 +349,8 @@ export default function LogsPage() {
                   <GumroadText
                     level="body-sm"
                     as="p"
-                    style={{ opacity: 0.6, fontSize: '12px' }}
+                    color={colors['ink-muted']}
+                    style={{ fontSize: '12px' }}
                   >
                     {!selectedChildId && childNames.get(log.childId) ? `${childNames.get(log.childId)} · ` : ''}
                     {formatDateTime(log.occurredAt, i18n.language)}
@@ -385,7 +386,7 @@ export default function LogsPage() {
                                 height: '56px',
                                 objectFit: 'cover',
                                 borderRadius: '8px',
-                                border: `2px solid ${colors.ink}`,
+                                border: borders.default,
                                 display: 'block',
                               }}
                             />
@@ -396,17 +397,22 @@ export default function LogsPage() {
                             aria-label={t('p1Common.removePhoto')}
                             style={{
                               position: 'absolute',
-                              top: '-6px',
-                              right: '-6px',
-                              width: '20px',
-                              height: '20px',
+                              top: '-8px',
+                              right: '-8px',
+                              width: '24px',
+                              height: '24px',
                               borderRadius: '9999px',
-                              border: `1.5px solid ${colors.ink}`,
+                              border: borders.default,
                               backgroundColor: colors['brand-salmon'],
+                              color: colors['ink-on-brand'],
                               cursor: 'pointer',
-                              fontSize: '11px',
+                              fontSize: '13px',
+                              fontWeight: 700,
                               lineHeight: 1,
                               padding: 0,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
                             }}
                           >
                             ×

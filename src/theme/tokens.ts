@@ -24,6 +24,7 @@ export const colors = {
   accent: 'var(--color-accent)',
   'accent-soft': 'var(--color-accent-soft)',
   'accent-ink': 'var(--color-accent-ink)',
+  'accent-soft-ink': 'var(--color-accent-soft-ink)',
 
   'brand-cyan': 'var(--color-brand-cyan)',
   'brand-yellow': 'var(--color-brand-yellow)',
