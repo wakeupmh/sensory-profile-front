@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, R
 import type { Session } from '@supabase/supabase-js';
 import { hasSessionToRestore, loadSupabase, onSupabaseLoaded } from '../lib/loadSupabase';
 import { clearHealthDataFromDevice } from '../services/deviceData';
+import { clearCrisisChildSnapshot } from '../services/offline/crisisSnapshot';
 import { setUnauthorizedHandler } from '../services/http';
 import { resetCalmState } from '../utils/calmMode';
 
@@ -36,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Sessão encerrada por outra aba ou por expiração também limpa o aparelho.
         if (event === 'SIGNED_OUT') {
           clearHealthDataFromDevice();
+          clearCrisisChildSnapshot();
           resetCalmState();
         }
         if (isMounted) setSession(session);
@@ -73,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await (await loadSupabase()).auth.signOut();
     } finally {
       clearHealthDataFromDevice();
+      clearCrisisChildSnapshot();
       resetCalmState();
     }
   }, []);

@@ -52,6 +52,10 @@ export default defineConfig({
         // ficam de fora do cache do service worker deliberadamente (ver o
         // NavigationRoute com denylist em src/sw.ts).
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // Bibliotecas opcionais/pesadas (exportação de PDF e tour inicial) não
+        // fazem parte do app shell e não precisam consumir ~1 MB na primeira
+        // visita em 4G; são baixadas sob demanda com cache imutável do CDN.
+        globIgnores: ['**/pdf-lib-*.js', '**/pdfjs-*.js', '**/pdf.worker*.mjs', '**/driver.js-*.js'],
       },
     }),
   ],
@@ -85,17 +89,34 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id: string) {
-          if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/') || id.includes('node_modules/react-router-dom')) {
+          const normalized = id.replace(/\\/g, '/');
+          // Consolida os ~34 JSONs extras de cada idioma em um único chunk sob
+          // demanda por idioma (pt-BR / en-US), evitando dezenas de requisições
+          // pequenas no primeiro acesso a uma tela interna no celular.
+          const extraLocaleMatch = normalized.match(/\/src\/i18n\/locales\/extra\/.+\.(pt-BR|en-US)\.json$/);
+          if (extraLocaleMatch) {
+            return `i18n-extra-${extraLocaleMatch[1]}`;
+          }
+          if (normalized.includes('node_modules/react-dom') || normalized.includes('node_modules/react/') || normalized.includes('node_modules/react-router-dom')) {
             return 'react-vendor';
           }
           // @radix-ui/themes e @supabase/* ficam fora daqui de propósito: num
           // chunk único, a landing baixava os componentes de todas as telas e
           // o @supabase/auth-ui do login. Soltos, cada tela leva só o que usa.
-          if (id.includes('node_modules/i18next') || id.includes('node_modules/react-i18next')) {
+          if (normalized.includes('node_modules/i18next') || normalized.includes('node_modules/react-i18next')) {
             return 'i18n';
           }
-          if (id.includes('node_modules/axios')) {
+          if (normalized.includes('node_modules/axios')) {
             return 'axios';
+          }
+          // Mantém pdf-lib e pdfjs-dist em chunks dedicados para não inflar
+          // chunks compartilhados de formulários e permitir exclusão seletiva
+          // do precache do service worker.
+          if (normalized.includes('node_modules/pdf-lib')) {
+            return 'pdf-lib';
+          }
+          if (normalized.includes('node_modules/pdfjs-dist')) {
+            return 'pdfjs';
           }
         },
       },

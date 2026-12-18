@@ -218,7 +218,7 @@ const SharePanel: React.FC<Props> = ({ childId, periodDays = 90, isPublicView })
                       <span
                         style={{
                           background: colors['brand-salmon'],
-                          border: `1px solid ${colors.ink}`,
+                          border: borders.hairline,
                           borderRadius: '6px',
                           padding: '0 6px',
                           fontSize: '0.7rem',

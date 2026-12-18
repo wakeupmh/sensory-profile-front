@@ -4,7 +4,7 @@ import { CopyIcon, Link2Icon, Share1Icon } from '@radix-ui/react-icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '../../context/AuthContext';
 import { anamneseApi } from '../../services/api';
-import { colors, shadows, radii, typography } from '../../theme/tokens';
+import { borders, colors, shadows, radii, typography } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import ConfirmRevokeDialog from '../sharing/ConfirmRevokeDialog';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
@@ -99,7 +99,7 @@ const ShareLinkBox: React.FC<ShareLinkBoxProps> = ({ anamneseId, shareToken, onT
                 style={{
                   backgroundColor: colors.canvas,
                   color: colors.ink,
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: radii.md,
                   boxShadow: shadows.input,
                   height: '48px',

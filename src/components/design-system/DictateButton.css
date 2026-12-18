@@ -199,7 +199,7 @@
   font-weight: 700;
   color: var(--color-ink);
   background: var(--color-card-surface);
-  border: 1.5px solid var(--color-ink);
+  border: var(--border-width, 1.5px) solid var(--color-border);
   border-radius: var(--radius-pill, 9999px);
   cursor: pointer;
 }

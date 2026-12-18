@@ -36,7 +36,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   height: '44px',
   padding: '0 12px',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   fontFamily: fonts.display,
   fontSize: '14px',
@@ -212,7 +212,7 @@ const LearningForm: React.FC<LearningFormProps> = ({
               style={{
                 padding: '10px 12px',
                 borderRadius: radii.md,
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 backgroundColor: colors['brand-salmon'],
               }}
             >

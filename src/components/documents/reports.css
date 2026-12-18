@@ -15,7 +15,7 @@
 }
 
 :root[data-style="playful"] .reports-hero {
-  border: 2px solid var(--color-ink);
+  border: var(--border-width, 2px) solid var(--color-border);
   box-shadow: var(--shadow-card);
 }
 

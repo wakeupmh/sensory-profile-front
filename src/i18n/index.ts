@@ -17,9 +17,22 @@ const loaded = new Map<string, Promise<void>>();
 // devolver os textos originais sem recarregar a página.
 const loadedExtras = new Map<string, Dict[]>();
 // i18next guarda os objetos importados por referência e os altera ao acrescentar
-// textos. Estas cópias ficam intocadas: são a fonte dos textos originais.
-const snapshot = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-const PRISTINE: Record<string, Dict> = { 'pt-BR': snapshot(ptBR as Dict), 'en-US': snapshot(enUS as Dict) };
+// textos. Passamos cópias ao i18next para manter ptBR/enUS intactos como fonte
+// dos textos originais sem serializar/parsear JSON inteiro no boot.
+function cloneValue<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(cloneValue) as unknown as T;
+  const out: Dict = {};
+  for (const [k, v] of Object.entries(value as Dict)) {
+    out[k] = cloneValue(v);
+  }
+  return out as T;
+}
+
+const PRISTINE: Record<string, Dict> = {
+  'pt-BR': ptBR as Dict,
+  'en-US': enUS as Dict,
+};
 
 function deepMerge(target: Dict, source: Dict): Dict {
   for (const [key, value] of Object.entries(source)) {
@@ -27,7 +40,7 @@ function deepMerge(target: Dict, source: Dict): Dict {
     if (value && typeof value === 'object' && !Array.isArray(value) && current && typeof current === 'object' && !Array.isArray(current)) {
       deepMerge(current as Dict, value as Dict);
     } else {
-      target[key] = JSON.parse(JSON.stringify(value));
+      target[key] = cloneValue(value);
     }
   }
   return target;
@@ -46,8 +59,13 @@ function loadExtras(lang: string): Promise<void> {
     const files = Object.entries(extras).filter(([path]) => path.endsWith(`.${lang}.json`));
     done = Promise.all(files.map(([, load]) => load()))
       .then((dicts) => {
-        loadedExtras.set(lang, [...(loadedExtras.get(lang) ?? []), ...dicts.map(snapshot)]);
-        for (const dict of dicts) i18n.addResourceBundle(lang, 'translation', dict, true, true);
+        // Mescla todos os arquivos extras em um único bundle antes de chamar
+        // addResourceBundle — dispara 1 evento 'added' (1 re-render e 1 passe
+        // do overlay literal) em vez de 34+.
+        const merged: Dict = {};
+        for (const dict of dicts) deepMerge(merged, dict);
+        loadedExtras.set(lang, [...(loadedExtras.get(lang) ?? []), cloneValue(merged)]);
+        i18n.addResourceBundle(lang, 'translation', merged, true, true);
       })
       .catch((err) => {
         loaded.delete(lang);
@@ -58,8 +76,14 @@ function loadExtras(lang: string): Promise<void> {
   return done;
 }
 
-/** Textos das telas internas no idioma atual (e nos dois idiomas suportados). */
-export function loadAppStrings(langs: readonly string[] = [i18n.resolvedLanguage ?? detectBrowserLanguage(), 'pt-BR', 'en-US']): Promise<void> {
+/**
+ * Carrega os textos das telas internas apenas para o idioma ativo por padrão.
+ * Trocar de idioma depois já aciona o carregamento do novo idioma no listener
+ * `languageChanged` abaixo.
+ */
+export function loadAppStrings(
+  langs: readonly string[] = [normalizeSupportedLanguage(i18n.resolvedLanguage ?? detectBrowserLanguage())],
+): Promise<void> {
   return Promise.all([...new Set(langs)].map(loadExtras)).then(() => undefined);
 }
 
@@ -108,8 +132,8 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      'pt-BR': { translation: ptBR },
-      'en-US': { translation: enUS },
+      'pt-BR': { translation: cloneValue(ptBR as Dict) },
+      'en-US': { translation: cloneValue(enUS as Dict) },
     },
     fallbackLng: 'pt-BR',
     supportedLngs: SUPPORTED_LANGUAGES,

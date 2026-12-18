@@ -14,6 +14,10 @@ import {
   DownloadIcon,
   FaceIcon, IdCardIcon,
   DotsHorizontalIcon,
+  BarChartIcon,
+  TargetIcon,
+  ArchiveIcon,
+  LoopIcon,
 } from '@radix-ui/react-icons';
 import { childApi, dataExportApi } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
@@ -306,7 +310,7 @@ const ChildProfilePage = () => {
                     style={{
                       padding: `${spacing.sm} ${spacing.md}`,
                       backgroundColor: colors['brand-salmon'],
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                       borderRadius: '8px',
                     }}
                   >
@@ -374,7 +378,7 @@ const ChildProfilePage = () => {
                   <span
                     style={{
                       padding: '6px 16px',
-                      border: periodDays === days ? `2px solid ${colors.ink}` : borders.default,
+                      border: borders.default,
                       borderRadius: '9999px',
                       fontFamily: 'Inter, sans-serif',
                       fontSize: '13px',
@@ -400,7 +404,7 @@ const ChildProfilePage = () => {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
                   gap: '12px',
                 }}
               >
@@ -454,17 +458,17 @@ const ChildProfilePage = () => {
           <Flex gap="3" wrap="wrap" style={{ marginBottom: spacing.xl }}>
             <GumroadButton variant="primary" size="md" asChild>
               <Link to={`/consolidated/${childId}`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <span aria-hidden="true">📊</span> {t('p1Profile.consolidated')}
+                <BarChartIcon aria-hidden="true" /> {t('p1Profile.consolidated')}
               </Link>
             </GumroadButton>
             <GumroadButton variant="secondary" size="md" asChild>
               <Link to={`/evolucao?aba=metas&childId=${childId}`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <span aria-hidden="true">🎯</span> {t('p1Profile.goals')}
+                <TargetIcon aria-hidden="true" /> {t('p1Profile.goals')}
               </Link>
             </GumroadButton>
             <GumroadButton variant="secondary" size="md" asChild>
               <Link to={`/documents?childId=${childId}`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <span aria-hidden="true">🗂️</span> {t('p1Profile.documents')}
+                <ArchiveIcon aria-hidden="true" /> {t('p1Profile.documents')}
               </Link>
             </GumroadButton>
             <GumroadButton variant="secondary" size="md" onClick={() => setBriefModalOpen(true)}>
@@ -473,7 +477,7 @@ const ChildProfilePage = () => {
             </GumroadButton>
             <GumroadButton variant="secondary" size="md" asChild>
               <Link to={`/children/${childId}/turno`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <span aria-hidden="true">🤝</span> {t('handoff.title')}
+                <LoopIcon aria-hidden="true" /> {t('handoff.title')}
               </Link>
             </GumroadButton>
             <GumroadButton variant="secondary" size="md" onClick={handleExportData} disabled={exporting}>
@@ -505,7 +509,7 @@ const ChildProfilePage = () => {
         </>
       ) : !error ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>
-          <GumroadText level="body-md" as="p" style={{ opacity: 0.7, marginBottom: spacing.md }}>
+          <GumroadText level="body-md" as="p" color={colors['ink-muted']} style={{ marginBottom: spacing.md }}>
             {t('p1Profile.notFound')}
           </GumroadText>
           <GumroadButton variant="primary" size="sm" asChild>

@@ -11,6 +11,7 @@ import { initErrorTracking } from "./lib/errorTracking";
 import { checkForNewBuild } from "./utils/freshness";
 import { applyComfort } from "./utils/comfort";
 import "./styles/comfort.css";
+import '@fontsource-variable/inter';
 import '@fontsource-variable/fraunces/soft.css';
 import { installRipple } from './lib/ripple';
 import { installIosViewport } from "./lib/iosViewport";

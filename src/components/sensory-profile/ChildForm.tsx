@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
-import { colors, shadows, radii, typography } from '../../theme/tokens';
+import { borders, colors, shadows, radii, typography } from '../../theme/tokens';
 import DictateButton from '../design-system/DictateButton';
 
 export interface ChildFormValue {
@@ -30,7 +30,7 @@ const labelStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 14px',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   boxShadow: shadows.input,
   backgroundColor: 'transparent',

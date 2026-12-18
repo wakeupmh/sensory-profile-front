@@ -19,7 +19,7 @@ import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import ConfirmRevokeDialog from './ConfirmRevokeDialog';
-import { colors, spacing, radii, shadows } from '../../theme/tokens';
+import { borders, colors, spacing, radii, shadows } from '../../theme/tokens';
 
 type ResourceType = 'anamnese' | 'assessment';
 
@@ -183,7 +183,7 @@ const ProfessionalSharePanel: React.FC<ProfessionalSharePanelProps> = ({ resourc
                     wrap="wrap"
                     style={{
                       background: colors.surface,
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                       borderRadius: radii.md,
                       padding: '10px 14px',
                       boxShadow: shadows['card-sm'],
@@ -242,7 +242,7 @@ const ProfessionalSharePanel: React.FC<ProfessionalSharePanelProps> = ({ resourc
                     aria-label={t('p2Sharing.panel.grantTo')}
                     style={{
                       width: '100%',
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                       borderRadius: radii.md,
                       backgroundColor: colors.surface,
                       boxShadow: shadows.input,

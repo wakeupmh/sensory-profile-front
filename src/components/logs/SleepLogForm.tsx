@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
-import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import type { SleepData } from '../../types/logs';
 
@@ -9,7 +9,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 12px',
   backgroundColor: 'transparent',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   boxShadow: shadows.input,
   fontFamily: fonts.body,
@@ -109,7 +109,7 @@ export default function SleepLogForm({ onSubmit, isLoading, initial }: SleepLogF
                   flex: 1,
                   height: '44px',
                   backgroundColor: quality === value ? colors['brand-mint'] : colors.surface,
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: radii.md,
                   boxShadow: quality === value ? shadows['button-active'] : shadows.button,
                   cursor: 'pointer',

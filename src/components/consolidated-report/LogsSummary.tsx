@@ -72,7 +72,7 @@ const LogsSummary: React.FC<Props> = ({ data }) => {
                   width: `${(count / total) * 100}%`,
                   height: '100%',
                   backgroundColor: LOG_COLORS[type] ?? colors['surface-cream'],
-                  borderRight: `1px solid ${colors.ink}`,
+                  borderRight: borders.hairline,
                 }}
               />
             ))}

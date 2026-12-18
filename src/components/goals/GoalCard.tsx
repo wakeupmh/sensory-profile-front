@@ -5,7 +5,7 @@ import GumroadCard from '../design-system/GumroadCard';
 import GoalVoyage from './GoalVoyage';
 import type { Goal, GoalProgressSummary } from '../../types/goals';
 import { GOAL_DOMAIN_LABELS } from '../../types/goals';
-import { colors, fonts, radii, spacing } from '../../theme/tokens';
+import { borders, colors, fonts, radii, spacing } from '../../theme/tokens';
 import { goalPercent, measureOf } from './goalProgress';
 import { formatShortDate } from '../../utils/date';
 
@@ -68,7 +68,7 @@ const GoalCard: React.FC<GoalCardProps> = ({ goal, summary, onCheckIn }) => {
                 minHeight: '44px',
                 padding: '6px 16px',
                 borderRadius: radii.pill,
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 background: colors.accent,
                 color: colors['accent-ink'],
                 fontFamily: fonts.display,

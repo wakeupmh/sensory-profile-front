@@ -193,7 +193,7 @@ function write(entries: OutboxEntry[]): void {
 
 // ---------------------------------------------------------------- queue
 
-function generateIdempotencyKey(): string {
+export function generateIdempotencyKey(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
@@ -208,11 +208,16 @@ export function getQueuedLogs(): QueuedLog[] {
   return read().filter((e) => (e.kind ?? LOG_KIND) === LOG_KIND) as QueuedLog[];
 }
 
-export function enqueueOutbox<P>(kind: string, payload: P, owner?: QueueOwner): OutboxEntry<P> {
+export function enqueueOutbox<P>(
+  kind: string,
+  payload: P,
+  owner?: QueueOwner,
+  options?: { idempotencyKey?: string },
+): OutboxEntry<P> {
   const entry: OutboxEntry<P> = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
     kind,
-    idempotencyKey: generateIdempotencyKey(),
+    idempotencyKey: options?.idempotencyKey ?? generateIdempotencyKey(),
     payload,
     queuedAt: new Date().toISOString(),
     status: 'pending',

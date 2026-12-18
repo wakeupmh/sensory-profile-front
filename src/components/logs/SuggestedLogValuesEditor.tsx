@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
-import {colors, shadows, radii, fonts } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts } from '../../theme/tokens';
 import type { LogType } from '../../types/logs';
 
 /**
@@ -34,7 +34,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '8px 10px',
   backgroundColor: 'transparent',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.sm,
   boxShadow: shadows.input,
   fontFamily: fonts.body,
@@ -47,7 +47,7 @@ function chipStyle(active: boolean): React.CSSProperties {
   return {
     padding: '6px 12px',
     backgroundColor: active ? colors['brand-cyan'] : colors.surface,
-    border: `2px solid ${colors.ink}`,
+    border: borders.default,
     borderRadius: radii.pill,
     boxShadow: active ? shadows['button-active'] : shadows.button,
     cursor: 'pointer',

@@ -4,7 +4,7 @@ import { calculateAgeYears } from '../../utils/date';
 import { Flex, Box } from '@radix-ui/themes';
 import { childApi, ChildData } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
-import { colors, shadows, radii, spacing, typography } from '../../theme/tokens';
+import { borders, colors, shadows, radii, spacing, typography } from '../../theme/tokens';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import GumroadButton from '../design-system/GumroadButton';
 import ChildForm, { ChildFormValue } from './ChildForm';
@@ -122,7 +122,7 @@ const ChildPicker: React.FC<ChildPickerProps> = ({ selectedId, onSelect }) => {
         <Box
           style={{
             backgroundColor: colors['surface-cream'],
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             borderRadius: radii.md,
             padding: `${spacing.sm} ${spacing.md}`,
             marginBottom: spacing.md,
@@ -180,7 +180,7 @@ const ChildPicker: React.FC<ChildPickerProps> = ({ selectedId, onSelect }) => {
               style={{
                 position: 'relative',
                 backgroundColor: isSelected ? colors['brand-cyan'] : colors.surface,
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 borderRadius: radii.lg,
                 boxShadow: isSelected ? `4px 4px 0px ${colors.ink}` : shadows['card-sm'],
                 padding: spacing.md,
@@ -305,7 +305,7 @@ const ChildPicker: React.FC<ChildPickerProps> = ({ selectedId, onSelect }) => {
         <Box
           style={{
             backgroundColor: colors.surface,
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             borderRadius: radii.lg,
             boxShadow: shadows.card,
             padding: spacing.lg,

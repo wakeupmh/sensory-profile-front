@@ -76,7 +76,7 @@ const AssessmentVisualSummary: React.FC<AssessmentVisualSummaryProps> = ({ score
                         style={{
                           backgroundColor: row.color,
                           color: badgeText,
-                          border: `1.5px solid ${colors.ink}`,
+                          border: borders.default,
                           borderRadius: radii.pill,
                           padding: '2px 10px',
                           fontFamily: fonts.display,
@@ -102,7 +102,7 @@ const AssessmentVisualSummary: React.FC<AssessmentVisualSummaryProps> = ({ score
                       width: '100%',
                       height: '12px',
                       borderRadius: radii.pill,
-                      border: `1.5px solid ${colors.ink}`,
+                      border: borders.default,
                       backgroundColor: colors['surface-cream'],
                       overflow: 'hidden',
                       WebkitPrintColorAdjust: 'exact',

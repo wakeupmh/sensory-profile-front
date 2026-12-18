@@ -11,7 +11,7 @@ import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { FilterPill } from '../components/domain/FilterPill';
 import { ErrorState } from '../components/domain/ErrorState';
-import { colors, fonts, radii, spacing } from '../theme/tokens';
+import { borders, colors, fonts, radii, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -104,12 +104,12 @@ export default function GoalsPage({ embedded = false }: { embedded?: boolean } =
         }}
         style={{
           flex: 1,
-          minHeight: '40px',
+          minHeight: '44px',
           border: 'none',
           borderRadius: radii.pill,
           background: on ? colors.surface : 'transparent',
-          boxShadow: on ? `0 0 0 2px ${colors.ink}` : 'none',
-          color: colors.ink,
+          boxShadow: on ? '0 0 0 var(--border-width, 2px) var(--color-border)' : 'none',
+          color: on ? colors.ink : colors['accent-soft-ink'],
           fontFamily: fonts.display,
           fontWeight: on ? 700 : 500,
           fontSize: '14px',
@@ -119,7 +119,7 @@ export default function GoalsPage({ embedded = false }: { embedded?: boolean } =
           transition: 'background-color 0.2s ease',
         }}
       >
-        {t(`goalVoyage.tabs.${value}`)} <span style={{ opacity: 0.55, fontSize: '12px' }}>{counts[value]}</span>
+        {t(`goalVoyage.tabs.${value}`)} <span style={{ color: colors['ink-muted'], fontSize: '12px' }}>{counts[value]}</span>
       </button>
     );
   };
@@ -180,7 +180,7 @@ export default function GoalsPage({ embedded = false }: { embedded?: boolean } =
                       minHeight: '52px',
                       padding: '12px 16px',
                       borderRadius: radii.md,
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                       background: colors.surface,
                       fontFamily: fonts.display,
                       fontSize: '16px',

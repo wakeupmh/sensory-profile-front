@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useId, useRef, memo } from 'react';
 import { TextField as RadixTextField, Text } from '@radix-ui/themes';
-import { colors, shadows, radii, typography } from '../../theme/tokens';
+import { borders, colors, shadows, radii, typography } from '../../theme/tokens';
 
 // Definir um tipo específico para a propriedade 'type'
 type InputType = 'text' | 'number' | 'search' | 'time' | 'tel' | 'url' | 'email' | 'date' | 'datetime-local' | 'month' | 'password' | 'week';
@@ -107,7 +107,7 @@ const FastTextField = memo(({
         style={{
           backgroundColor: 'transparent',
           color: colors.ink,
-          border: `2px solid ${colors.ink}`,
+          border: borders.default,
           borderRadius: radii.md,
           boxShadow: shadows.input,
           height: '48px',

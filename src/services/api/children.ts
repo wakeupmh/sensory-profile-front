@@ -1,5 +1,6 @@
 import type { ChildProfile, PaginatedTimeline, TimelineEvent } from '../../types/child';
 import { requestData, requestList, requestPage, requestVoid } from '../http';
+import { extractTokenSubject, saveCrisisChildSnapshot } from '../offline/crisisSnapshot';
 
 export interface ChildData {
   id: string;
@@ -25,8 +26,12 @@ export type ChildUpdatePayload = Omit<Partial<ChildPayload>, 'gender' | 'nationa
 
 // Token por último aqui, preservando a ordem que as telas de criança já usam.
 export const childApi = {
-  list: (token: string | null, signal?: AbortSignal): Promise<ChildData[]> =>
-    requestList<ChildData>('get', token, '/api/children', undefined, signal ? { signal } : undefined),
+  list: async (token: string | null, signal?: AbortSignal): Promise<ChildData[]> => {
+    const list = await requestList<ChildData>('get', token, '/api/children', undefined, signal ? { signal } : undefined);
+    const subject = extractTokenSubject(token);
+    if (subject) saveCrisisChildSnapshot(subject, list);
+    return list;
+  },
 
   get: (id: string, token: string | null, signal?: AbortSignal): Promise<ChildData> =>
     requestData<ChildData>('get', token, `/api/children/${id}`, undefined, signal ? { signal } : undefined),

@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type CSSProperties, type FC } from 'react';
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { colors, fonts, radii, shadows } from '../../theme/tokens';
+import { borders, colors, fonts, radii, shadows } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
@@ -33,7 +33,7 @@ const inputStyle: CSSProperties = {
   width: '100%',
   height: '44px',
   padding: '0 12px',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   fontFamily: fonts.display,
   fontSize: '14px',

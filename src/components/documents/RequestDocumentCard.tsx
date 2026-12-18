@@ -7,7 +7,7 @@ import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import { documentApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { DocumentRecord } from '../../types/documents';
-import { colors, spacing } from '../../theme/tokens';
+import { borders, colors, spacing } from '../../theme/tokens';
 import '../../styles/docsQuick.css';
 import { canShareFiles, childFirstName, documentDisplayName, downloadFile, shareFileName } from './requestedDocument';
 
@@ -21,7 +21,7 @@ const selectStyle: React.CSSProperties = {
   width: '100%',
   minHeight: 44,
   padding: '0 12px',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: 12,
   background: 'transparent',
   color: colors.ink,

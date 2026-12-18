@@ -6,7 +6,7 @@ import GumroadModal from '../design-system/GumroadModal';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadInput from '../design-system/GumroadInput';
 import { GumroadText } from '../design-system/GumroadHeading';
-import { colors, spacing, radii } from '../../theme/tokens';
+import { borders, colors, spacing, radii } from '../../theme/tokens';
 import { accountApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 
@@ -62,7 +62,7 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ open, onClose }
             display: 'flex',
             gap: spacing.sm,
             padding: spacing.md,
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             borderRadius: radii.md,
             backgroundColor: colors['brand-salmon'],
             color: colors['ink-on-brand'],

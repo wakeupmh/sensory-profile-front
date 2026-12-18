@@ -78,7 +78,10 @@ async function finishCrisis(user: ReturnType<typeof userEvent.setup>) {
   return call[1];
 }
 
+import { clearCrisisChildSnapshot, readCrisisChildSnapshot, saveCrisisChildSnapshot } from '../services/offline/crisisSnapshot';
+
 beforeEach(async () => {
+  localStorage.clear();
   await i18n.changeLanguage('pt-BR');
   childList.mockReset().mockResolvedValue([LIA]);
   childUpdate.mockReset().mockResolvedValue(LIA);
@@ -198,9 +201,30 @@ describe('CrisePage: estratégias e o que piora', () => {
     const { unmount } = renderPage();
     expect(await screen.findByText('Você ainda não tem uma criança cadastrada.')).toBeInTheDocument();
     unmount();
+    clearCrisisChildSnapshot();
     childList.mockRejectedValueOnce(new Error('500'));
     renderPage();
     expect(await screen.findByText('Não consegui carregar. Tente de novo.')).toBeInTheDocument();
+  });
+
+  it('offline: usa o snapshot salvo da conta para exibir estratégias, gatilhos e cronômetro', async () => {
+    saveCrisisChildSnapshot('user-1', [LIA], null);
+    childList.mockRejectedValueOnce(new Error('offline'));
+    renderPage();
+    expect(await screen.findByText('Peso nos ombros')).toBeInTheDocument();
+    expect(screen.getByText('secador de cabelo')).toBeInTheDocument();
+    expect(screen.getByTestId('crise-timer')).toBeInTheDocument();
+    expect(screen.queryByText('Não consegui carregar. Tente de novo.')).toBeNull();
+  });
+
+  it('salva snapshot mínimo ao carregar crianças online', async () => {
+    renderPage();
+    await screen.findByText('Peso nos ombros');
+    expect(readCrisisChildSnapshot('user-1', null)?.[0]).toMatchObject({
+      id: 'child-1',
+      name: 'Lia Souza',
+      calmingStrategies: '- Peso nos ombros\n- Luz baixa',
+    });
   });
 
   it('o link de segurança abre a lista e liga para o SAMU', async () => {
@@ -256,7 +280,7 @@ describe('CrisePage: Acabou', () => {
     expect(payload.data).not.toHaveProperty('helped');
   });
 
-  it('se o salvamento falha, mantém a tentativa e tenta de novo com o mesmo registro', async () => {
+  it('se o salvamento falha, mantém a tentativa e tenta de novo com o mesmo registro e Idempotency-Key', async () => {
     const user = userEvent.setup();
     submitMock.mockRejectedValueOnce(new Error('500'));
     renderPage();
@@ -266,6 +290,11 @@ describe('CrisePage: Acabou', () => {
     await user.click(screen.getByRole('button', { name: 'Tentar anotar de novo' }));
     expect(await screen.findByText('O que pode ter causado?')).toBeInTheDocument();
     expect(submitMock).toHaveBeenCalledTimes(2);
+    const firstOpts = submitMock.mock.calls[0][3] as { idempotencyKey?: string };
+    const secondOpts = submitMock.mock.calls[1][3] as { idempotencyKey?: string };
+    expect(firstOpts?.idempotencyKey).toBeTruthy();
+    expect(secondOpts?.idempotencyKey).toBe(firstOpts.idempotencyKey);
+    expect(createLog).toHaveBeenCalledWith('token-123', expect.any(Object), { idempotencyKey: firstOpts.idempotencyKey });
   });
 
   it('offline (fila): diz que vai subir sozinho e pula o momento de perguntas', async () => {

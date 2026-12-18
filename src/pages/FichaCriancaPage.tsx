@@ -10,7 +10,7 @@ import { childApi, comorbidityApi, medicationApi } from '../services/api';
 import type { ChildData } from '../services/api';
 import type { Comorbidity, Medication } from '../types/medical';
 import { useAuthContext } from '../context/AuthContext';
-import { colors, spacing, radii, fonts } from '../theme/tokens';
+import { borders, colors, spacing, radii, fonts } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import DictateButton from '../components/design-system/DictateButton';
@@ -50,7 +50,7 @@ const textareaStyle: React.CSSProperties = {
   minHeight: '60px',
   padding: '10px 12px',
   backgroundColor: colors.surface,
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   fontFamily: fonts.display,
   fontSize: '14px',
@@ -224,7 +224,7 @@ export default function FichaCriancaPage() {
           <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs }}>
             {t('p1Ficha.title', { name: child.name })}
           </GumroadHeading>
-          <GumroadText level="body-sm" as="p" style={{ opacity: 0.7, marginBottom: spacing.lg }}>
+          <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginBottom: spacing.lg }}>
             {t('p1Ficha.subtitle')}
           </GumroadText>
 
@@ -248,7 +248,7 @@ export default function FichaCriancaPage() {
           <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.md }}>
             <span style={printLabelStyle}>{t('p1Ficha.diagnoses')}</span>
             {comorbidities.length === 0 ? (
-              <GumroadText level="body-sm" as="p" style={{ opacity: 0.6, fontStyle: 'italic' }}>
+              <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ fontStyle: 'italic' }}>
                 {t('p1Ficha.noDiagnoses')}
               </GumroadText>
             ) : (
@@ -265,7 +265,7 @@ export default function FichaCriancaPage() {
           <GumroadCard color="white" shadow="md" padding="lg" style={{ marginBottom: spacing.md }}>
             <span style={printLabelStyle}>{t('p1Ficha.meds')}</span>
             {medications.length === 0 ? (
-              <GumroadText level="body-sm" as="p" style={{ opacity: 0.6, fontStyle: 'italic' }}>
+              <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ fontStyle: 'italic' }}>
                 {t('p1Ficha.noMeds')}
               </GumroadText>
             ) : (
@@ -322,16 +322,15 @@ export default function FichaCriancaPage() {
               style={{
                 fontFamily: fonts.display,
                 fontSize: '12px',
-                opacity: 0.6,
                 marginTop: spacing.sm,
-                color: saveStatus === 'error' ? colors.error : colors.ink,
+                color: saveStatus === 'error' ? colors.error : colors['ink-muted'],
               }}
             >
               {t(SAVE_STATUS_KEYS[saveStatus])}
             </p>
           )}
 
-          <GumroadText level="caption" as="p" style={{ opacity: 0.5, marginTop: spacing.md }}>
+          <GumroadText level="caption" as="p" color={colors['ink-muted']} style={{ marginTop: spacing.md }}>
             {t('p1Ficha.generated', { date: new Date().toLocaleString(i18n.language) })}
           </GumroadText>
         </div>

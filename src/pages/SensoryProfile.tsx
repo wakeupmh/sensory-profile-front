@@ -24,7 +24,7 @@ import NotFound from '../components/NotFound';
 import { useAuthContext } from '../context/AuthContext';
 import { getInstrument, isInstrumentSupported } from '../instruments';
 import { assessmentToFormData } from '../components/sensory-profile/buildSections';
-import { colors, spacing, typography } from '../theme/tokens';
+import { borders, spacing, typography } from '../theme/tokens';
 import QuietCard from '../components/questionnaire/QuietCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -477,7 +477,7 @@ const SensoryProfileForm: React.FC = () => {
                   variant="soft"
                   style={{
                     alignSelf: 'flex-start',
-                    border: `2px solid ${colors.ink}`,
+                    border: borders.default,
                     borderRadius: '9999px',
                     fontFamily: typography.caption.font,
                   }}
@@ -490,7 +490,7 @@ const SensoryProfileForm: React.FC = () => {
                     variant="soft"
                     role="status"
                     style={{
-                      border: `1.5px solid ${colors.border}`,
+                      border: borders.default,
                       borderRadius: '9999px',
                       fontFamily: typography.caption.font,
                     }}

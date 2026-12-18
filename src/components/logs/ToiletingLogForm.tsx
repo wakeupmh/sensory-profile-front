@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
-import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import type { ToiletingData } from '../../types/logs';
 
@@ -54,7 +54,7 @@ export default function ToiletingLogForm({ onSubmit, isLoading, initial }: Toile
                   flex: 1,
                   height: '52px',
                   backgroundColor: type === value ? colors['brand-mint'] : colors.surface,
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: radii.md,
                   boxShadow: type === value ? shadows['button-active'] : shadows.button,
                   cursor: 'pointer',
@@ -84,7 +84,7 @@ export default function ToiletingLogForm({ onSubmit, isLoading, initial }: Toile
               padding: '12px 16px',
               width: '100%',
               backgroundColor: independent ? colors['brand-cyan'] : colors.surface,
-              border: `2px solid ${colors.ink}`,
+              border: borders.default,
               borderRadius: radii.md,
               boxShadow: independent ? shadows['button-active'] : shadows.button,
               cursor: 'pointer',
@@ -100,7 +100,7 @@ export default function ToiletingLogForm({ onSubmit, isLoading, initial }: Toile
             <span style={{
               width: '22px',
               height: '22px',
-              border: `2px solid ${colors.ink}`,
+              border: borders.default,
               borderRadius: radii.xs,
               backgroundColor: independent ? colors.ink : 'transparent',
               display: 'flex',

@@ -28,7 +28,10 @@ export function createAccountFlag(load: (token: string | null) => Promise<boolea
   function useFlag(): boolean {
     const { getToken, isLoaded, session } = useAuthContext();
     const userId = session?.user?.id ?? null;
-    const [value, setValue] = useState<boolean>(cached ?? false);
+    const [state, setState] = useState<{ userId: string | null; value: boolean }>(() => ({
+      userId,
+      value: userId !== null && cachedFor === userId && cached !== null ? cached : false,
+    }));
     const [generation, setGeneration] = useState(0);
 
     useEffect(() => {
@@ -47,7 +50,10 @@ export function createAccountFlag(load: (token: string | null) => Promise<boolea
         cachedFor = userId;
       }
       if (cached !== null) {
-        setValue(cached);
+        const nextValue = cached;
+        setState((prev) =>
+          prev.userId === userId && prev.value === nextValue ? prev : { userId, value: nextValue },
+        );
         return;
       }
 
@@ -61,14 +67,21 @@ export function createAccountFlag(load: (token: string | null) => Promise<boolea
           if (result !== null && cachedFor === userId) cached = result;
           inFlight = null;
         }
-        if (!cancelled) setValue(result ?? false);
+        if (!cancelled) {
+          const nextValue = result ?? false;
+          setState((prev) =>
+            prev.userId === userId && prev.value === nextValue ? prev : { userId, value: nextValue },
+          );
+        }
       });
       return () => {
         cancelled = true;
       };
     }, [isLoaded, userId, getToken, generation]);
 
-    return value;
+    if (!userId) return false;
+    if (state.userId === userId) return state.value;
+    return cachedFor === userId && cached !== null ? cached : false;
   }
 
   return { useFlag, reset };

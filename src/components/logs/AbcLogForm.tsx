@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
-import { colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import DictateButton from '../design-system/DictateButton';
 import type { AbcData } from '../../types/logs';
@@ -10,7 +10,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 12px',
   backgroundColor: 'transparent',
-  border: `2px solid ${colors.ink}`,
+  border: borders.default,
   borderRadius: radii.md,
   boxShadow: shadows.input,
   fontFamily: fonts.body,
@@ -128,7 +128,7 @@ export default function AbcLogForm({ onSubmit, isLoading, initial }: AbcLogFormP
                   flex: 1,
                   height: '44px',
                   backgroundColor: intensity === n ? colors['brand-yellow'] : colors.surface,
-                  border: `2px solid ${colors.ink}`,
+                  border: borders.default,
                   borderRadius: radii.md,
                   boxShadow: intensity === n ? shadows['button-active'] : shadows.button,
                   cursor: 'pointer',

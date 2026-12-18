@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
 import { ExclamationTriangleIcon, StopIcon } from '@radix-ui/react-icons';
-import { colors, radii, spacing } from '../../theme/tokens';
+import { borders, colors, radii, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import { GumroadText } from '../design-system/GumroadHeading';
 import GumroadModal from '../design-system/GumroadModal';
@@ -104,7 +104,7 @@ export default function DailyReportRecorder({
           role="alert"
           style={{
             backgroundColor: colors['brand-yellow'],
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             borderRadius: radii.md,
             padding: spacing.sm,
             marginBottom: spacing.md,

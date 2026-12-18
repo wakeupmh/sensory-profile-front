@@ -24,7 +24,7 @@ import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import FastSelect from '../components/sensory-profile/FastSelect';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { colors, spacing, radii, shadows, typography } from '../theme/tokens';
+import { borders, colors, spacing, radii, shadows, typography } from '../theme/tokens';
 
 const STATUS_ORDER: CareTeamDisplayStatus[] = ['active', 'pending', 'expired', 'revoked'];
 
@@ -215,7 +215,7 @@ export default function CareTeamPage() {
             {childName ? t('careTeam.manage.titleWithChild', { name: childName }) : t('careTeam.manage.title')}
           </GumroadHeading>
         </Flex>
-        <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
+        <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
           {t('careTeam.manage.subtitle', { name: childName || t('careTeam.manage.thisChild') })}
         </GumroadText>
       </Box>
@@ -223,7 +223,7 @@ export default function CareTeamPage() {
       <GumroadCard color="cream" shadow="sm" padding="md" style={{ marginBottom: spacing.lg }}>
         <form onSubmit={handleInvite}>
           <Flex gap="2" align="end" wrap="wrap">
-            <Box style={{ flex: 2, minWidth: 220 }}>
+            <Box style={{ flex: 2, minWidth: 'min(220px, 100%)' }}>
               <GumroadInput
                 label={t('careTeam.manage.inviteForm.nameLabel')}
                 placeholder={t('careTeam.manage.inviteForm.namePlaceholder')}
@@ -232,7 +232,7 @@ export default function CareTeamPage() {
                 required
               />
             </Box>
-            <Box style={{ flex: 1, minWidth: 200 }}>
+            <Box style={{ flex: 1, minWidth: 'min(200px, 100%)' }}>
               <FastSelect
                 name="role"
                 label={t('careTeam.manage.inviteForm.roleLabel')}
@@ -267,7 +267,7 @@ export default function CareTeamPage() {
               onFocus={(e) => e.currentTarget.select()}
               style={{
                 backgroundColor: colors.surface,
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 borderRadius: '12px',
                 fontFamily: 'monospace',
                 fontSize: '13px',
@@ -286,8 +286,8 @@ export default function CareTeamPage() {
               align="start"
               gap="2"
               style={{
-                backgroundColor: 'rgba(255,255,255,0.55)',
-                border: `1.5px solid ${colors.ink}`,
+                backgroundColor: colors['surface-elevated'],
+                border: borders.default,
                 borderRadius: radii.sm,
                 padding: '8px 12px',
               }}
@@ -321,7 +321,7 @@ export default function CareTeamPage() {
             <GumroadHeading level="title-sm" as="h3">
               {t('careTeam.manage.empty.title')}
             </GumroadHeading>
-            <GumroadText level="body-sm" as="p" style={{ opacity: 0.7 }}>
+            <GumroadText level="body-sm" as="p" color={colors['ink-muted']}>
               {t('careTeam.manage.empty.description', { name: childName || t('careTeam.manage.thisChild') })}
             </GumroadText>
           </Flex>
@@ -344,7 +344,7 @@ export default function CareTeamPage() {
                     letterSpacing: typography['caption-uppercase'].ls,
                     fontFamily: typography['caption-uppercase'].font,
                     textTransform: 'uppercase',
-                    opacity: 0.6,
+                    color: colors['ink-muted'],
                     margin: `0 0 ${spacing.xs}`,
                   }}
                 >
@@ -403,7 +403,7 @@ function CareTeamMemberCard({
           <Box
             style={{
               width: 40, height: 40, borderRadius: radii.full,
-              backgroundColor: colors.surface, border: `2px solid ${colors.ink}`,
+              backgroundColor: colors.surface, border: borders.default,
               display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
               boxShadow: shadows.input,
             }}
@@ -414,11 +414,11 @@ function CareTeamMemberCard({
             <GumroadHeading level="title-sm" as="h3">{member.memberName}</GumroadHeading>
             <Flex gap="2" align="center" wrap="wrap">
               <GumroadBadge color={STATUS_BADGE_COLOR[status]}>{t(`careTeam.manage.status.${status}`)}</GumroadBadge>
-              <GumroadText level="caption" as="span" style={{ opacity: 0.7 }}>
+              <GumroadText level="caption" as="span" color={colors['ink-muted']}>
                 {t(CARE_TEAM_ROLE_LABEL_KEYS[member.role])}
               </GumroadText>
             </Flex>
-            <GumroadText level="caption" as="span" style={{ opacity: 0.6 }}>
+            <GumroadText level="caption" as="span" color={colors['ink-muted']}>
               {status === 'active' && member.acceptedAt
                 ? t('careTeam.manage.memberCard.acceptedOn', { date: formatDate(member.acceptedAt, i18n.language) })
                 : status === 'pending' && member.invitationExpiresAt

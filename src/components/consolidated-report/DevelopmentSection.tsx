@@ -55,7 +55,7 @@ const DevelopmentSection: React.FC<Props> = ({ data }) => {
                   width: `${(data.milestoneStats[key] / totalMilestones) * 100}%`,
                   height: '100%',
                   backgroundColor: bg,
-                  borderRight: `1px solid ${colors.ink}`,
+                  borderRight: borders.hairline,
                 }}
               />
             ))}

@@ -6,7 +6,7 @@ import { logApi } from '../../services/api';
 import type { ChildData } from '../../services/api';
 import type { MoodData } from '../../types/logs';
 import { MOOD_EMOJI } from '../../utils/logSummary';
-import { colors, fonts, radii, spacing } from '../../theme/tokens';
+import { borders, colors, fonts, radii, spacing } from '../../theme/tokens';
 import Swell from '../brand/Swell';
 import TideScale from '../smart-forms/conversation/TideScale';
 import { SKIES, STARS, cloudStyle } from '../smart-forms/conversation/SkyVoyage';
@@ -171,7 +171,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
     <section
       aria-labelledby="today-sky-ask"
       className="sky-rise"
-      style={{ borderRadius: '24px', overflow: 'hidden', marginBottom: spacing.lg, border: `2px solid ${colors.ink}`, background: colors.surface }}
+      style={{ borderRadius: '24px', overflow: 'hidden', marginBottom: spacing.lg, border: borders.default, background: colors.surface }}
     >
       {/* The sky at this hour. */}
       <div style={{ position: 'relative', padding: `${spacing.lg} ${spacing.lg} 44px`, background: sky.sky, color: ink, minHeight: 168 }}>

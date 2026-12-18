@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRightIcon, PlusIcon } from '@radix-ui/react-icons';
 import GumroadCard from '../design-system/GumroadCard';
-import { colors, fonts, radii, spacing } from '../../theme/tokens';
+import { borders, colors, fonts, radii, spacing } from '../../theme/tokens';
 
 type Tone = 'cyan' | 'lavender' | 'yellow' | 'mint' | 'salmon' | 'peach';
 
@@ -54,7 +54,7 @@ const HubSection: React.FC<HubSectionProps> = ({ title, count, onOpen, disabled,
             borderRadius: radii.md,
           }}
         >
-          <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: colors[`brand-${tone}`], border: `1.5px solid ${colors.ink}`, flexShrink: 0 }} />
+          <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: colors[`brand-${tone}`], border: borders.default, flexShrink: 0 }} />
           <span style={{ flex: 1, fontFamily: fonts.display, fontSize: '18px', fontWeight: 700 }}>{title}</span>
           <span style={{ fontFamily: fonts.display, fontSize: '15px', color: colors['ink-muted'] }}>{count}</span>
           <ChevronRightIcon aria-hidden="true" width={20} height={20} style={{ color: colors['ink-muted'] }} />

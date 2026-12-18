@@ -173,6 +173,21 @@ describe('useOfflineLogQueue.submit', () => {
     expect(h.result.current.entries[0].payload).toEqual(payload('net'));
   });
 
+  it('sem rede preserva o idempotencyKey da tentativa inicial na caixa de saída', async () => {
+    const h = renderHook(() => useOfflineLogQueue());
+    let out: Awaited<ReturnType<typeof h.result.current.submit>> | undefined;
+    await act(async () => {
+      out = await h.result.current.submit(
+        'log',
+        payload('net-idem'),
+        async () => { throw new TypeError('Failed to fetch'); },
+        { idempotencyKey: 'crisis-key-123' },
+      );
+    });
+    expect(out?.queued?.idempotencyKey).toBe('crisis-key-123');
+    expect(h.result.current.entries[0].idempotencyKey).toBe('crisis-key-123');
+  });
+
   it('erro do servidor não vai para a fila', async () => {
     const h = renderHook(() => useOfflineLogQueue());
     await expect(h.result.current.submit('log', payload('bad'), async () => { throw httpError(400); })).rejects.toThrow();

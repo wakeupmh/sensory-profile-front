@@ -1,6 +1,6 @@
 import { Flex } from '@radix-ui/themes';
 import { useTranslation } from 'react-i18next';
-import { colors, shadows, radii, fonts } from '../../theme/tokens';
+import { borders, colors, shadows, radii, fonts } from '../../theme/tokens';
 import { LOG_TYPE_EMOJI, LOG_TYPES } from '../../types/logs';
 import type { LogType } from '../../types/logs';
 
@@ -34,7 +34,7 @@ export default function LogTypeSelector({ selected, onSelect }: LogTypeSelectorP
               minHeight: '52px',
               padding: '12px 16px',
               backgroundColor: isActive ? colors['brand-cyan'] : colors.surface,
-              border: `2px solid ${colors.ink}`,
+              border: borders.default,
               borderRadius: radii.md,
               boxShadow: isActive ? shadows['button-active'] : shadows.button,
               cursor: 'pointer',

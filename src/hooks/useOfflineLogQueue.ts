@@ -121,10 +121,13 @@ export function useOfflineLogQueue({ onRejected }: { onRejected?: (count: number
   }, [runFlush, autoFlush]);
 
   /** Guarda uma criação de qualquer tipo na caixa de saída. */
-  const enqueueKind = useCallback(<P,>(kind: string, payload: P): OutboxEntry<P> | null => {
-    const owner = ownerNow();
-    return owner ? enqueueOutbox(kind, payload, owner) : null;
-  }, []);
+  const enqueueKind = useCallback(
+    <P,>(kind: string, payload: P, options?: { idempotencyKey?: string }): OutboxEntry<P> | null => {
+      const owner = ownerNow();
+      return owner ? enqueueOutbox(kind, payload, owner, options) : null;
+    },
+    [],
+  );
 
   const enqueue = useCallback(
     (payload: CreateLogPayload) => enqueueKind(LOG_KIND, payload) as QueuedLog | null,
@@ -136,13 +139,18 @@ export function useOfflineLogQueue({ onRejected }: { onRejected?: (count: number
    * `{ queued }`. Outros erros sobem. O `sender` do tipo precisa estar registrado.
    */
   const submit = useCallback(
-    async <P, R>(kind: string, payload: P, send: (token: string | null) => Promise<R>) => {
+    async <P, R>(
+      kind: string,
+      payload: P,
+      send: (token: string | null) => Promise<R>,
+      options?: { idempotencyKey?: string },
+    ) => {
       try {
         const token = await getTokenRef.current();
         return { queued: null, result: await send(token) } as const;
       } catch (err) {
         if (!isNetworkError(err)) throw err;
-        const queued = enqueueKind(kind, payload);
+        const queued = enqueueKind(kind, payload, options);
         if (!queued) throw err;
         return { queued, result: null } as const;
       }

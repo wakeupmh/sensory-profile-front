@@ -85,4 +85,31 @@ describe('ChildProfilePage', () => {
     ]);
     for (const item of items) expect(item.style.minHeight).toBe('44px');
   });
+
+  it('renders crisp SVG icons on quick-action buttons instead of OS emojis', async () => {
+    render(
+      <Theme>
+      <MemoryRouter initialEntries={['/children/a']}>
+        <Routes>
+          <Route path="/children/:childId" element={<ChildProfilePage />} />
+        </Routes>
+      </MemoryRouter>
+      </Theme>,
+    );
+    await screen.findByRole('heading', { name: 'Ana' });
+
+    const quickActionPaths = [
+      '/consolidated/a',
+      '/evolucao?aba=metas&childId=a',
+      '/documents?childId=a',
+      '/children/a/turno',
+    ];
+    const links = screen.getAllByRole('link');
+    for (const href of quickActionPaths) {
+      const link = links.find((el) => el.getAttribute('href') === href);
+      expect(link, `missing link ${href}; found ${links.map((el) => el.getAttribute('href')).join(', ')}`).toBeDefined();
+      expect(link!.querySelector('svg')).not.toBeNull();
+      expect(link!.textContent).not.toMatch(/📊|🎯|🗂|🤝/);
+    }
+  });
 });
