@@ -10,7 +10,8 @@ import StrategyDeck from '../components/crise/StrategyDeck';
 import { useWakeLock } from '../components/crise/useWakeLock';
 import { useAuthContext } from '../context/AuthContext';
 import { useOutbox } from '../hooks/useOfflineLogQueue';
-import { LOG_KIND } from '../services/offlineLogQueue';
+import { generateIdempotencyKey, LOG_KIND } from '../services/offlineLogQueue';
+import { readCrisisChildSnapshot, saveCrisisChildSnapshot } from '../services/offline/crisisSnapshot';
 import { childApi, logApi, type ChildData } from '../services/api';
 import type { CreateLogPayload } from '../types/logs';
 import { announceHardDay } from '../utils/hardDay';
@@ -33,6 +34,7 @@ type Stage = 'live' | 'saving' | 'error' | 'debrief' | 'queued' | 'done';
 
 interface Pending {
   endedAt: number;
+  idempotencyKey: string;
   payload: CreateLogPayload;
 }
 
@@ -42,7 +44,8 @@ interface Pending {
  */
 export default function CrisePage() {
   const { t } = useTranslation();
-  const { getToken } = useAuthContext();
+  const { getToken, session } = useAuthContext();
+  const userId = session?.user?.id ?? null;
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
   const { submit } = useOutbox();
@@ -71,15 +74,26 @@ export default function CrisePage() {
     void (async () => {
       try {
         const list = await childApi.list(await getTokenRef.current());
-        if (!cancelled) setChildren(list);
+        saveCrisisChildSnapshot(userId, list);
+        if (!cancelled) {
+          setChildren(list);
+          setLoadError(false);
+        }
       } catch {
-        if (!cancelled) setLoadError(true);
+        const cached = readCrisisChildSnapshot(userId);
+        if (!cancelled) {
+          if (cached) {
+            setChildren(cached);
+          } else {
+            setLoadError(true);
+          }
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [userId]);
 
   const child = children
     ? children.find((c) => c.id === pickedId) ?? (children.length === 1 ? children[0] : null)
@@ -132,7 +146,12 @@ export default function CrisePage() {
   const save = async (current: Pending) => {
     setStage('saving');
     try {
-      const outcome = await submit(LOG_KIND, current.payload, (token) => logApi.createLog(token, current.payload));
+      const outcome = await submit(
+        LOG_KIND,
+        current.payload,
+        (token) => logApi.createLog(token, current.payload, { idempotencyKey: current.idempotencyKey }),
+        { idempotencyKey: current.idempotencyKey },
+      );
       const logId = outcome.queued ? undefined : outcome.result.id;
       announceHardDay({ logId, childId: current.payload.childId });
       if (logId) {
@@ -163,7 +182,7 @@ export default function CrisePage() {
     };
     if (helpedList.length > 0) data.helped = helpedList;
     const payload: CreateLogPayload = { ...base, data };
-    const current: Pending = { endedAt, payload };
+    const current: Pending = { endedAt, idempotencyKey: generateIdempotencyKey(), payload };
     setPending(current);
     void save(current);
   };
