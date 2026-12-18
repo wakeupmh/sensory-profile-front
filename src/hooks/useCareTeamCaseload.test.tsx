@@ -17,6 +17,23 @@ beforeEach(() => {
 });
 
 describe('useCareTeamCaseload', () => {
+  it('deduplica chamadas concorrentes (Menu + BottomNav) e mantém cache na sessão', async () => {
+    myChildren.mockResolvedValueOnce([{ childId: 'c' }]);
+    const menu = renderHook(() => useCareTeamCaseload());
+    const bottomNav = renderHook(() => useCareTeamCaseload());
+    await waitFor(() => {
+      expect(menu.result.current).toBe(true);
+      expect(bottomNav.result.current).toBe(true);
+    });
+    expect(myChildren).toHaveBeenCalledTimes(1);
+
+    menu.unmount();
+    bottomNav.unmount();
+    const afterNav = renderHook(() => useCareTeamCaseload());
+    await waitFor(() => expect(afterNav.result.current).toBe(true));
+    expect(myChildren).toHaveBeenCalledTimes(1);
+  });
+
   it('não herda o cache da conta anterior ao trocar de usuário', async () => {
     myChildren.mockResolvedValueOnce([{ childId: 'c' }]);
     const first = renderHook(() => useCareTeamCaseload());
