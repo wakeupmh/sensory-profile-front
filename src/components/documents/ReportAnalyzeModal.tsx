@@ -228,7 +228,7 @@ const ReportAnalyzeModal: React.FC<ReportAnalyzeModalProps> = ({
               childId,
               title: learning.title,
               category: learning.category,
-              summary: learning.description,
+              summary: learning.description.trim() || learning.title,
               outcome: learning.outcome,
               sourceType: 'ai_extracted',
               sourceId: document.id,

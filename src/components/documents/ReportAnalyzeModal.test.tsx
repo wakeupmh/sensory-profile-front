@@ -276,4 +276,37 @@ describe('ReportAnalyzeModal', () => {
 
     expect(await screen.findByText(/Resumo pronto! Não encontramos novas metas/)).toBeInTheDocument();
   });
+
+  it('falls back to learning title as summary when learning description is empty', async () => {
+    mocks.analyze.mockResolvedValue(
+      makeResult({
+        suggestedGoals: [],
+        suggestedMilestones: [],
+        suggestedReminder: null,
+        suggestedLearnings: [
+          {
+            title: 'Fones abafadores no recreio',
+            category: 'sensory',
+            description: '   ',
+            outcome: 'effective',
+          },
+        ],
+      }),
+    );
+    renderModal();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Atualizar perfil de Lucas (1)' }));
+
+    await waitFor(() => {
+      expect(mocks.createLearning).toHaveBeenCalledWith('tok-123', {
+        childId: 'child-1',
+        title: 'Fones abafadores no recreio',
+        category: 'sensory',
+        summary: 'Fones abafadores no recreio',
+        outcome: 'effective',
+        sourceType: 'ai_extracted',
+        sourceId: 'doc-42',
+      });
+    });
+  });
 });
