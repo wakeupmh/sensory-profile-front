@@ -37,6 +37,111 @@
       "readyLabel": "Frase pronta",
       "message": "Segue em anexo: {{document}}, de {{child}}.",
       "messageNoChild": "Segue em anexo: {{document}}."
+    },
+    "reports": {
+      "hero": {
+        "eyebrow": "Leitura assistida",
+        "title": "Devolutivas e relatórios",
+        "subtitle": "Suba relatórios da terapia, escola ou médico — a Vela lê o PDF, resume em linguagem simples e ajuda a atualizar o perfil com 1 toque.",
+        "cta": "Enviar relatório"
+      },
+      "filters": {
+        "ariaLabel": "Filtrar relatórios por especialidade",
+        "all": "Todos",
+        "fonoaudiologia": "Fono",
+        "terapia_ocupacional": "TO",
+        "psicologia": "Psicologia",
+        "neuropediatria": "Neuro",
+        "escola": "Escola",
+        "outro": "Outros",
+        "emptyFiltered": "Nenhum relatório encontrado nesta especialidade.",
+        "clear": "Ver todos"
+      },
+      "timeline": {
+        "undated": "Sem data"
+      },
+      "card": {
+        "analyzeBtn": "Ler e atualizar perfil",
+        "reanalyzeBtn": "Ler novamente"
+      },
+      "upload": {
+        "autoAnalyzeLabel": "Ler com a Vela e sugerir atualizações no perfil assim que enviar"
+      },
+      "analyzing": {
+        "title": "Lendo o relatório de {{child}} com calma…",
+        "hint": "A Vela está organizando \"{{file}}\" em linguagem simples para você revisar antes de salvar."
+      },
+      "errors": {
+        "title": "Não foi possível ler este relatório agora",
+        "generic": "Algo deu errado ao ler o arquivo. Você pode tentar de novo em instantes.",
+        "unsupported": "Este formato ou tamanho de arquivo não pode ser lido automaticamente (limite de 4,5 MB para PDF ou 3,75 MB para imagens JPEG, PNG e WebP).",
+        "consent": "Confirme o termo de consentimento na sua conta para ativar a leitura assistida.",
+        "rateLimit": "Muitas leituras seguidas por aqui. Aguarde um pouco e tente novamente.",
+        "unavailable": "A leitura assistida está temporariamente indisponível. O documento continua salvo com segurança.",
+        "retry": "Tentar novamente"
+      },
+      "review": {
+        "modalTitle": "Revisão da devolutiva",
+        "childFallback": "sua criança",
+        "summaryLabel": "O que este relatório diz",
+        "nextReview": "Próxima devolutiva: {{date}}",
+        "highlightsTitle": "Destaques principais",
+        "noSuggestions": "Resumo pronto! Não encontramos novas metas, marcos ou aprendizados específicos para adicionar deste arquivo.",
+        "goalsTitle": "Metas sugeridas",
+        "milestonesTitle": "Marcos alcançados",
+        "learningsTitle": "Aprendizados (o que funciona)",
+        "reminderTitle": "Lembrete da próxima devolutiva (4 meses)",
+        "reminderDate": "Data sugerida: {{date}}",
+        "reminderTag": "Lembrete",
+        "itemSaved": "Salvo no perfil",
+        "itemError": "Falha ao salvar — tente de novo",
+        "nothingAutoSaved": "Nada é salvo sem a sua confirmação.",
+        "close": "Fechar",
+        "saving": "Atualizando perfil…",
+        "applyBtn": "Atualizar perfil de {{child}} ({{count}})",
+        "toastSuccess_one": "Perfil de {{child}} atualizado com 1 item.",
+        "toastSuccess_other": "Perfil de {{child}} atualizado com {{count}} itens.",
+        "partialError": "Salvamos {{saved}} item(ns), mas {{failed}} não pôde ser salvo. Você pode tentar salvar apenas os pendentes.",
+        "toastPartial": "{{saved}} salvo(s) e {{failed}} com falha.",
+        "allFailed": "Não foi possível salvar os itens selecionados. Verifique a conexão e tente de novo."
+      },
+      "specialties": {
+        "fonoaudiologia": "Fonoaudiologia",
+        "terapia_ocupacional": "Terapia ocupacional",
+        "psicologia": "Psicologia",
+        "neuropediatria": "Neuropediatria",
+        "escola": "Escola",
+        "psicopedagogia": "Psicopedagogia",
+        "fisioterapia": "Fisioterapia",
+        "outro": "Outro"
+      },
+      "milestoneCategory": {
+        "motor_gross": "Motor grosso",
+        "motor_fine": "Motor fino",
+        "language": "Linguagem",
+        "communication": "Comunicação",
+        "social": "Social",
+        "cognitive": "Cognitivo",
+        "self_care": "Autocuidado",
+        "other": "Outro"
+      },
+      "learningCategory": {
+        "sensory": "Sensorial",
+        "behavior": "Comportamento",
+        "communication": "Comunicação",
+        "routine": "Rotina",
+        "therapy": "Terapia",
+        "school": "Escola",
+        "medical": "Saúde",
+        "factory": "Casa",
+        "other": "Outro"
+      },
+      "learningOutcome": {
+        "effective": "Funciona",
+        "ineffective": "Não funcionou",
+        "neutral": "Neutro",
+        "hypothesis": "Em teste"
+      }
     }
   }
 }

@@ -37,6 +37,111 @@
       "readyLabel": "Ready sentence",
       "message": "Attached: {{document}}, for {{child}}.",
       "messageNoChild": "Attached: {{document}}."
+    },
+    "reports": {
+      "hero": {
+        "eyebrow": "Assisted reading",
+        "title": "Progress reports & reviews",
+        "subtitle": "Upload therapy, school, or medical reports — Vela reads the PDF, summarizes it in plain language, and helps update the profile in 1 tap.",
+        "cta": "Upload report"
+      },
+      "filters": {
+        "ariaLabel": "Filter reports by specialty",
+        "all": "All",
+        "fonoaudiologia": "Speech",
+        "terapia_ocupacional": "OT",
+        "psicologia": "Psychology",
+        "neuropediatria": "Neuro",
+        "escola": "School",
+        "outro": "Other",
+        "emptyFiltered": "No reports found in this specialty.",
+        "clear": "Show all"
+      },
+      "timeline": {
+        "undated": "No date"
+      },
+      "card": {
+        "analyzeBtn": "Read & update profile",
+        "reanalyzeBtn": "Read again"
+      },
+      "upload": {
+        "autoAnalyzeLabel": "Read with Vela and suggest profile updates right after upload"
+      },
+      "analyzing": {
+        "title": "Reading {{child}}'s report calmly…",
+        "hint": "Vela is organizing \"{{file}}\" into plain language for you to review before saving."
+      },
+      "errors": {
+        "title": "Could not read this report right now",
+        "generic": "Something went wrong while reading the file. You can try again in a moment.",
+        "unsupported": "This file type or size cannot be read automatically (limit: 4.5 MB for PDF or 3.75 MB for JPEG, PNG, and WebP images).",
+        "consent": "Please confirm your account consent terms to enable assisted reading.",
+        "rateLimit": "Too many readings in a row. Please wait a bit and try again.",
+        "unavailable": "Assisted reading is temporarily unavailable. Your document remains safely saved.",
+        "retry": "Try again"
+      },
+      "review": {
+        "modalTitle": "Report review",
+        "childFallback": "your child",
+        "summaryLabel": "What this report says",
+        "nextReview": "Next review: {{date}}",
+        "highlightsTitle": "Key highlights",
+        "noSuggestions": "Summary ready! No new specific goals, milestones, or learnings were found to add from this file.",
+        "goalsTitle": "Suggested goals",
+        "milestonesTitle": "Milestones reached",
+        "learningsTitle": "Learnings (what works)",
+        "reminderTitle": "Next review reminder (4 months)",
+        "reminderDate": "Suggested date: {{date}}",
+        "reminderTag": "Reminder",
+        "itemSaved": "Saved to profile",
+        "itemError": "Failed to save — retry",
+        "nothingAutoSaved": "Nothing is saved without your confirmation.",
+        "close": "Close",
+        "saving": "Updating profile…",
+        "applyBtn": "Update {{child}}'s profile ({{count}})",
+        "toastSuccess_one": "{{child}}'s profile updated with 1 item.",
+        "toastSuccess_other": "{{child}}'s profile updated with {{count}} items.",
+        "partialError": "Saved {{saved}} item(s), but {{failed}} could not be saved. You can retry just the pending ones.",
+        "toastPartial": "{{saved}} saved and {{failed}} failed.",
+        "allFailed": "Could not save the selected items. Check your connection and try again."
+      },
+      "specialties": {
+        "fonoaudiologia": "Speech therapy",
+        "terapia_ocupacional": "Occupational therapy",
+        "psicologia": "Psychology",
+        "neuropediatria": "Neuropediatrics",
+        "escola": "School",
+        "psicopedagogia": "Educational psychology",
+        "fisioterapia": "Physical therapy",
+        "outro": "Other"
+      },
+      "milestoneCategory": {
+        "motor_gross": "Gross motor",
+        "motor_fine": "Fine motor",
+        "language": "Language",
+        "communication": "Communication",
+        "social": "Social",
+        "cognitive": "Cognitive",
+        "self_care": "Self-care",
+        "other": "Other"
+      },
+      "learningCategory": {
+        "sensory": "Sensory",
+        "behavior": "Behavior",
+        "communication": "Communication",
+        "routine": "Routine",
+        "therapy": "Therapy",
+        "school": "School",
+        "medical": "Medical",
+        "factory": "Home",
+        "other": "Other"
+      },
+      "learningOutcome": {
+        "effective": "Works",
+        "ineffective": "Did not work",
+        "neutral": "Neutral",
+        "hypothesis": "Testing"
+      }
     }
   }
 }
