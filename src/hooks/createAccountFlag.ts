@@ -50,7 +50,10 @@ export function createAccountFlag(load: (token: string | null) => Promise<boolea
         cachedFor = userId;
       }
       if (cached !== null) {
-        setState({ userId, value: cached });
+        const nextValue = cached;
+        setState((prev) =>
+          prev.userId === userId && prev.value === nextValue ? prev : { userId, value: nextValue },
+        );
         return;
       }
 
@@ -64,7 +67,12 @@ export function createAccountFlag(load: (token: string | null) => Promise<boolea
           if (result !== null && cachedFor === userId) cached = result;
           inFlight = null;
         }
-        if (!cancelled) setState({ userId, value: result ?? false });
+        if (!cancelled) {
+          const nextValue = result ?? false;
+          setState((prev) =>
+            prev.userId === userId && prev.value === nextValue ? prev : { userId, value: nextValue },
+          );
+        }
       });
       return () => {
         cancelled = true;
