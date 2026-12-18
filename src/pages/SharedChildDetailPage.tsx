@@ -152,15 +152,16 @@ export default function SharedChildDetailPage() {
             color="cream"
             shadow="md"
             padding="lg"
-            style={{ marginBottom: spacing.lg, background: sky.sky, color: skyInk, position: 'relative', overflow: 'hidden', paddingBottom: 40 }}
+            className="vela-sky-hero"
+            style={{ marginBottom: spacing.lg, background: sky.sky, color: skyInk, position: 'relative', overflow: 'hidden', paddingBottom: 52 }}
           >
-            <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 18, background: sky.sea }}>
+            <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 18, background: sky.sea, pointerEvents: 'none', zIndex: 0 }}>
               <div className="vs-wave" style={{ position: 'absolute', left: 0, right: 0, top: -7, height: 8, backgroundImage: waveSvg(sky.sea), backgroundRepeat: 'repeat-x' }} />
             </div>
-            <GumroadHeading level="display-sm" as="h1" style={{ marginBottom: spacing.xs, color: skyInk, wordBreak: 'break-word' }}>
+            <GumroadHeading level="display-sm" as="h1" style={{ position: 'relative', zIndex: 1, marginBottom: spacing.xs, color: skyInk, wordBreak: 'break-word' }}>
               {child.name}
             </GumroadHeading>
-            <Flex align="center" gap="2" style={{ opacity: 0.8 }}>
+            <Flex align="center" gap="2" style={{ position: 'relative', zIndex: 1, opacity: 0.9 }}>
               <EyeOpenIcon aria-hidden="true" />
               <GumroadText level="body-sm" as="span" color={skyInk}>
                 {t('p2Share.detail.viewOnly')}

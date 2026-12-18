@@ -174,15 +174,18 @@ export default function FormsHubPage() {
                   aria-selected={active}
                   onClick={() => setFilter(tab.id)}
                   style={{
-                    padding: '7px 14px',
+                    minHeight: '44px',
+                    padding: '8px 16px',
                     borderRadius: radii.pill,
                     border: active ? `2px solid ${colors.accent}` : borders.default,
                     backgroundColor: active ? colors['accent-soft'] : colors.surface,
-                    color: active ? colors['accent-ink'] : colors.ink,
+                    color: colors.ink,
                     fontFamily: fonts.display,
                     fontSize: '13px',
                     fontWeight: active ? 700 : 500,
+                    whiteSpace: 'nowrap',
                     cursor: 'pointer',
+                    transition: 'background-color 140ms ease, border-color 140ms ease',
                   }}
                 >
                   {tab.label}
