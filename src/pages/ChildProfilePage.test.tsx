@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, Link } from 'react-router-dom';
 import { Theme } from '@radix-ui/themes';
 import '../i18n';
 import ChildProfilePage from './ChildProfilePage';
+import { childApi } from '../services/api';
 
 vi.mock('../context/AuthContext', () => ({
   useAuthContext: () => ({ getToken: vi.fn().mockResolvedValue('t') }),
@@ -111,5 +112,31 @@ describe('ChildProfilePage', () => {
       expect(link!.querySelector('svg')).not.toBeNull();
       expect(link!.textContent).not.toMatch(/📊|🎯|🗂|🤝/);
     }
+  });
+
+  it('cancela a requisição anterior ao trocar o período', async () => {
+    const getProfileMock = vi.mocked(childApi.getProfile);
+    getProfileMock.mockClear();
+    const user = userEvent.setup();
+    render(
+      <Theme>
+        <MemoryRouter initialEntries={['/children/a']}>
+          <Routes>
+            <Route path="/children/:childId" element={<ChildProfilePage />} />
+          </Routes>
+        </MemoryRouter>
+      </Theme>,
+    );
+
+    await screen.findByRole('heading', { name: 'Ana' });
+    const firstSignal = getProfileMock.mock.calls[0]?.[3];
+    expect(firstSignal).toBeInstanceOf(AbortSignal);
+    expect(firstSignal?.aborted).toBe(false);
+
+    await user.click(screen.getByRole('button', { name: /60/ }));
+    await waitFor(() => expect(getProfileMock).toHaveBeenCalledTimes(2));
+    expect(firstSignal?.aborted).toBe(true);
+    expect(getProfileMock.mock.calls[1]?.[2]).toBe(60);
+    expect(getProfileMock.mock.calls[1]?.[3]).toBeInstanceOf(AbortSignal);
   });
 });

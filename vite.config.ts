@@ -1,6 +1,11 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import { VitePWA } from 'vite-plugin-pwa'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -52,10 +57,63 @@ export default defineConfig({
         // ficam de fora do cache do service worker deliberadamente (ver o
         // NavigationRoute com denylist em src/sw.ts).
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        // Bibliotecas opcionais/pesadas (exportação de PDF e tour inicial) não
-        // fazem parte do app shell e não precisam consumir ~1 MB na primeira
-        // visita em 4G; são baixadas sob demanda com cache imutável do CDN.
-        globIgnores: ['**/pdf-lib-*.js', '**/pdfjs-*.js', '**/pdf.worker*.mjs', '**/driver.js-*.js'],
+        // Bibliotecas opcionais/pesadas (exportação de PDF e tour inicial),
+        // bundles extras de idioma, subconjuntos de fonte não-latinos e chunks
+        // de rotas preguiçosas não essenciais ficam fora do precache inicial
+        // para reduzir drasticamente o download em 4G. O shell principal, as
+        // fontes latinas e o grafo estático de /crise continuam pré-cacheados.
+        globIgnores: [
+          '**/pdf-lib-*.js',
+          '**/pdfjs-*.js',
+          '**/pdf.worker*.mjs',
+          '**/driver.js-*.js',
+          '**/i18n-extra-*.js',
+          '**/*cyrillic*.woff2',
+          '**/*greek*.woff2',
+          '**/*vietnamese*.woff2',
+        ],
+        manifestTransforms: [
+          (entries) => {
+            const distAssetsDir = path.resolve(__dirname, 'dist/assets');
+            const distIndexHtml = path.resolve(__dirname, 'dist/index.html');
+            const keptAssets = new Set<string>();
+            const collectStaticDeps = (filename: string) => {
+              if (keptAssets.has(filename)) return;
+              const full = path.join(distAssetsDir, filename);
+              if (!fs.existsSync(full)) return;
+              keptAssets.add(filename);
+              if (!filename.endsWith('.js')) return;
+              const content = fs.readFileSync(full, 'utf8');
+              const importRe = /(?:from|import)\s*["']\.\/([^"']+\.(?:js|css))["']/g;
+              let match: RegExpExecArray | null;
+              while ((match = importRe.exec(content)) !== null) {
+                collectStaticDeps(match[1]);
+              }
+            };
+            if (fs.existsSync(distIndexHtml)) {
+              const html = fs.readFileSync(distIndexHtml, 'utf8');
+              const assetRe = /\/assets\/([^"']+\.(?:js|css))/g;
+              let match: RegExpExecArray | null;
+              while ((match = assetRe.exec(html)) !== null) {
+                collectStaticDeps(match[1]);
+              }
+            }
+            if (fs.existsSync(distAssetsDir)) {
+              for (const file of fs.readdirSync(distAssetsDir)) {
+                if (/^CrisePage-.*\.js$/.test(file) || /^crise-.*\.css$/.test(file)) {
+                  collectStaticDeps(file);
+                }
+              }
+            }
+            const manifest = entries.filter((entry) => {
+              const url = entry.url.replace(/^\//, '');
+              if (!url.startsWith('assets/')) return true;
+              if (url.endsWith('.woff2')) return true;
+              return keptAssets.has(url.slice('assets/'.length));
+            });
+            return { manifest };
+          },
+        ],
       },
     }),
   ],

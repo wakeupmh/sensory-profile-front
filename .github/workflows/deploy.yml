@@ -55,15 +55,29 @@ jobs:
           FRONTEND_BUCKET: ${{ vars.FRONTEND_BUCKET_NAME }}
           DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
         run: |
+          # Keep previously deployed hashed assets so open tabs navigating to a
+          # lazy route don't hit 404 (or CloudFront's 200 index.html fallback).
           if [ -d dist/assets ]; then
             aws s3 sync dist/assets "s3://${FRONTEND_BUCKET}/assets" \
-              --delete \
               --cache-control "public, max-age=31536000, immutable"
           fi
+          # Keep public icons and static images cacheable across visits.
+          aws s3 sync dist "s3://${FRONTEND_BUCKET}" \
+            --exclude "*" \
+            --include "*.png" \
+            --include "*.svg" \
+            --include "*.ico" \
+            --include "*.webp" \
+            --cache-control "public, max-age=604800"
+          # Shell, manifest and service worker stay uncached so new deploys propagate fast.
           aws s3 sync dist "s3://${FRONTEND_BUCKET}" \
             --exclude "assets/*" \
+            --exclude "*.png" \
+            --exclude "*.svg" \
+            --exclude "*.ico" \
+            --exclude "*.webp" \
             --delete \
             --cache-control "no-cache, no-store, must-revalidate"
           aws cloudfront create-invalidation \
             --distribution-id "${DISTRIBUTION_ID}" \
-            --paths "/*"
+            --paths "/index.html" "/sw.js" "/manifest.webmanifest"

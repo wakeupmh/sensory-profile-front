@@ -96,27 +96,35 @@ const ChildProfilePage = () => {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [discardModalOpen, setDiscardModalOpen] = useState(false);
 
-  // Só a resposta do pedido mais recente vale: trocar o período rápido não
-  // deixa a resposta antiga, que chega depois, sobrescrever a nova.
+  // Só a resposta do pedido mais recente vale: trocar o período rápido cancela
+  // o pedido anterior e evita sobrescrever a resposta nova com uma antiga.
   const latestRequest = useRef(0);
+  const fetchAbortRef = useRef<AbortController | null>(null);
   const fetchProfile = useCallback(async (period: number) => {
     if (!childId) return;
+    fetchAbortRef.current?.abort();
+    const ctrl = new AbortController();
+    fetchAbortRef.current = ctrl;
     const request = ++latestRequest.current;
     try {
       setLoading(true);
       setError(null);
       const token = await getTokenRef.current();
-      const data = await childApi.getProfile(childId, token, period);
-      if (request === latestRequest.current) setProfile(data);
+      if (ctrl.signal.aborted || request !== latestRequest.current) return;
+      const data = await childApi.getProfile(childId, token, period, ctrl.signal);
+      if (!ctrl.signal.aborted && request === latestRequest.current) setProfile(data);
     } catch {
-      if (request === latestRequest.current) setError(t('p1Profile.errLoad'));
+      if (!ctrl.signal.aborted && request === latestRequest.current) setError(t('p1Profile.errLoad'));
     } finally {
-      if (request === latestRequest.current) setLoading(false);
+      if (!ctrl.signal.aborted && request === latestRequest.current) setLoading(false);
     }
   }, [childId, t]);
 
   useEffect(() => {
     fetchProfile(periodDays);
+    return () => {
+      fetchAbortRef.current?.abort();
+    };
   }, [fetchProfile, periodDays]);
 
   const handlePeriodChange = (days: number) => {
