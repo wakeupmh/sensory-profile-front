@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Box, Flex } from '@radix-ui/themes';
 import {
   ArrowDownIcon,
@@ -63,6 +63,21 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [savingDoc, setSavingDoc] = useState(false);
+
+  useEffect(() => {
+    if (!open || mode !== 'summary') {
+      if (document.body.dataset.printTarget === 'smart-form-summary') {
+        delete document.body.dataset.printTarget;
+      }
+      return;
+    }
+    document.body.dataset.printTarget = 'smart-form-summary';
+    return () => {
+      if (document.body.dataset.printTarget === 'smart-form-summary') {
+        delete document.body.dataset.printTarget;
+      }
+    };
+  }, [open, mode]);
 
   const allFields = useMemo(
     () => schema.sections.flatMap((s) => s.fields),
@@ -159,6 +174,7 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
 
   const handlePrint = async () => {
     if (mode === 'summary') {
+      document.body.dataset.printTarget = 'smart-form-summary';
       window.print();
       return;
     }
@@ -409,7 +425,7 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
         </Box>
       ) : (
         <div
-          className="paper-surface"
+          className="paper-surface smart-form-print-sheet"
           style={{
             backgroundColor: '#FFFFFF',
             color: '#0A0A1A',
@@ -446,6 +462,7 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
                     return (
                       <div
                         key={field.id}
+                        className="smart-form-print-field"
                         style={{
                           padding: '8px 12px',
                           border: '1px solid #D4D4D8',

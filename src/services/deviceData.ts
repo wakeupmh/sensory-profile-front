@@ -14,6 +14,7 @@ const HEALTH_KEY_PREFIXES = [
   'vela-rights-progress:', // progresso em direitos
   'vela.smartForms.askedDoctor.', // perguntas levadas ao médico
   'vela.crisis.snapshot:', // snapshot mínimo para o Modo Crise offline
+  'vela.reports.analyzedMeta:', // metadados de leitura de devolutivas por usuário
 ];
 const HEALTH_EXACT_KEYS = [
   'offline-log-queue',

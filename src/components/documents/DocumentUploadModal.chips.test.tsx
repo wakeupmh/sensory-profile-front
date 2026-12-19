@@ -28,4 +28,26 @@ describe('DocumentUploadModal: chips de tipo sugerem a validade', () => {
     fireEvent.change(date, { target: { value: '2030-01-01' } });
     expect(date.value).toBe('2030-01-01');
   });
+
+  it('avisa antes do envio quando o PDF passa de 4,5 MB e oculta o toggle de leitura automática', () => {
+    const bigPdf = new File([new Uint8Array(5 * 1024 * 1024)], 'laudo-grande.pdf', { type: 'application/pdf' });
+    render(
+      <ToastProvider>
+        <DocumentUploadModal isOpen file={bigPdf} childId="c1" onClose={vi.fn()} onUploaded={vi.fn()} />
+      </ToastProvider>,
+    );
+    expect(screen.getByRole('note')).toHaveTextContent('4.5 MB');
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('avisa antes do envio quando a imagem passa de 3,75 MB e oculta o toggle de leitura automática', () => {
+    const bigImg = new File([new Uint8Array(4 * 1024 * 1024)], 'foto-grande.png', { type: 'image/png' });
+    render(
+      <ToastProvider>
+        <DocumentUploadModal isOpen file={bigImg} childId="c1" onClose={vi.fn()} onUploaded={vi.fn()} />
+      </ToastProvider>,
+    );
+    expect(screen.getByRole('note')).toHaveTextContent('3.8 MB');
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
 });

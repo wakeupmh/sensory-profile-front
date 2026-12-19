@@ -18,7 +18,6 @@ describe('PapeisPage', () => {
       '/documents',
       '/papeis/pacote',
       '/papeis/papelada',
-      '/documents',
       '/forms',
       '/mensagens',
       '/direitos',

@@ -16,7 +16,7 @@ export type {
   DraftData,
 } from './api/assessments';
 
-export { childApi } from './api/children';
+export { childApi, resetChildrenListCache } from './api/children';
 export type { ChildData, ChildPayload, ChildUpdatePayload } from './api/children';
 
 export {

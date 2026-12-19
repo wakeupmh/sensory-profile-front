@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '../../context/AuthContext';
 import { logApi } from '../../services/api';
 import type { ChildData } from '../../services/api';
-import type { MoodData } from '../../types/logs';
+import type { CreateLogPayload, MoodData } from '../../types/logs';
+import { useOutbox } from '../../hooks/useOfflineLogQueue';
+import { LOG_KIND } from '../../services/offlineLogQueue';
 import { MOOD_EMOJI } from '../../utils/logSummary';
 import { borders, colors, fonts, radii, spacing } from '../../theme/tokens';
 import Swell from '../brand/Swell';
@@ -17,12 +19,13 @@ import type { SeaReading } from './seaState';
 
 const CHILD_KEY = 'vela.sky.child';
 type Level = 1 | 2 | 3 | 4 | 5;
-type Status = 'idle' | 'saving' | 'saved' | 'error';
+type Status = 'idle' | 'saving' | 'saved' | 'queued' | 'error';
 
 interface Mark {
   id: string;
   level: Level;
   at: string;
+  queued?: boolean;
 }
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
@@ -43,6 +46,7 @@ const newKey = () =>
 const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ childrenList, quiet = false }) => {
   const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
+  const { submit, discard } = useOutbox();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
   const now = useMemo(() => new Date(), []);
@@ -76,37 +80,37 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
     new Date(iso).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
   const moodLabel = (l: Level) => `${MOOD_EMOJI[l]} ${t(`p2Logs.mood.l${l}`)}`;
 
-  // What was already noted today, so the sky remembers.
+  // One request for the last week (all logs): drives both the sea state and
+  // today's remembered mood, avoiding a duplicate GET /api/logs on mount.
   useEffect(() => {
     if (!childId) return;
     const ctrl = new AbortController();
     setEarlier(null);
-    (async () => {
-      try {
-        const token = await getTokenRef.current();
-        const res = await logApi.getLogs(token, { childId, logType: 'mood', from: startOfToday(), limit: 1 });
-        const last = res.data?.[0];
-        const level = (last?.data as MoodData | undefined)?.level;
-        if (!ctrl.signal.aborted && last && level) setEarlier({ id: last.id, level, at: last.occurredAt });
-      } catch {
-        /* the question still works without the memory */
-      }
-    })();
-    return () => ctrl.abort();
-  }, [childId]);
-
-  // The sea: one request for the last week (all logs; only mood and ABC count).
-  useEffect(() => {
-    if (!childId) return;
-    const ctrl = new AbortController();
     setSea({ state: 'steady', sampleDays: 0 });
     (async () => {
       try {
         const token = await getTokenRef.current();
         const res = await logApi.getLogs(token, { childId, from: seaWindowFrom(now), limit: 200 }, ctrl.signal);
-        if (!ctrl.signal.aborted) setSea(computeSeaState(res.data ?? [], new Date()));
+        if (ctrl.signal.aborted) return;
+        const logs = res.data ?? [];
+        setSea(computeSeaState(logs, new Date()));
+
+        const todayStartMs = new Date(startOfToday()).getTime();
+        let latestMood: Mark | null = null;
+        let latestMoodMs = -Infinity;
+        for (const log of logs) {
+          if (log.logType !== 'mood') continue;
+          const ms = new Date(log.occurredAt).getTime();
+          if (Number.isNaN(ms) || ms < todayStartMs || ms < latestMoodMs) continue;
+          const level = (log.data as MoodData | undefined)?.level;
+          if (level) {
+            latestMoodMs = ms;
+            latestMood = { id: log.id, level, at: log.occurredAt };
+          }
+        }
+        setEarlier(latestMood);
       } catch {
-        /* a quiet sea when the week cannot be read */
+        /* a quiet sea and fresh question when the week cannot be read */
       }
     })();
     return () => ctrl.abort();
@@ -116,13 +120,27 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
     pending.current = { level, key };
     setStatus('saving');
     setUndone(false);
+    const payload: CreateLogPayload = {
+      childId,
+      logType: 'mood',
+      occurredAt: new Date().toISOString(),
+      data: { level },
+    };
     try {
-      const token = await getTokenRef.current();
-      const log = await logApi.createLog(
-        token,
-        { childId, logType: 'mood', occurredAt: new Date().toISOString(), data: { level } },
+      const outcome = await submit(
+        LOG_KIND,
+        payload,
+        (token) => logApi.createLog(token, payload, { idempotencyKey: key }),
         { idempotencyKey: key },
       );
+      if (outcome.queued) {
+        setMark({ id: outcome.queued.id, level, at: outcome.queued.queuedAt, queued: true });
+        setStatus('queued');
+        pending.current = null;
+        confirmTap();
+        return;
+      }
+      const log = outcome.result;
       const m = { id: log.id, level, at: log.occurredAt };
       setMark(m);
       setStatus('saved');
@@ -140,6 +158,10 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
     setStatus('idle');
     setUndone(true);
     setRound((r) => r + 1);
+    if (target.queued) {
+      discard(target.id);
+      return;
+    }
     try {
       const token = await getTokenRef.current();
       await logApi.deleteLog(token, target.id);
@@ -186,7 +208,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
           ))}
         <span
           aria-hidden="true"
-          className={status === 'saved' ? 'sky-sun sky-sun--glad' : 'sky-sun'}
+          className={status === 'saved' || status === 'queued' ? 'sky-sun sky-sun--glad' : 'sky-sun'}
           style={{ position: 'absolute', right: '9%', top: part === 'day' ? 22 : 44, width: 34, height: 34, borderRadius: '50%', background: sky.sun, boxShadow: `0 0 0 10px ${sky.glow}, 0 0 36px 14px ${sky.glow}` }}
         />
         {part !== 'night' && (
@@ -263,6 +285,19 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
           {status === 'saved' && mark && (
             <span className="sky-line" style={{ display: 'inline-flex', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap', justifyContent: 'center' }}>
               <span style={{ fontWeight: 600 }}>{t('sky.saved', { time: time(mark.at) })}</span>
+              <button type="button" onClick={undo} className="sky-link">
+                {t('sky.undo')}
+              </button>
+              <Link to="/logs" className="sky-link">
+                {t('sky.more')}
+              </Link>
+            </span>
+          )}
+          {status === 'queued' && mark && (
+            <span className="sky-line" style={{ display: 'inline-flex', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <span style={{ fontWeight: 600 }}>
+                {t('papeis.crise.queued', { defaultValue: t('outbox.waiting', { count: 1 }) })}
+              </span>
               <button type="button" onClick={undo} className="sky-link">
                 {t('sky.undo')}
               </button>

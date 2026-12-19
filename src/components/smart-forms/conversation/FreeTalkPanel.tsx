@@ -138,9 +138,9 @@ const FreeTalkPanel: React.FC<FreeTalkPanelProps> = ({
       }));
       setExtracted(nextExtracted);
       setSelectedIds(new Set(nextExtracted.map((item) => item.fieldId)));
-      if (mode === 'extract') {
+      if (mode === 'extract' && nextExtracted.length > 0) {
         setMessage('');
-        if (nextExtracted.length > 0) setComposerOpen(false);
+        setComposerOpen(false);
       }
     } catch {
       setError(t('smartChat.freeTalk.error'));

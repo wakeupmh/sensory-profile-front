@@ -9,6 +9,8 @@ import type { LogType } from '../types/logs';
 import { useDomainPage } from '../hooks/useDomainPage';
 import { useDomainResource } from '../hooks/useDomainResource';
 import { useTranscriptionPolling } from '../hooks/useTranscriptionPolling';
+import { useOutbox } from '../hooks/useOfflineLogQueue';
+import { LOG_KIND } from '../services/offlineLogQueue';
 import { useToast } from '../context/ToastContext';
 import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
@@ -22,9 +24,16 @@ import { DailyReportCard, readSuggestedLogs } from '../components/logs/DailyRepo
 import type { AudioRecording } from '../hooks/useAudioRecorder';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
 
+function makeIdempotencyKey(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random()}`;
+}
+
 export default function DailyReportPage() {
   const { t } = useTranslation();
   const { children, childrenLoaded, childrenError, reloadChildren, selectedChildId, setSelectedChildId, effectiveChildId, getTokenRef } = useDomainPage();
+  const { submit } = useOutbox();
   const toast = useToast();
 
   const [recorderOpen, setRecorderOpen] = useState(false);
@@ -147,19 +156,29 @@ export default function DailyReportPage() {
 
   const handleConfirmLog = async (report: DailyReport, suggestion: SuggestedLog, index: number) => {
     const key = `${report.id}:${index}`;
+    const payload = {
+      childId: report.childId,
+      logType: suggestion.logType,
+      occurredAt: new Date(`${report.reportDate}T12:00:00`).toISOString(),
+      data: (adjustedData[key] ?? suggestion.data ?? {}) as never,
+      notes: suggestion.notes ?? null,
+    };
+    const idempotencyKey = makeIdempotencyKey();
     setSavingLog(key);
     try {
-      const token = await getTokenRef.current();
-      await logApi.createLog(token, {
-        childId: report.childId,
-        logType: suggestion.logType,
-        occurredAt: new Date(`${report.reportDate}T12:00:00`).toISOString(),
-        data: (adjustedData[key] ?? suggestion.data ?? {}) as never,
-        notes: suggestion.notes ?? null,
-      });
+      const outcome = await submit(
+        LOG_KIND,
+        payload,
+        (token) => logApi.createLog(token, payload, { idempotencyKey }),
+        { idempotencyKey },
+      );
       setSavedLogs((prev) => new Set(prev).add(key));
       setEditingSuggestion((prev) => (prev === key ? null : prev));
-      toast.success(t('p1Daily.logSaved'));
+      if (outcome.queued) {
+        toast.info(t('p1Daily.logQueued'));
+      } else {
+        toast.success(t('p1Daily.logSaved'));
+      }
     } catch {
       toast.error(t('p1Daily.logSaveFail'));
     } finally {

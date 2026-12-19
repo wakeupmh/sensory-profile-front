@@ -8,9 +8,17 @@ import type { ChildData } from '../../services/api';
 const createLog = vi.fn();
 const deleteLog = vi.fn();
 const getLogs = vi.fn();
+const submitMock = vi.fn();
+const discardMock = vi.fn();
 
 vi.mock('../../context/AuthContext', () => ({
   useAuthContext: () => ({ getToken: async () => 'tok' }),
+}));
+vi.mock('../../hooks/useOfflineLogQueue', () => ({
+  useOutbox: () => ({
+    submit: (...a: unknown[]) => submitMock(...a),
+    discard: (...a: unknown[]) => discardMock(...a),
+  }),
 }));
 vi.mock('../../services/api', () => ({
   logApi: {
@@ -39,6 +47,11 @@ beforeEach(() => {
   createLog.mockReset();
   deleteLog.mockReset();
   getLogs.mockReset().mockResolvedValue({ data: [] });
+  discardMock.mockReset();
+  submitMock.mockReset().mockImplementation(async (_kind: string, _payload: unknown, send: (t: string | null) => Promise<unknown>) => ({
+    queued: null,
+    result: await send('tok'),
+  }));
 });
 
 describe('TodaySky — o céu do dia', () => {
@@ -97,11 +110,46 @@ describe('TodaySky — o céu do dia', () => {
     expect(createLog.mock.calls[1][2].idempotencyKey).toBe(createLog.mock.calls[0][2].idempotencyKey);
   });
 
-  it('lembra o que já foi anotado hoje', async () => {
-    getLogs.mockResolvedValue({ data: [{ id: 'old', occurredAt: '2026-12-13T09:05:00Z', data: { level: 4 } }] });
+  it('sem rede, guarda na caixa de saída e desfazer descarta da fila', async () => {
+    submitMock.mockResolvedValue({
+      queued: { id: 'q-1', queuedAt: new Date().toISOString() },
+      result: null,
+    });
+    renderSky();
+    fireEvent.click(screen.getByRole('radio', { name: /Muito bem/ }));
+    await settle();
+    await waitFor(() => expect(submitMock).toHaveBeenCalled());
+    expect(submitMock.mock.calls[0][1]).toMatchObject({ childId: 'c1', logType: 'mood', data: { level: 5 } });
+    expect(submitMock.mock.calls[0][3].idempotencyKey).toBeTruthy();
+    expect(await screen.findByText(/1 registro aguardando|Quando a internet voltar/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(discardMock).toHaveBeenCalledWith('q-1');
+    expect(deleteLog).not.toHaveBeenCalled();
+    expect(await screen.findByText('Desfeito. Nada ficou salvo.')).toBeInTheDocument();
+  });
+
+  it('lembra o que já foi anotado hoje a partir da única busca da semana', async () => {
+    const earlierToday = new Date();
+    earlierToday.setHours(0, 10, 0, 0);
+    const laterToday = new Date();
+    laterToday.setHours(0, 30, 0, 0);
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    getLogs.mockResolvedValue({
+      data: [
+        { id: 'yday', logType: 'mood', occurredAt: yesterday.toISOString(), data: { level: 1 } },
+        { id: 'old-1', logType: 'mood', occurredAt: earlierToday.toISOString(), data: { level: 2 } },
+        { id: 'abc', logType: 'abc', occurredAt: laterToday.toISOString(), data: {} },
+        { id: 'latest', logType: 'mood', occurredAt: laterToday.toISOString(), data: { level: 4 } },
+      ],
+    });
     renderSky();
     expect(await screen.findByText(/Hoje às .*Bem/)).toBeInTheDocument();
-    expect(getLogs.mock.calls[0][1]).toMatchObject({ childId: 'c1', logType: 'mood', limit: 1 });
+    expect(getLogs).toHaveBeenCalledTimes(1);
+    expect(getLogs.mock.calls[0][1]).toMatchObject({ childId: 'c1', limit: 200 });
+    expect(getLogs.mock.calls[0][1]).not.toHaveProperty('logType');
+    expect(getLogs.mock.calls[0][2]).toBeInstanceOf(AbortSignal);
   });
 
 describe('TodaySky — o mar da semana', () => {
@@ -119,12 +167,10 @@ describe('TodaySky — o mar da semana', () => {
       occurredAt: dayAgo(l.days),
       data: l.level ? { level: l.level } : {},
     }));
-  // The mood-today question gets nothing; the week question gets `week`.
   const answerWeek = (week: unknown[] | 'fail') =>
-    getLogs.mockImplementation((_token: string, params: { limit?: number }) => {
-      if (params.limit === 1) return Promise.resolve({ data: [] });
-      return week === 'fail' ? Promise.reject(new Error('down')) : Promise.resolve({ data: week });
-    });
+    getLogs.mockImplementation(() =>
+      week === 'fail' ? Promise.reject(new Error('down')) : Promise.resolve({ data: week }),
+    );
 
   it('sem dados de semana, o mar fica estável e não diz nada em tela', async () => {
     renderSky();

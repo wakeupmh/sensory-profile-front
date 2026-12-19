@@ -9,7 +9,12 @@ import GumroadModal from '../design-system/GumroadModal';
 import DocumentTypeIcon from './DocumentTypeIcon';
 import DocumentTypeChips from './DocumentTypeChips';
 import { documentApi, appointmentApi, therapyApi, educationPlanApi, schoolCommApi } from '../../services/api';
-import { canAnalyzeDocument } from '../../services/api/documents';
+import {
+  canAnalyzeDocument,
+  isSupportedAnalyzeMime,
+  MAX_ANALYZE_IMAGE_BYTES,
+  MAX_ANALYZE_PDF_BYTES,
+} from '../../services/api/documents';
 import { useAuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import type { DocumentRecord, DocumentResourceType } from '../../types/documents';
@@ -138,10 +143,15 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
 
   if (!file) return null;
 
+  const mimeType = file.type || 'application/octet-stream';
   const fileAnalyzable = canAnalyzeDocument({
-    mimeType: file.type || 'application/octet-stream',
+    mimeType,
     sizeBytes: file.size,
   });
+  const tooLargeForAi = isSupportedAnalyzeMime(mimeType) && !fileAnalyzable;
+  const aiLimitLabel = mimeType.toLowerCase() === 'application/pdf'
+    ? formatFileSize(MAX_ANALYZE_PDF_BYTES)
+    : formatFileSize(MAX_ANALYZE_IMAGE_BYTES);
 
   const handleUpload = async () => {
     setUploading(true);
@@ -237,7 +247,7 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
             </GumroadText>
           </div>
 
-          {fileAnalyzable && (
+          {fileAnalyzable ? (
             <label className="report-review__auto-toggle" htmlFor="docupload-auto-analyze">
               <input
                 id="docupload-auto-analyze"
@@ -248,7 +258,21 @@ const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({ isOpen, file,
               />
               <span>{t('docsQuick.reports.upload.autoAnalyzeLabel')}</span>
             </label>
-          )}
+          ) : tooLargeForAi ? (
+            <div
+              role="note"
+              style={{
+                padding: '10px 12px',
+                borderRadius: radii.md,
+                border: borders.hairline,
+                backgroundColor: colors['surface-cream'],
+              }}
+            >
+              <GumroadText level="caption" as="p" style={{ color: colors['ink-muted'] }}>
+                {t('docsQuick.reports.upload.tooLargeForAi', { limit: aiLimitLabel })}
+              </GumroadText>
+            </div>
+          ) : null}
         </Flex>
 
         {uploading && (

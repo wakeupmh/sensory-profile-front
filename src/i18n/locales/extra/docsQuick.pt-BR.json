@@ -65,7 +65,8 @@
         "reanalyzeBtn": "Ler novamente"
       },
       "upload": {
-        "autoAnalyzeLabel": "Ler com a Vela e sugerir atualizações no perfil assim que enviar"
+        "autoAnalyzeLabel": "Ler com a Vela e sugerir atualizações no perfil assim que enviar",
+        "tooLargeForAi": "Este arquivo será salvo com segurança, mas passa do limite da leitura automática ({{limit}}). Se quiser o resumo com a Vela, envie uma versão menor."
       },
       "analyzing": {
         "title": "Lendo o relatório de {{child}} com calma…",

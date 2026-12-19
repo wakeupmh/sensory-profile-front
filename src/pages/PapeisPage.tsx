@@ -6,7 +6,7 @@ import { colors, spacing, typography } from '../theme/tokens';
 import '../components/documents/reports.css';
 
 interface PapeisCard {
-  key: 'pack' | 'expiring' | 'documents' | 'forms' | 'messages' | 'rights';
+  key: 'pack' | 'expiring' | 'forms' | 'messages' | 'rights';
   to: string;
 }
 
@@ -14,7 +14,6 @@ interface PapeisCard {
 const CARDS: PapeisCard[] = [
   { key: 'pack', to: '/papeis/pacote' },
   { key: 'expiring', to: '/papeis/papelada' },
-  { key: 'documents', to: '/documents' },
   { key: 'forms', to: '/forms' },
   { key: 'messages', to: '/mensagens' },
   { key: 'rights', to: '/direitos' },

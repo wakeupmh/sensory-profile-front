@@ -8,7 +8,7 @@ import { DelegationProvider } from "./context/DelegationContext.tsx";
 import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { ToastProvider } from "./context/ToastContext.tsx";
 import { initErrorTracking } from "./lib/errorTracking";
-import { checkForNewBuild } from "./utils/freshness";
+import { checkForNewBuild, runningMainScript } from "./utils/freshness";
 import { applyComfort } from "./utils/comfort";
 import "./styles/comfort.css";
 import '@fontsource-variable/inter';
@@ -37,6 +37,21 @@ if ('serviceWorker' in navigator) {
 void checkForNewBuild({ reason: 'load' });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') void checkForNewBuild({ reason: 'return' });
+});
+
+// Chunk com hash antigo substituído por um deploy: recarrega uma vez por build
+// para buscar o index.html e os chunks novos, evitando erro fatal em abas abertas.
+const PRELOAD_RELOAD_KEY = 'vela.preloadError.reloadedFor';
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+  const guardValue = runningMainScript() ?? '1';
+  try {
+    if (sessionStorage.getItem(PRELOAD_RELOAD_KEY) === guardValue) return;
+    sessionStorage.setItem(PRELOAD_RELOAD_KEY, guardValue);
+  } catch {
+    return;
+  }
+  window.location.reload();
 });
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

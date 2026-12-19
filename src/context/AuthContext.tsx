@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { hasSessionToRestore, loadSupabase, onSupabaseLoaded } from '../lib/loadSupabase';
 import { clearHealthDataFromDevice } from '../services/deviceData';
 import { clearCrisisChildSnapshot } from '../services/offline/crisisSnapshot';
+import { resetChildrenListCache } from '../services/api/children';
 import { setUnauthorizedHandler } from '../services/http';
 import { resetCalmState } from '../utils/calmMode';
 
@@ -38,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (event === 'SIGNED_OUT') {
           clearHealthDataFromDevice();
           clearCrisisChildSnapshot();
+          resetChildrenListCache();
           resetCalmState();
         }
         if (isMounted) setSession(session);
@@ -76,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       clearHealthDataFromDevice();
       clearCrisisChildSnapshot();
+      resetChildrenListCache();
       resetCalmState();
     }
   }, []);

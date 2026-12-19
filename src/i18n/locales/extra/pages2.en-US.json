@@ -98,7 +98,12 @@
       "autoStop": "Recording stops automatically in {{time}}.",
       "sending": "Sending the recording…",
       "stop": "Stop and send",
-      "start": "Start recording"
+      "start": "Start recording",
+      "retrySend": "Try sending again",
+      "downloadAudio": "Download audio",
+      "discardRerecord": "Discard and record again",
+      "savedLocally": "Your recording is still saved here. You can try sending it again or download the audio before recording a new one.",
+      "previewAria": "Listen to the saved recording"
     },
     "sug": {
       "mood": "How they were",
