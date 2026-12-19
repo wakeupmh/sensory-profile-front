@@ -181,6 +181,7 @@
     "removed": "Relato removido.",
     "removeFail": "Não foi possível remover o relato.",
     "logSaved": "Registro salvo.",
+    "logQueued": "Salvo neste aparelho. Enviaremos assim que a conexão voltar.",
     "logSaveFail": "Não foi possível salvar o registro.",
     "transcriptEmpty": "A transcrição não pode ficar vazia.",
     "transcriptUpdated": "Transcrição atualizada e o resumo foi reorganizado.",

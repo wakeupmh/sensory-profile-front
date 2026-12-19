@@ -6,6 +6,10 @@ import type { DailyReport } from '../types/dailyReports';
 
 const mocks = vi.hoisted(() => ({
   getLogs: vi.fn(),
+  submitOutbox: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastInfo: vi.fn(),
+  toastError: vi.fn(),
   getToken: async () => 'tok',
   report: null as unknown as DailyReport,
 }));
@@ -36,8 +40,15 @@ vi.mock('../hooks/useDomainResource', () => ({
   }),
 }));
 vi.mock('../hooks/useTranscriptionPolling', () => ({ useTranscriptionPolling: () => false }));
+vi.mock('../hooks/useOfflineLogQueue', () => ({
+  useOutbox: () => ({ submit: (...args: unknown[]) => mocks.submitOutbox(...args) }),
+}));
 vi.mock('../context/ToastContext', () => ({
-  useToast: () => ({ success: vi.fn(), info: vi.fn(), error: vi.fn() }),
+  useToast: () => ({
+    success: (...args: unknown[]) => mocks.toastSuccess(...args),
+    info: (...args: unknown[]) => mocks.toastInfo(...args),
+    error: (...args: unknown[]) => mocks.toastError(...args),
+  }),
 }));
 vi.mock('../components/domain/ChildSelector', () => ({ ChildSelector: () => null }));
 vi.mock('../components/logs/DailyReportRecorder', () => ({ default: () => null }));
@@ -90,5 +101,21 @@ describe('DailyReportPage duplicate check', () => {
     await waitFor(() => expect(mocks.getLogs).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Salvar registro' })).toBeInTheDocument());
     expect(screen.queryByText('Já registrado hoje')).not.toBeInTheDocument();
+  });
+
+  it('routes confirming an AI-extracted log through useOutbox and handles offline queueing', async () => {
+    mocks.getLogs.mockResolvedValue({ data: [], total: 0, page: 1, limit: 5 });
+    mocks.submitOutbox.mockResolvedValue({ queued: { id: 'q1' }, result: null });
+
+    render(<DailyReportPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver relatório' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Salvar registro' }));
+
+    await waitFor(() => expect(mocks.submitOutbox).toHaveBeenCalledTimes(1));
+    const [kind, payload, , options] = mocks.submitOutbox.mock.calls[0];
+    expect(kind).toBe('log');
+    expect(payload).toMatchObject({ childId: 'c1', logType: 'sleep', notes: 'Dormiu às 20h' });
+    expect(options).toEqual(expect.objectContaining({ idempotencyKey: expect.any(String) }));
+    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith('Salvo neste aparelho. Enviaremos assim que a conexão voltar.'));
   });
 });

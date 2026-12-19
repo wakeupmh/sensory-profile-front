@@ -46,6 +46,11 @@ export default function SmartFormFillPage() {
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedRef = useRef(false);
+  const latestAnswersRef = useRef<Record<string, SmartFormAnswerValue>>({});
+  const latestPrefillMetaRef = useRef<Record<string, SmartFormPrefillEntry>>({});
+
+  latestAnswersRef.current = answers;
+  latestPrefillMetaRef.current = prefillMeta;
 
   const loadContext = useCallback(async () => {
     if (!submissionId) return;
@@ -100,22 +105,40 @@ export default function SmartFormFillPage() {
     if (!loadedRef.current) return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
+      debounceRef.current = null;
       void persistPatch({ answersJson: nextAnswers, prefillMetaJson: mergedMeta });
     }, 2000);
   };
 
   useEffect(() => {
     return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+      }
     };
   }, []);
 
-  /** "Pausar": the pending autosave goes out now, then back to the forms list. */
+  useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (debounceRef.current !== null || saveStatus === 'error' || saveStatus === 'saving') {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [saveStatus]);
+
+  /** "Pausar" / "Voltar": the pending autosave goes out now, then back to the forms list. */
   const saveAndLeave = async () => {
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
       debounceRef.current = null;
-      await persistPatch({ answersJson: answers, prefillMetaJson: prefillMeta });
+      await persistPatch({
+        answersJson: latestAnswersRef.current,
+        prefillMetaJson: latestPrefillMetaRef.current,
+      });
     }
     navigate('/forms');
   };
@@ -128,7 +151,10 @@ export default function SmartFormFillPage() {
   /** The conversation ends in harbour: the arrival scene is the confirmation, the print sheet is an option. */
   const handleComplete = async () => {
     if (!submissionId) return;
-    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
     setCompleting(true);
     try {
       const token = await getToken();
@@ -185,7 +211,7 @@ export default function SmartFormFillPage() {
   return (
     <Box>
       <Flex align="center" gap="3" mb="4">
-        <GumroadButton variant="ghost" size="sm" onClick={() => navigate('/forms')}>
+        <GumroadButton variant="ghost" size="sm" onClick={() => void saveAndLeave()}>
           <ArrowLeftIcon aria-hidden="true" />
           {t('smartForms.common.backToHub')}
         </GumroadButton>

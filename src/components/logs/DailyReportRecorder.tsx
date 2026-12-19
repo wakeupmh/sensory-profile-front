@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
-import { ExclamationTriangleIcon, StopIcon } from '@radix-ui/react-icons';
+import { DownloadIcon, ExclamationTriangleIcon, ReloadIcon, StopIcon } from '@radix-ui/react-icons';
 import { borders, colors, radii, spacing } from '../../theme/tokens';
 import GumroadButton from '../design-system/GumroadButton';
 import { GumroadText } from '../design-system/GumroadHeading';
@@ -31,6 +31,12 @@ interface DailyReportRecorderProps {
 /** Abaixo disso quase nunca há relato de verdade — geralmente um toque sem querer. */
 const MIN_USEFUL_SECONDS = 3;
 
+function audioExtension(mimeType: string): string {
+  if (mimeType.includes('mp4')) return 'mp4';
+  if (mimeType.includes('mpeg')) return 'mp3';
+  return 'webm';
+}
+
 export default function DailyReportRecorder({
   isOpen,
   onClose,
@@ -42,6 +48,8 @@ export default function DailyReportRecorder({
   const { isRecording, seconds, error, start, stop, cancel } = useAudioRecorder();
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [lastRecording, setLastRecording] = useState<AudioRecording | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const supported = isAudioRecordingSupported();
 
   useEffect(() => {
@@ -51,7 +59,35 @@ export default function DailyReportRecorder({
     }
     // Fechar a folha solta o microfone para não deixar o indicador aceso
     cancel();
+    setLastRecording(null);
   }, [isOpen, cancel]);
+
+  useEffect(() => {
+    if (!lastRecording || typeof URL.createObjectURL !== 'function') {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(lastRecording.blob);
+    setPreviewUrl(url);
+    return () => {
+      if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url);
+    };
+  }, [lastRecording]);
+
+  const submitRecording = async (recording: AudioRecording) => {
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await onFinish(recording);
+      setLastRecording(null);
+      onClose();
+    } catch {
+      setLastRecording(recording);
+      setSubmitError(t('p2Logs.report.sendError'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleStop = async () => {
     const recording = await stop();
@@ -63,19 +99,26 @@ export default function DailyReportRecorder({
       setSubmitError(t('p2Logs.report.tooShort'));
       return;
     }
-    setSubmitting(true);
+    await submitRecording(recording);
+  };
+
+  const handleDownload = () => {
+    if (!lastRecording || !previewUrl) return;
+    const anchor = document.createElement('a');
+    anchor.href = previewUrl;
+    anchor.download = `relato-${reportDate}.${audioExtension(lastRecording.mimeType)}`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  };
+
+  const handleDiscardAndReset = () => {
+    setLastRecording(null);
     setSubmitError(null);
-    try {
-      await onFinish(recording);
-      onClose();
-    } catch {
-      setSubmitError(t('p2Logs.report.sendError'));
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   const remaining = MAX_RECORDING_SECONDS - seconds;
+  const displayedSeconds = lastRecording && !isRecording ? lastRecording.durationSeconds : seconds;
 
   return (
     <GumroadModal
@@ -84,7 +127,7 @@ export default function DailyReportRecorder({
       title={t('p2Logs.report.title')}
       maxWidth="520px"
       closeDisabled={submitting || isRecording || seconds > 0}
-      isDirty={isRecording || seconds > 0}
+      isDirty={isRecording || seconds > 0 || Boolean(lastRecording)}
       dirtyConfirmMessage={t('formsUx.discardRecording', {
         defaultValue: 'A gravação está em andamento. Deseja descartar e fechar?',
       })}
@@ -136,7 +179,7 @@ export default function DailyReportRecorder({
               color: isRecording ? colors['brand-salmon'] : colors.ink,
             }}
           >
-            {formatDuration(seconds)}
+            {formatDuration(displayedSeconds)}
           </Box>
 
           {isRecording && remaining <= 60 && (
@@ -152,6 +195,35 @@ export default function DailyReportRecorder({
               <StopIcon />
               {t('p2Logs.report.stop')}
             </GumroadButton>
+          ) : lastRecording ? (
+            <Flex direction="column" align="center" gap="3" style={{ width: '100%' }}>
+              <GumroadText level="body-sm" as="p" style={{ color: colors['ink-muted'], textAlign: 'center' }}>
+                {t('p2Logs.report.savedLocally')}
+              </GumroadText>
+              {previewUrl && (
+                <audio
+                  controls
+                  src={previewUrl}
+                  aria-label={t('p2Logs.report.previewAria')}
+                  style={{ width: '100%' }}
+                />
+              )}
+              <GumroadButton variant="primary" size="lg" onClick={() => void submitRecording(lastRecording)}>
+                <ReloadIcon aria-hidden="true" />
+                {t('p2Logs.report.retrySend')}
+              </GumroadButton>
+              <Flex gap="2" wrap="wrap" justify="center">
+                {previewUrl && (
+                  <GumroadButton variant="secondary" size="sm" onClick={handleDownload}>
+                    <DownloadIcon aria-hidden="true" />
+                    {t('p2Logs.report.downloadAudio')}
+                  </GumroadButton>
+                )}
+                <GumroadButton variant="ghost" size="sm" onClick={handleDiscardAndReset}>
+                  {t('p2Logs.report.discardRerecord')}
+                </GumroadButton>
+              </Flex>
+            </Flex>
           ) : (
             <GumroadButton variant="primary" size="lg" onClick={start}>
               {t('p2Logs.report.start')}

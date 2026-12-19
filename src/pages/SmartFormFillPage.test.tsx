@@ -104,4 +104,25 @@ describe('SmartFormFillPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Sair sem lembrete' }));
     expect(await screen.findByText('lista')).toBeInTheDocument();
   });
+
+  it('flushes pending debounced autosave when clicking the top back button and warns on beforeunload', async () => {
+    api.smartFormApi.updateSubmission.mockClear();
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Vamos lá!' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'Léo' } });
+    fireEvent.submit(input.closest('form')!);
+
+    const unloadEvent = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unloadEvent);
+    expect(unloadEvent.defaultPrevented).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /Voltar/i }));
+    expect(await screen.findByText('lista')).toBeInTheDocument();
+    expect(api.smartFormApi.updateSubmission).toHaveBeenCalledWith(
+      'token',
+      'sub-1',
+      expect.objectContaining({ answersJson: expect.objectContaining({ q1: 'Léo' }) }),
+    );
+  });
 });

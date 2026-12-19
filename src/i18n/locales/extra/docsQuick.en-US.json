@@ -65,7 +65,8 @@
         "reanalyzeBtn": "Read again"
       },
       "upload": {
-        "autoAnalyzeLabel": "Read with Vela and suggest profile updates right after upload"
+        "autoAnalyzeLabel": "Read with Vela and suggest profile updates right after upload",
+        "tooLargeForAi": "This file will be saved safely, but it exceeds the automatic reading limit ({{limit}}). To get a summary from Vela, upload a smaller version."
       },
       "analyzing": {
         "title": "Reading {{child}}'s report calmly…",

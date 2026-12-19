@@ -1,17 +1,23 @@
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex, AlertDialog } from '@radix-ui/themes';
 import { ExclamationTriangleIcon, ReaderIcon, UploadIcon } from '@radix-ui/react-icons';
 import { documentApi } from '../services/api';
 import {
+  canAnalyzeDocument,
   inferDocumentSpecialty,
   specialtyToFilterKey,
   type ReportAnalysisResult,
   type ReportFilterKey,
-  type ReportSpecialty,
 } from '../services/api/documents';
+import {
+  loadAnalyzedReportMeta,
+  saveAnalyzedReportMeta,
+  type AnalyzedReportMeta,
+} from '../services/analyzedReportMeta';
 import type { DocumentRecord } from '../types/documents';
 import { getExpiryStatus } from '../types/documents';
+import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useDomainPage } from '../hooks/useDomainPage';
 import { useDomainResource } from '../hooks/useDomainResource';
@@ -44,12 +50,6 @@ const SPECIALTY_FILTERS: readonly ReportFilterKey[] = [
   'outro',
 ] as const;
 
-interface AnalyzedMeta {
-  specialty: ReportSpecialty;
-  reportDate: string | null;
-  applied: boolean;
-}
-
 function timelineMonthKey(iso: string): string {
   const parsed = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T12:00:00`) : new Date(iso);
   if (Number.isNaN(parsed.getTime())) return '0000-00';
@@ -70,6 +70,8 @@ export default function DocumentsPage() {
   const toast = useToast();
   const { children, childrenLoaded, childrenError, reloadChildren, selectedChildId, setSelectedChildId, effectiveChildId, getTokenRef } = useDomainPage();
 
+  const { session } = useAuthContext();
+  const userId = session?.user?.id ?? null;
   const quickFileInputRef = useRef<HTMLInputElement>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -77,7 +79,24 @@ export default function DocumentsPage() {
   const [analyzingDoc, setAnalyzingDoc] = useState<DocumentRecord | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<ReportFilterKey>('all');
-  const [analyzedMetaById, setAnalyzedMetaById] = useState<Record<string, AnalyzedMeta>>({});
+  const [analyzedMetaById, setAnalyzedMetaById] = useState<Record<string, AnalyzedReportMeta>>(
+    () => loadAnalyzedReportMeta(userId),
+  );
+
+  useEffect(() => {
+    setAnalyzedMetaById(loadAnalyzedReportMeta(userId));
+  }, [userId]);
+
+  const updateAnalyzedMeta = useCallback(
+    (updater: (prev: Record<string, AnalyzedReportMeta>) => Record<string, AnalyzedReportMeta>) => {
+      setAnalyzedMetaById((prev) => {
+        const next = updater(prev);
+        saveAnalyzedReportMeta(userId, next);
+        return next;
+      });
+    },
+    [userId],
+  );
 
   const { data, loading, error, reload: fetchDocuments, setData } = useDomainResource(
     (token) => documentApi.list(token, { childId: effectiveChildId }),
@@ -109,7 +128,7 @@ export default function DocumentsPage() {
 
   const handleUploaded = (doc: DocumentRecord, options?: { autoAnalyze?: boolean }) => {
     setDocuments((prev) => [doc, ...prev]);
-    if (options?.autoAnalyze) {
+    if (options?.autoAnalyze && canAnalyzeDocument(doc)) {
       setAnalyzingDoc(doc);
     }
   };
@@ -120,7 +139,7 @@ export default function DocumentsPage() {
   };
 
   const handleAnalyzed = useCallback((docId: string, result: ReportAnalysisResult) => {
-    setAnalyzedMetaById((prev) => ({
+    updateAnalyzedMeta((prev) => ({
       ...prev,
       [docId]: {
         specialty: result.specialty,
@@ -128,10 +147,10 @@ export default function DocumentsPage() {
         applied: prev[docId]?.applied ?? false,
       },
     }));
-  }, []);
+  }, [updateAnalyzedMeta]);
 
   const handleApplied = useCallback((docId: string, result: ReportAnalysisResult) => {
-    setAnalyzedMetaById((prev) => ({
+    updateAnalyzedMeta((prev) => ({
       ...prev,
       [docId]: {
         specialty: result.specialty,
@@ -139,7 +158,7 @@ export default function DocumentsPage() {
         applied: true,
       },
     }));
-  }, []);
+  }, [updateAnalyzedMeta]);
 
   const handleDelete = async (id: string) => {
     setDeletingId(null);
@@ -147,6 +166,12 @@ export default function DocumentsPage() {
       const token = await getTokenRef.current();
       await documentApi.delete(token, id);
       setDocuments((prev) => prev.filter((d) => d.id !== id));
+      updateAnalyzedMeta((prev) => {
+        if (!(id in prev)) return prev;
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
       toast.success(t('p1Documents.deleted'));
     } catch {
       toast.error(t('p1Documents.deleteFail'));

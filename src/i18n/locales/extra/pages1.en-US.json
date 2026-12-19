@@ -181,6 +181,7 @@
     "removed": "Report removed.",
     "removeFail": "Could not remove the report.",
     "logSaved": "Log saved.",
+    "logQueued": "Saved on this device. We will send it once you are back online.",
     "logSaveFail": "Could not save the log.",
     "transcriptEmpty": "The transcript cannot be empty.",
     "transcriptUpdated": "Transcript updated and the summary was reorganized.",

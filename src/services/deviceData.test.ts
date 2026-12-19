@@ -16,6 +16,7 @@ describe('clearHealthDataFromDevice', () => {
       'vela-rights-progress:child-1',
       'vela.smartForms.askedDoctor.s1',
       'vela.crisis.snapshot:user-1',
+      'vela.reports.analyzedMeta:user-1',
       'offline-log-queue',
       'delegateChild',
       'caregiverChildren',

@@ -98,7 +98,12 @@
       "autoStop": "A gravação para automaticamente em {{time}}.",
       "sending": "Enviando a gravação…",
       "stop": "Parar e enviar",
-      "start": "Começar a gravar"
+      "start": "Começar a gravar",
+      "retrySend": "Tentar enviar de novo",
+      "downloadAudio": "Baixar áudio",
+      "discardRerecord": "Descartar e gravar de novo",
+      "savedLocally": "Sua gravação continua salva aqui. Você pode tentar enviar de novo ou baixar o áudio antes de gravar outra.",
+      "previewAria": "Ouvir a gravação salva"
     },
     "sug": {
       "mood": "Como estava",

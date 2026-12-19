@@ -272,4 +272,32 @@ describe('FreeTalkPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: /Contar do meu jeito/i }));
     expect(scrollSpy).toHaveBeenCalledWith({ block: 'nearest', behavior: 'smooth' });
   });
+
+  it('preserves the typed message and keeps the composer open when extraction returns 0 matches', async () => {
+    mockConverse.mockResolvedValue({
+      empathyReply: 'Não achei campos específicos ainda, pode detalhar?',
+      extracted: [],
+      clarification: null,
+      suggestedReplies: [],
+    });
+
+    render(
+      <FreeTalkPanel
+        submissionId="sub-1"
+        field={field}
+        schema={schema}
+        childName="Lucas"
+        onApplyBatch={vi.fn()}
+        onAnswerCurrent={vi.fn()}
+      />,
+    );
+
+    const paragraph = 'Hoje ele ficou muito agitado na volta da escola e não quis jantar.';
+    fireEvent.click(screen.getByRole('button', { name: /Contar do meu jeito/i }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: paragraph } });
+    fireEvent.click(screen.getByRole('button', { name: /Enviar para a Vela/i }));
+
+    await waitFor(() => expect(screen.getByText(/Não achei campos específicos/i)).toBeInTheDocument());
+    expect(screen.getByRole('textbox')).toHaveValue(paragraph);
+  });
 });
