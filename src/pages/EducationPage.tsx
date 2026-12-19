@@ -9,7 +9,7 @@ import ErrorState from '../components/domain/ErrorState';
 import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { previewItemStyle, emptyStyle } from '../components/domain/previewStyles';
-import { colors, spacing } from '../theme/tokens';
+import { borders, colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import HubSection from '../components/domain/HubSection';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -132,7 +132,7 @@ export default function EducationPage() {
                         fontSize: '11px',
                         fontWeight: 600,
                         marginLeft: '4px',
-                        border: `1px solid ${colors.ink}`,
+                        border: borders.hairline,
                       }}
                     >
                       {t(`p1Common.planType.${plan.planType}`)}
@@ -168,7 +168,7 @@ export default function EducationPage() {
                         fontSize: '11px',
                         fontWeight: 600,
                         marginRight: '6px',
-                        border: `1px solid ${colors.ink}`,
+                        border: borders.hairline,
                       }}
                     >
                       {t(`p1Common.schoolComm.${comm.commType}`)}

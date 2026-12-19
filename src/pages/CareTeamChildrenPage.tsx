@@ -7,7 +7,7 @@ import { useAuthContext } from '../context/AuthContext';
 import { careTeamApi } from '../services/api';
 import type { CareTeamCaseloadEntry } from '../types/careTeam';
 import { CARE_TEAM_ROLE_LABEL_KEYS } from '../types/careTeam';
-import { colors, radii } from '../theme/tokens';
+import { borders, colors, radii } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
@@ -68,7 +68,7 @@ export default function CareTeamChildrenPage() {
     <Box style={{ maxWidth: '720px', margin: '0 auto' }}>
       <Box mb="6">
         <Flex align="center" gap="2" mb="1">
-          <BadgeIcon width={22} height={22} />
+          <BadgeIcon width={22} height={22} aria-hidden="true" />
           <GumroadHeading level="display-sm" as="h1">
             {t('careTeam.caseload.title')}
           </GumroadHeading>
@@ -103,9 +103,10 @@ export default function CareTeamChildrenPage() {
               <Flex justify="between" align={{ initial: 'start', sm: 'center' }} gap="3" direction={{ initial: 'column', sm: 'row' }}>
                 <Flex align="center" gap="3">
                   <Box
+                    aria-hidden="true"
                     style={{
                       width: 40, height: 40, borderRadius: radii.full,
-                      backgroundColor: colors['surface-cream'], border: `2px solid ${colors.ink}`,
+                      backgroundColor: colors['surface-cream'], border: borders.default,
                       display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                     }}
                   >
@@ -123,7 +124,7 @@ export default function CareTeamChildrenPage() {
                 <Flex gap="2" align="center" wrap="wrap">
                   <GumroadBadge color="cream">{t(CARE_TEAM_ROLE_LABEL_KEYS[entry.role])}</GumroadBadge>
                   <GumroadButton variant="primary" size="sm" asChild>
-                    <Link to={`/children/${entry.childId}`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <Link to={`/children/${entry.childId}`} style={{ textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                       {t('careTeam.caseload.open')}
                     </Link>
                   </GumroadButton>

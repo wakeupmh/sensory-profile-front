@@ -139,7 +139,7 @@ const ConsolidatedReportPage = () => {
               style={{
                 background: periodDays === days ? colors.ink : colors.canvas,
                 color: periodDays === days ? colors.canvas : colors.ink,
-                border: `1px solid ${periodDays === days ? colors.ink : colors['border-subtle']}`,
+                border: `1px solid ${periodDays === days ? colors.border : colors['border-subtle']}`,
                 borderRadius: '9999px',
                 padding: '4px 14px',
                 fontSize: '0.82rem',

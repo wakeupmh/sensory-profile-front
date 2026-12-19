@@ -85,7 +85,7 @@ export default function EvolucaoPage() {
                 border: 'none',
                 borderRadius: '999px',
                 background: selected ? colors.surface : 'transparent',
-                color: colors.ink,
+                color: selected ? colors.ink : colors['accent-soft-ink'],
                 fontWeight: selected ? 700 : 500,
                 cursor: 'pointer',
               }}

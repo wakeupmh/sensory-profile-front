@@ -20,7 +20,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { colors, spacing } from '../theme/tokens';
+import { borders, colors, spacing } from '../theme/tokens';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 const SharedRecordsList: React.FC = () => {
@@ -92,7 +92,7 @@ const SharedRecordsList: React.FC = () => {
       ) : error ? (
         <GumroadCard role="alert" color="cream" shadow="sm" padding="md">
           <Flex align="center" gap="3" wrap="wrap">
-            <ExclamationTriangleIcon />
+            <ExclamationTriangleIcon aria-hidden="true" />
             <GumroadText level="body-md" as="span">
               {error}
             </GumroadText>
@@ -123,7 +123,7 @@ const SharedRecordsList: React.FC = () => {
         {partialError && (
           <GumroadCard role="alert" color="cream" shadow="sm" padding="sm" style={{ marginBottom: spacing.md }}>
             <Flex align="center" gap="3" wrap="wrap">
-              <ExclamationTriangleIcon />
+              <ExclamationTriangleIcon aria-hidden="true" />
               <GumroadText level="body-sm" as="span">{t('p2Share.records.partialError')}</GumroadText>
               <GumroadButton variant="secondary" size="sm" onClick={fetchAll}>{t('p2Share.retry')}</GumroadButton>
             </Flex>
@@ -227,12 +227,13 @@ const SharedRow: React.FC<{
     >
       <Flex align="center" gap="3" style={{ minWidth: 0 }}>
         <Box
+          aria-hidden="true"
           style={{
             width: 40,
             height: 40,
             borderRadius: '50%',
             backgroundColor: colors['surface-cream'],
-            border: `2px solid ${colors.ink}`,
+            border: borders.default,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -253,8 +254,8 @@ const SharedRow: React.FC<{
       <Flex gap="2" align="center" wrap="wrap">
         {badge && <GumroadBadge color="cream">{badge}</GumroadBadge>}
         <GumroadButton variant="primary" size="sm" asChild>
-          <Link to={to} aria-label={t('p2Share.records.openAria', { title })} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <EyeOpenIcon />
+          <Link to={to} aria-label={t('p2Share.records.openAria', { title })} style={{ textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <EyeOpenIcon aria-hidden="true" />
             {t('p2Share.records.open')}
           </Link>
         </GumroadButton>

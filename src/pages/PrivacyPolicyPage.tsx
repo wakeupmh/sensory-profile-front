@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Flex } from '@radix-ui/themes';
 import { ArrowLeftIcon } from '../components/publicIcons';
-import { colors, spacing, typography } from '../theme/tokens';
+import { borders, colors, spacing, typography } from '../theme/tokens';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
     <Box style={{ minHeight: '100dvh', backgroundColor: colors.canvas }}>
       <Box
         style={{
-          borderBottom: `2px solid ${colors.ink}`,
+          borderBottom: borders.default,
           padding: `${spacing.md} ${spacing.lg}`,
         }}
       >
@@ -47,15 +47,14 @@ export default function PrivacyPolicyPage() {
               fontFamily: typography['nav-link'].font,
               fontWeight: 600,
               fontSize: typography['nav-link'].size,
-              // Alvo de toque WCAG 2.2 SC 2.5.8 (>=24x24px CSS): o texto
-              // sozinho renderiza ~21px de altura — o padding amplia a área
-              // clicável sem mudar a fonte.
-              minHeight: '24px',
-              padding: '8px 4px',
-              margin: '-8px -4px',
+              // Alvo de toque >= 44px de altura (padding amplia a área
+              // clicável sem mudar a fonte).
+              minHeight: '44px',
+              padding: '10px 4px',
+              margin: '-10px -4px',
             }}
           >
-            <ArrowLeftIcon />
+            <ArrowLeftIcon aria-hidden="true" />
             {t('brand.name')}
           </Link>
         </Flex>

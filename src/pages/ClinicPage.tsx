@@ -17,7 +17,7 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import FastSelect from '../components/sensory-profile/FastSelect';
 import ErrorState from '../components/domain/ErrorState';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { colors, spacing, radii, shadows } from '../theme/tokens';
+import { borders, colors, spacing, radii, shadows } from '../theme/tokens';
 
 const STATUS_ORDER: ClinicDisplayStatus[] = ['active', 'pending', 'expired', 'revoked'];
 
@@ -185,7 +185,7 @@ export default function ClinicPage({ clinicId, clinicName }: { clinicId: string;
                 minWidth: '12rem',
                 padding: spacing.xs,
                 background: colors.surface,
-                border: `2px solid ${colors.ink}`,
+                border: borders.default,
                 borderRadius: radii.sm,
                 boxShadow: shadows.input,
                 fontSize: '0.75rem',
