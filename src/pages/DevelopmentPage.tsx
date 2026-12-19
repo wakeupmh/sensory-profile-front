@@ -8,7 +8,7 @@ import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { ErrorState } from '../components/domain/ErrorState';
 import { previewItemStyle, emptyStyle } from '../components/domain/previewStyles';
-import { colors, spacing } from '../theme/tokens';
+import { borders, colors, spacing } from '../theme/tokens';
 import HubSection from '../components/domain/HubSection';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import MilestonesPanel from '../components/development/MilestonesPanel';
@@ -129,11 +129,11 @@ export default function DevelopmentPage({ embedded = false }: { embedded?: boole
                       padding: '1px 8px',
                       borderRadius: '9999px',
                       backgroundColor: colors['brand-cyan'],
-                      color: colors.ink,
+                      color: colors['ink-on-brand'],
                       fontSize: '11px',
                       fontWeight: 600,
                       marginRight: '6px',
-                      border: `1px solid ${colors.ink}`,
+                      border: borders.hairline,
                     }}
                   >
                     {t(`p1Common.commType.${log.entryType}`)}

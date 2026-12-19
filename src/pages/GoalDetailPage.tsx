@@ -151,7 +151,7 @@ export default function GoalDetailPage() {
             </p>
 
             {reachedButOpen(goal, summary) && (
-              <div className="sky-line" style={{ marginTop: spacing.md, padding: spacing.md, borderRadius: '14px', background: colors['accent-soft'], border: `2px solid ${colors.accent}` }}>
+              <div className="sky-line" style={{ marginTop: spacing.md, padding: spacing.md, borderRadius: '14px', background: colors['accent-soft'], color: colors['accent-soft-ink'], border: `2px solid ${colors.accent}` }}>
                 <p style={{ margin: `0 0 ${spacing.sm}`, fontWeight: 600 }}>{t('goalVoyage.detail.arrivedAsk')}</p>
                 <GumroadButton variant="primary" size="sm" onClick={handleMarkAchieved}>
                   {t('goalVoyage.detail.markAchieved')}

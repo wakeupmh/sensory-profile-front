@@ -6,7 +6,7 @@ import { ExclamationTriangleIcon, MagnifyingGlassIcon, PersonIcon } from '@radix
 import { useAuthContext } from '../context/AuthContext';
 import { sharedChildrenApi } from '../services/api';
 import type { ProfessionalDashboardChild } from '../types/childSharing';
-import { colors, spacing, radii } from '../theme/tokens';
+import { borders, colors, spacing, radii } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -76,7 +76,7 @@ export default function SharedChildrenList() {
       ) : error ? (
         <GumroadCard role="alert" color="cream" shadow="sm" padding="md">
           <Flex align="center" gap="3" wrap="wrap">
-            <ExclamationTriangleIcon />
+            <ExclamationTriangleIcon aria-hidden="true" />
             <GumroadText level="body-md" as="span">{error}</GumroadText>
             <GumroadButton variant="secondary" size="sm" onClick={fetchAll}>{t('p2Share.retry')}</GumroadButton>
           </Flex>
@@ -101,7 +101,7 @@ export default function SharedChildrenList() {
                 placeholder={t('p2Share.dashboard.searchPlaceholder')}
                 aria-label={t('p2Share.dashboard.searchPlaceholder')}
               >
-                <TextField.Slot><MagnifyingGlassIcon /></TextField.Slot>
+                <TextField.Slot><MagnifyingGlassIcon aria-hidden="true" /></TextField.Slot>
               </TextField.Root>
             </Box>
             {attentionCount > 0 && (
@@ -129,11 +129,11 @@ export default function SharedChildrenList() {
                               aria-hidden="true"
                               style={{
                                 width: 40, height: 40, borderRadius: radii.full, flexShrink: 0,
-                                backgroundColor: colors['surface-cream'], border: `2px solid ${colors.ink}`,
+                                backgroundColor: colors['surface-cream'], border: borders.default,
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                               }}
                             >
-                              <PersonIcon />
+                              <PersonIcon aria-hidden="true" />
                             </Box>
                             <Flex direction="column" gap="1">
                               <GumroadHeading level="title-sm" as="h2">{child.name}</GumroadHeading>

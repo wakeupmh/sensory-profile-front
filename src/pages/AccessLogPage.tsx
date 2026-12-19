@@ -14,7 +14,7 @@ import {
 import { useAuthContext } from '../context/AuthContext';
 import { accessLogApi } from '../services/api';
 import type { AccessLogEntry } from '../types/accessLog';
-import { colors, spacing, radii } from '../theme/tokens';
+import { borders, colors, spacing, radii } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -179,14 +179,14 @@ const thStyle: React.CSSProperties = {
   fontWeight: 700,
   textTransform: 'uppercase',
   letterSpacing: '0.04em',
-  borderBottom: `2px solid ${colors.ink}`,
+  borderBottom: borders.default,
   color: colors.ink,
 };
 
 const tdStyle: React.CSSProperties = {
   padding: '10px 12px',
   fontSize: '13px',
-  borderBottom: `1px solid rgba(10,10,26,0.1)`,
+  borderBottom: borders.hairline,
   color: colors.ink,
   borderRadius: radii.sm,
 };

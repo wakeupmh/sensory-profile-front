@@ -179,7 +179,7 @@ export default function FormsHubPage() {
                     borderRadius: radii.pill,
                     border: active ? `2px solid ${colors.accent}` : borders.default,
                     backgroundColor: active ? colors['accent-soft'] : colors.surface,
-                    color: colors.ink,
+                    color: active ? colors['accent-soft-ink'] : colors.ink,
                     fontFamily: fonts.display,
                     fontSize: '13px',
                     fontWeight: active ? 700 : 500,

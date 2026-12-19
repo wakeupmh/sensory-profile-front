@@ -9,7 +9,7 @@ import { useAuthContext } from '../context/AuthContext';
 import type { Professional } from '../types/professionals';
 import type { ChildShareScope } from '../types/childSharing';
 import { CHILD_SHARE_SCOPES } from '../types/childSharing';
-import { colors, spacing, radii } from '../theme/tokens';
+import { borders, colors, spacing, radii } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -101,7 +101,7 @@ export default function ShareChildPage() {
     <Box style={{ maxWidth: '720px', margin: '0 auto' }}>
       <Box style={{ marginBottom: spacing.md }}>
         <GumroadButton variant="secondary" size="sm" onClick={() => navigate(childId ? `/children/${childId}` : '/children')}>
-          <ArrowLeftIcon /> {t('p2Share.back')}
+          <ArrowLeftIcon aria-hidden="true" /> {t('p2Share.back')}
         </GumroadButton>
       </Box>
 
@@ -122,7 +122,7 @@ export default function ShareChildPage() {
       ) : error ? (
         <GumroadCard role="alert" color="white" className="vela-alert" shadow="md" padding="lg">
           <Flex align="center" gap="3" wrap="wrap">
-            <ExclamationTriangleIcon />
+            <ExclamationTriangleIcon aria-hidden="true" />
             <GumroadText level="body-md" as="p">{error}</GumroadText>
             <GumroadButton variant="secondary" size="sm" onClick={fetchAll}>{t('p2Share.retry')}</GumroadButton>
           </Flex>
@@ -148,9 +148,10 @@ export default function ShareChildPage() {
                 <Flex justify="between" align="start" gap="3" wrap="wrap" mb="2">
                   <Flex align="center" gap="2" style={{ minWidth: 0 }}>
                     <Box
+                      aria-hidden="true"
                       style={{
                         width: 36, height: 36, borderRadius: radii.full,
-                        backgroundColor: colors['surface-cream'], border: `2px solid ${colors.ink}`,
+                        backgroundColor: colors['surface-cream'], border: borders.default,
                         display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                       }}
                     >
@@ -182,7 +183,7 @@ export default function ShareChildPage() {
 
                 <Flex gap="2" wrap="wrap" style={{
                   paddingTop: spacing.xs,
-                  borderTop: `1.5px solid rgba(10,10,26,0.15)`,
+                  borderTop: borders.hairline,
                   opacity: busyId === pro.id ? 0.6 : 1,
                 }}>
                   {CHILD_SHARE_SCOPES.map((scope) => (

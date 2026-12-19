@@ -194,7 +194,7 @@ const LandingPage = () => {
                     width: '48px',
                     height: '48px',
                     background: colors['accent-soft'],
-                    color: colors.ink,
+                    color: colors['accent-soft-ink'],
                     borderRadius: '14px',
                     display: 'flex',
                     alignItems: 'center',

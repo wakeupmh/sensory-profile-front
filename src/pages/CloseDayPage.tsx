@@ -35,7 +35,7 @@ const chipStyle = (selected: boolean): CSSProperties => ({
   borderRadius: radii.pill,
   border: `1px solid ${colors['border-subtle']}`,
   background: selected ? colors['brand-lavender'] : colors.surface,
-  color: colors.ink,
+  color: selected ? colors['ink-on-brand'] : colors.ink,
   fontSize: 16,
   fontFamily: 'inherit',
   cursor: 'pointer',

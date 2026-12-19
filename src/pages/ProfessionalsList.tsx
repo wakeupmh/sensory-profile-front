@@ -20,7 +20,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadBadge from '../components/design-system/GumroadBadge';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { colors, spacing, radii, shadows } from '../theme/tokens';
+import { borders, colors, spacing, radii, shadows } from '../theme/tokens';
 import HorizonGlyph from '../components/domain/HorizonGlyph';
 
 const ProfessionalsList: React.FC = () => {
@@ -88,7 +88,7 @@ const ProfessionalsList: React.FC = () => {
           </GumroadText>
         </Box>
         <GumroadButton variant="primary" size="md" onClick={() => navigate('/professionals/new')}>
-          <PlusIcon />
+          <PlusIcon aria-hidden="true" />
           {t('p2Pros.add')}
         </GumroadButton>
       </Flex>
@@ -104,7 +104,7 @@ const ProfessionalsList: React.FC = () => {
       ) : error ? (
         <GumroadCard role="alert" color="cream" shadow="sm" padding="md">
           <Flex align="center" gap="3" wrap="wrap">
-            <ExclamationTriangleIcon />
+            <ExclamationTriangleIcon aria-hidden="true" />
             <GumroadText level="body-md" as="span">
               {error}
             </GumroadText>
@@ -126,7 +126,7 @@ const ProfessionalsList: React.FC = () => {
               </GumroadText>
             </Box>
             <GumroadButton variant="primary" size="md" onClick={() => navigate('/professionals/new')}>
-              <PlusIcon />
+              <PlusIcon aria-hidden="true" />
               {t('p2Pros.addFirst')}
             </GumroadButton>
           </Flex>
@@ -148,12 +148,13 @@ const ProfessionalsList: React.FC = () => {
               >
                 <Flex align="center" gap="3" style={{ minWidth: 0 }}>
                   <div
+                    aria-hidden="true"
                     style={{
                       width: 44,
                       height: 44,
                       borderRadius: radii.full,
                       backgroundColor: colors.surface,
-                      border: `2px solid ${colors.ink}`,
+                      border: borders.default,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -175,7 +176,7 @@ const ProfessionalsList: React.FC = () => {
                       )}
                       {p.email && (
                         <Flex align="center" gap="1" style={{ opacity: 0.7 }}>
-                          <EnvelopeClosedIcon width={12} height={12} />
+                          <EnvelopeClosedIcon width={12} height={12} aria-hidden="true" />
                           <GumroadText level="caption" as="span">
                             {p.email}
                           </GumroadText>
@@ -196,7 +197,7 @@ const ProfessionalsList: React.FC = () => {
                       aria-label={t('p2Pros.codeAria', { name: p.name })}
                       onClick={() => navigate(`/professionals/${p.id}`)}
                     >
-                      <ClipboardIcon />
+                      <ClipboardIcon aria-hidden="true" />
                       {t('p2Pros.viewCode')}
                     </GumroadButton>
                   )}
@@ -204,16 +205,16 @@ const ProfessionalsList: React.FC = () => {
                     <Link
                       to={`/professionals/${p.id}/edit`}
                       aria-label={t('p2Pros.editAria', { name: p.name })}
-                      style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                      style={{ textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                     >
-                      <Pencil1Icon />
+                      <Pencil1Icon aria-hidden="true" />
                       {t('p2Pros.edit')}
                     </Link>
                   </GumroadButton>
                   <AlertDialog.Root>
                     <AlertDialog.Trigger>
                       <GumroadButton variant="ghost" className="quiet-danger" size="sm" aria-label={t('p2Pros.deleteAria', { name: p.name })}>
-                        <TrashIcon />
+                        <TrashIcon aria-hidden="true" />
                         {t('p2Pros.delete')}
                       </GumroadButton>
                     </AlertDialog.Trigger>

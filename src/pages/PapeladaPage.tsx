@@ -6,7 +6,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import { useAuthContext } from '../context/AuthContext';
 import { childApi, documentApi, medicationApi } from '../services/api';
-import { colors, spacing } from '../theme/tokens';
+import { borders, colors, spacing } from '../theme/tokens';
 import { childFirstName } from '../components/documents/requestedDocument';
 import { formatLocalDate } from '../utils/date';
 import {
@@ -128,7 +128,7 @@ export default function PapeladaPage() {
                     return (
                       <article
                         key={entry.id}
-                        style={{ border: `2px solid ${colors.ink}`, borderRadius: 12, padding: spacing.md, background: colors.surface }}
+                        style={{ border: borders.default, borderRadius: 12, padding: spacing.md, background: colors.surface }}
                       >
                         <GumroadText level="body-md" as="p" color={colors.ink} style={{ fontWeight: 700 }}>
                           {entry.title}
