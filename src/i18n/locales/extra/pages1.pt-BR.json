@@ -373,7 +373,8 @@
       "child_goals": "Metas",
       "about_shares": "Página \"Quem eu sou\" (link)",
       "report_shares": "Resumo compartilhado (link)",
-      "smart_form_parts": "Pedido de formulário (link)"
+      "smart_form_parts": "Pedido de formulário (link)",
+      "handoff_bottles": "Turno enviado (link)"
     },
     "publicLink": "Alguém com o link"
   },

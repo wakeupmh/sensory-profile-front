@@ -97,7 +97,7 @@
     },
     "push": {
       "title": "Lembretes no celular",
-      "description": "Receba um alerta diretamente no dispositivo quando algo estiver vencendo, sem precisar abrir o app ou checar o e-mail.",
+      "description": "Receba um alerta diretamente no dispositivo quando algo estiver vencendo ou quando chegar uma resposta, sem precisar abrir o app ou checar o e-mail.",
       "unsupported": "Este navegador ou aparelho não recebe lembretes no celular.",
       "denied": "A permissão de notificações foi negada. Para ativar, permita notificações para este site nas configurações do navegador.",
       "toggleLabel": "Receber lembretes",

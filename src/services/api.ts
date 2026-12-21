@@ -77,6 +77,8 @@ export { learningApi } from './api/learnings';
 export { aboutApi, aboutShareUrl } from './api/about';
 
 export { handoffApi } from './api/handoff';
+export { bottleApi, handoffBottleApi, repliesApi } from './api/bottles';
+export type { Bottle, BottleReply, BottleShelf, HandoffBottle, PublicHandoffBottle, ReturnedReply } from './api/bottles';
 export { calendarFeedApi } from './api/calendarFeed';
 export type { CalendarFeedData } from './api/calendarFeed';
 export { medicationDoseApi } from './api/medicationDoses';

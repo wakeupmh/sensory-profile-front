@@ -14,6 +14,7 @@ import GumroadHeading, { GumroadText } from '../components/design-system/Gumroad
 import LoadingSpinner from '../components/LoadingSpinner';
 import { handoffItemText, handoffPlainText } from '../components/handoff/handoffText';
 import { colors, radii, spacing } from '../theme/tokens';
+import SendBottle from '../components/handoff/SendBottle';
 import SectionHint from '../components/hints/SectionHint';
 
 const NOTE_MAX = 1000;
@@ -240,6 +241,8 @@ export default function HandoffPage() {
           </Link>
         </GumroadCard>
       )}
+
+      {!loading && !loadError && <SendBottle childId={childId} childName={firstName(childName)} handoff={created} />}
 
       {!loading && !loadError && recent.length > 0 && (
         <Box mt="6">

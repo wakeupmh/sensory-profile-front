@@ -1435,6 +1435,7 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
 .sf-pause__buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .sf-pause__buttons .vela-text-action { align-self: flex-start; padding-left: 0; }
 
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sf-public { display: flex; flex-direction: column; gap: 14px; padding: 8px 0 32px; }
 .sf-public__intro { margin: 0; color: var(--color-ink-muted); }
 .sf-public__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; counter-reset: q; }
@@ -1448,7 +1449,7 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
   background: var(--color-canvas); color: var(--color-ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
 }
 .sf-public__options--row .sf-public__option { min-width: 52px; text-align: center; }
-.sf-public__option[aria-checked="true"] { border: 2.5px solid var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-soft-ink); }
+.sf-public__option:is([aria-checked="true"], [aria-pressed="true"]) { border: 2.5px solid var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-soft-ink); }
 .sf-public__scale { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 13px; color: var(--color-ink-muted); }
 .sf-public__privacy { margin: 0; text-align: center; font-size: 13px; color: var(--color-ink-muted); }
 .sf-public__message { padding: 24px 0; font-size: 17px; }

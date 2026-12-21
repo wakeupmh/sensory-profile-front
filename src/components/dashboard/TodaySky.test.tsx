@@ -222,4 +222,16 @@ describe('TodaySky — o mar da semana', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Como está Bia agora?');
     expect(localStorage.getItem('vela.sky.child')).toBe('c2');
   });
+
+  it('recebe de volta quem sumiu, sem cobrar, e não diz nada a quem está começando', async () => {
+    const old = { id: 'l1', logType: 'mood', data: { level: 3 }, occurredAt: new Date(Date.now() - 20 * 86_400_000).toISOString() };
+    getLogs.mockImplementation(async (_t: unknown, p: { limit: number }) => ({ data: p.limit === 1 ? [old] : [] }));
+    const { unmount } = renderSky();
+    expect(await screen.findByText(/Que bom ter você de volta/)).toBeInTheDocument();
+    unmount();
+    getLogs.mockReset().mockResolvedValue({ data: [] });
+    renderSky();
+    await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText(/Que bom ter você de volta/)).toBeNull();
+  });
 });

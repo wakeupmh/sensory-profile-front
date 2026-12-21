@@ -373,7 +373,8 @@
       "child_goals": "Goals",
       "about_shares": "About page (link)",
       "report_shares": "Shared summary (link)",
-      "smart_form_parts": "Form request (link)"
+      "smart_form_parts": "Form request (link)",
+      "handoff_bottles": "Handoff sent (link)"
     },
     "publicLink": "Someone with the link"
   },

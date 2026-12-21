@@ -11,12 +11,12 @@
   },
   "home": {
     "shortcuts": "Atalhos",
-    "subtitle": "Resumo das suas avaliações recentes e atalhos",
+    "subtitle": "O dia da criança em um só lugar",
     "recent": "Avaliações recentes",
     "viewAll": "Ver todas as avaliações ({{count}})",
     "retry": "Tentar de novo",
     "dismiss": "Fechar",
-    "noChildrenDescription": "Cadastre a primeira criança para começar — depois disso você poderá fazer avaliações, registrar o dia a dia e acompanhar o progresso."
+    "noChildrenDescription": "Cadastre a primeira criança para começar. Depois é só anotar o dia, do seu jeito."
   },
   "search": {
     "placeholder": "Buscar crianças, registros, documentos…",
