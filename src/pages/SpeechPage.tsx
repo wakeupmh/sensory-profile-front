@@ -13,6 +13,7 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import SpeechCard from '../components/speech/SpeechCard';
+import { useExistingLogs } from '../components/speech/useExistingLogs';
 import TalkButton from '../components/speech/TalkButton';
 import { logPayload, reminderPayload, toDrafts, type Draft, type DraftStatus } from '../components/speech/speechDraft';
 import { todayLocal } from '../utils/date';
@@ -40,6 +41,7 @@ export default function SpeechPage() {
   const [keepRest, setKeepRest] = useState(true);
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);
+  const { existingFor, reset: resetExisting } = useExistingLogs(drafts, getTokenRef);
   const headingRef = useRef<HTMLDivElement>(null);
 
   // Cada etapa troca a tela inteira: o foco e o topo vão junto.
@@ -55,6 +57,7 @@ export default function SpeechPage() {
     setStage('sorting');
     try {
       const sorted = await voiceNoteApi.sort(await getTokenRef.current(), speech.trim(), todayLocal());
+      resetExisting();
       setDrafts(toDrafts(speech, sorted, children, effectiveChildId));
       setRest(sorted.rest);
       setKeepRest(true);
@@ -172,6 +175,7 @@ export default function SpeechPage() {
                 draft={d}
                 childrenList={children}
                 needsDate={checked && missingDate(d)}
+                existing={existingFor(d)}
                 onChange={(next) => setDrafts((prev) => prev.map((x) => (x.id === next.id ? next : x)))}
               />
             ))}

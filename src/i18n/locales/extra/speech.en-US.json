@@ -44,6 +44,7 @@
     "doneHint": "You can put the phone down.",
     "doneQueued": "Some of it is only on this device and will go when you are back online.",
     "home": "Go to Home",
-    "again": "Say more"
+    "again": "Say more",
+    "existing": "This day already has: {{what}}. If you save, both stay. If it is the same, untick it."
   }
 }

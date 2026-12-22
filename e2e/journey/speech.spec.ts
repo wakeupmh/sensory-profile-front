@@ -64,6 +64,10 @@ test('talk, check, save: each thing said goes to its place', async ({ page, api 
     });
   });
 
+  // The day already has a night of sleep: the card must say so.
+  const now = await page.evaluate(() => new Date().toISOString());
+  api.logs.push({ id: 'old', childId: CHILD.id, logType: 'sleep', occurredAt: now, data: { quality: 3 }, notes: null, createdAt: now, updatedAt: now, attachments: [] });
+
   await page.goto('/dashboard');
   await page.getByRole('link', { name: 'Conta pra Vela' }).waitFor();
   if (SHOTS) await page.waitForTimeout(1500);
@@ -81,6 +85,7 @@ test('talk, check, save: each thing said goes to its place', async ({ page, api 
   const save = page.getByRole('button', { name: 'Guardar 4 itens' });
   await expect(save).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText('dei dipirona às 8')).toBeVisible();
+  await expect(page.getByText(/Este dia já tem: Boa/)).toHaveCount(1);
   expect(api.createdLogs).toHaveLength(0);
   expect(saved).toEqual([]);
   if (SHOTS) await page.waitForTimeout(1200);
