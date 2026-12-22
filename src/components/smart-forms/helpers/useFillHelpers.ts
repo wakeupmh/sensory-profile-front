@@ -224,7 +224,7 @@ export function useFillHelpers(submission: SmartFormSubmission, schema: SmartFor
   const remindLater = useCallback(
     async (title: string, dueAt: Date) => {
       const token = await getToken();
-      await reminderApi.create(token, { childId, title, dueAt: dueAt.toISOString(), notes: t('formHelp.pause.reminderNotes') });
+      await reminderApi.create(token, { childId, title, dueAt: dueAt.toISOString(), hasTime: true, notes: t('formHelp.pause.reminderNotes') });
     },
     [childId, getToken, t],
   );

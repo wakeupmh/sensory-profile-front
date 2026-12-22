@@ -38,7 +38,12 @@ describe('payloads', () => {
   it('a reminder with no day is not sendable', () => {
     const item = { kind: 'reminder', quote: 'pediu o laudo', title: 'Laudo', date: null, time: null } as const;
     expect(reminderPayload(draft(item))).toBeNull();
-    expect(reminderPayload(draft({ ...item, date: '2026-12-25' }))?.dueAt).toBe(new Date(2026, 11, 25, 9, 0).toISOString());
+    expect(reminderPayload(draft({ ...item, date: '2026-12-25' }))?.dueAt).toBe('2026-12-25T00:00:00.000Z');
+    // 21:30 já é o dia seguinte em UTC: o instante vai inteiro, marcado como hora.
+    expect(reminderPayload(draft({ ...item, date: '2026-12-25', time: '21:30' }))).toMatchObject({
+      dueAt: new Date(2026, 11, 25, 21, 30).toISOString(),
+      hasTime: true,
+    });
   });
   it('every understood item starts on, with its own key', () => {
     const drafts = toDrafts('riu e riu', { items: [{ kind: 'moment', quote: 'riu' }, { kind: 'moment', quote: 'riu' }], rest: [] }, kids, 'lia');

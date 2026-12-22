@@ -1,0 +1,12 @@
+{
+  "reminderTime": {
+    "on": "Este aparelho avisa na hora.",
+    "off": "Este aparelho ainda não avisa.",
+    "blocked": "Os avisos da Vela estão bloqueados neste aparelho. Libere nos ajustes do celular. Enquanto isso, o aviso vai por e-mail, se você deixou ligado.",
+    "email": "Aqui não dá para avisar no aparelho. No iPhone, abra a Vela pelo ícone na Tela de Início. Enquanto isso, o aviso vai por e-mail, se você deixou ligado.",
+    "turnOn": "Ligar os avisos",
+    "turningOn": "Ligando…",
+    "failed": "Não deu para ligar agora. Tente de novo.",
+    "time": "Hora (opcional)"
+  }
+}

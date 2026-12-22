@@ -7,7 +7,7 @@ import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import { reminderApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { AssignedReminder } from '../../types/reminders';
-import { formatUtcDay } from '../../utils/date';
+import { compareReminderWhen, formatReminderWhen } from '../../utils/reminderDate';
 import { spacing } from '../../theme/tokens';
 import '../../styles/tasks.css';
 
@@ -34,7 +34,7 @@ const AssignedToMeCard: React.FC<{ quiet?: boolean }> = ({ quiet = false }) => {
     setLoadError(false);
     try {
       const token = await getTokenRef.current();
-      setItems(await reminderApi.assignedToMe(token));
+      setItems((await reminderApi.assignedToMe(token)).sort(compareReminderWhen));
     } catch {
       setLoadError(true);
     } finally {
@@ -83,7 +83,7 @@ const AssignedToMeCard: React.FC<{ quiet?: boolean }> = ({ quiet = false }) => {
               <div className="tasks-mine__body">
                 <GumroadText level="body-sm" as="p" style={{ fontWeight: 600, wordBreak: 'break-word' }}>{item.title}</GumroadText>
                 <GumroadText level="caption" as="p" style={{ opacity: 0.7 }}>
-                  {t('tasks.mine.childAndDate', { child: item.childFirstName, date: formatUtcDay(item.dueAt, i18n.language) })}
+                  {t('tasks.mine.childAndDate', { child: item.childFirstName, date: formatReminderWhen(item, i18n.language) })}
                 </GumroadText>
               </div>
               <GumroadButton

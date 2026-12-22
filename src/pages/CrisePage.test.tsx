@@ -179,13 +179,12 @@ describe('CrisePage: estratégias e o que piora', () => {
     expect(screen.getByText('multidão')).toBeInTheDocument();
   });
 
-  it('sem estratégias, orienta a anotar depois no perfil', async () => {
+  it('sem estratégias, a primeira ação é respirar, e nada manda embora da tela', async () => {
     childList.mockResolvedValue([{ ...LIA, calmingStrategies: null, sensoryTriggers: null }]);
-    const user = userEvent.setup();
     renderPage();
-    expect(await screen.findByText('Você ainda não anotou o que acalma. Dá para fazer isso depois no perfil.')).toBeInTheDocument();
-    await user.click(screen.getByRole('link', { name: 'Abrir o perfil' }));
-    expect(await screen.findByText('perfil')).toBeInTheDocument();
+    expect(await screen.findByText(/Vela pergunta o que ajudou e guarda para a próxima/)).toBeInTheDocument();
+    expect(screen.getAllByRole('button')[0]).toHaveAccessibleName('Respirar comigo');
+    expect(screen.queryByRole('link', { name: /perfil/i })).not.toBeInTheDocument();
   });
 
   it('com várias crianças, pede para escolher antes de mostrar o plano', async () => {

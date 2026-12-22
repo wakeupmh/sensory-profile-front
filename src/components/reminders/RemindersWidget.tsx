@@ -10,13 +10,13 @@ import { REMINDER_ORIGIN_ICONS } from '../../types/reminders';
 import type { ReminderPerson } from '../../types/reminders';
 import '../../styles/tasks.css';
 import { borders, colors, radii, shadows } from '../../theme/tokens';
-import { generateICS, downloadICS, dateOnlyFromISOString } from '../../utils/ics';
+import { generateICS, downloadICS } from '../../utils/ics';
 import GumroadCard from '../design-system/GumroadCard';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import LoadingSpinner from '../LoadingSpinner';
 import CreateReminderModal, { type ReminderDraft } from './CreateReminderModal';
-import { formatUtcDay } from '../../utils/date';
+import { compareReminderWhen, formatReminderWhen, reminderIcsTimes } from '../../utils/reminderDate';
 
 interface RemindersWidgetProps {
   childId: string;
@@ -77,7 +77,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
   const sorted = useMemo(
     () => [...reminders]
       .filter((r) => !onlyMine || (meId !== null && r.assigneeUserId === meId))
-      .sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime()),
+      .sort(compareReminderWhen),
     [reminders, onlyMine, meId],
   );
 
@@ -134,7 +134,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
     } catch {
       /* sem rede: edita com o que a lista já tem */
     }
-    setEditing({ id: item.id, title: item.title, dueAt: item.dueAt, notes, assigneeUserId: item.assigneeUserId ?? null });
+    setEditing({ id: item.id, title: item.title, dueAt: item.dueAt, hasTime: item.hasTime, notes, assigneeUserId: item.assigneeUserId ?? null });
     setModalOpen(true);
   };
 
@@ -151,7 +151,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
       uid: item.id,
       title: item.title,
       description: t(`p2Reminders.origin.${item.origin}`),
-      date: dateOnlyFromISOString(item.dueAt),
+      ...reminderIcsTimes(item),
     });
     downloadICS(t('p2Reminders.icsName', { id: item.id }), ics);
   };
@@ -261,7 +261,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
                   </GumroadText>
                   <Flex align="center" gap="2" wrap="wrap">
                     <GumroadText level="caption" as="span" style={{ opacity: 0.65 }}>
-                      {formatUtcDay(item.dueAt, i18n.language)}
+                      {formatReminderWhen(item, i18n.language)}
                     </GumroadText>
                     <span
                       style={{

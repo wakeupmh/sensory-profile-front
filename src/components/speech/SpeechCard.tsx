@@ -5,6 +5,7 @@ import type { DailyLog, LogData } from '../../types/logs';
 import type { SortedItem } from '../../types/speech';
 import { formatLocalDate, todayLocal } from '../../utils/date';
 import { logSummary } from '../../utils/logSummary';
+import NotifyHere from '../reminders/NotifyHere';
 import SuggestedLogValuesEditor from '../logs/SuggestedLogValuesEditor';
 import type { Draft } from './speechDraft';
 
@@ -117,6 +118,7 @@ export default function SpeechCard({ draft, childrenList, needsDate, existing, o
           )}
         </div>
       )}
+      {!locked && draft.on && item.kind === 'reminder' && item.time && <div className="speech-card__notify"><NotifyHere /></div>}
       {needsDate && <p role="alert" className="speech-card__problem">{t('speech.needDate')}</p>}
       {draft.status === 'error' && <p role="alert" className="speech-card__problem">{t('speech.itemError')}</p>}
       {locked && <p className="speech-card__done">{t(draft.status === 'queued' ? 'speech.itemQueued' : 'speech.itemSaved')}</p>}

@@ -34,3 +34,6 @@
   flex: 1;
   min-width: 0;
 }
+
+/* Embaixo da hora do lembrete: se este aparelho vai avisar. */
+.notify-here { margin: 6px 0 0; display: flex; flex-direction: column; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--color-ink-muted); }

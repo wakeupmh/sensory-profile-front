@@ -10,6 +10,7 @@ import { answerLabel, buildSimpleFlow, endsSection, sectionStarts, sectionTilt }
 import { dayPart, isAckTurn, nextVariant, greetingKey, nudgeAfterTurn, paceOf, typingMs, type CompanionSignals } from './companion';
 import type { SmartFormAnswerValue, SmartFormPrefillEntry, SmartFormSchema } from '../../../types/smartForms';
 
+vi.mock('../../reminders/NotifyHere', () => ({ default: () => null }));
 vi.mock('../../design-system/DictateButton', () => ({ default: () => null }));
 
 const freq = ['Quase sempre', 'Frequentemente', 'Às vezes'].map((label, i) => ({ value: `o${i}`, label }));

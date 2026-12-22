@@ -1,3 +1,4 @@
+import { toReminderWhen } from '../../utils/reminderDate';
 import type { ChildData } from '../../services/api';
 import type { CreateLogPayload, LogData } from '../../types/logs';
 import type { CreateReminderPayload } from '../../types/reminders';
@@ -86,7 +87,7 @@ export function reminderPayload(draft: Draft): CreateReminderPayload | null {
   return {
     childId: draft.childId,
     title: draft.item.title.trim(),
-    dueAt: at(draft.item.date, draft.item.time ?? '09:00').toISOString(),
+    ...toReminderWhen(draft.item.date, draft.item.time),
     notes: draft.item.quote,
   };
 }

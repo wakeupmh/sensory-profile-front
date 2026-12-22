@@ -70,6 +70,7 @@ describe('RemindersWidget: editar um lembrete', () => {
       expect(api.reminderApi.update).toHaveBeenCalledWith('tok', 'r-none', {
         title: 'Comprar fralda',
         dueAt: '2026-12-20T00:00:00.000Z',
+        hasTime: false,
         notes: 'Marca: a de sempre',
         assigneeUserId: 'ana',
         assigneeName: 'Ana',
