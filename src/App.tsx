@@ -59,6 +59,7 @@ const CloseDayPage = lazy(page(() => import('./pages/CloseDayPage')));
 const ChildShortcutPage = lazy(page(() => import('./pages/ChildShortcutPage')));
 const AboutSharedView = lazy(page(() => import('./pages/AboutSharedView')));
 const HandoffBottlePublicPage = lazy(page(() => import('./pages/HandoffBottlePublicPage')));
+const SpeechPage = lazy(page(() => import('./pages/SpeechPage')));
 const BottlesPage = lazy(page(() => import('./pages/BottlesPage')));
 const FormPartPublicPage = lazy(page(() => import('./pages/FormPartPublicPage')));
 const SettingsPage = lazy(page(() => import('./pages/SettingsPage')));
@@ -179,6 +180,7 @@ function App() {
               <Route path="/monthly-recap" element={<ProtectedRoute><MonthlyRecapPage /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
               <Route path="/settings/como-voce-esta" element={<ProtectedRoute><CarerTidePage /></ProtectedRoute>} />
+              <Route path="/falar" element={<ProtectedRoute><SpeechPage /></ProtectedRoute>} />
               <Route path="/garrafas" element={<ProtectedRoute><BottlesPage /></ProtectedRoute>} />
               <Route path="/cuidar-de-voce" element={<ProtectedRoute><SelfCarePage /></ProtectedRoute>} />
               <Route path="/consolidated/:childId" element={<ProtectedRoute><ConsolidatedReportPage /></ProtectedRoute>} />
