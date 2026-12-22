@@ -1,6 +1,6 @@
 import type { LogType } from './logs';
 
-/** "Só fala": o que o servidor entendeu. Nada disso está guardado ainda. */
+/** "Conta pra Vela": o que o servidor entendeu. Nada disso está guardado ainda. */
 export type SortedItem =
   | { kind: 'log'; logType: LogType; quote: string; date: string; time: string | null; data: Record<string, unknown> }
   | { kind: 'reminder'; quote: string; title: string; date: string | null; time: string | null }

@@ -1,7 +1,7 @@
 import { test, expect, CHILD } from './fixtures';
 import { decodeMessage, encodeMessage } from '../../src/services/liveTranscription/eventStream';
 
-// "Só fala" from end to end: a fake microphone, a fake Transcribe and a fake
+// "Conta pra Vela" from end to end: a fake microphone, a fake Transcribe and a fake
 // sorter. Nothing may be saved before the caregiver says yes.
 const SHOTS = process.env.SPEECH_SHOTS;
 test.use({
@@ -65,10 +65,10 @@ test('talk, check, save: each thing said goes to its place', async ({ page, api 
   });
 
   await page.goto('/dashboard');
-  await page.getByRole('link', { name: 'Só fala' }).waitFor();
+  await page.getByRole('link', { name: 'Conta pra Vela' }).waitFor();
   if (SHOTS) await page.waitForTimeout(1500);
   await shot('0-inicio');
-  await page.getByRole('link', { name: 'Só fala' }).click();
+  await page.getByRole('link', { name: 'Conta pra Vela' }).click();
   await page.getByRole('button', { name: 'Toque e fale' }).waitFor();
   if (SHOTS) await page.waitForTimeout(700);
   await shot('1-falar');

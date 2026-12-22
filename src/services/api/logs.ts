@@ -79,7 +79,7 @@ export const logApi = {
 };
 
 export const voiceNoteApi = {
-  /** "Só fala": separa a fala em itens para conferir. Não grava nada. */
+  /** "Conta pra Vela": separa a fala em itens para conferir. Não grava nada. */
   sort: (token: string | null, text: string, today: string): Promise<SortedSpeech> =>
     requestData<SortedSpeech>('post', token, '/api/voice-notes/sort', { text, today }),
 
