@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import CalmBottleLink from './CalmBottleLink';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { ChildData } from '../../services/api';
@@ -39,6 +40,8 @@ export default function CalmHome({ childrenList }: { childrenList: ChildData[] }
       <p className="calm-home__lead">
         <Link to="/pausa?from=/dashboard" style={{ color: 'inherit' }}>{t('calm.home.pause')}</Link>
       </p>
+
+      <CalmBottleLink />
 
       <CalmHelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} childId={firstChild?.id} />
     </div>

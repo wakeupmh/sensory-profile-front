@@ -16,6 +16,7 @@ import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import { colors, spacing } from '../theme/tokens';
 import { formatDateTime } from '../utils/date';
+import { logSummary } from '../utils/logSummary';
 import type { DailyLog, LogType } from '../types/logs';
 
 /** Modos que o ?modo= da URL pode abrir direto (ex.: link da Home ou de um lembrete). */
@@ -192,6 +193,7 @@ export default function DiarioPage() {
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: spacing.sm }}>
             {(recent.data ?? []).map((log) => {
               const type = LOG_TYPES.includes(log.logType as LogType) ? (log.logType as LogType) : null;
+              const summary = logSummary(log, t);
               return (
                 <li key={log.id}>
                   <GumroadText level="body-sm" as="p" color={colors.ink}>
@@ -199,6 +201,11 @@ export default function DiarioPage() {
                     {' · '}
                     <time dateTime={log.occurredAt}>{formatDateTime(log.occurredAt, i18n.language)}</time>
                   </GumroadText>
+                  {[summary, log.notes].filter(Boolean).map((line, i) => (
+                    <GumroadText key={i} level="body-sm" as="p" color={i === 0 ? colors.ink : colors['ink-muted']} className="line-clamp-2">
+                      {line}
+                    </GumroadText>
+                  ))}
                 </li>
               );
             })}

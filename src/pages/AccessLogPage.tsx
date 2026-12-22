@@ -39,7 +39,7 @@ function formatDate(iso: string | null | undefined, locale: string): string {
 // controllers escrevem à mão. O fallback mostra o valor cru em vez de
 // esconder a linha: uma trilha de auditoria não pode omitir o que não
 // reconhece.
-const KNOWN_RESOURCE_TYPES = new Set(['access_logs', 'anamnese', 'anamneses', 'assessment', 'assessments', 'care_team', 'caregivers', 'communication_logs', 'comorbidities', 'daily_logs', 'daily_reports', 'developmental_milestones', 'development', 'documents', 'education_plans', 'goals', 'goal_comment', 'child_goals', 'medical', 'medical_appointments', 'medications', 'professional_note', 'professional_notes', 'reminders', 'school_communications', 'therapy', 'therapy_sessions', 'about_shares', 'report_shares', 'smart_form_parts']);
+const KNOWN_RESOURCE_TYPES = new Set(['access_logs', 'anamnese', 'anamneses', 'assessment', 'assessments', 'care_team', 'caregivers', 'communication_logs', 'comorbidities', 'daily_logs', 'daily_reports', 'developmental_milestones', 'development', 'documents', 'education_plans', 'goals', 'goal_comment', 'child_goals', 'medical', 'medical_appointments', 'medications', 'professional_note', 'professional_notes', 'reminders', 'school_communications', 'therapy', 'therapy_sessions', 'about_shares', 'report_shares', 'smart_form_parts', 'handoff_bottles']);
 
 /**
  * "Você" só quando é mesmo você. A tela dizia "Você" em qualquer linha sem

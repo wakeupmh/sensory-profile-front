@@ -22,6 +22,7 @@ import UpcomingConsultPrompt from '../components/appointment-prep/UpcomingConsul
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
 import TodaySky from '../components/dashboard/TodaySky';
 import CloseDayCard from '../components/closeday/CloseDayCard';
+import HomeQuickRow from '../components/dashboard/HomeQuickRow';
 import HomeMoments from '../components/dashboard/HomeMoments';
 import AddFab from '../components/domain/AddFab';
 import OneTapLogSheet from '../components/logs/OneTapLogSheet';
@@ -32,7 +33,6 @@ import { useNightTone } from '../hooks/useNightTone';
 import { useCalmMode } from '../components/calm/useCalmMode';
 import CalmHome from '../components/calm/CalmHome';
 import CalmReturnCard from '../components/calm/CalmReturnCard';
-import QuietCalmEntry from '../components/calm/QuietCalmEntry';
 import CarerHeavyCard from '../components/carer/CarerHeavyCard';
 import AssignedToMeCard from '../components/reminders/AssignedToMeCard';
 
@@ -159,6 +159,7 @@ const Home = () => {
       {!isList && (loading || children.length === 0) && <h1 className="sr-only">{t('nav.dashboard')}</h1>}
       {/* Home: the sky at this hour, and at most one moment under it. The list keeps its header. */}
       {!isList && !loading && children.length > 0 && <TodaySky childrenList={children} quiet={night.isNight} />}
+      {!isList && !loading && children.length > 0 && <HomeQuickRow />}
       {/* At night, the ritual first: close the day in three taps. */}
       {!isList && calm.expired && <CalmReturnCard />}
       {homeMore && <CarerHeavyCard childId={children[0]?.id} />}
@@ -222,8 +223,6 @@ const Home = () => {
       {homeMore && (
         <UpcomingConsultPrompt childNames={Object.fromEntries(children.map((c) => [c.id, c.name]))} />
       )}
-
-      {!isList && !loading && children.length > 0 && !quietHidden && <QuietCalmEntry />}
 
       {/* Draft Banners */}
       {!quietHidden && (assessmentDraft || anamneseDraft) && (
@@ -308,7 +307,7 @@ const Home = () => {
             </GumroadButton>
           </Flex>
         </GumroadCard>
-      ) : assessments.length === 0 ? (
+      ) : assessments.length === 0 ? !isList ? null : (
         <section style={{ borderTop: `1px solid ${colors['border-subtle']}`, paddingTop: spacing.md }}>
           <Flex direction="column" align="start" gap="3">
             <Box>

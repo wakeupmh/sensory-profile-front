@@ -58,6 +58,8 @@ const HandoffPage = lazy(page(() => import('./pages/HandoffPage')));
 const CloseDayPage = lazy(page(() => import('./pages/CloseDayPage')));
 const ChildShortcutPage = lazy(page(() => import('./pages/ChildShortcutPage')));
 const AboutSharedView = lazy(page(() => import('./pages/AboutSharedView')));
+const HandoffBottlePublicPage = lazy(page(() => import('./pages/HandoffBottlePublicPage')));
+const BottlesPage = lazy(page(() => import('./pages/BottlesPage')));
 const FormPartPublicPage = lazy(page(() => import('./pages/FormPartPublicPage')));
 const SettingsPage = lazy(page(() => import('./pages/SettingsPage')));
 const ShareChildPage = lazy(page(() => import('./pages/ShareChildPage')));
@@ -124,6 +126,7 @@ function App() {
             <Route path="/consolidated/shared/:token" element={<ConsolidatedReportSharedView />} />
             <Route path="/about/:token" element={<AboutSharedView />} />
             <Route path="/f/:token" element={<FormPartPublicPage />} />
+            <Route path="/g/:token" element={<HandoffBottlePublicPage />} />
             {/* Crise: tela cheia, sem o cabeçalho e as abas do app. */}
             <Route path="/crise" element={<ProtectedRoute><CrisePage /></ProtectedRoute>} />
             <Route path="/crise/completar/:logId" element={<ProtectedRoute><CriseCompletarPage /></ProtectedRoute>} />
@@ -176,6 +179,7 @@ function App() {
               <Route path="/monthly-recap" element={<ProtectedRoute><MonthlyRecapPage /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
               <Route path="/settings/como-voce-esta" element={<ProtectedRoute><CarerTidePage /></ProtectedRoute>} />
+              <Route path="/garrafas" element={<ProtectedRoute><BottlesPage /></ProtectedRoute>} />
               <Route path="/cuidar-de-voce" element={<ProtectedRoute><SelfCarePage /></ProtectedRoute>} />
               <Route path="/consolidated/:childId" element={<ProtectedRoute><ConsolidatedReportPage /></ProtectedRoute>} />
 

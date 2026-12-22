@@ -97,7 +97,7 @@
     },
     "push": {
       "title": "Phone reminders",
-      "description": "Get an alert right on your device when something is due, without needing to open the app or check email.",
+      "description": "Get an alert right on your device when something is due or a reply arrives, without needing to open the app or check email.",
       "unsupported": "This browser or device doesn't support push notifications.",
       "denied": "Notification permission was denied. To enable it, allow notifications for this site in your browser settings.",
       "toggleLabel": "Get reminders",

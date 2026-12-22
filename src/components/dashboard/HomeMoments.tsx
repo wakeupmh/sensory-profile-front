@@ -3,6 +3,8 @@ import type { ChildData } from '../../services/api';
 import HardDayReminders from '../carer/HardDayReminders';
 import CarerCheckIn from '../carer/CarerCheckIn';
 import LastHandoffCard from '../handoff/LastHandoffCard';
+import AshoreCard from '../bottles/AshoreCard';
+import RepliesCard from '../bottles/RepliesCard';
 import SmallMoments from './SmallMoments';
 import NoticedCard from './NoticedCard';
 
@@ -10,6 +12,8 @@ import NoticedCard from './NoticedCard';
 const HANDOFF_CHILDREN = 3;
 
 export const HARD_DAY_KEY = 'hardDay';
+export const REPLIES_KEY = 'replies';
+export const BOTTLE_KEY = 'bottle';
 export const MOMENTS_KEY = 'moments';
 export const NOTICED_KEY = 'noticed';
 export const CARER_KEY = 'carer';
@@ -19,7 +23,9 @@ export const handoffKey = (childId: string) => `handoff:${childId}`;
 export function momentOrder(childIds: string[]): string[] {
   return [
     HARD_DAY_KEY,
+    REPLIES_KEY,
     ...childIds.slice(0, HANDOFF_CHILDREN).map(handoffKey),
+    BOTTLE_KEY,
     MOMENTS_KEY,
     NOTICED_KEY,
     CARER_KEY,
@@ -74,9 +80,11 @@ export default function HomeMoments({ childrenList }: { childrenList: ChildData[
   return (
     <>
       <HardDayReminders {...slot(HARD_DAY_KEY)} />
+      <RepliesCard {...slot(REPLIES_KEY)} />
       {childrenList.slice(0, HANDOFF_CHILDREN).map((c) => (
         <LastHandoffCard key={c.id} child={c} {...slot(handoffKey(c.id))} />
       ))}
+      <AshoreCard {...slot(BOTTLE_KEY)} />
       <SmallMoments childrenList={childrenList} {...slot(MOMENTS_KEY)} />
       <NoticedCard childrenList={childrenList} {...slot(NOTICED_KEY)} />
       <CarerCheckIn {...slot(CARER_KEY)} />

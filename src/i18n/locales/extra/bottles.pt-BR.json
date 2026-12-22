@@ -1,0 +1,92 @@
+{
+  "bottles": {
+    "title": "Garrafa ao mar",
+    "intro": "Guarde um momento bom em uma frase. Um dia ele volta para você.",
+    "launched": "Lá vai. Quando for a hora, ela volta para você.",
+    "fieldLabel": "O que você quer guardar?",
+    "placeholder": "Ex.: hoje riu no ônibus",
+    "dictateLabel": "o momento",
+    "private": "Só você lê. Não entra em relatórios, na equipe nem nas respostas da IA.",
+    "launch": "Soltar no mar",
+    "listTitle": "No mar",
+    "onBeach": "na praia",
+    "open": "Abrir",
+    "close": "Fechar",
+    "delete": "Apagar",
+    "openFrom": "Abrir a garrafa de {{date}}",
+    "closeFrom": "Fechar a garrafa de {{date}}",
+    "deleteFrom": "Apagar a garrafa de {{date}}",
+    "deleteTitle": "Apagar esta garrafa?",
+    "deleteBody": "O que está escrito nela se perde para sempre.",
+    "saveError": "Não deu para guardar agora. Sua frase continua aqui, tente de novo.",
+    "openError": "Não deu para abrir agora. Tente de novo.",
+    "deleteError": "Não deu para apagar agora. Tente de novo.",
+    "loadError": "Não deu para carregar suas garrafas.",
+    "quick": {
+      "label": "Atalhos",
+      "crisis": "Crise agora",
+      "keep": "Guardar um momento"
+    },
+    "calmLink": "Tem uma garrafa sua na praia",
+    "ashore": {
+      "title": "Uma garrafa chegou à praia",
+      "body": "Você guardou em {{date}}. Abra só se quiser.",
+      "later": "Agora não",
+      "back": "Guardar de volta"
+    },
+    "reply": {
+      "read": "Li",
+      "helped": "Ajudou",
+      "could_not": "Não consegui"
+    },
+    "replies": {
+      "title": "Chegou resposta",
+      "read": "{{who}} leu o turno",
+      "helped": "{{who}} disse que o turno ajudou",
+      "could_not": "{{who}} disse que não conseguiu",
+      "form": "{{who}} respondeu ao formulário",
+      "openForm": "Ver o formulário",
+      "done": "Já vi"
+    },
+    "send": {
+      "title": "Mandar em uma garrafa",
+      "intro": "Quem recebe lê no celular, sem precisar de conta, e responde com um toque.",
+      "who": "Para quem?",
+      "whoPlaceholder": "Ex.: vovó",
+      "what": "O que vai dentro",
+      "note": "Seu recado: {{text}}",
+      "never": "Comportamentos, crises e anotações dos registros não vão. O link vale por 24 horas e você pode recolher antes.",
+      "needWho": "Diga para quem é.",
+      "needSomething": "Marque pelo menos uma coisa para mandar.",
+      "create": "Criar o link",
+      "error": "Não deu para criar o link. Tente de novo.",
+      "ready": "A garrafa de {{who}} está pronta",
+      "readyHint": "Mande o link agora: ele aparece só desta vez. Quem tiver o link consegue ler.",
+      "message": "Passei o turno de {{name}} para você. Leva um minuto para ler: {{url}}",
+      "whatsapp": "Mandar no WhatsApp",
+      "copy": "Copiar o link",
+      "copied": "Link copiado",
+      "copyError": "Não deu para copiar. Use o WhatsApp.",
+      "sentTitle": "Garrafas enviadas",
+      "waiting": "Sem resposta ainda. O link vale até {{when}}",
+      "expired": "O link venceu sem resposta",
+      "revoke": "Recolher",
+      "revokeFrom": "Recolher a garrafa de {{who}}",
+      "revokeTitle": "Recolher esta garrafa?",
+      "revokeBody": "O link de {{who}} para de abrir na hora.",
+      "revokeError": "Não deu para recolher. Tente de novo."
+    },
+    "public": {
+      "title": "O turno de {{name}}",
+      "for": "Para {{who}}",
+      "ask": "Responda com um toque",
+      "thanks": "Resposta enviada. Obrigado!",
+      "couldNot": "Tudo bem. Se precisar, fale com quem mandou.",
+      "gone": "Este link venceu ou foi recolhido. Peça um novo para quem mandou.",
+      "offline": "Não deu para abrir agora. Veja sua internet e tente de novo.",
+      "error": "A resposta não foi. Tente de novo.",
+      "privacy": "Este link é só para você. Não repasse."
+    },
+    "away": "Que bom ter você de volta. Não precisa recuperar os dias que passaram."
+  }
+}

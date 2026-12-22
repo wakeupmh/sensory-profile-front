@@ -27,6 +27,8 @@ const { stub } = vi.hoisted(() => ({
 
 vi.mock('../carer/HardDayReminders', stub('hard-day', 'hardDay'));
 vi.mock('../handoff/LastHandoffCard', stub('handoff', (p) => handoffKey(p.child?.id ?? '')));
+vi.mock('../bottles/RepliesCard', stub('replies', 'replies'));
+vi.mock('../bottles/AshoreCard', stub('bottle', 'bottle'));
 vi.mock('./SmallMoments', stub('moments', 'moments'));
 vi.mock('./NoticedCard', stub('noticed', 'noticed'));
 vi.mock('../carer/CarerCheckIn', stub('carer', 'carer'));
@@ -62,7 +64,7 @@ describe('pickMoment (prioridade do Home)', () => {
 
   it('a ordem põe o lembrete de dia difícil à frente e as crianças (até três) antes dos momentos', () => {
     expect(momentOrder(['c1', 'c2', 'c3', 'c4'])).toEqual([
-      'hardDay', 'handoff:c1', 'handoff:c2', 'handoff:c3', 'moments', 'noticed', 'carer',
+      'hardDay', 'replies', 'handoff:c1', 'handoff:c2', 'handoff:c3', 'bottle', 'moments', 'noticed', 'carer',
     ]);
   });
 });

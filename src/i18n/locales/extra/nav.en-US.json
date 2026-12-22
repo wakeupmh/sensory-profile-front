@@ -11,12 +11,12 @@
   },
   "home": {
     "shortcuts": "Shortcuts",
-    "subtitle": "Summary of your recent assessments and shortcuts",
+    "subtitle": "Your child's day in one place",
     "recent": "Recent assessments",
     "viewAll": "View all assessments ({{count}})",
     "retry": "Try again",
     "dismiss": "Dismiss",
-    "noChildrenDescription": "Add your first child to get started — then you can run assessments, log daily life and track progress."
+    "noChildrenDescription": "Add your first child to get started. Then just note the day, your way."
   },
   "search": {
     "placeholder": "Search children, logs, documents…",

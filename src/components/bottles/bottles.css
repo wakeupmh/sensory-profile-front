@@ -1,0 +1,60 @@
+/* --- Garrafa ao mar --- */
+.bottle-sea { position: relative; overflow: hidden; border-radius: 20px; }
+.bottle-sea__star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0.8; }
+.bottle-sea__sun { position: absolute; right: 12%; top: 22px; width: 26px; height: 26px; border-radius: 50%; }
+.bottle-sea .bottle-sea__swell { position: absolute; left: 0; right: 0; bottom: 0; }
+.bottle-sea__bottle { position: absolute; left: 50%; bottom: 14px; margin-left: -23px; line-height: 0; }
+/* Without motion the bottle that left is simply already gone, far and small. */
+.bottle-sea[data-mode="leaving"] .bottle-sea__bottle { transform: translate(96px, -20px) scale(0.35); opacity: 0.55; }
+@keyframes bottle-bob { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-6px) rotate(6deg); } }
+@keyframes bottle-leave {
+  0% { transform: translate(0, -34px) rotate(-24deg); opacity: 0; }
+  14% { transform: translate(0, 6px) rotate(8deg); opacity: 1; }
+  30% { transform: translate(12px, -4px) rotate(-6deg) scale(0.92); }
+  50% { transform: translate(36px, -6px) rotate(6deg) scale(0.74); }
+  72% { transform: translate(66px, -14px) rotate(-4deg) scale(0.52); opacity: 1; }
+  100% { transform: translate(96px, -20px) scale(0.35); opacity: 0.55; }
+}
+@keyframes bottle-unroll { from { opacity: 0; transform: translateY(8px) scaleY(0.7); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion="true"]) .bottle-sea[data-mode="ashore"] .bottle-sea__bottle { animation: bottle-bob 4.6s ease-in-out infinite; }
+  :root:not([data-reduced-motion="true"]) .bottle-sea[data-mode="leaving"] .bottle-sea__bottle { animation: bottle-leave 5.2s ease-in-out both; }
+  :root:not([data-reduced-motion="true"]) .bottle-note { animation: bottle-unroll 0.7s var(--ease-settle) both; transform-origin: top; }
+}
+.bottle-note {
+  margin: 14px 0 0; padding: 18px; border-radius: 14px; background: #FFF8E7; color: #2A2418;
+  border: 1px solid #E6D9B4; font-family: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif; font-size: 20px; line-height: 1.45;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.bottle-field {
+  width: 100%; min-height: 92px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--color-border);
+  background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 16px; line-height: 1.45; box-sizing: border-box; resize: vertical;
+}
+.bottle-label { display: block; margin: 18px 0 6px; font-weight: 600; color: var(--color-ink); }
+.bottle-muted { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--color-ink-muted); }
+.bottle-list { list-style: none; margin: 0; padding: 0; }
+.bottle-row { border-top: 1px solid var(--color-border-subtle); padding: 8px 0; }
+.bottle-row__line { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+.bottle-row__line > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.bottle-row__line .vela-quiet-link { flex: none; white-space: nowrap; }
+.bottle-row__actions { display: flex; gap: 18px; }
+/* On the public page the paper already frames the first line. */
+.sf-public .bottle-row:first-child { border-top: 0; }
+.bottle-card { margin-bottom: 20px; }
+.bottle-card__title { margin: 14px 0 0; font-size: 20px; font-weight: 700; color: var(--color-ink); }
+.bottle-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
+
+/* What goes in the shift bottle: each tick shows the exact words that leave. */
+.bottle-pick { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 10px 0; border-top: 1px solid var(--color-border-subtle); cursor: pointer; color: var(--color-ink); }
+.bottle-pick input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--color-ink); }
+.bottle-pick span { display: block; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* Home: three words under the sky. Crisis is the only one drawn as a button. */
+.home-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 0 0 20px; }
+.home-quick__crisis {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  border: 1.5px solid var(--color-ink); color: var(--color-ink); background: var(--color-surface); font-weight: 600; text-decoration: none;
+}
+.home-quick__crisis:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.home-quick a.vela-quiet-link { display: inline-flex; align-items: center; }
+.bottle-tag { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--color-ink-muted); }

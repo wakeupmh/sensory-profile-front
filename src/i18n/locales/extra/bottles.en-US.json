@@ -1,0 +1,92 @@
+{
+  "bottles": {
+    "title": "Message in a bottle",
+    "intro": "Keep a good moment in one sentence. One day it comes back to you.",
+    "launched": "There it goes. When the time comes, it will come back to you.",
+    "fieldLabel": "What do you want to keep?",
+    "placeholder": "E.g. laughed on the bus today",
+    "dictateLabel": "the moment",
+    "private": "Only you read this. It never shows up in reports, for the care team or in AI answers.",
+    "launch": "Send it out to sea",
+    "listTitle": "At sea",
+    "onBeach": "on the beach",
+    "open": "Open",
+    "close": "Close",
+    "delete": "Delete",
+    "openFrom": "Open the bottle from {{date}}",
+    "closeFrom": "Close the bottle from {{date}}",
+    "deleteFrom": "Delete the bottle from {{date}}",
+    "deleteTitle": "Delete this bottle?",
+    "deleteBody": "What is written inside is lost for good.",
+    "saveError": "Could not keep it right now. Your sentence is still here, try again.",
+    "openError": "Could not open it right now. Try again.",
+    "deleteError": "Could not delete it right now. Try again.",
+    "loadError": "Could not load your bottles.",
+    "quick": {
+      "label": "Shortcuts",
+      "crisis": "Crisis now",
+      "keep": "Keep a moment"
+    },
+    "calmLink": "One of your bottles is on the beach",
+    "ashore": {
+      "title": "A bottle reached the beach",
+      "body": "You kept it on {{date}}. Open it only if you want to.",
+      "later": "Not now",
+      "back": "Put it back"
+    },
+    "reply": {
+      "read": "I read it",
+      "helped": "It helped",
+      "could_not": "I could not"
+    },
+    "replies": {
+      "title": "A reply arrived",
+      "read": "{{who}} read the handoff",
+      "helped": "{{who}} said the handoff helped",
+      "could_not": "{{who}} said they could not",
+      "form": "{{who}} answered the form",
+      "openForm": "See the form",
+      "done": "Got it"
+    },
+    "send": {
+      "title": "Send it in a bottle",
+      "intro": "They read it on their phone, with no account, and reply with one tap.",
+      "who": "Who is it for?",
+      "whoPlaceholder": "E.g. grandma",
+      "what": "What goes inside",
+      "note": "Your note: {{text}}",
+      "never": "Behaviors, crises and log notes are never sent. The link lasts 24 hours and you can take it back sooner.",
+      "needWho": "Say who it is for.",
+      "needSomething": "Tick at least one thing to send.",
+      "create": "Create the link",
+      "error": "Could not create the link. Try again.",
+      "ready": "The bottle for {{who}} is ready",
+      "readyHint": "Send the link now: it is shown only once. Anyone with the link can read it.",
+      "message": "I handed over {{name}}'s shift to you. It takes a minute to read: {{url}}",
+      "whatsapp": "Send on WhatsApp",
+      "copy": "Copy the link",
+      "copied": "Link copied",
+      "copyError": "Could not copy. Use WhatsApp.",
+      "sentTitle": "Bottles sent",
+      "waiting": "No reply yet. The link works until {{when}}",
+      "expired": "The link expired without a reply",
+      "revoke": "Take back",
+      "revokeFrom": "Take back the bottle for {{who}}",
+      "revokeTitle": "Take this bottle back?",
+      "revokeBody": "The link for {{who}} stops opening right away.",
+      "revokeError": "Could not take it back. Try again."
+    },
+    "public": {
+      "title": "{{name}}'s handoff",
+      "for": "For {{who}}",
+      "ask": "Reply with one tap",
+      "thanks": "Reply sent. Thank you!",
+      "couldNot": "That is okay. If you need to, talk to whoever sent it.",
+      "gone": "This link expired or was taken back. Ask whoever sent it for a new one.",
+      "offline": "Could not open it right now. Check your connection and try again.",
+      "error": "The reply did not go through. Try again.",
+      "privacy": "This link is just for you. Please do not pass it on."
+    },
+    "away": "Good to have you back. No need to catch up on the days that passed."
+  }
+}

@@ -17,6 +17,7 @@ import { confirmTap } from '../../utils/haptics';
 import { computeSeaState, seaWindowFrom } from './seaState';
 import type { SeaReading } from './seaState';
 
+
 const CHILD_KEY = 'vela.sky.child';
 type Level = 1 | 2 | 3 | 4 | 5;
 type Status = 'idle' | 'saving' | 'saved' | 'queued' | 'error';
@@ -29,6 +30,8 @@ interface Mark {
 }
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
+/** From here on the sky says "good to have you back" instead of nothing. */
+const AWAY_MS = 10 * 24 * 60 * 60 * 1000;
 const startOfToday = () => {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
@@ -65,6 +68,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
   const [status, setStatus] = useState<Status>('idle');
   const [mark, setMark] = useState<Mark | null>(null);
   const [earlier, setEarlier] = useState<Mark | null>(null);
+  const [away, setAway] = useState(false);
   const [undone, setUndone] = useState(false);
   const [round, setRound] = useState(0);
   // The sea reflects the last week. It stays 'steady' until the week arrives,
@@ -86,6 +90,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
     if (!childId) return;
     const ctrl = new AbortController();
     setEarlier(null);
+    setAway(false);
     setSea({ state: 'steady', sampleDays: 0 });
     (async () => {
       try {
@@ -109,6 +114,12 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
           }
         }
         setEarlier(latestMood);
+        // An empty week: is this someone coming back, or a first visit?
+        if (logs.length === 0) {
+          const last = (await logApi.getLogs(token, { childId, limit: 1 }, ctrl.signal)).data?.[0];
+          if (ctrl.signal.aborted || !last) return;
+          setAway(Date.now() - new Date(last.occurredAt).getTime() > AWAY_MS);
+        }
       } catch {
         /* a quiet sea and fresh question when the week cannot be read */
       }
@@ -227,6 +238,11 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
         {shown && (
           <p key={shown.id} className="sky-line" style={{ position: 'relative', margin: `${spacing.xs} 0 0`, fontSize: '14px', fontWeight: 500, opacity: 0.9 }}>
             {t('sky.earlier', { time: time(shown.at), mood: moodLabel(shown.level) })}
+          </p>
+        )}
+        {away && !mark && !shown && (
+          <p className="sky-line" style={{ position: 'relative', margin: `${spacing.xs} 0 0`, maxWidth: '82%', fontSize: '14px', fontWeight: 500, opacity: 0.9 }}>
+            {t('bottles.away')}
           </p>
         )}
         {childrenList.length > 1 && (
