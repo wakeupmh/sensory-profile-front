@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Box, Flex } from '@radix-ui/themes';
@@ -7,11 +7,9 @@ import { useDomainResource } from '../hooks/useDomainResource';
 import { logApi } from '../services/api';
 import { ChildSelector } from '../components/domain/ChildSelector';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
-import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import PendingCrisesCard from '../components/diario/PendingCrisesCard';
 import SleepSummaryCard from '../components/diario/SleepSummaryCard';
 import WeeklyPracticeCard from '../components/diario/WeeklyPracticeCard';
-import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import { colors, spacing } from '../theme/tokens';
@@ -38,12 +36,11 @@ function modePath(mode: RedirectMode | 'logs', childId: string | null): string |
   return mode === 'fechar' ? `/children/${id}/fechar-o-dia` : `/children/${id}/turno`;
 }
 
-const CARD_MODES = ['talk', 'closeDay', 'handoff', 'logs'] as const;
+const CARD_MODES = ['logs', 'handoff', 'talk'] as const;
 type CardMode = (typeof CARD_MODES)[number];
 
 const CARD_TARGET: Record<CardMode, RedirectMode | 'logs'> = {
   talk: 'relato',
-  closeDay: 'fechar',
   handoff: 'turno',
   logs: 'logs',
 };
@@ -63,7 +60,6 @@ export default function DiarioPage() {
     setSelectedChildId,
     effectiveChildId,
   } = useDomainPage();
-  const [sheetOpen, setSheetOpen] = useState(false);
   const redirected = useRef(false);
 
   // Criança "conhecida": escolhida na lista, ou a única da conta. Com várias
@@ -119,17 +115,45 @@ export default function DiarioPage() {
       />
 
       <Flex direction="column" gap="2" mb="6">
-        <GumroadButton
-          variant="primary"
-          size="lg"
-          onClick={() => setSheetOpen(true)}
-          style={{ width: '100%', justifyContent: 'center' }}
-        >
-          {t('diario.register')}
-        </GumroadButton>
       </Flex>
 
       {linkChildId && <PendingCrisesCard childId={linkChildId} />}
+
+      <section aria-label={t('diario.recent.title')} style={{ marginBottom: spacing.xl }}>
+        <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.md }}>
+          {t('diario.recent.title')}
+        </GumroadHeading>
+        {!effectiveChildId ? null : recent.error ? (
+          <GumroadText level="body-sm" as="p" color={colors.ink} role="status">
+            {t('diario.recent.error')}
+          </GumroadText>
+        ) : recent.loading && !recent.data ? null : (recent.data ?? []).length === 0 ? (
+          <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
+            {t('diario.recent.empty')}
+          </GumroadText>
+        ) : (
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: spacing.sm }}>
+            {(recent.data ?? []).map((log) => {
+              const type = LOG_TYPES.includes(log.logType as LogType) ? (log.logType as LogType) : null;
+              const summary = logSummary(log, t);
+              return (
+                <li key={log.id}>
+                  <GumroadText level="body-sm" as="p" color={colors.ink}>
+                    <strong>{type ? t(`diario.recent.types.${type}`) : log.logType}</strong>
+                    {' · '}
+                    <time dateTime={log.occurredAt}>{formatDateTime(log.occurredAt, i18n.language)}</time>
+                  </GumroadText>
+                  {[summary, log.notes].filter(Boolean).map((line, i) => (
+                    <GumroadText key={i} level="body-sm" as="p" color={i === 0 ? colors.ink : colors['ink-muted']} className="line-clamp-2">
+                      {line}
+                    </GumroadText>
+                  ))}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       <section aria-label={t('diario.modesTitle')} style={{ marginBottom: spacing.xl }}>
         <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.md }}>
@@ -176,54 +200,6 @@ export default function DiarioPage() {
           <SleepSummaryCard childId={linkChildId} />
         </Flex>
       )}
-
-      <section aria-label={t('diario.recent.title')}>
-        <GumroadHeading level="title-md" as="h2" style={{ marginBottom: spacing.md }}>
-          {t('diario.recent.title')}
-        </GumroadHeading>
-        {!effectiveChildId ? null : recent.error ? (
-          <GumroadText level="body-sm" as="p" color={colors.ink} role="status">
-            {t('diario.recent.error')}
-          </GumroadText>
-        ) : recent.loading && !recent.data ? null : (recent.data ?? []).length === 0 ? (
-          <GumroadText level="body-sm" as="p" color={colors.ink} style={{ opacity: 0.7 }}>
-            {t('diario.recent.empty')}
-          </GumroadText>
-        ) : (
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: spacing.sm }}>
-            {(recent.data ?? []).map((log) => {
-              const type = LOG_TYPES.includes(log.logType as LogType) ? (log.logType as LogType) : null;
-              const summary = logSummary(log, t);
-              return (
-                <li key={log.id}>
-                  <GumroadText level="body-sm" as="p" color={colors.ink}>
-                    <strong>{type ? t(`diario.recent.types.${type}`) : log.logType}</strong>
-                    {' · '}
-                    <time dateTime={log.occurredAt}>{formatDateTime(log.occurredAt, i18n.language)}</time>
-                  </GumroadText>
-                  {[summary, log.notes].filter(Boolean).map((line, i) => (
-                    <GumroadText key={i} level="body-sm" as="p" color={i === 0 ? colors.ink : colors['ink-muted']} className="line-clamp-2">
-                      {line}
-                    </GumroadText>
-                  ))}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      <OneTapLogSheet
-        open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        childrenList={children}
-        preferredChildId={selectedChildId || undefined}
-        onMore={(childId) => {
-          setSheetOpen(false);
-          navigate(`/logs?new=${encodeURIComponent(childId)}`);
-        }}
-        onChanged={() => recent.reload()}
-      />
     </Box>
   );
 }

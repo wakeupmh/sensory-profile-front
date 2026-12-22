@@ -1104,10 +1104,6 @@
       "rough": "rough"
     }
   },
-  "nightTone": {
-    "showMore": "Show more",
-    "showLess": "Show less"
-  },
   "goalVoyage": {
     "title": "Goals",
     "subtitleOne": "What {{name}} is learning, one step at a time",
@@ -1237,8 +1233,8 @@
         "body": "Each child has a profile with everything you and the team record."
       },
       "logs": {
-        "title": "Log",
-        "body": "Sleep, food, meltdowns and whatever matters: one tap, by voice or as a shift handoff. Over time the records show patterns."
+        "title": "Tell",
+        "body": "Speak, write or tap what happened. Vela sorts sleep, food, crises and reminders, and you check before anything is saved."
       },
       "more": {
         "title": "What you need now",

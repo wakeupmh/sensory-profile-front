@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { bottleApi, logApi, reminderApi, voiceNoteApi } from '../services/api';
 import { LOG_KIND } from '../services/offlineLogQueue';
 import { useDomainPage } from '../hooks/useDomainPage';
+import { useToast } from '../context/ToastContext';
 import { useOutbox } from '../hooks/useOfflineLogQueue';
 import { useVoiceDictation } from '../hooks/useVoiceDictation';
 import { ChildSelector } from '../components/domain/ChildSelector';
@@ -13,11 +14,16 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading from '../components/design-system/GumroadHeading';
 import LoadingSpinner from '../components/LoadingSpinner';
 import SpeechCard from '../components/speech/SpeechCard';
+import TapRow, { type Tap } from '../components/speech/TapRow';
+import Told from '../components/speech/Told';
+import { buildOneTapPayload } from '../components/logs/OneTapLogSheet';
 import { useExistingLogs } from '../components/speech/useExistingLogs';
 import TalkButton from '../components/speech/TalkButton';
 import { logPayload, reminderPayload, toDrafts, type Draft, type DraftStatus } from '../components/speech/speechDraft';
 import { todayLocal } from '../utils/date';
+import { announceHardDay } from '../utils/hardDay';
 import { confirmTap } from '../utils/haptics';
+import type { SaidLog } from '../utils/velaReply';
 import '../components/speech/speech.css';
 
 const MAX = 8000;
@@ -25,13 +31,14 @@ const BOTTLE_MAX = 500;
 type Stage = 'talk' | 'sorting' | 'review' | 'done';
 
 /**
- * /falar: a pessoa fala do jeito que vier, a Vela separa, e só o que ela
- * confirmar é guardado. O que não teve lugar volta com as palavras dela.
+ * /falar, a aba "Contar": a pessoa fala ou escreve do jeito que vier, a Vela
+ * separa, e só o que ela confirmar é guardado. Sem palavras, um toque basta. O que não teve lugar volta com as palavras dela.
  */
 export default function SpeechPage() {
   const { t } = useTranslation();
   const { children, childrenLoaded, childrenError, reloadChildren, selectedChildId, setSelectedChildId, effectiveChildId, getTokenRef } = useDomainPage();
-  const { submit } = useOutbox();
+  const { submit, discard } = useOutbox();
+  const toast = useToast();
 
   const [stage, setStage] = useState<Stage>('talk');
   const [text, setText] = useState('');
@@ -41,6 +48,9 @@ export default function SpeechPage() {
   const [keepRest, setKeepRest] = useState(true);
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [writing, setWriting] = useState(false);
+  // Um toque guarda na hora; `tapped` é o que "Desfazer" e "Adicionar detalhes" precisam.
+  const [tapped, setTapped] = useState<{ log: SaidLog; id: string; queued: boolean } | null>(null);
   const { existingFor, reset: resetExisting } = useExistingLogs(drafts, getTokenRef);
   const headingRef = useRef<HTMLDivElement>(null);
 
@@ -76,6 +86,7 @@ export default function SpeechPage() {
     void sort(next);
   });
   const talking = dictation.state !== 'idle';
+  const showField = writing || !dictation.isSupported || Boolean(text.trim());
 
   const chosen = drafts.filter((d) => d.on);
   const waiting = chosen.filter((d) => d.status === 'idle' || d.status === 'error');
@@ -105,6 +116,39 @@ export default function SpeechPage() {
     }
   };
 
+  const tap = async ({ kind, level, quality }: Tap) => {
+    if (saving || !effectiveChildId) return;
+    setSaving(true);
+    const payload = buildOneTapPayload(kind, effectiveChildId, { crisis: t('oneTapLog.crisisBehavior'), notInformed: t('oneTapLog.notInformed') }, level);
+    if (quality) payload.data = { quality };
+    try {
+      const outcome = await submit(LOG_KIND, payload, (token) => logApi.createLog(token, payload));
+      confirmTap();
+      setTapped({ log: payload, id: outcome.queued ? outcome.queued.id : outcome.result.id, queued: Boolean(outcome.queued) });
+      if (kind === 'crisis') announceHardDay(outcome.queued ? { childId: effectiveChildId } : { logId: outcome.result.id, childId: effectiveChildId });
+      setStage('done');
+    } catch {
+      toast.error(t('oneTapLog.saveError'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const undoTap = async () => {
+    if (!tapped || saving) return;
+    setSaving(true);
+    try {
+      if (tapped.queued) discard(tapped.id);
+      else await logApi.deleteLog(await getTokenRef.current(), tapped.id);
+      toast.info(t('oneTapLog.undone'));
+      startOver();
+    } catch {
+      toast.error(t('oneTapLog.undoError'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const saveAll = async () => {
     if (saving) return;
     setChecked(true);
@@ -128,8 +172,20 @@ export default function SpeechPage() {
     setDrafts([]);
     setRest([]);
     setFailed(false);
+    setTapped(null);
     setStage('talk');
   };
+
+  // O que a Vela pode comentar: os registros guardados de uma criança só.
+  const told = useMemo(() => {
+    if (tapped) return { childId: effectiveChildId, said: [tapped.log] };
+    const logs = drafts.flatMap((d) => {
+      if (d.item.kind !== 'log' || (d.status !== 'saved' && d.status !== 'queued')) return [];
+      return [logPayload(d, null, { today: todayLocal(), now: new Date(), notInformed: '' })];
+    });
+    const childId = logs[0]?.childId ?? '';
+    return { childId, said: logs.filter((l) => l.childId === childId) };
+  }, [tapped, drafts, effectiveChildId]);
 
   if (childrenLoaded && !childrenError && children.length === 0) return <NoChildrenPage title={t('speech.title')} subtitle={t('speech.lead')} />;
   if (childrenError) return <ErrorState message={childrenError} onRetry={reloadChildren} />;
@@ -145,17 +201,19 @@ export default function SpeechPage() {
   }
 
   if (stage === 'done') {
-    const queued = drafts.some((d) => d.status === 'queued');
+    const queued = tapped?.queued || drafts.some((d) => d.status === 'queued');
     return (
       <div className="speech" ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>
-        <GumroadHeading level="display-sm" as="h1">{t('speech.done')}</GumroadHeading>
-        <p className="speech__lead">{t(queued ? 'speech.doneQueued' : 'speech.doneHint')}</p>
-        <div className="speech__actions" style={{ alignItems: 'stretch' }}>
+        <Told childId={told.childId} said={told.said} hint={t(queued ? 'speech.doneQueued' : 'speech.doneHint')} getToken={() => getTokenRef.current()}>
           <GumroadButton variant="primary" size="lg" asChild>
             <Link to="/dashboard" style={{ textDecoration: 'none', justifyContent: 'center' }}>{t('speech.home')}</Link>
           </GumroadButton>
-          <button type="button" className="vela-quiet-link" onClick={startOver}>{t('speech.again')}</button>
-        </div>
+          <div className="tell-more" style={{ marginTop: 4, borderTop: 0 }}>
+            <button type="button" className="vela-quiet-link" onClick={startOver}>{t('speech.again')}</button>
+            {tapped && !tapped.queued && <Link to={`/logs?edit=${encodeURIComponent(tapped.id)}`} className="vela-quiet-link">{t('oneTapLog.details')}</Link>}
+            {tapped && <button type="button" className="vela-quiet-link" disabled={saving} onClick={() => void undoTap()}>{t('oneTapLog.undo')}</button>}
+          </div>
+        </Told>
       </div>
     );
   }
@@ -232,14 +290,28 @@ export default function SpeechPage() {
       ) : (
         <>
           {failed && <p role="alert" style={{ margin: '0 0 12px' }}>{t('speech.sortError')}</p>}
-          <label className="speech__label" htmlFor="speech-text">{t(dictation.isSupported ? 'speech.typeInstead' : 'speech.type')}</label>
-          <textarea id="speech-text" className="speech__field" value={text} maxLength={MAX} placeholder={t('speech.placeholder')} onChange={(e) => setText(e.target.value)} />
-          <p className="speech__muted">{t('speech.privacy')}</p>
-          {text.trim() && (
-            <GumroadButton variant="primary" size="lg" disabled={!effectiveChildId} onClick={() => void sort(text)} style={{ width: '100%', minHeight: 54, marginTop: 16 }}>
-              {t('speech.sort')}
-            </GumroadButton>
+          {showField ? (
+            <>
+              <label className="speech__label" htmlFor="speech-text">{t('speech.type')}</label>
+              <textarea id="speech-text" className="speech__field" value={text} maxLength={MAX} placeholder={t('speech.placeholder')} autoFocus={writing} onChange={(e) => setText(e.target.value)} />
+              <p className="speech__muted">{t('speech.privacy')}</p>
+              {text.trim() && (
+                <GumroadButton variant="primary" size="lg" disabled={!effectiveChildId} onClick={() => void sort(text)} style={{ width: '100%', minHeight: 54, marginTop: 16 }}>
+                  {t('speech.sort')}
+                </GumroadButton>
+              )}
+            </>
+          ) : (
+            <div className="tell-write">
+              <p className="speech__muted">{t('speech.privacy')}</p>
+              <button type="button" className="vela-quiet-link" onClick={() => setWriting(true)}>{t('tell.write')}</button>
+            </div>
           )}
+          {!text.trim() && <TapRow disabled={saving || !effectiveChildId} onTap={(what) => void tap(what)} />}
+          <nav className="tell-more" aria-label={t('tell.more')}>
+            <Link to="/diario" className="vela-quiet-link">{t('tell.diary')}</Link>
+            <Link to="/diario?modo=turno" className="vela-quiet-link">{t('diario.modes.handoff.title')}</Link>
+          </nav>
         </>
       )}
     </div>

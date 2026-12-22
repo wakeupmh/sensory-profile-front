@@ -13,11 +13,11 @@ export interface TourStop {
 
 export const TOUR_VERSION = 'vela.tour.v1';
 
-/** Três paradas: boas-vindas, as crianças e o Registrar (o gesto do dia a dia). */
+/** Três paradas: boas-vindas, as crianças e o Contar (o gesto do dia a dia). */
 export const HOME_TOUR: TourStop[] = [
   { key: 'welcome' },
   { key: 'children', target: ['.bottom-nav a[href="/children"]', 'a[href="/children"]'], side: 'top' },
-  { key: 'logs', target: ['.bottom-nav a[href="/diario"]', 'a[href="/diario"]', 'a[href="/logs"]'], side: 'top' },
+  { key: 'logs', target: ['.bottom-nav a[href="/falar"]', 'a[href="/falar"]'], side: 'top' },
 ];
 
 const isVisible = (el: Element): el is HTMLElement => {

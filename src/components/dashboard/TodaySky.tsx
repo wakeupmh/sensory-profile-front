@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '../../context/AuthContext';
 import { logApi } from '../../services/api';
 import type { ChildData } from '../../services/api';
-import type { CreateLogPayload, MoodData } from '../../types/logs';
+import type { CreateLogPayload, DailyLog, MoodData } from '../../types/logs';
 import { useOutbox } from '../../hooks/useOfflineLogQueue';
 import { LOG_KIND } from '../../services/offlineLogQueue';
 import { MOOD_EMOJI } from '../../utils/logSummary';
@@ -14,6 +14,8 @@ import TideScale from '../smart-forms/conversation/TideScale';
 import { SKIES, STARS, cloudStyle } from '../smart-forms/conversation/SkyVoyage';
 import { dayPart, greetingKey } from '../smart-forms/conversation/companion';
 import { confirmTap } from '../../utils/haptics';
+import { velaReply, type VelaReply } from '../../utils/velaReply';
+import ReplyLine from '../speech/ReplyLine';
 import { computeSeaState, seaWindowFrom } from './seaState';
 import type { SeaReading } from './seaState';
 
@@ -78,6 +80,9 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
   useEffect(() => {
     document.documentElement.dataset.sea = sea.state;
   }, [sea.state]);
+  // A semana já lida: basta para a Vela responder sem pedir de novo.
+  const week = useRef<DailyLog[]>([]);
+  const [reply, setReply] = useState<VelaReply | null>(null);
   const pending = useRef<{ level: Level; key: string } | null>(null);
 
   const time = (iso: string) =>
@@ -89,6 +94,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
   useEffect(() => {
     if (!childId) return;
     const ctrl = new AbortController();
+    week.current = [];
     setEarlier(null);
     setAway(false);
     setSea({ state: 'steady', sampleDays: 0 });
@@ -98,6 +104,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
         const res = await logApi.getLogs(token, { childId, from: seaWindowFrom(now), limit: 200 }, ctrl.signal);
         if (ctrl.signal.aborted) return;
         const logs = res.data ?? [];
+        week.current = logs;
         setSea(computeSeaState(logs, new Date()));
 
         const todayStartMs = new Date(startOfToday()).getTime();
@@ -154,6 +161,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
       const log = outcome.result;
       const m = { id: log.id, level, at: log.occurredAt };
       setMark(m);
+      setReply(velaReply([payload], week.current));
       setStatus('saved');
       pending.current = null;
       confirmTap();
@@ -166,6 +174,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
     if (!mark) return;
     const target = mark;
     setMark(null);
+    setReply(null);
     setStatus('idle');
     setUndone(true);
     setRound((r) => r + 1);
@@ -189,6 +198,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
     setChildId(id);
     localStorage.setItem(CHILD_KEY, id);
     setMark(null);
+    setReply(null);
     setStatus('idle');
     setUndone(false);
     setRound((r) => r + 1);
@@ -298,13 +308,14 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
         />
         <div aria-live="polite" style={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, flexWrap: 'wrap', marginTop: spacing.xs, fontFamily: fonts.display, fontSize: '15px' }}>
           {status === 'saving' && <span style={{ color: colors['ink-muted'] }}>{t('sky.saving')}</span>}
+          {status === 'saved' && reply && <div style={{ flexBasis: '100%', textAlign: 'center' }}><ReplyLine reply={reply} /></div>}
           {status === 'saved' && mark && (
             <span className="sky-line" style={{ display: 'inline-flex', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap', justifyContent: 'center' }}>
               <span style={{ fontWeight: 600 }}>{t('sky.saved', { time: time(mark.at) })}</span>
               <button type="button" onClick={undo} className="sky-link">
                 {t('sky.undo')}
               </button>
-              <Link to="/logs" className="sky-link">
+              <Link to="/falar" className="sky-link">
                 {t('sky.more')}
               </Link>
             </span>
@@ -317,7 +328,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
               <button type="button" onClick={undo} className="sky-link">
                 {t('sky.undo')}
               </button>
-              <Link to="/logs" className="sky-link">
+              <Link to="/falar" className="sky-link">
                 {t('sky.more')}
               </Link>
             </span>

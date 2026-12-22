@@ -2,7 +2,6 @@
   "situations": {
     "nav": {
       "child": "Child",
-      "log": "Log",
       "papers": "Papers",
       "evolution": "Progress"
     },

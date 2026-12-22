@@ -4,6 +4,12 @@
 .bottle-sea__sun { position: absolute; right: 12%; top: 22px; width: 26px; height: 26px; border-radius: 50%; }
 .bottle-sea .bottle-sea__swell { position: absolute; left: 0; right: 0; bottom: 0; }
 .bottle-sea__bottle { position: absolute; left: 50%; bottom: 14px; margin-left: -23px; line-height: 0; }
+.bottle-sea__boat { position: absolute; left: 46%; bottom: 30px; line-height: 0; }
+@keyframes boat-cross { from { left: 6%; } to { left: 46%; } }
+@keyframes boat-rock { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion="true"]) .bottle-sea__boat { animation: boat-cross 5s cubic-bezier(0.2, 0.7, 0.2, 1) both, boat-rock 4.2s ease-in-out infinite; transform-origin: 50% 90%; }
+}
 /* Without motion the bottle that left is simply already gone, far and small. */
 .bottle-sea[data-mode="leaving"] .bottle-sea__bottle { transform: translate(96px, -20px) scale(0.35); opacity: 0.55; }
 @keyframes bottle-bob { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-6px) rotate(6deg); } }

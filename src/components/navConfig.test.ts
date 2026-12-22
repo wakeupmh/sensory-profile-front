@@ -29,14 +29,15 @@ describe('navConfig', () => {
     expect(activeFor('/dashboard')).toEqual(['/dashboard']);
     expect(activeFor('/dashboardx')).toEqual([]);
   });
-  it('abas primárias: Início, Criança, Registrar, Papéis', () => {
-    expect(PRIMARY_ITEMS.map((i) => i.path)).toEqual(['/dashboard', '/children', '/diario', '/papeis']);
+  it('abas primárias: Início, Crianças, Contar, Papéis', () => {
+    expect(PRIMARY_ITEMS.map((i) => i.path)).toEqual(['/dashboard', '/children', '/falar', '/papeis']);
   });
-  it('Registrar cobre diário, registros e relato do dia', () => {
-    expect(activeFor('/diario')).toEqual(['/diario']);
-    expect(activeFor('/logs')).toEqual(['/diario']);
-    expect(activeFor('/logs/12')).toEqual(['/diario']);
-    expect(activeFor('/relato-do-dia')).toEqual(['/diario']);
+  it('Contar cobre a fala, o diário, registros e relato do dia', () => {
+    expect(activeFor('/falar')).toEqual(['/falar']);
+    expect(activeFor('/diario')).toEqual(['/falar']);
+    expect(activeFor('/logs')).toEqual(['/falar']);
+    expect(activeFor('/logs/12')).toEqual(['/falar']);
+    expect(activeFor('/relato-do-dia')).toEqual(['/falar']);
     expect(activeFor('/diarios')).toEqual([]);
   });
   it('Papéis cobre documentos, formulários, mensagens e direitos', () => {

@@ -4,11 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import SpeechPage from './SpeechPage';
 
-const mocks = vi.hoisted(() => ({ sort: vi.fn(), createLog: vi.fn(), getLogs: vi.fn(), createReminder: vi.fn(), createBottle: vi.fn() }));
+const mocks = vi.hoisted(() => ({ sort: vi.fn(), createLog: vi.fn(), getLogs: vi.fn(), createReminder: vi.fn(), createBottle: vi.fn(), deleteLog: vi.fn(), toast: { info: vi.fn(), error: vi.fn(), success: vi.fn() } }));
 vi.mock('../services/api', async (original) => ({
   ...(await original<typeof import('../services/api')>()),
   voiceNoteApi: { sort: mocks.sort },
-  logApi: { createLog: mocks.createLog, getLogs: mocks.getLogs },
+  logApi: { createLog: mocks.createLog, getLogs: mocks.getLogs, deleteLog: mocks.deleteLog },
   reminderApi: { create: mocks.createReminder },
   bottleApi: { create: mocks.createBottle },
 }));
@@ -21,7 +21,9 @@ vi.mock('../hooks/useDomainPage', () => ({
 vi.mock('../hooks/useOfflineLogQueue', () => ({
   useOutbox: () => ({ submit: async (_k: string, _p: unknown, send: (t: string) => Promise<unknown>) => ({ queued: null, result: await send('tok') }) }),
 }));
-vi.mock('../hooks/useVoiceDictation', () => ({ useVoiceDictation: () => ({ isSupported: false, state: 'idle', liveText: '' }) }));
+vi.mock('../context/ToastContext', () => ({ useToast: () => mocks.toast }));
+const mic = vi.hoisted(() => ({ isSupported: false }));
+vi.mock('../hooks/useVoiceDictation', () => ({ useVoiceDictation: () => ({ isSupported: mic.isSupported, state: 'idle', liveText: '', audioLevel: 0 }) }));
 
 const SPEECH = 'Dormiu mal, dei dipirona, a escola pediu o laudo';
 const sleep = { kind: 'log', logType: 'sleep', quote: 'Dormiu mal', date: '2026-01-01', time: null, data: { quality: 1 } };
@@ -39,6 +41,7 @@ async function tell(sorted: unknown) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mic.isSupported = false;
   mocks.getLogs.mockResolvedValue({ data: [] });
   window.scrollTo = vi.fn() as never;
   for (const m of [mocks.createLog, mocks.createReminder, mocks.createBottle]) m.mockResolvedValue({});
@@ -118,5 +121,41 @@ describe('SpeechPage', () => {
     await user.click(screen.getByRole('button', { name: 'Separar' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Sua fala continua aqui'));
     expect(screen.getByRole('textbox')).toHaveValue(SPEECH);
+  });
+
+  it('one tap says how the night was, and Vela answers with a fact from the diary', async () => {
+    const day = (ago: number) => new Date(Date.now() - ago * 86_400_000).toISOString();
+    mocks.createLog.mockResolvedValue({ id: 'new' });
+    mocks.getLogs.mockResolvedValue({ data: [1, 2].map((ago) => ({ id: `n${ago}`, logType: 'sleep', data: { quality: 3 }, occurredAt: day(ago) })) });
+    const user = userEvent.setup();
+    render(<MemoryRouter><SpeechPage /></MemoryRouter>);
+    await user.click(screen.getByRole('button', { name: 'Sono' }));
+    expect(mocks.createLog).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Boa' }));
+    expect(await screen.findByText('3 noites boas seguidas.')).toBeInTheDocument();
+    expect(mocks.createLog.mock.calls[0][1]).toMatchObject({ childId: 'c1', logType: 'sleep', data: { quality: 3 } });
+    expect(screen.getByRole('link', { name: 'Adicionar detalhes' })).toHaveAttribute('href', '/logs?edit=new');
+    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(mocks.deleteLog).toHaveBeenCalledWith('tok', 'new');
+    expect(await screen.findByRole('button', { name: 'Sono' })).toBeInTheDocument();
+  });
+
+  it('with nothing true to say, only says it was kept', async () => {
+    mocks.createLog.mockResolvedValue({ id: 'new' });
+    const user = userEvent.setup();
+    render(<MemoryRouter><SpeechPage /></MemoryRouter>);
+    await user.click(screen.getByRole('button', { name: 'Comida' }));
+    expect(await screen.findByRole('heading', { name: 'Guardado' })).toBeInTheDocument();
+    await waitFor(() => expect(mocks.getLogs).toHaveBeenCalled());
+    expect(document.querySelector('.vela-reply')).toBeNull();
+  });
+
+  it('keeps the field folded while the microphone is there', async () => {
+    mic.isSupported = true;
+    const user = userEvent.setup();
+    render(<MemoryRouter><SpeechPage /></MemoryRouter>);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Prefiro escrever' }));
+    expect(screen.getByRole('textbox')).toHaveFocus();
   });
 });

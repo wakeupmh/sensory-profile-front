@@ -32,6 +32,11 @@ vi.mock('../bottles/AshoreCard', stub('bottle', 'bottle'));
 vi.mock('./SmallMoments', stub('moments', 'moments'));
 vi.mock('./NoticedCard', stub('noticed', 'noticed'));
 vi.mock('../carer/CarerCheckIn', stub('carer', 'carer'));
+vi.mock('../carer/CarerHeavyCard', stub('heavy', 'heavy'));
+vi.mock('../closeday/CloseDayCard', stub('close-day', 'closeDay'));
+vi.mock('../appointment-prep/UpcomingConsultPrompt', stub('consult', 'consult'));
+vi.mock('../reminders/AssignedToMeCard', stub('assigned', 'assigned'));
+vi.mock('../reminders/TodayRemindersCard', stub('today', 'today'));
 
 const kids: ChildData[] = [
   { id: 'c1', userId: 'u', name: 'Lia', birthDate: '2020-01-01', createdAt: '', updatedAt: '' },
@@ -64,7 +69,8 @@ describe('pickMoment (prioridade do Home)', () => {
 
   it('a ordem põe o lembrete de dia difícil à frente e as crianças (até três) antes dos momentos', () => {
     expect(momentOrder(['c1', 'c2', 'c3', 'c4'])).toEqual([
-      'hardDay', 'replies', 'handoff:c1', 'handoff:c2', 'handoff:c3', 'bottle', 'moments', 'noticed', 'carer',
+      'hardDay', 'heavy', 'today', 'assigned', 'closeDay', 'consult', 'replies',
+      'handoff:c1', 'handoff:c2', 'handoff:c3', 'bottle', 'draft', 'moments', 'noticed', 'carer',
     ]);
   });
 });
@@ -78,6 +84,19 @@ describe('HomeMoments', () => {
     expect(screen.queryByTestId('moments')).toBeNull();
     expect(screen.queryByTestId('noticed')).toBeNull();
     expect(screen.queryByTestId('carer')).toBeNull();
+  });
+
+  it('um lembrete de hoje vem antes de um recado, e o rascunho espera a vez', async () => {
+    const draft = <p>rascunho</p>;
+    state.availability = { today: true, 'handoff:c1': true };
+    const { unmount } = render(<MemoryRouter><HomeMoments childrenList={kids} draft={draft} /></MemoryRouter>);
+    expect(await screen.findByTestId('today')).toBeInTheDocument();
+    expect(screen.queryByText('rascunho')).toBeNull();
+    unmount();
+    state.availability = { moments: true };
+    render(<MemoryRouter><HomeMoments childrenList={kids} draft={draft} /></MemoryRouter>);
+    expect(await screen.findByText('rascunho')).toBeInTheDocument();
+    expect(screen.queryByTestId('moments')).toBeNull();
   });
 
   it('não mostra nada quando nenhuma card tem conteúdo', async () => {

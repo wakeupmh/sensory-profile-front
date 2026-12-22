@@ -23,13 +23,13 @@ const renderNav = (path = '/dashboard') =>
   );
 
 describe('BottomNav', () => {
-  it('abas: Início, Criança, Registrar, Papéis e Mais', () => {
+  it('abas: Início, Crianças, Contar, Papéis e Mais', () => {
     localStorage.clear();
     resetCalmState();
     renderNav();
     const nav = screen.getByRole('navigation', { name: /navega/i });
     const tabs = nav.querySelectorAll('a');
-    expect([...tabs].map((a) => a.getAttribute('href'))).toEqual(['/dashboard', '/children', '/diario', '/papeis']);
+    expect([...tabs].map((a) => a.getAttribute('href'))).toEqual(['/dashboard', '/children', '/falar', '/papeis']);
     expect(screen.getByRole('button', { name: 'Mais' })).toHaveAttribute('aria-expanded', 'false');
   });
 

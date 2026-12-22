@@ -5,7 +5,6 @@
     "start": "Toque e fale",
     "stop": "Toque para terminar",
     "hearing": "Ouvindo o final…",
-    "typeInstead": "Ou escreva",
     "type": "Escreva do seu jeito",
     "placeholder": "Ex.: dormiu mal, não quis almoço, e a escola pediu o laudo até sexta",
     "privacy": "O texto passa pela IA só para ser separado. Nada é guardado sem você confirmar.",
@@ -16,7 +15,7 @@
     "reviewTitle": "Entendi assim",
     "reviewLead": "Desmarque o que não quiser. Dá para ajustar qualquer um.",
     "nothingTitle": "Não achei o que guardar",
-    "nothingLead": "Volte e conte com um pouco mais de detalhe, ou use o Diário.",
+    "nothingLead": "Volte e conte com um pouco mais de detalhe, ou toque no que aconteceu.",
     "kind": {
       "reminder": "Lembrete",
       "moment": "Momento bom, vai para a sua garrafa"
@@ -44,7 +43,7 @@
     "doneHint": "Pode largar o celular.",
     "doneQueued": "Uma parte está só no aparelho e vai quando a internet voltar.",
     "home": "Ir para o Início",
-    "again": "Falar mais",
+    "again": "Contar mais",
     "existing": "Este dia já tem: {{what}}. Se guardar, ficam os dois. Se for o mesmo, desmarque."
   }
 }

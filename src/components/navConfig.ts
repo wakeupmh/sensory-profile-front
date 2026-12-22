@@ -16,7 +16,8 @@ import {
   GearIcon,
   BadgeIcon,
   QuestionMarkCircledIcon,
-  Pencil1Icon,
+  ChatBubbleIcon,
+  StarIcon,
   FileIcon,
 } from '@radix-ui/react-icons';
 
@@ -32,6 +33,8 @@ export interface NavItem {
   exact?: boolean;
   labelKey: string;
   icon: NavIcon;
+  /** O gesto principal do app: destacado no centro da barra de baixo. */
+  main?: boolean;
 }
 
 export type NavGroupId = 'daily' | 'health' | 'sharing' | 'account';
@@ -57,10 +60,11 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { path: '/dashboard', match: ['/dashboard'], exact: true, labelKey: 'nav.dashboard', icon: HomeIcon },
   { path: '/children', match: ['/children'], labelKey: 'nav.children', icon: PersonIcon },
   {
-    path: '/diario',
-    match: ['/diario', '/logs', '/relato-do-dia'],
-    labelKey: 'situations.nav.log',
-    icon: Pencil1Icon,
+    path: '/falar',
+    match: ['/falar', '/diario', '/logs', '/relato-do-dia'],
+    labelKey: 'tell.nav',
+    icon: ChatBubbleIcon,
+    main: true,
   },
   {
     path: '/papeis',
@@ -75,6 +79,7 @@ export const MORE_GROUPS: NavGroup[] = [
     id: 'daily',
     labelKey: 'navExtra.groups.daily',
     items: [
+      { path: '/garrafas', match: ['/garrafas'], labelKey: 'tell.bottles', icon: StarIcon },
       { path: '/monthly-recap', match: ['/monthly-recap'], labelKey: 'nav.monthlyRecap', icon: CalendarIcon },
       {
         path: '/evolucao',

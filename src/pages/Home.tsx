@@ -18,14 +18,10 @@ import { colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
-import UpcomingConsultPrompt from '../components/appointment-prep/UpcomingConsultPrompt';
 import ChildHubGrid from '../components/dashboard/ChildHubGrid';
 import TodaySky from '../components/dashboard/TodaySky';
-import CloseDayCard from '../components/closeday/CloseDayCard';
 import HomeQuickRow from '../components/dashboard/HomeQuickRow';
 import HomeMoments from '../components/dashboard/HomeMoments';
-import AddFab from '../components/domain/AddFab';
-import OneTapLogSheet from '../components/logs/OneTapLogSheet';
 import { DashboardSkeleton } from '../components/skeletons/PageSkeletons';
 import { NoChildrenPage } from '../components/domain/NoChildrenPrompt';
 import { formatDateTime, formatShortDate } from '../utils/date';
@@ -33,8 +29,6 @@ import { useNightTone } from '../hooks/useNightTone';
 import { useCalmMode } from '../components/calm/useCalmMode';
 import CalmHome from '../components/calm/CalmHome';
 import CalmReturnCard from '../components/calm/CalmReturnCard';
-import CarerHeavyCard from '../components/carer/CarerHeavyCard';
-import AssignedToMeCard from '../components/reminders/AssignedToMeCard';
 
 interface Assessment {
   id: string;
@@ -44,14 +38,10 @@ interface Assessment {
   instrumentId?: string;
 }
 
-/** Na Home só as duas últimas; o resto é um "ver todas" discreto. */
-const HOME_RECENT_LIMIT = 2;
-
 const Home = () => {
   const { t, i18n } = useTranslation();
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [children, setChildren] = useState<ChildData[]>([]);
-  const [oneTapOpen, setOneTapOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -64,10 +54,8 @@ const Home = () => {
   // /assessments é a lista completa; /dashboard é o resumo com as mais recentes
   const isList = useLocation().pathname.startsWith('/assessments');
   const [actionError, setActionError] = useState<string | null>(null);
-  // Modo noite (21:00–05:59): a Home fica com o céu, os momentos e o check-in;
-  // o resto some atrás de "Mostrar mais".
+  // Modo noite (21:00–05:59): o céu pergunta mais baixo.
   const night = useNightTone();
-  const quietHidden = !isList && night.collapsed;
   // "Modo dia difícil": a Home só com três cartões, até o dia acabar.
   const calm = useCalmMode();
 
@@ -135,8 +123,7 @@ const Home = () => {
     }
   };
 
-  const visibleAssessments = isList ? assessments : assessments.slice(0, HOME_RECENT_LIMIT);
-  const homeMore = !isList && !loading && children.length > 0 && !quietHidden;
+  const onHome = !isList && !loading && children.length > 0;
 
   if (!isList && calm.active && children.length > 0) {
     return <CalmHome childrenList={children} />;
@@ -153,26 +140,80 @@ const Home = () => {
     );
   }
 
+  const drafts = (assessmentDraft || anamneseDraft) ? (
+    <Flex direction="column" gap="3" mb="5">
+      {assessmentDraft && (
+        <GumroadCard color="cream" shadow="none" padding="md" className="vela-paper">
+          <Flex justify="between" align="center" gap="4" wrap="wrap">
+            <Box>
+              <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
+                {t('dashboard.draft.assessmentInProgress')}
+              </GumroadText>
+              <GumroadText level="body-sm" as="p" style={{ opacity: 0.85, marginTop: spacing.xxs }}>
+                {t('dashboard.draft.lastEdited', { date: formatDateTime(assessmentDraft.updatedAt, i18n.language) })}
+              </GumroadText>
+            </Box>
+            <Flex gap="2">
+              <GumroadButton
+                variant="primary"
+                size="sm"
+                onClick={() => navigate('/assessment/new')}
+              >
+                {t('dashboard.draft.continue')}
+              </GumroadButton>
+              <GumroadButton
+                variant="secondary"
+                size="sm"
+                onClick={() => handleDiscardDraft('sensory_assessment')}
+              >
+                {t('dashboard.draft.discard')}
+              </GumroadButton>
+            </Flex>
+          </Flex>
+        </GumroadCard>
+      )}
+      {anamneseDraft && (
+        <GumroadCard color="cream" shadow="none" padding="md" className="vela-paper">
+          <Flex justify="between" align="center" gap="4" wrap="wrap">
+            <Box>
+              <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
+                {t('dashboard.draft.anamneseInProgress')}
+              </GumroadText>
+              <GumroadText level="body-sm" as="p" style={{ opacity: 0.85, marginTop: spacing.xxs }}>
+                {t('dashboard.draft.lastEdited', { date: formatDateTime(anamneseDraft.updatedAt, i18n.language) })}
+              </GumroadText>
+            </Box>
+            <Flex gap="2">
+              <GumroadButton
+                variant="primary"
+                size="sm"
+                onClick={() => navigate('/anamnese/new')}
+              >
+                {t('dashboard.draft.continue')}
+              </GumroadButton>
+              <GumroadButton
+                variant="secondary"
+                size="sm"
+                onClick={() => handleDiscardDraft('anamnese')}
+              >
+                {t('dashboard.draft.discard')}
+              </GumroadButton>
+            </Flex>
+          </Flex>
+        </GumroadCard>
+      )}
+    </Flex>
+  ) : null;
+
   return (
     <Box>
       {/* The sky draws the home's h1 once the children are known; until then the page still needs one. */}
       {!isList && (loading || children.length === 0) && <h1 className="sr-only">{t('nav.dashboard')}</h1>}
-      {/* Home: the sky at this hour, and at most one moment under it. The list keeps its header. */}
-      {!isList && !loading && children.length > 0 && <TodaySky childrenList={children} quiet={night.isNight} />}
-      {!isList && !loading && children.length > 0 && <HomeQuickRow />}
-      {/* At night, the ritual first: close the day in three taps. */}
+      {/* O céu desta hora, a crise a um toque, e uma única coisa que importa agora. */}
+      {onHome && <TodaySky childrenList={children} quiet={night.isNight} />}
+      {onHome && <HomeQuickRow />}
       {!isList && calm.expired && <CalmReturnCard />}
-      {homeMore && <CarerHeavyCard childId={children[0]?.id} />}
-      {!isList && !loading && children.length > 0 && <AssignedToMeCard quiet />}
-      {!isList && !loading && children.length > 0 && <CloseDayCard childrenList={children} />}
-      {!isList && !loading && children.length > 0 && <HomeMoments childrenList={children} />}
-      {!isList && !loading && children.length > 0 && night.isNight && (
-        <Flex justify="center" mb="4">
-          <GumroadButton variant="ghost" size="sm" onClick={night.toggle} aria-expanded={!night.collapsed}>
-            {night.collapsed ? t('nightTone.showMore') : t('nightTone.showLess')}
-          </GumroadButton>
-        </Flex>
-      )}
+      {onHome && <HomeMoments childrenList={children} draft={drafts} />}
       {isList && (
       <Flex
         justify="between"
@@ -219,81 +260,12 @@ const Home = () => {
         </GumroadCard>
       )}
 
-      {/* Secundário, sempre visível de dia: consulta, rascunhos e crianças. */}
-      {homeMore && (
-        <UpcomingConsultPrompt childNames={Object.fromEntries(children.map((c) => [c.id, c.name]))} />
-      )}
+      {isList && drafts}
 
-      {/* Draft Banners */}
-      {!quietHidden && (assessmentDraft || anamneseDraft) && (
-        <Flex direction="column" gap="3" mb="5">
-          {assessmentDraft && (
-            <GumroadCard color="cream" shadow="none" padding="md" className="vela-paper">
-              <Flex justify="between" align="center" gap="4" wrap="wrap">
-                <Box>
-                  <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
-                    {t('dashboard.draft.assessmentInProgress')}
-                  </GumroadText>
-                  <GumroadText level="body-sm" as="p" style={{ opacity: 0.85, marginTop: spacing.xxs }}>
-                    {t('dashboard.draft.lastEdited', { date: formatDateTime(assessmentDraft.updatedAt, i18n.language) })}
-                  </GumroadText>
-                </Box>
-                <Flex gap="2">
-                  <GumroadButton
-                    variant="primary"
-                    size="sm"
-                    onClick={() => navigate('/assessment/new')}
-                  >
-                    {t('dashboard.draft.continue')}
-                  </GumroadButton>
-                  <GumroadButton
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleDiscardDraft('sensory_assessment')}
-                  >
-                    {t('dashboard.draft.discard')}
-                  </GumroadButton>
-                </Flex>
-              </Flex>
-            </GumroadCard>
-          )}
-          {anamneseDraft && (
-            <GumroadCard color="cream" shadow="none" padding="md" className="vela-paper">
-              <Flex justify="between" align="center" gap="4" wrap="wrap">
-                <Box>
-                  <GumroadText level="body-md" as="p" style={{ fontWeight: 600 }}>
-                    {t('dashboard.draft.anamneseInProgress')}
-                  </GumroadText>
-                  <GumroadText level="body-sm" as="p" style={{ opacity: 0.85, marginTop: spacing.xxs }}>
-                    {t('dashboard.draft.lastEdited', { date: formatDateTime(anamneseDraft.updatedAt, i18n.language) })}
-                  </GumroadText>
-                </Box>
-                <Flex gap="2">
-                  <GumroadButton
-                    variant="primary"
-                    size="sm"
-                    onClick={() => navigate('/anamnese/new')}
-                  >
-                    {t('dashboard.draft.continue')}
-                  </GumroadButton>
-                  <GumroadButton
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleDiscardDraft('anamnese')}
-                  >
-                    {t('dashboard.draft.discard')}
-                  </GumroadButton>
-                </Flex>
-              </Flex>
-            </GumroadCard>
-          )}
-        </Flex>
-      )}
+      {/* Com uma criança só, a aba Crianças já leva a ela. */}
+      {onHome && children.length > 1 && <ChildHubGrid childrenList={children} />}
 
-      {/* Care Hub: Child Hub Cards */}
-      {homeMore && <ChildHubGrid childrenList={children} />}
-
-      {quietHidden && !loading && !error ? null : loading ? (
+      {loading ? (
         <DashboardSkeleton />
       ) : error ? (
         <GumroadCard role="alert" color="white" className="vela-alert" shadow="md" padding="lg">
@@ -307,7 +279,7 @@ const Home = () => {
             </GumroadButton>
           </Flex>
         </GumroadCard>
-      ) : assessments.length === 0 ? !isList ? null : (
+      ) : !isList ? null : assessments.length === 0 ? (
         <section style={{ borderTop: `1px solid ${colors['border-subtle']}`, paddingTop: spacing.md }}>
           <Flex direction="column" align="start" gap="3">
             <Box>
@@ -327,18 +299,6 @@ const Home = () => {
         </section>
       ) : (
         <>
-        {!isList && (
-          <Flex justify="between" align="center" gap="3" wrap="wrap" style={{ marginBottom: spacing.md }}>
-            <GumroadHeading level="title-md" as="h2">
-              {t('home.recent')}
-            </GumroadHeading>
-            <GumroadButton variant="secondary" size="sm" asChild>
-              <Link to="/assessment/new" style={{ textDecoration: 'none' }}>
-                <PlusIcon aria-hidden="true" /> {t('nav.newAssessment')}
-              </Link>
-            </GumroadButton>
-          </Flex>
-        )}
         <div
           style={{
             display: 'grid',
@@ -346,7 +306,7 @@ const Home = () => {
             gap: '20px',
           }}
         >
-          {visibleAssessments.map((assessment, i) => {
+          {assessments.map((assessment, i) => {
             const instrument = getInstrument(assessment.instrumentId);
             return (
               <GumroadCard
@@ -362,7 +322,7 @@ const Home = () => {
                   <Flex justify="between" align="start" gap="2">
                     <GumroadHeading
                       level="title-md"
-                      as={isList ? 'h2' : 'h3'}
+                      as="h2"
                       style={{ wordBreak: 'break-word', flex: 1 }}
                     >
                       {assessment.childName}
@@ -446,26 +406,6 @@ const Home = () => {
             );
           })}
         </div>
-        {!isList && assessments.length > HOME_RECENT_LIMIT && (
-          <Flex justify="center" mt="5">
-            <GumroadButton variant="secondary" size="md" asChild>
-              <Link to="/assessments" style={{ textDecoration: 'none' }}>
-                {t('home.viewAll', { count: assessments.length })}
-              </Link>
-            </GumroadButton>
-          </Flex>
-        )}
-        </>
-      )}
-      {!isList && !loading && children.length > 0 && (
-        <>
-          <AddFab label={t('oneTapLog.fab')} onClick={() => setOneTapOpen(true)} />
-          <OneTapLogSheet
-            open={oneTapOpen}
-            onClose={() => setOneTapOpen(false)}
-            childrenList={children}
-            onMore={(childId) => navigate(`/logs?new=${encodeURIComponent(childId)}`)}
-          />
         </>
       )}
     </Box>

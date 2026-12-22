@@ -16,15 +16,6 @@ vi.mock('../services/api', () => ({
   childApi: { list: (...a: unknown[]) => listChildren(...a) },
   logApi: { getLogs: (...a: unknown[]) => getLogs(...a) },
 }));
-// O registro rápido tem o próprio contexto (fila, toasts); aqui só importa que abra.
-vi.mock('../components/logs/OneTapLogSheet', async () => {
-  const React = await import('react');
-  return {
-    default: (props: { open: boolean }) =>
-      props.open ? React.createElement('div', { role: 'dialog', 'aria-label': 'Registro rápido' }, 'SHEET') : null,
-  };
-});
-
 const ONE_CHILD = [{ id: 'c1', name: 'Ana' }];
 const TWO_CHILDREN = [
   { id: 'c1', name: 'Ana' },
@@ -60,28 +51,26 @@ describe('DiarioPage', () => {
     getLogs.mockResolvedValue({ data: [], total: 0, page: 1, limit: 3 });
   });
 
-  it('renders the title, the four mode cards, and links that include the child id', async () => {
+  it('reads what was told and leads to the lists, without asking to write', async () => {
     listChildren.mockResolvedValue(ONE_CHILD);
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'Diário', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText('Anote como foi, do jeito que der agora.')).toBeInTheDocument();
+    expect(screen.getByText('O que você já contou, do mais novo ao mais antigo.')).toBeInTheDocument();
 
-    expect(await screen.findByRole('link', { name: /Falar como foi/ })).toHaveAttribute('href', '/relato-do-dia');
-    expect(screen.getByRole('link', { name: /Fechar o dia/ })).toHaveAttribute('href', '/children/c1/fechar-o-dia');
+    expect(await screen.findByRole('link', { name: /Relatos falados/ })).toHaveAttribute('href', '/relato-do-dia');
+    expect(screen.queryByRole('button', { name: /Registrar/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Passar o turno/ })).toHaveAttribute('href', '/children/c1/turno');
     expect(screen.getByRole('link', { name: /Ver todos os registros/ })).toHaveAttribute('href', '/logs');
   });
 
-  it('disables the child-bound cards with a hint while several children have none chosen', async () => {
+  it('disables the child-bound card with a hint while several children have none chosen', async () => {
     listChildren.mockResolvedValue(TWO_CHILDREN);
     renderPage();
 
-    await screen.findByRole('button', { name: 'Registrar agora' });
-    expect(screen.queryByRole('link', { name: /Fechar o dia/ })).not.toBeInTheDocument();
+    expect(await screen.findByText('Escolha uma criança para usar esta opção.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Passar o turno/ })).not.toBeInTheDocument();
-    expect(screen.getAllByText('Escolha uma criança para usar esta opção.')).toHaveLength(2);
-    expect(screen.getByRole('link', { name: /Falar como foi/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Relatos falados/ })).toBeInTheDocument();
   });
 
   it('redirects ?modo=turno straight to the handoff once the single child is known', async () => {
@@ -103,16 +92,6 @@ describe('DiarioPage', () => {
 
     expect(await screen.findByText('TURNO')).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/children/c2/turno');
-  });
-
-  it('opens the one-tap log sheet from "Registrar agora"', async () => {
-    listChildren.mockResolvedValue(ONE_CHILD);
-    const user = userEvent.setup();
-    renderPage();
-
-    expect(screen.queryByRole('dialog', { name: 'Registro rápido' })).not.toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: 'Registrar agora' }));
-    expect(await screen.findByRole('dialog', { name: 'Registro rápido' })).toBeInTheDocument();
   });
 
   it('shows the last logs read-only with their type and date', async () => {

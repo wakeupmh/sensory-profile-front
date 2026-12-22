@@ -6,6 +6,7 @@ import GumroadButton from '../design-system/GumroadButton';
 import { GumroadText } from '../design-system/GumroadHeading';
 import { useAuthContext } from '../../context/AuthContext';
 import { carerApi } from '../../services/api/carer';
+import type { MomentSlotProps } from '../dashboard/momentSlot';
 import { useCalmMode } from '../calm/useCalmMode';
 import { isHeavyCardSnoozed, isHeavyStretch, snoozeHeavyCard } from './carerPattern';
 import { colors, radii, spacing } from '../../theme/tokens';
@@ -14,24 +15,33 @@ import { colors, radii, spacing } from '../../theme/tokens';
  * "Cuidar de quem cuida" on Home: gentle, never red. Shown only when the
  * carer's recent check-ins have been heavy, and not while calm mode is on.
  */
-export default function CarerHeavyCard({ childId }: { childId?: string }) {
+export default function CarerHeavyCard({ childId, active = true, onAvailability }: { childId?: string } & MomentSlotProps) {
   const { t } = useTranslation();
   const { getToken } = useAuthContext();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
-  const { active, turnOn } = useCalmMode();
+  const { active: calm, turnOn } = useCalmMode();
+  const reportRef = useRef(onAvailability);
+  reportRef.current = onAvailability;
   const [heavy, setHeavy] = useState(false);
   const [snoozed, setSnoozed] = useState(() => isHeavyCardSnoozed(new Date()));
 
   useEffect(() => {
-    if (snoozed) return;
+    if (snoozed) {
+      reportRef.current?.(false);
+      return;
+    }
     let alive = true;
     (async () => {
       try {
         const { entries } = await carerApi.list(await getTokenRef.current());
-        if (alive) setHeavy(isHeavyStretch(entries, new Date()));
+        if (!alive) return;
+        const now = isHeavyStretch(entries, new Date());
+        setHeavy(now);
+        reportRef.current?.(now);
       } catch {
         /* optional card: on any error, simply don't show it */
+        if (alive) reportRef.current?.(false);
       }
     })();
     return () => {
@@ -39,7 +49,7 @@ export default function CarerHeavyCard({ childId }: { childId?: string }) {
     };
   }, [snoozed]);
 
-  if (!heavy || snoozed || active) return null;
+  if (!active || !heavy || snoozed || calm) return null;
 
   const later = () => {
     snoozeHeavyCard(new Date());

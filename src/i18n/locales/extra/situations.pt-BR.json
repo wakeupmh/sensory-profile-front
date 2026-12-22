@@ -2,7 +2,6 @@
   "situations": {
     "nav": {
       "child": "Criança",
-      "log": "Registrar",
       "papers": "Papéis",
       "evolution": "Evolução"
     },

@@ -3,10 +3,11 @@ import { test, expect, CHILD } from './fixtures';
 test.describe('family journey', () => {
   test('dashboard → logs → create log → monthly recap → language toggle', async ({ page, api }) => {
     await page.goto('/dashboard');
-    const children = page.getByRole('region', { name: 'Suas crianças' });
-    await expect(children.getByRole('heading', { name: CHILD.name })).toBeVisible();
+    await expect(page.getByRole('heading', { name: new RegExp(CHILD.name.split(' ')[0]) }).first()).toBeVisible();
 
-    await page.getByRole('navigation', { name: 'Navegação inferior' }).getByRole('link', { name: 'Registrar' }).click();
+    await page.getByRole('navigation', { name: 'Navegação inferior' }).getByRole('link', { name: 'Contar' }).click();
+    await expect(page.getByRole('heading', { name: 'Conta pra Vela', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: 'Ver o que já contei' }).click();
     await expect(page.getByRole('heading', { name: 'Diário', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: /Ver todos os registros/ }).click();
     await expect(page.getByRole('heading', { name: 'Registros', level: 1 })).toBeVisible();
@@ -71,7 +72,7 @@ test.describe('guided tour', () => {
     await popover.getByRole('button', { name: 'Fechar o tour' }).click();
     await expect(popover).toBeHidden();
     expect(await page.evaluate(() => localStorage.getItem('vela.tour.v1'))).toBe('done');
-    await expect(page.getByRole('heading', { name: CHILD.name })).toBeVisible();
+    await expect(page.getByRole('heading', { name: new RegExp(CHILD.name.split(' ')[0]) }).first()).toBeVisible();
   });
 
   test('Pular is offered on every stop and ends the tour', async ({ page, api }) => {

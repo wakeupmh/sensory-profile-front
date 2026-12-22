@@ -1,19 +1,13 @@
 {
   "diario": {
     "title": "Journal",
-    "subtitle": "Write down how it went, however you can right now.",
-    "register": "Log now",
-    "registerHint": "One tap for mood, sleep, food or a hard moment.",
-    "modesTitle": "Or pick another way to write",
+    "subtitle": "What you already told, newest first.",
+    "modesTitle": "More from the journal",
     "needChild": "Choose a child to use this option.",
     "modes": {
       "talk": {
-        "title": "Tell how it went",
-        "hint": "Tell the day in sentences, your way."
-      },
-      "closeDay": {
-        "title": "Close the day",
-        "hint": "A few quick questions for the end of the day."
+        "title": "Spoken accounts",
+        "hint": "The recordings and texts you already made."
       },
       "handoff": {
         "title": "Hand over the shift",

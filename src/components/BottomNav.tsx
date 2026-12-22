@@ -272,10 +272,10 @@ const BottomNav: React.FC = () => {
                 <Link
                   key={tab.path}
                   to={tab.path}
-                  style={tabStyle(active)}
+                  style={tabStyle(active || Boolean(tab.main))}
                   aria-current={active ? 'page' : undefined}
                 >
-                  <span className={active ? 'vela-nav-icon vela-nav-icon--on' : 'vela-nav-icon'} style={{ display: 'inline-flex' }}>
+                  <span className={tab.main ? 'vela-nav-main' : active ? 'vela-nav-icon vela-nav-icon--on' : 'vela-nav-icon'} style={{ display: 'inline-flex' }}>
                     <Icon width={22} height={22} style={{ flexShrink: 0 }} />
                   </span>
                   <span>{t(tab.labelKey)}</span>
