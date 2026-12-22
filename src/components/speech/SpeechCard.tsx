@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ChildData } from '../../services/api';
-import type { LogData } from '../../types/logs';
+import type { DailyLog, LogData } from '../../types/logs';
 import type { SortedItem } from '../../types/speech';
 import { formatLocalDate, todayLocal } from '../../utils/date';
 import { logSummary } from '../../utils/logSummary';
@@ -13,13 +13,15 @@ interface SpeechCardProps {
   childrenList: ChildData[];
   /** Quem cuida tentou guardar e falta o dia do lembrete. */
   needsDate: boolean;
+  /** O sono ou humor que o dia já tinha. */
+  existing: DailyLog | null;
   onChange: (next: Draft) => void;
 }
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
 /** Um item entendido: o que é, as palavras que o sustentam, e o que dá para mudar. */
-export default function SpeechCard({ draft, childrenList, needsDate, onChange }: SpeechCardProps) {
+export default function SpeechCard({ draft, childrenList, needsDate, existing, onChange }: SpeechCardProps) {
   const { t, i18n } = useTranslation();
   const [editing, setEditing] = useState(false);
   const { item } = draft;
@@ -52,6 +54,17 @@ export default function SpeechCard({ draft, childrenList, needsDate, onChange }:
           <span className="speech-card__quote">“{item.quote}”</span>
         </span>
       </label>
+
+      {!locked && draft.on && existing && (
+        <p className="speech-card__existing" role="status">
+          {t('speech.existing', {
+            what: [
+              logSummary(existing, t),
+              new Date(existing.occurredAt).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }),
+            ].filter(Boolean).join(', '),
+          })}
+        </p>
+      )}
 
       {!locked && draft.on && (
         <div className="speech-card__tools">

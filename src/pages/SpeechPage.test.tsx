@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import SpeechPage from './SpeechPage';
 
-const mocks = vi.hoisted(() => ({ sort: vi.fn(), createLog: vi.fn(), createReminder: vi.fn(), createBottle: vi.fn() }));
+const mocks = vi.hoisted(() => ({ sort: vi.fn(), createLog: vi.fn(), getLogs: vi.fn(), createReminder: vi.fn(), createBottle: vi.fn() }));
 vi.mock('../services/api', async (original) => ({
   ...(await original<typeof import('../services/api')>()),
   voiceNoteApi: { sort: mocks.sort },
-  logApi: { createLog: mocks.createLog },
+  logApi: { createLog: mocks.createLog, getLogs: mocks.getLogs },
   reminderApi: { create: mocks.createReminder },
   bottleApi: { create: mocks.createBottle },
 }));
@@ -39,6 +39,7 @@ async function tell(sorted: unknown) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.getLogs.mockResolvedValue({ data: [] });
   window.scrollTo = vi.fn() as never;
   for (const m of [mocks.createLog, mocks.createReminder, mocks.createBottle]) m.mockResolvedValue({});
 });
@@ -79,6 +80,34 @@ describe('SpeechPage', () => {
     await screen.findByRole('heading', { name: 'Guardado' });
     expect(mocks.createReminder).toHaveBeenCalledTimes(1);
     expect(mocks.createLog.mock.calls[1][2]).toEqual(mocks.createLog.mock.calls[0][2]);
+  });
+
+  it('warns when the day already has sleep, and still lets it be saved', async () => {
+    mocks.getLogs.mockResolvedValue({ data: [{ id: 'old', logType: 'sleep', data: { quality: 3 }, occurredAt: '2026-01-01T10:00:00Z' }] });
+    const user = await tell({ items: [sleep, reminder], rest: [] });
+    expect(await screen.findByText(/Este dia já tem: Boa/)).toBeInTheDocument();
+    expect(mocks.getLogs).toHaveBeenCalledTimes(1);
+    expect(mocks.getLogs.mock.calls[0][1]).toMatchObject({ childId: 'c1', logType: 'sleep' });
+    await user.click(screen.getByRole('button', { name: 'Guardar 2 itens' }));
+    await screen.findByRole('heading', { name: 'Guardado' });
+    expect(mocks.createLog).toHaveBeenCalledTimes(1);
+  });
+
+  it('looks again when the day changes', async () => {
+    mocks.getLogs.mockResolvedValueOnce({ data: [{ id: 'old', logType: 'sleep', data: { quality: 3 }, occurredAt: '2026-01-01T10:00:00Z' }] });
+    const user = await tell({ items: [sleep], rest: [] });
+    await screen.findByText(/Este dia já tem/);
+    await user.click(screen.getByRole('button', { name: 'Ajustar Sono' }));
+    fireEvent.change(screen.getByLabelText('Dia'), { target: { value: '2025-12-31' } });
+    await waitFor(() => expect(mocks.getLogs).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText(/Este dia já tem/)).not.toBeInTheDocument();
+  });
+
+  it('a failed look-up gives no warning and does not block saving', async () => {
+    mocks.getLogs.mockRejectedValue(new Error('503'));
+    const user = await tell({ items: [sleep], rest: [] });
+    await user.click(await screen.findByRole('button', { name: 'Guardar 1 item' }));
+    expect(await screen.findByRole('heading', { name: 'Guardado' })).toBeInTheDocument();
   });
 
   it('keeps the words when sorting fails', async () => {

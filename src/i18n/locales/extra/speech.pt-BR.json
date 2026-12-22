@@ -44,6 +44,7 @@
     "doneHint": "Pode largar o celular.",
     "doneQueued": "Uma parte está só no aparelho e vai quando a internet voltar.",
     "home": "Ir para o Início",
-    "again": "Falar mais"
+    "again": "Falar mais",
+    "existing": "Este dia já tem: {{what}}. Se guardar, ficam os dois. Se for o mesmo, desmarque."
   }
 }
