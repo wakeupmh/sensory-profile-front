@@ -84,3 +84,16 @@
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-reduced-motion="true"]) .vela-reply { animation: vela-reply-in 0.7s ease-out both; }
 }
+/* Telas baixas (iPhone SE e parecidos): o microfone encolhe para os toques caberem sem rolar. */
+@media (max-height: 760px) {
+  /* A frase sob o microfone já diz que nada é guardado sem confirmar. */
+  .speech__intro { display: none; }
+  .talk { padding: 12px 0 4px; }
+  .talk__button { width: 92px; height: 92px; margin-bottom: 8px; }
+  .tell-taps { margin-top: 4px; }
+  .tell-taps__title { margin-bottom: 4px; }
+  .tell-tap { min-height: 60px; }
+}
+@media (max-width: 385px) {
+  .tell-tap__label { font-size: 12px; letter-spacing: -0.01em; }
+}

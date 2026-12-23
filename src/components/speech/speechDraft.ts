@@ -3,6 +3,7 @@ import type { ChildData } from '../../services/api';
 import type { CreateLogPayload, LogData } from '../../types/logs';
 import type { CreateReminderPayload } from '../../types/reminders';
 import type { SortedItem, SortedSpeech } from '../../types/speech';
+import type { KnownMedicine } from './doses';
 
 export type DraftStatus = 'idle' | 'saved' | 'queued' | 'error';
 
@@ -14,6 +15,10 @@ export interface Draft {
   childId: string;
   on: boolean;
   status: DraftStatus;
+  /** Só numa dose: os remédios cadastrados que combinam, um por criança. */
+  medicines?: KnownMedicine[];
+  /** A hora com que a dose foi enviada: tentar de novo não cria outra. */
+  givenAt?: string;
 }
 
 const newId = () =>

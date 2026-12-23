@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '../context/AuthContext';
 import { useSignOut } from '../hooks/useSignOut';
 import { Box, Flex } from '@radix-ui/themes';
-import { ExitIcon, ChevronDownIcon, MagnifyingGlassIcon } from '@radix-ui/react-icons';
+import { ExitIcon, ChevronDownIcon, HamburgerMenuIcon, MagnifyingGlassIcon } from '@radix-ui/react-icons';
 import { borders, colors, typography, zIndex, shadows } from '../theme/tokens';
 import GumroadButton from './design-system/GumroadButton';
 import ThemeToggleButton from './design-system/ThemeToggleButton';
@@ -15,6 +15,8 @@ import { useCareTeamCaseload } from '../hooks/useCareTeamCaseload';
 import { useClinicMembership } from '../hooks/useClinicMembership';
 import { PRIMARY_ITEMS, buildMoreGroups, isNavItemActive } from './navConfig';
 import type { NavItem } from './navConfig';
+import MoreSheet from './nav/MoreSheet';
+import { useMyChild } from '../hooks/useMyChild';
 
 const Menu: React.FC = () => {
   const { t } = useTranslation();
@@ -25,6 +27,8 @@ const Menu: React.FC = () => {
   const belongsToClinic = useClinicMembership();
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const { child } = useMyChild();
   const moreRef = useRef<HTMLDivElement>(null);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const moreGroups = buildMoreGroups({ careTeam: hasCareTeamCaseload, clinics: belongsToClinic });
@@ -96,7 +100,8 @@ const Menu: React.FC = () => {
     transition: 'background 0.12s ease, color 0.12s ease',
   });
 
-  const isSecondaryActive = moreGroups.some((g) => g.items.some(isActive));
+  // Uma tela da criança já acende a aba dela; "Mais" só acende para o resto.
+  const isSecondaryActive = !PRIMARY_ITEMS.some(isActive) && moreGroups.some((g) => g.items.some(isActive));
 
   return (
     <Box
@@ -130,12 +135,13 @@ const Menu: React.FC = () => {
                 {PRIMARY_ITEMS.map((item) => (
                   <Link
                     key={item.path}
-                    to={item.path}
+                    to={item.child && child ? `/children/${child.id}` : item.path}
+                    data-nav={item.child ? 'child' : undefined}
                     style={navLinkStyle(isActive(item))}
                     aria-current={isActive(item) ? 'page' : undefined}
                   >
                     <item.icon width={16} height={16} />
-                    {t(item.labelKey)}
+                    {item.child && child ? child.name.trim().split(/\s+/)[0] : t(item.labelKey)}
                   </Link>
                 ))}
 
@@ -227,6 +233,11 @@ const Menu: React.FC = () => {
 
           <Flex align="center" gap="2">
             <ThemeToggleButton />
+            <Flex display={{ initial: 'flex', md: 'none' }}>
+              <button type="button" className="vela-menu-button" aria-label={t('childHub.menu')} aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}>
+                <HamburgerMenuIcon width={20} height={20} aria-hidden="true" />
+              </button>
+            </Flex>
             <Flex align="center" gap="3" display={{ initial: 'none', md: 'flex' }}>
               {session && (
                 <button
@@ -257,6 +268,7 @@ const Menu: React.FC = () => {
             </Flex>
           </Flex>
         </Flex>
+        <MoreSheet open={sheetOpen} onOpenChange={setSheetOpen} onSearch={() => setSearchOpen(true)} groups={moreGroups} />
         <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
       </header>
     </Box>

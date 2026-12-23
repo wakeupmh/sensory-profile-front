@@ -8,8 +8,8 @@ export const medicationDoseApi = {
   list: (token: string | null, childId: string, signal?: AbortSignal): Promise<MedicationDose[]> =>
     requestList<MedicationDose>('get', token, base(childId), undefined, signal ? { signal } : undefined),
 
-  give: (token: string | null, childId: string, medicationId: string): Promise<MedicationDose> =>
-    requestData<MedicationDose>('post', token, base(childId), { medicationId }),
+  give: (token: string | null, childId: string, medicationId: string, givenAt?: string): Promise<MedicationDose> =>
+    requestData<MedicationDose>('post', token, base(childId), { medicationId, ...(givenAt ? { givenAt } : {}) }),
 
   remove: (token: string | null, childId: string, id: string): Promise<void> =>
     requestVoid('delete', token, `${base(childId)}/${encodeURIComponent(id)}`),

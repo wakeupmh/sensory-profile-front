@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { MoodData, SleepData } from '../../types/logs';
+import type { FoodData, MoodData, SleepData } from '../../types/logs';
 import type { OneTapKind } from '../logs/OneTapLogSheet';
 
-export interface Tap { kind: OneTapKind; level?: MoodData['level']; quality?: NonNullable<SleepData['quality']> }
+export interface Tap { kind: OneTapKind; level?: MoodData['level']; quality?: NonNullable<SleepData['quality']>; amount?: NonNullable<FoodData['amount']> }
 
 const KINDS: { kind: OneTapKind; emoji: string }[] = [
   { kind: 'sleep', emoji: '🌙' },
@@ -14,11 +14,12 @@ const KINDS: { kind: OneTapKind; emoji: string }[] = [
 ];
 const MOODS = [[1, '😣'], [2, '😕'], [3, '😐'], [4, '🙂'], [5, '😄']] as const;
 const NIGHTS = [1, 2, 3] as const;
+const AMOUNTS = [1, 2, 3] as const;
 
-/** Sem palavras: um toque no que aconteceu; sono e humor perguntam só como foi. */
+/** Sem palavras: um toque no que aconteceu; sono, humor e comida perguntam só como foi. */
 export default function TapRow({ disabled, onTap }: { disabled: boolean; onTap: (tap: Tap) => void }) {
   const { t } = useTranslation();
-  const [asking, setAsking] = useState<'sleep' | 'mood' | null>(null);
+  const [asking, setAsking] = useState<'sleep' | 'mood' | 'food' | null>(null);
 
   if (asking) {
     return (
@@ -31,7 +32,13 @@ export default function TapRow({ disabled, onTap }: { disabled: boolean; onTap: 
                   <span className="tell-tap__emoji" aria-hidden="true">{emoji}</span>
                 </button>
               ))
-            : NIGHTS.map((quality) => (
+            : asking === 'food'
+              ? AMOUNTS.map((amount) => (
+                  <button key={amount} type="button" className="tell-tap tell-tap--word" disabled={disabled} onClick={() => onTap({ kind: 'food', amount })}>
+                    {t(`tell.amount.${amount}`)}
+                  </button>
+                ))
+              : NIGHTS.map((quality) => (
                 <button key={quality} type="button" className="tell-tap tell-tap--word" disabled={disabled} onClick={() => onTap({ kind: 'sleep', quality })}>
                   {t(`p2Logs.sleep.q${quality}`)}
                 </button>
@@ -47,7 +54,7 @@ export default function TapRow({ disabled, onTap }: { disabled: boolean; onTap: 
       <p className="tell-taps__title">{t('tell.tapTitle')}</p>
       <div className="tell-taps__row">
         {KINDS.map(({ kind, emoji }) => (
-          <button key={kind} type="button" className="tell-tap" disabled={disabled} onClick={() => (kind === 'sleep' || kind === 'mood' ? setAsking(kind) : onTap({ kind }))}>
+          <button key={kind} type="button" className="tell-tap" disabled={disabled} onClick={() => (kind === 'sleep' || kind === 'mood' || kind === 'food' ? setAsking(kind) : onTap({ kind }))}>
             <span className="tell-tap__emoji" aria-hidden="true">{emoji}</span>
             <span className="tell-tap__label">{t(`tell.kinds.${kind}`)}</span>
           </button>

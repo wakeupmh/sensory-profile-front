@@ -23,6 +23,7 @@ export function logSummary(log: Pick<DailyLog, 'logType' | 'data'>, t: TFunction
     case 'food': {
       const d = (log.data ?? {}) as FoodData;
       if (d.meal) parts.push(t(`p2Logs.food.${d.meal}`));
+      if (d.amount) parts.push(t(`tell.amount.${d.amount}`));
       if (d.accepted?.length) parts.push(t('p2Logs.summary.accepted', { list: d.accepted.join(', ') }));
       if (d.refused?.length) parts.push(t('p2Logs.summary.refused', { list: d.refused.join(', ') }));
       break;

@@ -18,7 +18,8 @@
     "nothingLead": "Go back and tell a little more, or tap what happened.",
     "kind": {
       "reminder": "Reminder",
-      "moment": "Good moment, goes in your bottle"
+      "moment": "Good moment, goes in your bottle",
+      "dose": "Medicine given"
     },
     "today": "today",
     "forWho": "For",

@@ -2,15 +2,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { todayLocal } from '../utils/date';
 import SpeechPage from './SpeechPage';
 
-const mocks = vi.hoisted(() => ({ sort: vi.fn(), createLog: vi.fn(), getLogs: vi.fn(), createReminder: vi.fn(), createBottle: vi.fn(), deleteLog: vi.fn(), toast: { info: vi.fn(), error: vi.fn(), success: vi.fn() } }));
+const mocks = vi.hoisted(() => ({ sort: vi.fn(), createLog: vi.fn(), getLogs: vi.fn(), createReminder: vi.fn(), createBottle: vi.fn(), deleteLog: vi.fn(), meds: vi.fn(), doses: vi.fn(), give: vi.fn(), toast: { info: vi.fn(), error: vi.fn(), success: vi.fn() } }));
 vi.mock('../services/api', async (original) => ({
   ...(await original<typeof import('../services/api')>()),
   voiceNoteApi: { sort: mocks.sort },
   logApi: { createLog: mocks.createLog, getLogs: mocks.getLogs, deleteLog: mocks.deleteLog },
   reminderApi: { create: mocks.createReminder },
   bottleApi: { create: mocks.createBottle },
+  medicationApi: { list: mocks.meds },
+  medicationDoseApi: { list: mocks.doses, give: mocks.give },
 }));
 vi.mock('../hooks/useDomainPage', () => ({
   useDomainPage: () => ({
@@ -43,6 +46,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   mic.isSupported = false;
   mocks.getLogs.mockResolvedValue({ data: [] });
+  mocks.meds.mockResolvedValue([{ id: 'm1', childId: 'c1', name: 'Dipirona gotas', dosage: '10 gotas' }]);
+  mocks.doses.mockResolvedValue([]);
+  mocks.give.mockResolvedValue({});
   window.scrollTo = vi.fn() as never;
   for (const m of [mocks.createLog, mocks.createReminder, mocks.createBottle]) m.mockResolvedValue({});
 });
@@ -145,8 +151,11 @@ describe('SpeechPage', () => {
     const user = userEvent.setup();
     render(<MemoryRouter><SpeechPage /></MemoryRouter>);
     await user.click(screen.getByRole('button', { name: 'Comida' }));
+    expect(mocks.createLog).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Comeu pouco' }));
     expect(await screen.findByRole('heading', { name: 'Guardado' })).toBeInTheDocument();
     await waitFor(() => expect(mocks.getLogs).toHaveBeenCalled());
+    expect(mocks.createLog.mock.calls[0][1]).toMatchObject({ logType: 'food', data: { amount: 2 } });
     expect(document.querySelector('.vela-reply')).toBeNull();
   });
 
@@ -157,5 +166,59 @@ describe('SpeechPage', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Prefiro escrever' }));
     expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  describe('um remédio que a pessoa disse que deu', () => {
+    const dose = { kind: 'dose', quote: 'dei dipirona', name: 'dipirona', date: todayLocal(), time: null };
+
+    it('vira dose do remédio cadastrado, só depois do sim', async () => {
+      const user = await tell({ items: [dose], rest: [] });
+      expect(await screen.findByText('Dipirona gotas, 10 gotas')).toBeInTheDocument();
+      expect(mocks.give).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Guardar 1 item' }));
+      await screen.findByRole('heading', { name: 'Guardado' });
+      expect(mocks.give).toHaveBeenCalledTimes(1);
+      expect(mocks.give.mock.calls[0].slice(0, 3)).toEqual(['tok', 'c1', 'm1']);
+      expect(mocks.createBottle).not.toHaveBeenCalled();
+    });
+
+    it('avisa a última dose antes de guardar outra', async () => {
+      mocks.doses.mockResolvedValue([{ id: 'd1', medicationId: 'm1', givenAt: new Date().toISOString() }]);
+      await tell({ items: [dose], rest: [] });
+      expect(await screen.findByText(/Última dose anotada: hoje/)).toBeInTheDocument();
+    });
+
+    it('sem remédio cadastrado, as palavras voltam e nada vira dose', async () => {
+      mocks.meds.mockResolvedValue([]);
+      await tell({ items: [dose], rest: [] });
+      expect(await screen.findByText('dei dipirona')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Guardar/ })).not.toBeInTheDocument();
+    });
+
+    it('se os remédios não carregam, as palavras voltam', async () => {
+      mocks.meds.mockRejectedValue(new Error('503'));
+      await tell({ items: [dose], rest: [] });
+      expect(await screen.findByText('dei dipirona')).toBeInTheDocument();
+    });
+
+    it('ontem sem hora pede a hora antes de guardar', async () => {
+      const d = new Date();
+      const yesterday = todayLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
+      const user = await tell({ items: [{ ...dose, date: yesterday }], rest: [] });
+      await user.click(await screen.findByRole('button', { name: 'Guardar 1 item' }));
+      expect(screen.getByRole('alert')).toHaveTextContent('Diga a hora da dose');
+      expect(mocks.give).not.toHaveBeenCalled();
+    });
+
+    it('resposta perdida não vira dose repetida', async () => {
+      const user = await tell({ items: [dose], rest: [] });
+      mocks.give.mockImplementationOnce(async (_t: string, _c: string, medicationId: string, givenAt: string) => {
+        mocks.doses.mockResolvedValue([{ id: 'd1', medicationId, givenAt }]);
+        throw new Error('timeout');
+      });
+      await user.click(await screen.findByRole('button', { name: 'Guardar 1 item' }));
+      await screen.findByRole('heading', { name: 'Guardado' });
+      expect(mocks.give).toHaveBeenCalledTimes(1);
+    });
   });
 });

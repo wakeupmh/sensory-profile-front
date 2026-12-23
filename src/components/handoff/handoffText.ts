@@ -13,6 +13,8 @@ export function handoffItemText(item: HandoffItem, t: TFunction): string {
       const accepted = p.accepted ? String(p.accepted) : '';
       const refused = p.refused ? String(p.refused) : '';
       const variant = accepted && refused ? 'both' : accepted ? 'accepted' : refused ? 'refused' : 'plain';
+      const amount = Number(p.amount);
+      if (variant === 'plain' && amount >= 1 && amount <= 3) return `${t(`handoff.meal.${meal}`)}: ${t(`tell.amount.${amount}`).toLocaleLowerCase()}.`;
       return t(`handoff.item.meal.${variant}`, { meal: t(`handoff.meal.${meal}`), accepted, refused });
     }
     case 'handoff.item.mood': {

@@ -21,9 +21,11 @@ import { compareReminderWhen, formatReminderWhen, reminderIcsTimes } from '../..
 interface RemindersWidgetProps {
   childId: string;
   days?: number;
+  /** Sem lembretes, não ocupa a tela; muda o número para abrir o formulário de um novo. */
+  onlyWithContent?: { createSignal: number };
 }
 
-const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 }) => {
+const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14, onlyWithContent }) => {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const { getToken } = useAuthContext();
@@ -71,6 +73,11 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
     })();
     return () => { cancelled = true; };
   }, [childId, getToken]);
+
+  const createSignal = onlyWithContent?.createSignal ?? 0;
+  useEffect(() => {
+    if (createSignal > 0) setModalOpen(true);
+  }, [createSignal]);
 
   const meId = people.find((p) => p.isMe)?.userId ?? null;
 
@@ -157,6 +164,18 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
   };
 
   if (!childId) return null;
+
+  const modal = (
+    <CreateReminderModal
+      isOpen={modalOpen}
+      onClose={closeModal}
+      childId={childId}
+      onSubmit={handleCreate}
+      people={people}
+      editing={editing}
+    />
+  );
+  if (onlyWithContent && !error && reminders.length === 0) return modal;
 
   return (
     <GumroadCard color="cream" shadow="md" padding="lg">
@@ -361,14 +380,7 @@ const RemindersWidget: React.FC<RemindersWidgetProps> = ({ childId, days = 14 })
         </>
       )}
 
-      <CreateReminderModal
-        isOpen={modalOpen}
-        onClose={closeModal}
-        childId={childId}
-        onSubmit={handleCreate}
-        people={people}
-        editing={editing}
-      />
+      {modal}
     </GumroadCard>
   );
 };

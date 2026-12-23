@@ -1,18 +1,18 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { announceHardDay } from '../utils/hardDay';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Box, Flex } from '@radix-ui/themes';
-import { PlusIcon, UpdateIcon } from '@radix-ui/react-icons';
+import { UpdateIcon } from '@radix-ui/react-icons';
 import { logApi } from '../services/api';
 import { LOG_TYPES } from '../types/logs';
 import type { CreateLogPayload, DailyLog, LogType } from '../types/logs';
-import AddFab from '../components/domain/AddFab';
 import { useDomainPage } from '../hooks/useDomainPage';
 import { useDomainResource } from '../hooks/useDomainResource';
 import { useOfflineLogQueue } from '../hooks/useOfflineLogQueue';
 import { isNetworkError, LOG_KIND, type QueuedLog } from '../services/offlineLogQueue';
-import { formatDateTime } from '../utils/date';
+import { todayLocal } from '../utils/date';
+import { dayLabel, groupByDay } from '../utils/logDays';
 import { logSummary } from '../utils/logSummary';
 import { useToast } from '../context/ToastContext';
 import { ChildSelector } from '../components/domain/ChildSelector';
@@ -140,6 +140,9 @@ export default function LogsPage() {
   );
 
   const logs = data ?? [];
+  // O nome só ajuda quando a lista mistura crianças.
+  const whose = (childId: string) => (!selectedChildId && children.length > 1 ? childNames.get(childId) : undefined);
+  const timeOf = (iso: string) => new Date(iso).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
   // Registros ainda na caixa de saída: aparecem já, marcados como pendentes.
   const queuedLogs = (outboxEntries.filter((e) => (e.kind ?? LOG_KIND) === LOG_KIND) as QueuedLog[]).filter(
     (e) =>
@@ -296,9 +299,8 @@ export default function LogsPage() {
                 {t('p1Logs.emptyBody')}
               </GumroadText>
             </Box>
-            <GumroadButton variant="primary" size="md" onClick={() => setOneTapOpen(true)}>
-              <PlusIcon aria-hidden="true" />
-              {t('p1Logs.logNow')}
+            <GumroadButton variant="primary" size="md" asChild>
+              <Link to="/falar" style={{ textDecoration: 'none' }}>{t('tell.nav')}</Link>
             </GumroadButton>
           </Flex>
         </GumroadCard>
@@ -311,8 +313,7 @@ export default function LogsPage() {
                 <Flex justify="between" align="start" gap="2">
                   <Flex direction="column" gap="1" style={{ flex: 1, minWidth: 0 }}>
                     <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ fontSize: '12px' }}>
-                      {!selectedChildId && childNames.get(entry.payload.childId) ? `${childNames.get(entry.payload.childId)} · ` : ''}
-                      {formatDateTime(entry.payload.occurredAt, i18n.language)}
+                      {[whose(entry.payload.childId), dayLabel(todayLocal(new Date(entry.payload.occurredAt)), i18n.language, t), timeOf(entry.payload.occurredAt)].filter(Boolean).join(' · ')}
                     </GumroadText>
                     {entry.payload.notes && (
                       <GumroadText level="body-sm" as="p" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -342,97 +343,99 @@ export default function LogsPage() {
               </GumroadCard>
             );
           })}
-          {logs.map((log) => (
-            <GumroadCard key={log.id} color="white" className="vela-paper" shadow="md" padding="md">
-              <Flex justify="between" align="start" gap="2">
-                <Flex direction="column" gap="1" style={{ flex: 1, minWidth: 0 }}>
-                  <GumroadText
-                    level="body-sm"
-                    as="p"
-                    color={colors['ink-muted']}
-                    style={{ fontSize: '12px' }}
-                  >
-                    {!selectedChildId && childNames.get(log.childId) ? `${childNames.get(log.childId)} · ` : ''}
-                    {formatDateTime(log.occurredAt, i18n.language)}
-                  </GumroadText>
-                  {logSummary(log, t) && (
-                    <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
-                      {logSummary(log, t)}
-                    </GumroadText>
-                  )}
-                  {log.notes && (
-                    <GumroadText
-                      level="body-sm"
-                      as="p"
-                      style={{
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {log.notes.length > 80 ? log.notes.slice(0, 80) + '…' : log.notes}
-                    </GumroadText>
-                  )}
-                  {log.attachments && log.attachments.length > 0 && (
-                    <Flex gap="2" wrap="wrap" mt="1">
-                      {log.attachments.map((att) => (
-                        <Box key={att.id} style={{ position: 'relative' }}>
-                          <a href={att.url} target="_blank" rel="noopener noreferrer">
-                            <img
-                              src={att.url}
-                              alt={t('p1Logs.photoAlt')}
-                              style={{
-                                width: '56px',
-                                height: '56px',
-                                objectFit: 'cover',
-                                borderRadius: '8px',
-                                border: borders.default,
-                                display: 'block',
-                              }}
-                            />
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteAttachment(log.id, att.id)}
-                            aria-label={t('p1Common.removePhoto')}
+          {groupByDay(logs).map(({ day, logs: ofDay }) => (
+            <section key={day} aria-labelledby={`logs-${day}`}>
+              <h2 id={`logs-${day}`} className="log-day">{dayLabel(day, i18n.language, t)}</h2>
+              <Flex direction="column" gap="3">
+                {ofDay.map((log) => (
+                  <GumroadCard key={log.id} color="white" className="vela-paper" shadow="md" padding="md">
+                    <Flex justify="between" align="start" gap="2">
+                      <Flex direction="column" gap="1" style={{ flex: 1, minWidth: 0 }}>
+                        <GumroadText
+                          level="body-sm"
+                          as="p"
+                          color={colors['ink-muted']}
+                          style={{ fontSize: '12px' }}
+                        >
+                          {[whose(log.childId), timeOf(log.occurredAt)].filter(Boolean).join(' · ')}
+                        </GumroadText>
+                        {logSummary(log, t) && (
+                          <GumroadText level="body-sm" as="p" style={{ fontWeight: 600 }}>
+                            {logSummary(log, t)}
+                          </GumroadText>
+                        )}
+                        {log.notes && (
+                          <GumroadText
+                            level="body-sm"
+                            as="p"
                             style={{
-                              position: 'absolute',
-                              top: '-8px',
-                              right: '-8px',
-                              width: '24px',
-                              height: '24px',
-                              borderRadius: '9999px',
-                              border: borders.default,
-                              backgroundColor: colors['brand-salmon'],
-                              color: colors['ink-on-brand'],
-                              cursor: 'pointer',
-                              fontSize: '13px',
-                              fontWeight: 700,
-                              lineHeight: 1,
-                              padding: 0,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
                             }}
                           >
-                            ×
-                          </button>
-                        </Box>
-                      ))}
+                            {log.notes.length > 80 ? log.notes.slice(0, 80) + '…' : log.notes}
+                          </GumroadText>
+                        )}
+                        {log.attachments && log.attachments.length > 0 && (
+                          <Flex gap="2" wrap="wrap" mt="1">
+                            {log.attachments.map((att) => (
+                              <Box key={att.id} style={{ position: 'relative' }}>
+                                <a href={att.url} target="_blank" rel="noopener noreferrer">
+                                  <img
+                                    src={att.url}
+                                    alt={t('p1Logs.photoAlt')}
+                                    style={{
+                                      width: '56px',
+                                      height: '56px',
+                                      objectFit: 'cover',
+                                      borderRadius: '8px',
+                                      border: borders.default,
+                                      display: 'block',
+                                    }}
+                                  />
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteAttachment(log.id, att.id)}
+                                  aria-label={t('p1Common.removePhoto')}
+                                  style={{
+                                    position: 'absolute',
+                                    top: '-8px',
+                                    right: '-8px',
+                                    width: '24px',
+                                    height: '24px',
+                                    borderRadius: '9999px',
+                                    border: borders.default,
+                                    backgroundColor: colors['brand-salmon'],
+                                    color: colors['ink-on-brand'],
+                                    cursor: 'pointer',
+                                    fontSize: '13px',
+                                    fontWeight: 700,
+                                    lineHeight: 1,
+                                    padding: 0,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}
+                                >
+                                  ×
+                                </button>
+                              </Box>
+                            ))}
+                          </Flex>
+                        )}
+                      </Flex>
+                      <QuietTag tone={LOG_TYPE_COLORS[log.logType]}>
+                        {t(`p1Common.logType.${log.logType}`)}
+                      </QuietTag>
                     </Flex>
-                  )}
-                </Flex>
-                <QuietTag tone={LOG_TYPE_COLORS[log.logType]}>
-                  {t(`p1Common.logType.${log.logType}`)}
-                </QuietTag>
+                  </GumroadCard>
+                ))}
               </Flex>
-            </GumroadCard>
+            </section>
           ))}
         </Flex>
-      )}
-
-      {effectiveChildId && (
-      <AddFab label={t('p1Logs.newLog')} onClick={() => setOneTapOpen(true)} />
       )}
 
       <OneTapLogSheet

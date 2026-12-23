@@ -17,6 +17,14 @@ describe('velaReply', () => {
     expect(reply([mood(0, 5)], [mood(1, 4)])).toBeNull();
   });
 
+  it('a meal that went well after a refused one, only when it is recent', () => {
+    expect(reply([food(0, { amount: 3 })], [food(1, { amount: 1 })])).toEqual({ key: 'ateAgain' });
+    expect(reply([food(0, { amount: 3 })], [food(3, { amount: 1 })])).toBeNull();
+    expect(reply([food(0, { amount: 3 })], [food(1, { amount: 2 }), food(2, { amount: 1 })])).toBeNull();
+    // Num dia difícil não se comemora.
+    expect(reply([food(0, { amount: 3 }), crisis(0)], [food(1, { amount: 1 })])).toBeNull();
+  });
+
   it('counts good nights only when they are in a row, and from the third', () => {
     expect(reply([sleep(0, 3)], [sleep(1, 3), sleep(2, 3), sleep(3, 1)])).toEqual({ key: 'nights', params: { nights: 3 } });
     expect(reply([sleep(0, 3)], [sleep(1, 3), sleep(3, 3)])).toBeNull();

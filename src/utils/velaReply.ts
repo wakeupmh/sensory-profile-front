@@ -6,7 +6,7 @@ import type { AbcData, DailyLog, FoodData, LogData, LogType, MoodData, SleepData
  * num dia difícil não se comemora outra coisa.
  */
 export interface VelaReply {
-  key: 'food' | 'nights' | 'lighter' | 'betterNight' | 'foodAndSleep' | 'afterHard';
+  key: 'food' | 'ateAgain' | 'nights' | 'lighter' | 'betterNight' | 'foodAndSleep' | 'afterHard';
   params?: { food?: string; nights?: number; day?: string };
 }
 
@@ -27,7 +27,7 @@ const norm = (s: string) => s.trim().toLocaleLowerCase();
 const quality = (l: SaidLog) => (l.logType === 'sleep' ? (l.data as SleepData | null)?.quality : undefined);
 const level = (l: SaidLog) => (l.logType === 'mood' ? (l.data as MoodData | null)?.level : undefined);
 const food = (l: SaidLog) => (l.logType === 'food' ? (l.data as FoodData | null) ?? undefined : undefined);
-const refusedAny = (l: SaidLog) => Boolean(food(l)?.refused?.length);
+const refusedAny = (l: SaidLog) => Boolean(food(l)?.refused?.length) || food(l)?.amount === 1;
 const isHard = (l: SaidLog) => (level(l) ?? 5) <= 2 || (l.logType === 'abc' && Boolean((l.data as AbcData | null)?.behavior));
 
 export function velaReply(said: SaidLog[], history: Pick<DailyLog, 'logType' | 'occurredAt' | 'data'>[], now: Date = new Date()): VelaReply | null {
@@ -55,6 +55,10 @@ export function velaReply(said: SaidLog[], history: Pick<DailyLog, 'logType' | '
       const wasRefused = last && food(last)?.refused?.some((f) => norm(f) === norm(item)) && !food(last)?.accepted?.some((f) => norm(f) === norm(item));
       if (wasRefused) return { key: 'food', params: { food: item.trim() } };
     }
+
+    // Só vale a refeição anterior que disse quanto foi, e só se é recente.
+    const lastMeal = past.find((l) => food(l)?.amount);
+    if (fresh.some((l) => food(l)?.amount === 3) && lastMeal && food(lastMeal)?.amount === 1 && dayOf(lastMeal.occurredAt) >= yesterday) return { key: 'ateAgain' };
 
     if (fresh.some((l) => quality(l) === 3) && nightOf(today) === 3) {
       let nights = 1;

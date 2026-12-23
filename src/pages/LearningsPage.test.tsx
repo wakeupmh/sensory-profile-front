@@ -323,7 +323,7 @@ describe('LearningsPage', () => {
     renderPage();
     await screen.findByText('Nenhum aprendizado registrado');
 
-    await user.click(screen.getByRole('button', { name: 'Novo aprendizado' }));
+    await user.click(screen.getByRole('button', { name: 'Criar primeiro aprendizado' }));
     const dialog = await screen.findByRole('dialog');
 
     await user.type(within(dialog).getByLabelText(/Título/), 'Pausa sensorial de 5 min');

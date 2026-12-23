@@ -37,7 +37,6 @@
     "deleteConfirm": "Delete {{name}}? This action cannot be undone."
   },
   "p1Profile": {
-    "days": "{{count}} days",
     "exportReady": "Export ready",
     "exportReadyDesc": "The download opened in a new tab",
     "exportFail": "Could not generate the export. Please try again.",
@@ -45,7 +44,6 @@
     "errSave": "Error saving child. Please try again.",
     "discard": "Discard changes?",
     "discardConfirm": "Discard",
-    "back": "Back",
     "birth": "Born: {{date}}",
     "share": "Share",
     "caregivers": "Caregivers",
@@ -56,19 +54,7 @@
     "save": "Save",
     "saving": "Saving...",
     "cancel": "Cancel",
-    "periodLabel": "Statistics period",
-    "summary": "Summary",
-    "assessments": "Assessments",
-    "logs": "Logs",
-    "sessions": "Sessions",
-    "medications": "Medications",
-    "milestones": "Milestones achieved",
-    "eduPlans": "Education plans",
-    "consolidated": "View Consolidated Report",
-    "goals": "Therapy Goals",
-    "documents": "Documents",
     "prepConsult": "Prepare appointment",
-    "exporting": "Generating export...",
     "export": "Export my data",
     "timeline": "Timeline",
     "notFound": "Child not found.",
@@ -164,9 +150,7 @@
     "syncNow": "Sync now",
     "emptyTitle": "No logs found",
     "emptyBody": "One tap notes how it went: behavior, mood, sleep or meals.",
-    "logNow": "Log now",
-    "photoAlt": "Log photo",
-    "newLog": "New log"
+    "photoAlt": "Log photo"
   },
   "p1Daily": {
     "statusDraft": "Waiting for audio",

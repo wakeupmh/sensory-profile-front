@@ -18,6 +18,7 @@ import TapRow, { type Tap } from '../components/speech/TapRow';
 import Told from '../components/speech/Told';
 import { buildOneTapPayload } from '../components/logs/OneTapLogSheet';
 import { useExistingLogs } from '../components/speech/useExistingLogs';
+import { doseGivenAt, doseMedicine, giveDose, loadMedicines, matchDoses } from '../components/speech/doses';
 import TalkButton from '../components/speech/TalkButton';
 import { logPayload, reminderPayload, toDrafts, type Draft, type DraftStatus } from '../components/speech/speechDraft';
 import { todayLocal } from '../utils/date';
@@ -67,9 +68,14 @@ export default function SpeechPage() {
     setStage('sorting');
     try {
       const sorted = await voiceNoteApi.sort(await getTokenRef.current(), speech.trim(), todayLocal());
+      const found = toDrafts(speech, sorted, children, effectiveChildId);
+      const medicines = found.some((d) => d.item.kind === 'dose')
+        ? await loadMedicines(await getTokenRef.current(), children).catch(() => [])
+        : [];
+      const matched = matchDoses(found, medicines);
       resetExisting();
-      setDrafts(toDrafts(speech, sorted, children, effectiveChildId));
-      setRest(sorted.rest);
+      setDrafts(matched.drafts);
+      setRest([...sorted.rest, ...matched.rest]);
       setKeepRest(true);
       setChecked(false);
       setStage('review');
@@ -90,7 +96,8 @@ export default function SpeechPage() {
 
   const chosen = drafts.filter((d) => d.on);
   const waiting = chosen.filter((d) => d.status === 'idle' || d.status === 'error');
-  const missingDate = (d: Draft) => d.on && d.item.kind === 'reminder' && reminderPayload(d) === null;
+  const missingDate = (d: Draft) =>
+    d.on && d.status !== 'saved' && ((d.item.kind === 'reminder' && reminderPayload(d) === null) || (d.item.kind === 'dose' && !d.givenAt && doseGivenAt(d, todayLocal(), new Date()) === null));
   // O que não teve lugar vai como observação do primeiro registro escolhido.
   const restHost = rest.length > 0 ? chosen.find((d) => d.item.kind === 'log') : undefined;
 
@@ -107,6 +114,12 @@ export default function SpeechPage() {
         const payload = reminderPayload(d);
         if (!payload) return 'error';
         await reminderApi.create(token, payload);
+      } else if (d.item.kind === 'dose') {
+        const medicine = doseMedicine(d);
+        const givenAt = d.givenAt ?? doseGivenAt(d, todayLocal(), new Date());
+        if (!medicine || !givenAt) return 'error';
+        setDrafts((prev) => prev.map((x) => (x.id === d.id ? { ...x, givenAt } : x)));
+        await giveDose(token, d.childId, medicine.medication.id, givenAt);
       } else {
         await bottleApi.create(token, d.item.quote.slice(0, BOTTLE_MAX));
       }
@@ -116,11 +129,12 @@ export default function SpeechPage() {
     }
   };
 
-  const tap = async ({ kind, level, quality }: Tap) => {
+  const tap = async ({ kind, level, quality, amount }: Tap) => {
     if (saving || !effectiveChildId) return;
     setSaving(true);
     const payload = buildOneTapPayload(kind, effectiveChildId, { crisis: t('oneTapLog.crisisBehavior'), notInformed: t('oneTapLog.notInformed') }, level);
     if (quality) payload.data = { quality };
+    if (amount) payload.data = { amount };
     try {
       const outcome = await submit(LOG_KIND, payload, (token) => logApi.createLog(token, payload));
       confirmTap();
@@ -275,7 +289,7 @@ export default function SpeechPage() {
   return (
     <div className="speech">
       <GumroadHeading level="display-sm" as="h1">{t('speech.title')}</GumroadHeading>
-      <p className="speech__lead">{t('speech.lead')}</p>
+      <p className="speech__lead speech__intro">{t('speech.lead')}</p>
       {children.length > 1 && (
         <div style={{ marginTop: 16 }}>
           <ChildSelector children={children} selectedChildId={selectedChildId || effectiveChildId} onChange={setSelectedChildId} loading={!childrenLoaded} />

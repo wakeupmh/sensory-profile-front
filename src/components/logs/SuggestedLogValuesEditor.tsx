@@ -196,6 +196,15 @@ function FoodEditor({ data, onChange }: { data: Record<string, unknown>; onChang
         <ChipRow labelledBy={`${uid}-m`} options={MEAL_OPTIONS} value={meal} onSelect={(v) => onChange({ ...data, meal: v })} />
       </Box>
       <Box>
+        <div id={`${uid}-n`} style={labelStyle}>{t('tell.ask.food')}</div>
+        <ChipRow
+          labelledBy={`${uid}-n`}
+          options={[3, 2, 1].map((value) => ({ value, label: t(`tell.amount.${value}`) }))}
+          value={numberField(data.amount)}
+          onSelect={(v) => onChange({ ...data, amount: v })}
+        />
+      </Box>
+      <Box>
         <label htmlFor={`${uid}-a`} style={labelStyle}>{t('p2Logs.sug.acceptedList')}</label>
         <input
           id={`${uid}-a`}

@@ -28,7 +28,6 @@ import { colors, spacing } from '../theme/tokens';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import { DocumentsGridSkeleton } from '../components/skeletons/PageSkeletons';
-import UploadDropzone from '../components/documents/UploadDropzone';
 import DocumentUploadModal from '../components/documents/DocumentUploadModal';
 import DocumentCard from '../components/documents/DocumentCard';
 import DocumentPreviewModal from '../components/documents/DocumentPreviewModal';
@@ -255,7 +254,17 @@ export default function DocumentsPage() {
       </Flex>
 
       {/* Warm Mar vivo Hero / CTA Card */}
-      <section className="reports-hero" aria-label={t('docsQuick.reports.hero.title')}>
+      <section
+        className="reports-hero"
+        aria-label={t('docsQuick.reports.hero.title')}
+        // Um só lugar para enviar: o botão, ou o arquivo solto em cima do cartão.
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          const file = e.dataTransfer.files?.[0];
+          if (file && effectiveChildId) handleFileSelected(file);
+        }}
+      >
         <div className="reports-hero__inner">
           <div>
             <span className="reports-hero__eyebrow">
@@ -276,7 +285,7 @@ export default function DocumentsPage() {
             <input
               ref={quickFileInputRef}
               type="file"
-              accept="application/pdf,image/*"
+              accept="application/pdf,image/*,video/*"
               style={{ display: 'none' }}
               tabIndex={-1}
               aria-hidden="true"
@@ -322,14 +331,11 @@ export default function DocumentsPage() {
         </div>
       ) : (
         <>
-          <Box style={{ marginBottom: spacing.lg }}>
-            <UploadDropzone onFileSelected={handleFileSelected} />
-            {uploadError && (
-              <GumroadText level="body-sm" as="p" style={{ color: colors.error, marginTop: spacing.xs }}>
-                {uploadError}
-              </GumroadText>
-            )}
-          </Box>
+          {uploadError && (
+            <GumroadText level="body-sm" as="p" role="alert" style={{ color: colors.error, marginBottom: spacing.lg }}>
+              {uploadError}
+            </GumroadText>
+          )}
 
           {/* Specialty filter chips */}
           {documents.length > 0 && (

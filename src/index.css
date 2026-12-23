@@ -1936,3 +1936,15 @@ button.vstep-hit:focus-visible { outline: 2px solid currentColor; outline-offset
     page-break-inside: avoid;
   }
 }
+
+/* Registros: o dia manda, a hora acompanha. */
+.log-day { margin: 20px 0 8px; font-size: 16px; font-weight: 700; color: var(--color-ink); }
+.log-day::first-letter { text-transform: uppercase; }
+
+/* Menu do topo no celular e o nome da criança na aba. */
+.vela-menu-button {
+  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 10px; background: transparent; color: var(--color-ink); cursor: pointer;
+}
+.vela-menu-button:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.vela-nav-label { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

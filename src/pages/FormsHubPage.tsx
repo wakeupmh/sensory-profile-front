@@ -116,10 +116,12 @@ export default function FormsHubPage() {
             {t('smartForms.hub.subtitle')}
           </GumroadText>
         </Box>
-        <GumroadButton variant="primary" size="md" onClick={() => navigate('/forms/new')} disabled={!effectiveChildId}>
-          <PlusCircledIcon aria-hidden="true" />
-          {t('smartForms.hub.uploadCta')}
-        </GumroadButton>
+        {filteredSubmissions.length > 0 && (
+          <GumroadButton variant="primary" size="md" onClick={() => navigate('/forms/new')} disabled={!effectiveChildId}>
+            <PlusCircledIcon aria-hidden="true" />
+            {t('smartForms.hub.uploadCta')}
+          </GumroadButton>
+        )}
       </Flex>
 
       <ChildSelector

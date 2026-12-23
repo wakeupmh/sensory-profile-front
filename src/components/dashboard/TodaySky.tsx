@@ -306,7 +306,7 @@ const TodaySky: React.FC<{ childrenList: ChildData[]; quiet?: boolean }> = ({ ch
           waves="calming"
           onAnswer={(value) => save(Number(value) as Level, newKey())}
         />
-        <div aria-live="polite" style={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, flexWrap: 'wrap', marginTop: spacing.xs, fontFamily: fonts.display, fontSize: '15px' }}>
+        <div aria-live="polite" style={{ minHeight: status === 'idle' && !undone ? 0 : 44, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, flexWrap: 'wrap', marginTop: status === 'idle' && !undone ? 0 : spacing.xs, fontFamily: fonts.display, fontSize: '15px' }}>
           {status === 'saving' && <span style={{ color: colors['ink-muted'] }}>{t('sky.saving')}</span>}
           {status === 'saved' && reply && <div style={{ flexBasis: '100%', textAlign: 'center' }}><ReplyLine reply={reply} /></div>}
           {status === 'saved' && mark && (

@@ -35,6 +35,8 @@ export interface NavItem {
   icon: NavIcon;
   /** O gesto principal do app: destacado no centro da barra de baixo. */
   main?: boolean;
+  /** A tela da criança: leva o nome dela e abre direto nela. */
+  child?: boolean;
 }
 
 export type NavGroupId = 'daily' | 'health' | 'sharing' | 'account';
@@ -55,10 +57,9 @@ export const isNavItemActive = (pathname: string, item: NavItem): boolean => {
   return item.match.some((p) => underPrefix(pathname, p));
 };
 
-// Núcleo da navegação: igual no desktop e no mobile (no máximo 4 abas)
+// Núcleo da navegação: igual no desktop e no mobile. Tudo que é da criança mora na aba dela.
 export const PRIMARY_ITEMS: NavItem[] = [
   { path: '/dashboard', match: ['/dashboard'], exact: true, labelKey: 'nav.dashboard', icon: HomeIcon },
-  { path: '/children', match: ['/children'], labelKey: 'nav.children', icon: PersonIcon },
   {
     path: '/falar',
     match: ['/falar', '/diario', '/logs', '/relato-do-dia'],
@@ -67,10 +68,14 @@ export const PRIMARY_ITEMS: NavItem[] = [
     main: true,
   },
   {
-    path: '/papeis',
-    match: ['/papeis', '/documents', '/forms', '/mensagens', '/direitos'],
-    labelKey: 'situations.nav.papers',
-    icon: FileIcon,
+    path: '/children',
+    match: [
+      '/children', '/consolidated', '/medical', '/therapy', '/education', '/evolucao', '/goals', '/learnings', '/development',
+      '/assessments', '/assessment', '/anamneses', '/anamnese', '/papeis', '/documents', '/forms', '/mensagens', '/direitos',
+    ],
+    labelKey: 'nav.children',
+    icon: PersonIcon,
+    child: true,
   },
 ];
 
@@ -86,6 +91,12 @@ export const MORE_GROUPS: NavGroup[] = [
         match: ['/evolucao', '/goals', '/learnings', '/development'],
         labelKey: 'situations.nav.evolution',
         icon: BarChartIcon,
+      },
+      {
+        path: '/papeis',
+        match: ['/papeis', '/documents', '/forms', '/mensagens', '/direitos'],
+        labelKey: 'situations.nav.papers',
+        icon: FileIcon,
       },
     ],
   },

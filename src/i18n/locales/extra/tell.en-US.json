@@ -8,7 +8,8 @@
     "bottles": "Your bottles",
     "ask": {
       "sleep": "How was the night?",
-      "mood": "How is it now?"
+      "mood": "How is it now?",
+      "food": "How was the meal?"
     },
     "kinds": {
       "sleep": "Sleep",
@@ -23,7 +24,8 @@
       "lighter": "Yesterday was hard. Today feels lighter.",
       "betterNight": "This night was better than the last one.",
       "foodAndSleep": "The last time food was refused, the night had also been bad.",
-      "afterHard": "The last hard day was {{day}}. The next day was already better."
+      "afterHard": "The last hard day was {{day}}. The next day was already better.",
+      "ateAgain": "Last time it was refused. This time it went well."
     },
     "today": {
       "title": "For today",
@@ -32,6 +34,20 @@
       "doneAria": "Done: {{title}}",
       "error": "Could not mark it. Try again.",
       "all": "See the reminders"
+    },
+    "amount": {
+      "1": "Refused",
+      "2": "Ate a little",
+      "3": "Ate well"
+    },
+    "dose": {
+      "last": "Last dose noted: {{when}}. Check before keeping another.",
+      "unknown": "Could not check whether a dose is already noted.",
+      "needTime": "Say when the dose was given. It can be noted up to 24 hours later."
+    },
+    "days": {
+      "today": "Today",
+      "yesterday": "Yesterday"
     }
   }
 }
