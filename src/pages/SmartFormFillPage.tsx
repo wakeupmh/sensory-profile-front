@@ -279,6 +279,7 @@ export default function SmartFormFillPage() {
         onChangeLayoutOverrides={handleChangeLayoutOverrides}
         sourceUrl={context.sourceDownloadUrl}
         sourceMime={context.template.sourceMime}
+        sourceFilename={context.template.sourceFilename}
         pageUrls={effectivePageUrls}
         onSaveToDocuments={handleSaveToDocuments}
       />

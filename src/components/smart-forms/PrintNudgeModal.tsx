@@ -40,8 +40,15 @@ interface PrintNudgeModalProps {
   onChangeLayoutOverrides: (next: Record<string, SmartFormLayoutOverride>) => void;
   sourceUrl: string | null;
   sourceMime: string;
+  sourceFilename?: string;
   pageUrls: string[];
   onSaveToDocuments?: (pdfBlob: Blob) => Promise<void>;
+}
+
+interface OverlayExportIssues {
+  clippedFields: number;
+  acroformOverwritesPrevented: number;
+  skipped: number;
 }
 
 const NUDGE_STEP = 0.006;
@@ -57,6 +64,7 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
   onChangeLayoutOverrides,
   sourceUrl,
   sourceMime,
+  sourceFilename,
   pageUrls,
   onSaveToDocuments,
 }) => {
@@ -67,24 +75,23 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
     () =>
       evaluateOverlayQuality({
         sourceMime,
+        sourceFilename,
         schema,
         answers,
         layoutOverrides,
         totalPages: pageUrls.length,
       }),
-    [sourceMime, schema, answers, layoutOverrides, pageUrls.length],
+    [sourceMime, sourceFilename, schema, answers, layoutOverrides, pageUrls.length],
   );
+  // Always default to safe_packet when visual pages exist; overlay is opt-in only.
   const [mode, setMode] = useState<'safe_packet' | 'overlay' | 'summary'>(() =>
-    hasVisualPages
-      ? overlayQuality.passed
-        ? 'overlay'
-        : 'safe_packet'
-      : 'summary',
+    hasVisualPages ? 'safe_packet' : 'summary',
   );
   const [page, setPage] = useState(1);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [savingDoc, setSavingDoc] = useState(false);
+  const [overlayIssues, setOverlayIssues] = useState<OverlayExportIssues | null>(null);
 
   useEffect(() => {
     if (!open || mode !== 'summary') {
@@ -164,6 +171,7 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
     const res = await generateFilledPdf({
       sourceBytes,
       sourceMime,
+      sourceFilename,
       pageImages,
       schema,
       answers,
@@ -174,6 +182,20 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
       pageCount: pageUrls.length || undefined,
       flatten: true,
     });
+    if (
+      res.effectiveMode === 'overlay' &&
+      (res.stats.clippedFields > 0 ||
+        res.stats.acroformOverwritesPrevented > 0 ||
+        res.stats.skipped > 0)
+    ) {
+      setOverlayIssues({
+        clippedFields: res.stats.clippedFields,
+        acroformOverwritesPrevented: res.stats.acroformOverwritesPrevented,
+        skipped: res.stats.skipped,
+      });
+    } else {
+      setOverlayIssues(null);
+    }
     return res.blob;
   };
 
@@ -350,6 +372,42 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
         >
           <GumroadText level="caption" as="p" color={colors['ink-muted']}>
             {t('smartForms.print.safePacketNotice')}
+          </GumroadText>
+        </Box>
+      )}
+
+      {overlayIssues && mode === 'overlay' && (
+        <Box
+          role="alert"
+          mb="3"
+          className="screen-only"
+          style={{
+            padding: spacing.sm,
+            borderRadius: radii.md,
+            backgroundColor: '#FFF3E8',
+            border: '1px solid #C25414',
+            color: '#7C2D12',
+          }}
+        >
+          <GumroadText level="body-sm" as="p" color="#7C2D12" style={{ fontWeight: 700 }}>
+            {t('smartForms.print.overlayIssuesTitle')}
+          </GumroadText>
+          <GumroadText level="caption" as="p" color="#7C2D12">
+            {t('smartForms.print.overlayIssuesDetail', {
+              details: [
+                overlayIssues.clippedFields > 0
+                  ? t('smartForms.print.overlayIssueClipped', { count: overlayIssues.clippedFields })
+                  : null,
+                overlayIssues.acroformOverwritesPrevented > 0
+                  ? t('smartForms.print.overlayIssueOverwrites', { count: overlayIssues.acroformOverwritesPrevented })
+                  : null,
+                overlayIssues.skipped > 0
+                  ? t('smartForms.print.overlayIssueSkipped', { count: overlayIssues.skipped })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(' · '),
+            })}
           </GumroadText>
         </Box>
       )}

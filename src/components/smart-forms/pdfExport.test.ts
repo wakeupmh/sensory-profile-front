@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { inflateSync } from 'node:zlib';
+import { PDFDocument, PDFName, PDFRawStream, StandardFonts } from 'pdf-lib';
 import {
   A4_HEIGHT_PT,
   A4_WIDTH_PT,
@@ -23,6 +24,40 @@ function dataUrlToBytes(dataUrl: string): Uint8Array {
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
   return out;
+}
+
+/** Extracts decoded PDF page text from FlateDecode/raw content streams (decodes hex Tj). */
+function extractPageText(doc: PDFDocument, pageIndex: number): string {
+  const page = doc.getPage(pageIndex);
+  const contents = page.node.get(PDFName.of('Contents'));
+  const refs =
+    contents && 'asArray' in contents && typeof contents.asArray === 'function'
+      ? contents.asArray()
+      : contents
+        ? [contents]
+        : [];
+  let combined = '';
+  for (const ref of refs) {
+    const obj = doc.context.lookup(ref);
+    if (obj instanceof PDFRawStream) {
+      const raw = Buffer.from(obj.contents);
+      const filter = obj.dict.get(PDFName.of('Filter'));
+      const isFlate = filter && filter.toString().includes('FlateDecode');
+      try {
+        combined += (isFlate ? inflateSync(raw) : raw).toString('latin1');
+      } catch {
+        combined += raw.toString('latin1');
+      }
+    }
+  }
+  const hexMatches = combined.match(/<([0-9A-Fa-f]+)>\s*Tj/g) ?? [];
+  const decodedHex = hexMatches
+    .map((m) => {
+      const hex = /<([0-9A-Fa-f]+)>/.exec(m)?.[1] ?? '';
+      return Buffer.from(hex, 'hex').toString('latin1');
+    })
+    .join('\n');
+  return `${combined}\n${decodedHex}`;
 }
 
 async function buildAcroformPdf(): Promise<Uint8Array> {
@@ -110,7 +145,78 @@ describe('pdfExport', () => {
     }
   });
 
-  it('fills clean native AcroForm fields in auto mode without duplicating or corrupting form', async () => {
+  it('never passes overlay quality with zero answers or with 1-2 left-margin answers', () => {
+    const schema: SmartFormSchema = {
+      formTitle: 'Ficha',
+      sections: [
+        {
+          id: 's1',
+          title: 'Dados',
+          fields: [
+            { id: 'f1', label: 'Nome', type: 'text', target: { page: 1, box: { x: 0.08, y: 0.2, w: 0.6, h: 0.03 } } },
+            { id: 'f2', label: 'Cidade', type: 'text', target: { page: 1, box: { x: 0.09, y: 0.3, w: 0.5, h: 0.03 } } },
+          ],
+        },
+      ],
+    };
+
+    const emptyQ = evaluateOverlayQuality({
+      sourceMime: 'application/pdf',
+      schema,
+      answers: {},
+    });
+    expect(emptyQ.passed).toBe(false);
+    expect(emptyQ.reasons).toContain('no_answers');
+    expect(emptyQ.recommendedMode).toBe('safe_packet');
+
+    const oneAnsQ = evaluateOverlayQuality({
+      sourceMime: 'application/pdf',
+      schema,
+      answers: { f1: 'Lucas' },
+    });
+    expect(oneAnsQ.passed).toBe(false);
+    expect(oneAnsQ.reasons).toContain('left_margin_label_collision');
+
+    const twoAnsQ = evaluateOverlayQuality({
+      sourceMime: 'application/pdf',
+      schema,
+      answers: { f1: 'Lucas', f2: 'São Paulo' },
+    });
+    expect(twoAnsQ.passed).toBe(false);
+    expect(twoAnsQ.reasons).toContain('left_margin_label_collision');
+  });
+
+  it('defaults generateFilledPdf auto mode to safe_packet even for clean AcroForm PDFs', async () => {
+    const acroBytes = await buildAcroformPdf();
+    const schema: SmartFormSchema = {
+      formTitle: 'Ficha Escolar',
+      sections: [
+        {
+          id: 's1',
+          title: 'Dados',
+          fields: [
+            { id: 'f1', label: 'Nome', type: 'text', acroformFieldName: 'child_name' },
+            { id: 'f2', label: 'Autorizo', type: 'boolean', acroformFieldName: 'consent_ok' },
+          ],
+        },
+      ],
+    };
+
+    const autoResult = await generateFilledPdf({
+      sourceBytes: acroBytes,
+      sourceMime: 'application/pdf',
+      schema,
+      answers: { f1: 'Lucas Silva', f2: true },
+    });
+
+    expect(autoResult.effectiveMode).toBe('safe_packet');
+    expect(autoResult.stats.acroformFilled).toBe(0);
+    expect(autoResult.stats.summaryFieldsWritten).toBe(2);
+    const reloaded = await PDFDocument.load(autoResult.bytes);
+    expect(reloaded.getPageCount()).toBe(2);
+  });
+
+  it('fills native AcroForm fields when overlay mode is explicitly selected, without duplicating or corrupting form', async () => {
     const acroBytes = await buildAcroformPdf();
     const schema: SmartFormSchema = {
       formTitle: 'Ficha Escolar',
@@ -134,6 +240,7 @@ describe('pdfExport', () => {
         f1: 'Lucas Silva',
         f2: true,
       },
+      exportMode: 'overlay',
       flatten: true,
     });
 
@@ -187,6 +294,76 @@ describe('pdfExport', () => {
     expect(reloaded.getForm().getTextField('child_name').getText()).toBe('Valor Correto');
   });
 
+  it('paginates a 900-word answer across summary pages without losing the last word', async () => {
+    const flatBytes = await buildFlatPdf(1);
+    const words = Array.from({ length: 899 }, (_, i) => `palavra${i + 1}`);
+    words.push('ULTIMAPALAVRA900');
+    const longAnswer = words.join(' ');
+
+    const schema: SmartFormSchema = {
+      formTitle: 'Relatório Extenso',
+      sections: [
+        {
+          id: 's1',
+          title: 'História Clínica',
+          fields: [
+            { id: 'f1', label: 'Relato completo', originalLabel: 'Relato completo:', type: 'textarea' },
+          ],
+        },
+      ],
+    };
+
+    const result = await generateFilledPdf({
+      sourceBytes: flatBytes,
+      sourceMime: 'application/pdf',
+      schema,
+      answers: { f1: longAnswer },
+      exportMode: 'safe_packet',
+    });
+
+    const reloaded = await PDFDocument.load(result.bytes);
+    // 1 original page + at least 2 summary pages for 900 words
+    expect(reloaded.getPageCount()).toBeGreaterThanOrEqual(3);
+
+    const lastPageIdx = reloaded.getPageCount() - 1;
+    const lastText = extractPageText(reloaded, lastPageIdx);
+    expect(lastText).toContain('ULTIMAPALAVRA900');
+  });
+
+  it('marks bundled multi-photo PDFs as unrectified_photo via sourceOrigin or sourceFilename', () => {
+    const schemaWithOrigin: SmartFormSchema = {
+      formTitle: 'Fotos',
+      sourceOrigin: 'photo',
+      sections: [
+        {
+          id: 's1',
+          title: 'Dados',
+          fields: [
+            { id: 'f1', label: 'Nome', type: 'text', target: { page: 1, box: { x: 0.25, y: 0.2, w: 0.5, h: 0.04 } } },
+          ],
+        },
+      ],
+    };
+
+    const qByOrigin = evaluateOverlayQuality({
+      sourceMime: 'application/pdf',
+      schema: schemaWithOrigin,
+      answers: { f1: 'Lucas' },
+    });
+    expect(qByOrigin.passed).toBe(false);
+    expect(qByOrigin.reasons).toContain('unrectified_photo');
+
+    const legacySchema: SmartFormSchema = { ...schemaWithOrigin, sourceOrigin: undefined };
+    const qByFilename = evaluateOverlayQuality({
+      sourceMime: 'application/pdf',
+      sourceFilename: 'smart-form-photos.pdf',
+      schema: legacySchema,
+      answers: { f1: 'Lucas' },
+    });
+    expect(qByFilename.passed).toBe(false);
+    expect(qByFilename.reasons).toContain('unrectified_photo');
+  });
+
   it('defaults to safe_packet (original intact + clean A4 Q&A sheet) when overlay fails quality gate', async () => {
     const flatBytes = await buildFlatPdf(3);
     const schema: SmartFormSchema = {
@@ -231,7 +408,6 @@ describe('pdfExport', () => {
     expect(result.stats.overlayDrawn).toBe(0);
     expect(result.stats.failedPagesCount).toBe(1);
 
-    // Original 3 pages intact + at least 1 clean A4 summary sheet appended
     const reloaded = await PDFDocument.load(result.bytes);
     expect(reloaded.getPageCount()).toBeGreaterThanOrEqual(4);
     const appendedSize = reloaded.getPage(3).getSize();
@@ -268,7 +444,7 @@ describe('pdfExport', () => {
     expect(reloaded.getPage(0).getSize().width).toBeCloseTo(A4_WIDTH_PT, 0);
   });
 
-  it('draws Tier 2 coordinate overlays and option checkmarks on clean flat PDFs', async () => {
+  it('draws Tier 2 coordinate overlays and option checkmarks when overlay mode is explicitly selected', async () => {
     const flatBytes = await buildFlatPdf();
     const schema: SmartFormSchema = {
       formTitle: 'Anamnese clínica',
@@ -312,6 +488,7 @@ describe('pdfExport', () => {
         f2: 'yes',
         f3: false,
       },
+      exportMode: 'overlay',
     });
 
     expect(result.effectiveMode).toBe('overlay');

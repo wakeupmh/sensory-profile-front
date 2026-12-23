@@ -142,6 +142,8 @@ export interface SmartFormPageFailure {
   reason?: 'parse_error' | 'truncated' | 'unreadable' | string;
 }
 
+export type SmartFormSourceOrigin = 'pdf' | 'photo';
+
 export interface SmartFormSchema {
   formTitle?: string;
   language?: 'pt-BR' | 'en-US' | string;
@@ -151,6 +153,8 @@ export interface SmartFormSchema {
   scaleGroups?: SmartFormScaleGroup[];
   compile?: SmartFormCompileState;
   knownInstrument?: 'atec' | null;
+  /** Original upload medium, preserved even when multiple photos are bundled into a PDF. */
+  sourceOrigin?: SmartFormSourceOrigin;
   /** Pages whose automatic reading failed or was cut short and need manual review. */
   failedPages?: SmartFormPageFailure[];
 }
@@ -218,6 +222,7 @@ export interface CreateSmartFormTemplatePayload {
   title: string;
   sourceFilename: string;
   sourceMime: string;
+  sourceOrigin?: SmartFormSourceOrigin;
   pageCount: number;
   sizeBytes?: number | null;
   acroformFields?: AcroformFieldDescriptor[];

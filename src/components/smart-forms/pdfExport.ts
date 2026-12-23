@@ -18,6 +18,7 @@ import type {
   SmartFormLayoutOverride,
   SmartFormPageFailure,
   SmartFormSchema,
+  SmartFormSourceOrigin,
 } from '../../types/smartForms';
 
 export const SMART_FORM_MAX_BYTES = 25 * 1024 * 1024;
@@ -39,6 +40,7 @@ export interface RasterizedPage {
 export interface InspectedUpload {
   sourceFile: File;
   sourceMime: string;
+  sourceOrigin: SmartFormSourceOrigin;
   pageCount: number;
   hasAcroform: boolean;
   acroformFields: AcroformFieldDescriptor[];
@@ -48,6 +50,7 @@ export interface InspectedUpload {
 export type PdfExportMode = 'auto' | 'safe_packet' | 'overlay';
 
 export type OverlayQualityReason =
+  | 'no_answers'
   | 'unrectified_photo'
   | 'failed_pages'
   | 'acroform_duplicates'
@@ -81,14 +84,18 @@ export interface OverlayQualityReport {
 export interface GenerateFilledPdfInput {
   sourceBytes?: Uint8Array | null;
   sourceMime: string;
+  /** Original upload medium ('pdf' | 'photo'), even when multi-photo is bundled as PDF. */
+  sourceOrigin?: SmartFormSourceOrigin;
+  /** Original filename (used to detect legacy bundled multi-photo PDFs). */
+  sourceFilename?: string;
   pageImages?: Array<{ bytes: Uint8Array; mimeType: string }>;
   schema: SmartFormSchema;
   answers: Record<string, SmartFormAnswerValue>;
   layoutOverrides?: Record<string, SmartFormLayoutOverride>;
   /**
-   * 'auto' (default): uses 'overlay' only when the deterministic quality gate
-   * passes; otherwise keeps the original document intact and appends a clean
-   * A4 Question & Answer sheet ('safe_packet').
+   * 'auto' (default) and 'safe_packet': keep the original document intact and
+   * append a clean A4 Question & Answer sheet.
+   * 'overlay': explicit user choice to draw answers over the original pages.
    */
   exportMode?: PdfExportMode;
   /** Document title shown on the clean Q&A sheet. */
@@ -319,6 +326,7 @@ export async function inspectAndRasterizeFiles(files: File[]): Promise<Inspected
     return {
       sourceFile: pdfFile,
       sourceMime: 'application/pdf',
+      sourceOrigin: 'pdf',
       pageCount: meta.pageCount,
       hasAcroform: meta.hasAcroform,
       acroformFields: meta.acroformFields,
@@ -358,6 +366,7 @@ export async function inspectAndRasterizeFiles(files: File[]): Promise<Inspected
   return {
     sourceFile,
     sourceMime,
+    sourceOrigin: 'photo',
     pageCount: pages.length,
     hasAcroform: false,
     acroformFields: [],
@@ -520,6 +529,8 @@ function boxOverlapRatio(a: NormalizedBox, b: NormalizedBox): number {
 
 export function evaluateOverlayQuality(params: {
   sourceMime: string;
+  sourceOrigin?: SmartFormSourceOrigin;
+  sourceFilename?: string;
   schema: SmartFormSchema;
   answers: Record<string, SmartFormAnswerValue>;
   layoutOverrides?: Record<string, SmartFormLayoutOverride>;
@@ -529,6 +540,8 @@ export function evaluateOverlayQuality(params: {
 }): OverlayQualityReport {
   const {
     sourceMime,
+    sourceOrigin,
+    sourceFilename,
     schema,
     answers,
     layoutOverrides = {},
@@ -542,7 +555,12 @@ export function evaluateOverlayQuality(params: {
   const reasons: OverlayQualityReason[] = [];
 
   const isPdf = sourceMime === 'application/pdf';
-  if (!isPdf) {
+  const isPhotoOrigin =
+    !isPdf ||
+    sourceOrigin === 'photo' ||
+    schema.sourceOrigin === 'photo' ||
+    sourceFilename === 'smart-form-photos.pdf';
+  if (isPhotoOrigin) {
     reasons.push('unrectified_photo');
   }
   if (failedPages.length > 0) {
@@ -559,6 +577,10 @@ export function evaluateOverlayQuality(params: {
     const v = answers[f.id];
     return v !== null && v !== undefined && v !== '';
   });
+
+  if (answeredFields.length === 0) {
+    reasons.push('no_answers');
+  }
 
   let acroformValidUniqueCount = 0;
   let acroformDuplicateCount = 0;
@@ -652,7 +674,7 @@ export function evaluateOverlayQuality(params: {
   ) {
     reasons.push('acroform_incomplete');
   }
-  if (overlayCandidateCount >= 3 && leftMarginRiskCount / overlayCandidateCount > 0.3) {
+  if (overlayCandidateCount > 0 && leftMarginRiskCount / overlayCandidateCount > 0.3) {
     reasons.push('left_margin_label_collision');
   }
   if (overlappingPairs > 0) reasons.push('overlapping_boxes');
@@ -662,7 +684,8 @@ export function evaluateOverlayQuality(params: {
   const passed = reasons.length === 0;
   return {
     passed,
-    recommendedMode: passed ? 'overlay' : 'safe_packet',
+    // Safe packet stays the default recommendation until overlay extraction passes end-to-end.
+    recommendedMode: 'safe_packet',
     reasons,
     failedPages,
     unreadPages,
@@ -1005,33 +1028,32 @@ async function appendCleanSummaryPages(params: {
         field.type === 'signature' &&
         typeof rawValue === 'string' &&
         rawValue.startsWith('data:image/png;base64,');
-      const answerText = isSig ? '' : formatSmartFormAnswer(field, rawValue);
 
       const labelLines = wrapTextToWidth(printedLabel, fontBold, 9.5, contentW - 16);
-      const answerLines = isSig ? [] : wrapTextToWidth(answerText || '-', font, 10.5, contentW - 16);
-      const sigHeight = isSig ? 44 : 0;
-      const blockH =
-        12 + labelLines.length * 12.5 + (isSig ? sigHeight + 6 : answerLines.length * 14);
-
-      ensureSpace(blockH + 8);
-
-      page.drawRectangle({
-        x: marginX,
-        y: y - blockH,
-        width: contentW,
-        height: blockH,
-        color: cardBg,
-        borderColor: ruleColor,
-        borderWidth: 0.5,
-      });
-
-      let cy = y - 13;
-      for (const line of labelLines) {
-        page.drawText(line, { x: marginX + 8, y: cy, size: 9.5, font: fontBold, color: muted });
-        cy -= 12.5;
-      }
+      const labelLineH = 12.5;
+      const answerLineH = 14;
+      const cardPadTop = 10;
+      const cardPadBottom = 6;
+      const labelGap = 2;
 
       if (isSig) {
+        const sigHeight = 44;
+        const blockH = cardPadTop + labelLines.length * labelLineH + sigHeight + cardPadBottom;
+        ensureSpace(blockH + 8);
+        page.drawRectangle({
+          x: marginX,
+          y: y - blockH,
+          width: contentW,
+          height: blockH,
+          color: cardBg,
+          borderColor: ruleColor,
+          borderWidth: 0.5,
+        });
+        let cy = y - 13;
+        for (const line of labelLines) {
+          page.drawText(line, { x: marginX + 8, y: cy, size: 9.5, font: fontBold, color: muted });
+          cy -= labelLineH;
+        }
         await drawSignatureImage(
           doc,
           page,
@@ -1039,15 +1061,63 @@ async function appendCleanSummaryPages(params: {
           { x: marginX + 8, y: cy - sigHeight + 6, width: 180, height: sigHeight },
           A4_HEIGHT_PT,
         );
-      } else {
-        cy -= 2;
-        for (const line of answerLines) {
-          page.drawText(line, { x: marginX + 8, y: cy, size: 10.5, font, color: ink });
-          cy -= 14;
-        }
+        y -= blockH + 6;
+        fieldsWritten += 1;
+        continue;
       }
 
-      y -= blockH + 6;
+      const answerText = formatSmartFormAnswer(field, rawValue);
+      const answerLines = wrapTextToWidth(answerText || '-', font, 10.5, contentW - 16);
+      const contLabelLines = wrapTextToWidth(
+        `${printedLabel} (continuação)`,
+        fontBold,
+        9.5,
+        contentW - 16,
+      );
+
+      // Stream arbitrarily long answers cleanly across multiple A4 pages so
+      // no trailing text is ever clipped below the bottom margin.
+      let lineIdx = 0;
+      while (lineIdx < answerLines.length) {
+        const isContinuation = lineIdx > 0;
+        const activeLabelLines = isContinuation ? contLabelLines : labelLines;
+        const headerH = cardPadTop + activeLabelLines.length * labelLineH + labelGap;
+        const minChunkH = headerH + answerLineH + cardPadBottom;
+
+        if (y - minChunkH < marginBottom) {
+          startNewPage(false);
+        }
+
+        const availForAnswers = y - marginBottom - headerH - cardPadBottom;
+        const maxLinesOnPage = Math.max(1, Math.floor(availForAnswers / answerLineH));
+        const chunkLines = answerLines.slice(lineIdx, lineIdx + maxLinesOnPage);
+        const chunkH = headerH + chunkLines.length * answerLineH + cardPadBottom;
+
+        page.drawRectangle({
+          x: marginX,
+          y: y - chunkH,
+          width: contentW,
+          height: chunkH,
+          color: cardBg,
+          borderColor: ruleColor,
+          borderWidth: 0.5,
+        });
+
+        let cy = y - 13;
+        for (const line of activeLabelLines) {
+          page.drawText(line, { x: marginX + 8, y: cy, size: 9.5, font: fontBold, color: muted });
+          cy -= labelLineH;
+        }
+        cy -= labelGap;
+        for (const line of chunkLines) {
+          page.drawText(line, { x: marginX + 8, y: cy, size: 10.5, font, color: ink });
+          cy -= answerLineH;
+        }
+
+        y -= chunkH + 6;
+        lineIdx += chunkLines.length;
+      }
+
       fieldsWritten += 1;
     }
 
@@ -1090,6 +1160,8 @@ async function appendCleanSummaryPages(params: {
 export async function generateFilledPdf({
   sourceBytes,
   sourceMime,
+  sourceOrigin,
+  sourceFilename,
   pageImages,
   schema,
   answers,
@@ -1140,6 +1212,8 @@ export async function generateFilledPdf({
 
   const quality = evaluateOverlayQuality({
     sourceMime,
+    sourceOrigin,
+    sourceFilename,
     schema,
     answers,
     layoutOverrides,
@@ -1148,12 +1222,9 @@ export async function generateFilledPdf({
     failedPages: extraFailedPages,
   });
 
+  // Safe packet is always the default in 'auto' mode; overlay is opt-in only.
   const effectiveMode: 'overlay' | 'safe_packet' =
-    exportMode === 'safe_packet'
-      ? 'safe_packet'
-      : exportMode === 'overlay'
-        ? 'overlay'
-        : quality.recommendedMode;
+    exportMode === 'overlay' ? 'overlay' : 'safe_packet';
 
   let acroformFilled = 0;
   let acroformOverwritesPrevented = 0;

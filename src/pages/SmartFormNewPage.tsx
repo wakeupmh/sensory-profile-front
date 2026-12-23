@@ -65,6 +65,7 @@ export default function SmartFormNewPage() {
         title,
         sourceFilename: inspected.sourceFile.name,
         sourceMime: inspected.sourceMime,
+        sourceOrigin: inspected.sourceOrigin,
         pageCount: inspected.pageCount,
         sizeBytes: inspected.sourceFile.size,
         acroformFields: inspected.acroformFields,
