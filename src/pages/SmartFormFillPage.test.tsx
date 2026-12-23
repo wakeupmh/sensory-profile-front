@@ -125,4 +125,16 @@ describe('SmartFormFillPage', () => {
       expect.objectContaining({ answersJson: expect.objectContaining({ q1: 'Léo' }) }),
     );
   });
+
+  it('shows a clear alert banner when one or more pages failed automatic reading', async () => {
+    api.smartFormApi.getSubmission.mockResolvedValue(
+      context({
+        ...uncompiled,
+        failedPages: [{ page: 3, reason: 'parse_error' }],
+      }),
+    );
+    renderPage();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/página\(s\) 3/i);
+  });
 });
