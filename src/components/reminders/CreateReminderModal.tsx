@@ -7,6 +7,8 @@ import GumroadButton from '../design-system/GumroadButton';
 import DictateButton from '../design-system/DictateButton';
 import GumroadModal from '../design-system/GumroadModal';
 import { GumroadText } from '../design-system/GumroadHeading';
+import NotifyHere from './NotifyHere';
+import { fromReminderWhen, toReminderWhen } from '../../utils/reminderDate';
 import type { CreateReminderPayload, ReminderPerson } from '../../types/reminders';
 import '../../styles/tasks.css';
 
@@ -25,6 +27,7 @@ export interface ReminderDraft {
   id: string;
   title: string;
   dueAt: string;
+  hasTime?: boolean;
   notes: string | null;
   assigneeUserId: string | null;
 }
@@ -64,23 +67,27 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
   const { t } = useTranslation();
   const toast = useToast();
   const [title, setTitle] = useState('');
-  const [dueAt, setDueAt] = useState('');
+  const [day, setDay] = useState('');
+  const [time, setTime] = useState('');
   const [notes, setNotes] = useState('');
   const [assigneeUserId, setAssigneeUserId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const reset = () => {
     setTitle('');
-    setDueAt('');
+    setDay('');
+    setTime('');
     setNotes('');
     setAssigneeUserId(null);
   };
 
-  // Abrir para editar traz o lembrete; a data fica no dia em UTC, como a lista mostra.
+  // Abrir para editar traz o lembrete, com o dia e a hora que a lista mostra.
   useEffect(() => {
     if (!isOpen || !editing) return;
     setTitle(editing.title);
-    setDueAt(editing.dueAt.slice(0, 10));
+    const when = fromReminderWhen(editing);
+    setDay(when.day);
+    setTime(when.time);
     setNotes(editing.notes ?? '');
     setAssigneeUserId(editing.assigneeUserId);
   }, [isOpen, editing]);
@@ -97,13 +104,13 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !dueAt) return;
+    if (!title.trim() || !day) return;
     setSubmitting(true);
     try {
       await onSubmit({
         childId,
         title: title.trim(),
-        dueAt: new Date(dueAt).toISOString(),
+        ...toReminderWhen(day, time),
         notes: notes.trim() || (editing ? null : undefined),
         ...(people.length > 0
           ? {
@@ -152,11 +159,21 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
               </label>
               <input id="reminder-data"
                 type="date"
-                value={dueAt}
-                onChange={(e) => setDueAt(e.target.value)}
+                value={day}
+                onChange={(e) => setDay(e.target.value)}
                 style={inputStyle}
                 required
               />
+            </div>
+            <div>
+              <label style={labelStyle} htmlFor="reminder-hora">{t('reminderTime.time')}</label>
+              <input id="reminder-hora"
+                type="time"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                style={inputStyle}
+              />
+              {time && <NotifyHere />}
             </div>
             <div>
               <label style={labelStyle} htmlFor="reminder-observacoes-500">
@@ -200,7 +217,7 @@ const CreateReminderModal: React.FC<CreateReminderModalProps> = ({ isOpen, onClo
               </fieldset>
             )}
             <Flex gap="2" mt="2">
-              <GumroadButton variant="primary" size="md" type="submit" disabled={submitting || !title.trim() || !dueAt}>
+              <GumroadButton variant="primary" size="md" type="submit" disabled={submitting || !title.trim() || !day}>
                 {submitting ? t('p2Reminders.modal.saving') : t('p2Reminders.modal.save')}
               </GumroadButton>
               <GumroadButton variant="secondary" size="md" type="button" onClick={handleClose}>

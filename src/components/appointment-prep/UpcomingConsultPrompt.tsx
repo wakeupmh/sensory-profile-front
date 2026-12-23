@@ -5,6 +5,7 @@ import { Flex } from '@radix-ui/themes';
 import { useAuthContext } from '../../context/AuthContext';
 import { appointmentApi } from '../../services/api';
 import type { MedicalAppointmentSummary } from '../../types/medical';
+import type { MomentSlotProps } from '../dashboard/momentSlot';
 import GumroadCard from '../design-system/GumroadCard';
 import { GumroadText } from '../design-system/GumroadHeading';
 import { colors, radii, spacing } from '../../theme/tokens';
@@ -14,11 +15,13 @@ export const PREP_WINDOW_DAYS = 3;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Home nudge: an appointment within the next 3 days → "Preparar consulta". */
-const UpcomingConsultPrompt = ({ childNames = {} }: { childNames?: Record<string, string> }) => {
+const UpcomingConsultPrompt = ({ childNames = {}, active = true, onAvailability }: { childNames?: Record<string, string> } & MomentSlotProps) => {
   const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
+  const reportRef = useRef(onAvailability);
+  reportRef.current = onAvailability;
   const [upcoming, setUpcoming] = useState<MedicalAppointmentSummary[]>([]);
 
   useEffect(() => {
@@ -34,15 +37,17 @@ const UpcomingConsultPrompt = ({ childNames = {} }: { childNames?: Record<string
         );
         if (!ctrl.signal.aborted) {
           setUpcoming([...page.data].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)));
+          reportRef.current?.(page.data.length > 0);
         }
       } catch {
         // A nudge is optional: a failure just hides it.
+        if (!ctrl.signal.aborted) reportRef.current?.(false);
       }
     })();
     return () => ctrl.abort();
   }, []);
 
-  if (upcoming.length === 0) return null;
+  if (!active || upcoming.length === 0) return null;
 
   return (
     <Flex direction="column" gap="2" style={{ marginBottom: spacing.lg }}>

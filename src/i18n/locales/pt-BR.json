@@ -1104,10 +1104,6 @@
       "rough": "revolto"
     }
   },
-  "nightTone": {
-    "showMore": "Mostrar mais",
-    "showLess": "Mostrar menos"
-  },
   "goalVoyage": {
     "title": "Metas",
     "subtitleOne": "O que {{name}} está aprendendo, um passo de cada vez",
@@ -1233,12 +1229,12 @@
         "body": "Arraste a vela até o humor de agora. Fica anotado na hora, e desfazer é um toque."
       },
       "children": {
-        "title": "As crianças",
-        "body": "Cada criança tem seu perfil, com tudo o que você e a equipe registram."
+        "title": "A tela da criança",
+        "body": "Tudo num lugar só: saúde, escola, papéis e o que você já contou. Só aparece o que tem conteúdo."
       },
       "logs": {
-        "title": "Registrar",
-        "body": "Sono, alimentação, crises e o que mais importar: com um toque, falando ou passando o turno. Aos poucos, os registros mostram padrões."
+        "title": "Contar",
+        "body": "Fale, escreva ou toque no que aconteceu. A Vela separa sono, comida, crises e lembretes, e você confere antes de guardar."
       },
       "more": {
         "title": "O que você precisa agora",

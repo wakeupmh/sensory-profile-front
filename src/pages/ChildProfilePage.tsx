@@ -1,28 +1,23 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, DropdownMenu, Flex } from '@radix-ui/themes';
 import {
-  ArrowLeftIcon,
   Pencil1Icon,
   Share1Icon,
   GroupIcon,
   BadgeIcon,
   ChatBubbleIcon,
   ActivityLogIcon,
-  CalendarIcon,
   DownloadIcon,
   FaceIcon, IdCardIcon,
   DotsHorizontalIcon,
-  BarChartIcon,
-  TargetIcon,
-  ArchiveIcon,
-  LoopIcon,
+  PersonIcon,
 } from '@radix-ui/react-icons';
 import { childApi, dataExportApi } from '../services/api';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { borders, colors, spacing, tapTargetStyle } from '../theme/tokens';
+import { borders, colors, spacing } from '../theme/tokens';
 import GumroadCard from '../components/design-system/GumroadCard';
 import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
@@ -30,7 +25,10 @@ import GumroadModal from '../components/design-system/GumroadModal';
 import { SKIES, waveSvg } from '../components/smart-forms/conversation/SkyVoyage';
 import { dayPart } from '../components/smart-forms/conversation/companion';
 import { ErrorState } from '../components/domain/ErrorState';
-import DomainStatsCard from '../components/child-profile/DomainStatsCard';
+import ChildShelfList from '../components/child-profile/ChildShelfList';
+import FoldSection from '../components/child-profile/FoldSection';
+import { shelfOf } from '../components/child-profile/childShelf';
+import { rememberChild, useMyChild } from '../hooks/useMyChild';
 import UnifiedTimeline from '../components/child-profile/UnifiedTimeline';
 import BehaviorInsightsPanel from '../components/behavior-insights/BehaviorInsightsPanel';
 import PatternsCard from '../components/behavior-insights/PatternsCard';
@@ -42,8 +40,6 @@ import { formatLocalDate } from '../utils/date';
 import { apiErrorDetail } from '../utils/apiError';
 import type { ChildProfile } from '../types/child';
 import SectionHint from '../components/hints/SectionHint';
-
-const PERIOD_OPTIONS = [30, 60, 90];
 
 function childProfileToFormValue(profile: ChildProfile): ChildFormValue {
   return {
@@ -57,12 +53,11 @@ function childProfileToFormValue(profile: ChildProfile): ChildFormValue {
 
 const ChildProfilePage = () => {
   const { childId } = useParams<{ childId: string }>();
-  const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const [part] = useState(() => dayPart(new Date()));
   const sky = SKIES[part];
   const skyInk = part === 'dusk' || part === 'night' ? '#FFFFFF' : '#0A0A1A';
-  const { getToken } = useAuthContext();
+  const { getToken, session } = useAuthContext();
   const toast = useToast();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
@@ -70,7 +65,9 @@ const ChildProfilePage = () => {
   const [profile, setProfile] = useState<ChildProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [periodDays, setPeriodDays] = useState(30);
+  const [reminderSignal, setReminderSignal] = useState(0);
+  const { children: siblings } = useMyChild();
+  const userId = session?.user?.id;
   const [briefModalOpen, setBriefModalOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
 
@@ -96,11 +93,10 @@ const ChildProfilePage = () => {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [discardModalOpen, setDiscardModalOpen] = useState(false);
 
-  // Só a resposta do pedido mais recente vale: trocar o período rápido cancela
-  // o pedido anterior e evita sobrescrever a resposta nova com uma antiga.
+  // Só a resposta do pedido mais recente vale.
   const latestRequest = useRef(0);
   const fetchAbortRef = useRef<AbortController | null>(null);
-  const fetchProfile = useCallback(async (period: number) => {
+  const fetchProfile = useCallback(async () => {
     if (!childId) return;
     fetchAbortRef.current?.abort();
     const ctrl = new AbortController();
@@ -111,25 +107,23 @@ const ChildProfilePage = () => {
       setError(null);
       const token = await getTokenRef.current();
       if (ctrl.signal.aborted || request !== latestRequest.current) return;
-      const data = await childApi.getProfile(childId, token, period, ctrl.signal);
-      if (!ctrl.signal.aborted && request === latestRequest.current) setProfile(data);
+      const data = await childApi.getProfile(childId, token, undefined, ctrl.signal);
+      if (ctrl.signal.aborted || request !== latestRequest.current) return;
+      setProfile(data);
+      rememberChild(userId, childId);
     } catch {
       if (!ctrl.signal.aborted && request === latestRequest.current) setError(t('p1Profile.errLoad'));
     } finally {
       if (!ctrl.signal.aborted && request === latestRequest.current) setLoading(false);
     }
-  }, [childId, t]);
+  }, [childId, t, userId]);
 
   useEffect(() => {
-    fetchProfile(periodDays);
+    fetchProfile();
     return () => {
       fetchAbortRef.current?.abort();
     };
-  }, [fetchProfile, periodDays]);
-
-  const handlePeriodChange = (days: number) => {
-    setPeriodDays(days);
-  };
+  }, [fetchProfile]);
 
   const handleStartEdit = () => {
     if (!profile) return;
@@ -174,7 +168,7 @@ const ChildProfilePage = () => {
       await childApi.update(childId, payload, token);
       setIsEditing(false);
       setEditBaseline(null);
-      await fetchProfile(periodDays);
+      await fetchProfile();
     } catch (err) {
       setSaveError(apiErrorDetail(err) ?? t('p1Profile.errSave'));
     } finally {
@@ -182,30 +176,30 @@ const ChildProfilePage = () => {
     }
   };
 
-  const stats = profile?.stats;
+  const shelf = profile ? shelfOf(profile) : null;
   const child = profile?.child;
 
   return (
     <Box>
-      {/* Back button */}
-      <Box style={{ marginBottom: spacing.md }}>
-        <GumroadButton variant="secondary" size="sm" onClick={() => navigate('/children')}>
-          <ArrowLeftIcon aria-hidden="true" />
-          {t('p1Profile.back')}
-        </GumroadButton>
-      </Box>
+      {siblings.length > 1 && (
+        <nav className="child-switch" aria-label={t('sky.whichChild')}>
+          {siblings.map((c) => (
+            <Link key={c.id} to={`/children/${c.id}`} aria-current={c.id === childId ? 'page' : undefined}>{c.name.trim().split(/\s+/)[0]}</Link>
+          ))}
+        </nav>
+      )}
 
       <SectionHint id="child">{t('hints.child')}</SectionHint>
       {/* Error */}
       {error && (
         <Box mb="5">
-          <ErrorState message={error} onRetry={() => fetchProfile(periodDays)} retryLabel={t('p1Common.retry')} />
+          <ErrorState message={error} onRetry={() => fetchProfile()} retryLabel={t('p1Common.retry')} />
         </Box>
       )}
 
       {loading ? (
         <ChildProfileSkeleton />
-      ) : profile && child ? (
+      ) : profile && child && shelf ? (
         <>
           {/* Header card */}
           <GumroadCard
@@ -253,13 +247,13 @@ const ChildProfilePage = () => {
               </Box>
               {!isEditing && (
                 <Flex gap="2" wrap="wrap">
-                  <GumroadButton variant="secondary" size="md" onClick={handleStartEdit}>
+                  <GumroadButton variant="secondary" size="md" onClick={handleStartEdit} style={{ background: 'transparent', color: skyInk, border: `1.5px solid ${skyInk}` }}>
                     <Pencil1Icon aria-hidden="true" />
                     {t('p1Profile.edit')}
                   </GumroadButton>
                   <DropdownMenu.Root>
                     <DropdownMenu.Trigger>
-                      <GumroadButton variant="secondary" size="md">
+                      <GumroadButton variant="secondary" size="md" style={{ background: 'transparent', color: skyInk, border: `1.5px solid ${skyInk}` }}>
                         <DotsHorizontalIcon aria-hidden="true" />
                         {t('p1Profile.moreOptions')}
                       </GumroadButton>
@@ -281,6 +275,16 @@ const ChildProfilePage = () => {
                           </Link>
                         </DropdownMenu.Item>
                       ))}
+                      <DropdownMenu.Item style={{ minHeight: 44, gap: 8, fontSize: 15 }} disabled={exporting} onSelect={() => void handleExportData()}>
+                        <DownloadIcon aria-hidden="true" />
+                        {t('p1Profile.export')}
+                      </DropdownMenu.Item>
+                      <DropdownMenu.Item asChild style={{ minHeight: 44, gap: 8, fontSize: 15 }}>
+                        <Link to="/children">
+                          <PersonIcon aria-hidden="true" />
+                          {t('childHub.allChildren')}
+                        </Link>
+                      </DropdownMenu.Item>
                     </DropdownMenu.Content>
                   </DropdownMenu.Root>
                 </Flex>
@@ -362,158 +366,50 @@ const ChildProfilePage = () => {
             </Flex>
           </GumroadModal>
 
-          {/* Reminders */}
-          {childId && (
-            <Box style={{ marginBottom: spacing.lg }}>
-              <RemindersWidget childId={childId} />
-            </Box>
+          {!isEditing && (
+            <>
+              <RemindersWidget childId={child.id} onlyWithContent={{ createSignal: reminderSignal }} />
+              <Box mt="5">
+                <ChildShelfList childId={child.id} childName={child.name} shelf={shelf} onAddReminder={() => setReminderSignal((n) => n + 1)} />
+              </Box>
+
+              <section className="child-show" aria-labelledby="child-show">
+                <h2 id="child-show">{t('childHub.show')}</h2>
+                <ul className="child-list">
+                  <li>
+                    <button type="button" className="vela-row-link child-row__button" onClick={() => setBriefModalOpen(true)}>
+                      <span className="child-row__title">{t('p1Profile.prepConsult')}</span>
+                      <span className="child-row__facts">{t('childHub.consultHint')}</span>
+                    </button>
+                  </li>
+                  <li>
+                    <Link to={`/children/${child.id}/turno`} className="vela-row-link">
+                      <span className="child-row__title">{t('handoff.title')}</span>
+                      <span className="child-row__facts">{t('childHub.handoffHint')}</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to={`/consolidated/${child.id}`} className="vela-row-link">
+                      <span className="child-row__title">{t('childHub.report')}</span>
+                      <span className="child-row__facts">{t('childHub.reportHint')}</span>
+                    </Link>
+                  </li>
+                </ul>
+              </section>
+
+              {shelf.logs > 0 && (
+                <FoldSection title={t('childHub.patterns')} hint={t('childHub.patternsHint')}>
+                  <PatternsCard childId={child.id} />
+                  <BehaviorInsightsPanel childId={child.id} />
+                </FoldSection>
+              )}
+              {Object.values(shelf).some((n) => n > 0) && (
+                <FoldSection title={t('p1Profile.timeline')} hint={t('childHub.timelineHint')}>
+                  <UnifiedTimeline childId={child.id} />
+                </FoldSection>
+              )}
+            </>
           )}
-
-          {/* Period selector */}
-          <Box style={{ marginBottom: spacing.lg }}>
-            <GumroadText level="body-sm" as="p" color={colors['ink-muted']} style={{ marginBottom: spacing.xs, fontWeight: 600 }}>
-              {t('p1Profile.periodLabel')}
-            </GumroadText>
-            <Flex gap="2" wrap="wrap">
-              {PERIOD_OPTIONS.map((days) => (
-                <button
-                  key={days}
-                  type="button"
-                  aria-pressed={periodDays === days}
-                  onClick={() => handlePeriodChange(days)}
-                  style={tapTargetStyle}
-                >
-                  <span
-                    style={{
-                      padding: '6px 16px',
-                      border: borders.default,
-                      borderRadius: '9999px',
-                      fontFamily: 'Inter, sans-serif',
-                      fontSize: '13px',
-                      fontWeight: 600,
-                      backgroundColor: periodDays === days ? colors.ink : 'transparent',
-                      color: periodDays === days ? colors.canvas : colors.ink,
-                      transition: 'background-color 0.12s ease, border-color 0.12s ease',
-                    }}
-                  >
-                    {t('p1Profile.days', { count: days })}
-                  </span>
-                </button>
-              ))}
-            </Flex>
-          </Box>
-
-          {/* Stats grid */}
-          {stats && (
-            <Box style={{ marginBottom: spacing.lg }}>
-              <GumroadHeading level="title-lg" as="h2" style={{ marginBottom: spacing.md }}>
-                {t('p1Profile.summary')}
-              </GumroadHeading>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
-                  gap: '12px',
-                }}
-              >
-                <DomainStatsCard
-                  label={t('p1Profile.assessments')}
-                  count={stats.assessmentCount}
-                  icon="🧠"
-                  href={`/dashboard?childId=${childId}`}
-                  accentColor="#C7B8FF"
-                />
-                <DomainStatsCard
-                  label={t('p1Profile.logs')}
-                  count={stats.logCount}
-                  icon="📋"
-                  href={`/logs?childId=${childId}`}
-                  accentColor="#FFD93D"
-                />
-                <DomainStatsCard
-                  label={t('p1Profile.sessions')}
-                  count={stats.therapySessionCount}
-                  icon="💉"
-                  href={`/therapy?childId=${childId}`}
-                  accentColor="#4ECDC4"
-                />
-                <DomainStatsCard
-                  label={t('p1Profile.medications')}
-                  count={stats.activeMedicationCount}
-                  icon="💊"
-                  href={`/medical?childId=${childId}`}
-                  accentColor="#FF6B6B"
-                />
-                <DomainStatsCard
-                  label={t('p1Profile.milestones')}
-                  count={stats.achievedMilestoneCount}
-                  icon="🌱"
-                  href={`/evolucao?aba=desenvolvimento&childId=${childId}`}
-                  accentColor="#B8F0C7"
-                />
-                <DomainStatsCard
-                  label={t('p1Profile.eduPlans')}
-                  count={stats.educationPlanCount}
-                  icon="🎒"
-                  href={`/education?childId=${childId}`}
-                  accentColor="#A3D4FF"
-                />
-              </div>
-            </Box>
-          )}
-
-          {/* Quick actions */}
-          <Flex gap="3" wrap="wrap" style={{ marginBottom: spacing.xl }}>
-            <GumroadButton variant="primary" size="md" asChild>
-              <Link to={`/consolidated/${childId}`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <BarChartIcon aria-hidden="true" /> {t('p1Profile.consolidated')}
-              </Link>
-            </GumroadButton>
-            <GumroadButton variant="secondary" size="md" asChild>
-              <Link to={`/evolucao?aba=metas&childId=${childId}`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <TargetIcon aria-hidden="true" /> {t('p1Profile.goals')}
-              </Link>
-            </GumroadButton>
-            <GumroadButton variant="secondary" size="md" asChild>
-              <Link to={`/documents?childId=${childId}`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <ArchiveIcon aria-hidden="true" /> {t('p1Profile.documents')}
-              </Link>
-            </GumroadButton>
-            <GumroadButton variant="secondary" size="md" onClick={() => setBriefModalOpen(true)}>
-              <CalendarIcon aria-hidden="true" />
-              {t('p1Profile.prepConsult')}
-            </GumroadButton>
-            <GumroadButton variant="secondary" size="md" asChild>
-              <Link to={`/children/${childId}/turno`} style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <LoopIcon aria-hidden="true" /> {t('handoff.title')}
-              </Link>
-            </GumroadButton>
-            <GumroadButton variant="secondary" size="md" onClick={handleExportData} disabled={exporting}>
-              <DownloadIcon aria-hidden="true" />
-              {exporting ? t('p1Profile.exporting') : t('p1Profile.export')}
-            </GumroadButton>
-          </Flex>
-
-          {/* Behavior insights */}
-          {childId && (
-            <Box style={{ marginBottom: spacing.xl }}>
-              <BehaviorInsightsPanel childId={childId} />
-            </Box>
-          )}
-
-          {childId && (
-            <Box style={{ marginBottom: spacing.xl }}>
-              <PatternsCard childId={childId} />
-            </Box>
-          )}
-
-          {/* Timeline */}
-          <Box>
-            <GumroadHeading level="title-lg" as="h2" style={{ marginBottom: spacing.md }}>
-              {t('p1Profile.timeline')}
-            </GumroadHeading>
-            {childId && <UnifiedTimeline childId={childId} />}
-          </Box>
         </>
       ) : !error ? (
         <GumroadCard color="cream" shadow="md" padding="xl" style={{ textAlign: 'center' }}>

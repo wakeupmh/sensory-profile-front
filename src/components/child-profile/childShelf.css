@@ -1,0 +1,19 @@
+/* A tela da criança: linhas de caderno, só com o que tem conteúdo. */
+.child-shelf, .child-show { margin-bottom: 32px; }
+.child-list { list-style: none; margin: 0; padding: 0; }
+.child-row__title { font-size: 17px; font-weight: 700; color: var(--color-ink); }
+.child-row__facts { font-size: 15px; line-height: 1.4; color: var(--color-ink-muted); }
+.child-row__button { width: 100%; border-left: 0; border-right: 0; border-bottom: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.child-shelf__empty p { margin: 0; max-width: 42ch; font-size: 16px; line-height: 1.5; color: var(--color-ink-muted); }
+.child-shelf__empty a { display: inline-flex; align-items: center; }
+.child-show h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--color-ink-muted); }
+.child-switch { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+.child-switch a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border-subtle); color: var(--color-ink); font-weight: 600; text-decoration: none; }
+.child-switch a[aria-current="page"] { background: var(--color-ink); color: var(--color-canvas); }
+.child-fold { border-top: 1px solid var(--color-border-subtle); }
+.child-fold > summary { position: relative; display: flex; flex-direction: column; gap: 2px; justify-content: center; min-height: 56px; padding: 12px 28px 12px 0; cursor: pointer; list-style: none; }
+.child-fold > summary::-webkit-details-marker { display: none; }
+.child-fold > summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 8px; height: 8px; border-right: 1.5px solid var(--color-ink-muted); border-bottom: 1.5px solid var(--color-ink-muted); transform: translateY(-70%) rotate(45deg); }
+.child-fold[open] > summary::after { transform: translateY(-30%) rotate(-135deg); }
+.child-fold > summary:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.child-fold__body { padding: 8px 0 24px; display: flex; flex-direction: column; gap: 24px; }

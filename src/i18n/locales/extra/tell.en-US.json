@@ -1,0 +1,53 @@
+{
+  "tell": {
+    "nav": "Tell",
+    "more": "More",
+    "write": "I would rather write",
+    "tapTitle": "Or tap what happened",
+    "diary": "See what I already told",
+    "bottles": "Your bottles",
+    "ask": {
+      "sleep": "How was the night?",
+      "mood": "How is it now?",
+      "food": "How was the meal?"
+    },
+    "kinds": {
+      "sleep": "Sleep",
+      "mood": "Mood",
+      "food": "Food",
+      "toileting": "Toilet",
+      "crisis": "Crisis"
+    },
+    "reply": {
+      "food": "{{food}}: accepted today. Last time it was refused.",
+      "nights": "{{nights}} good nights in a row.",
+      "lighter": "Yesterday was hard. Today feels lighter.",
+      "betterNight": "This night was better than the last one.",
+      "foodAndSleep": "The last time food was refused, the night had also been bad.",
+      "afterHard": "The last hard day was {{day}}. The next day was already better.",
+      "ateAgain": "Last time it was refused. This time it went well."
+    },
+    "today": {
+      "title": "For today",
+      "yesterday": "Left from yesterday",
+      "done": "Done",
+      "doneAria": "Done: {{title}}",
+      "error": "Could not mark it. Try again.",
+      "all": "See the reminders"
+    },
+    "amount": {
+      "1": "Refused",
+      "2": "Ate a little",
+      "3": "Ate well"
+    },
+    "dose": {
+      "last": "Last dose noted: {{when}}. Check before keeping another.",
+      "unknown": "Could not check whether a dose is already noted.",
+      "needTime": "Say when the dose was given. It can be noted up to 24 hours later."
+    },
+    "days": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    }
+  }
+}

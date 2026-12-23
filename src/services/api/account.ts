@@ -38,6 +38,7 @@ export interface RawUpcomingReminderItem {
   childId: string;
   title: string;
   dueAt: string;
+  hasTime?: boolean;
   resourceType: string | null;
   resourceId: string | null;
   /** Presente quando o feed traz o responsável (lembretes manuais). */
@@ -64,6 +65,7 @@ export function toUpcomingReminder(raw: RawUpcomingReminderItem): UpcomingRemind
     origin: raw.source === 'custom' ? 'manual' : (DERIVED_TYPE_TO_ORIGIN[raw.type] ?? 'manual'),
     status: 'pending',
   };
+  if (raw.hasTime) item.hasTime = true;
   if (raw.assigneeUserId !== undefined) item.assigneeUserId = raw.assigneeUserId;
   if (raw.assigneeName !== undefined) item.assigneeName = raw.assigneeName;
   return item;

@@ -1,7 +1,7 @@
 /* --- Conta pra Vela --- */
 .speech { max-width: 640px; margin-inline: auto; }
 .speech__lead { margin: 6px 0 0; font-size: 16px; line-height: 1.45; color: var(--color-ink-muted); }
-.talk { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 44px 0 20px; text-align: center; }
+.talk { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 0 14px; text-align: center; }
 .talk__button {
   position: relative; width: 132px; height: 132px; border-radius: 50%; border: 0; cursor: pointer; margin-bottom: 14px;
   display: grid; place-items: center; color: #fff; background: linear-gradient(180deg, #2b87a3, #1d5f78);
@@ -52,6 +52,7 @@
 .speech-card__pair input { width: 100%; min-width: 0; appearance: none; -webkit-appearance: none; }
 .speech-card__pair input[aria-invalid="true"] { border-color: var(--color-error); }
 .speech-card__existing { margin: 8px 0 0 38px; padding: 8px 12px; border-radius: 10px; background: var(--color-accent-soft); font-size: 14px; line-height: 1.4; color: var(--color-ink); }
+.speech-card__notify { margin-left: 38px; }
 .speech-card__problem { margin: 6px 0 0 38px; font-size: 14px; color: var(--color-error); }
 .speech-card__done { margin: 4px 0 0 38px; font-size: 14px; color: var(--color-ink-muted); }
 .speech__rest { margin-top: 12px; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--color-border); color: var(--color-ink); }
@@ -59,8 +60,40 @@
 .speech__rest label { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; margin-top: 12px; cursor: pointer; }
 .speech__rest input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #1d5f78; }
 .speech__actions { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 20px; }
-.home-quick__talk {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; text-decoration: none;
-  font-weight: 700; color: #fff; background: linear-gradient(180deg, #2b87a3, #1d5f78);
+/* --- Contar: os toques, o convite a escrever e a resposta --- */
+.tell-taps { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tell-taps__title { margin: 0 0 8px; font-size: 15px; color: var(--color-ink-muted); }
+.tell-taps__row { display: flex; gap: 8px; width: 100%; justify-content: center; }
+.tell-tap {
+  flex: 1 1 0; min-width: 0; max-width: 92px; min-height: 72px; padding: 8px 2px; border-radius: 18px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--color-border-subtle); background: var(--color-surface); color: var(--color-ink); font: inherit;
 }
-.home-quick__talk:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.tell-tap--word { max-width: 130px; min-height: 56px; font-weight: 600; font-size: 16px; }
+.tell-tap:active { transform: scale(0.97); }
+.tell-tap:disabled { opacity: 0.6; cursor: progress; }
+.tell-tap:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.tell-tap__emoji { font-size: 26px; line-height: 1; }
+.tell-tap__label { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tell-write { display: flex; flex-direction: column; align-items: center; }
+.tell-write .speech__muted { text-align: center; max-width: 40ch; margin-top: 0; }
+.tell-more { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--color-border-subtle); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; }
+.tell-more a { display: inline-flex; align-items: center; min-height: 44px; }
+.vela-reply { margin: 14px 0 0; font-family: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif; font-size: 23px; line-height: 1.35; color: var(--color-ink); text-wrap: balance; }
+@keyframes vela-reply-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion="true"]) .vela-reply { animation: vela-reply-in 0.7s ease-out both; }
+}
+/* Telas baixas (iPhone SE e parecidos): o microfone encolhe para os toques caberem sem rolar. */
+@media (max-height: 760px) {
+  /* A frase sob o microfone já diz que nada é guardado sem confirmar. */
+  .speech__intro { display: none; }
+  .talk { padding: 12px 0 4px; }
+  .talk__button { width: 92px; height: 92px; margin-bottom: 8px; }
+  .tell-taps { margin-top: 4px; }
+  .tell-taps__title { margin-bottom: 4px; }
+  .tell-tap { min-height: 60px; }
+}
+@media (max-width: 385px) {
+  .tell-tap__label { font-size: 12px; letter-spacing: -0.01em; }
+}

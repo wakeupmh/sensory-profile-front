@@ -7,21 +7,26 @@ import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
 import { reminderApi } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import type { AssignedReminder } from '../../types/reminders';
-import { formatUtcDay } from '../../utils/date';
+import { compareReminderWhen, formatReminderWhen, fromReminderWhen } from '../../utils/reminderDate';
+import type { MomentSlotProps } from '../dashboard/momentSlot';
+import { todayLocal } from '../../utils/date';
 import { spacing } from '../../theme/tokens';
 import '../../styles/tasks.css';
 
 /**
  * "Combinado com você": lembretes que ficaram com a pessoa logada, de qualquer
- * criança que ela acompanha. Ainda não montado em nenhuma tela (Home fica com
- * outro lote); exportado para ser encaixado depois.
+ * criança que ela acompanha.
+ *
+ * `quiet`: na Home, só o que vence até amanhã, e nada de vazio, carregando ou erro.
  */
-/** `quiet`: na Home, só aparece quando há algo combinado (nada de vazio, carregando ou erro). */
-const AssignedToMeCard: React.FC<{ quiet?: boolean }> = ({ quiet = false }) => {
+const AssignedToMeCard: React.FC<{ quiet?: boolean } & MomentSlotProps> = ({ quiet = false, active = true, onAvailability }) => {
   const { t, i18n } = useTranslation();
   const { getToken } = useAuthContext();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
+
+  const reportRef = useRef(onAvailability);
+  reportRef.current = onAvailability;
 
   const [items, setItems] = useState<AssignedReminder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,13 +39,18 @@ const AssignedToMeCard: React.FC<{ quiet?: boolean }> = ({ quiet = false }) => {
     setLoadError(false);
     try {
       const token = await getTokenRef.current();
-      setItems(await reminderApi.assignedToMe(token));
+      const now = new Date();
+      const tomorrow = todayLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+      const mine = (await reminderApi.assignedToMe(token)).filter((r) => !quiet || fromReminderWhen(r).day <= tomorrow);
+      setItems(mine.sort(compareReminderWhen));
+      reportRef.current?.(mine.length > 0);
     } catch {
       setLoadError(true);
+      reportRef.current?.(false);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [quiet]);
 
   useEffect(() => {
     load();
@@ -60,7 +70,7 @@ const AssignedToMeCard: React.FC<{ quiet?: boolean }> = ({ quiet = false }) => {
     }
   };
 
-  if (quiet && (loading || loadError || items.length === 0)) return null;
+  if (!active || (quiet && (loading || loadError || items.length === 0))) return null;
 
   return (
     <GumroadCard color="cream" shadow="md" padding="lg" style={{ marginBottom: spacing.lg }}>
@@ -83,7 +93,7 @@ const AssignedToMeCard: React.FC<{ quiet?: boolean }> = ({ quiet = false }) => {
               <div className="tasks-mine__body">
                 <GumroadText level="body-sm" as="p" style={{ fontWeight: 600, wordBreak: 'break-word' }}>{item.title}</GumroadText>
                 <GumroadText level="caption" as="p" style={{ opacity: 0.7 }}>
-                  {t('tasks.mine.childAndDate', { child: item.childFirstName, date: formatUtcDay(item.dueAt, i18n.language) })}
+                  {t('tasks.mine.childAndDate', { child: item.childFirstName, date: formatReminderWhen(item, i18n.language) })}
                 </GumroadText>
               </div>
               <GumroadButton

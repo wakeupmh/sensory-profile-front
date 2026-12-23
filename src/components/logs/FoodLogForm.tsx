@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flex, Box } from '@radix-ui/themes';
 import { borders, colors, shadows, radii, fonts, spacing } from '../../theme/tokens';
+import '../../styles/tasks.css';
 import GumroadButton from '../design-system/GumroadButton';
 import type { FoodData } from '../../types/logs';
 
@@ -44,6 +45,7 @@ export default function FoodLogForm({ onSubmit, isLoading, initial }: FoodLogFor
   const { t } = useTranslation();
   const uid = useId();
   const [meal, setMeal] = useState<FoodData['meal'] | null>(initial?.meal ?? null);
+  const [amount, setAmount] = useState<FoodData['amount']>(initial?.amount);
   const [accepted, setAccepted] = useState((initial?.accepted ?? []).join(', '));
   const [refused, setRefused] = useState((initial?.refused ?? []).join(', '));
 
@@ -53,6 +55,7 @@ export default function FoodLogForm({ onSubmit, isLoading, initial }: FoodLogFor
     const refusedList = parseList(refused);
     const data: FoodData = {
       ...(meal ? { meal } : {}),
+      ...(amount ? { amount } : {}),
       ...(acceptedList.length > 0 ? { accepted: acceptedList } : {}),
       ...(refusedList.length > 0 ? { refused: refusedList } : {}),
     };
@@ -87,6 +90,17 @@ export default function FoodLogForm({ onSubmit, isLoading, initial }: FoodLogFor
                 }}
               >
                 {t(`p2Logs.food.${value}`)}
+              </button>
+            ))}
+          </Flex>
+        </Box>
+
+        <Box>
+          <div id={`${uid}-n`} style={labelStyle}>{t('tell.ask.food')}</div>
+          <Flex gap="2" wrap="wrap" role="group" aria-labelledby={`${uid}-n`}>
+            {([3, 2, 1] as const).map((value) => (
+              <button key={value} type="button" className="tasks-chip press-in" aria-pressed={amount === value} onClick={() => setAmount(amount === value ? undefined : value)}>
+                {t(`tell.amount.${value}`)}
               </button>
             ))}
           </Flex>

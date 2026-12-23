@@ -59,12 +59,10 @@ test('live dictation: words appear while speaking and the polished text fills th
     });
   });
 
-  await page.goto('/logs');
-  await page.getByRole('button', { name: 'Novo registro' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Registro rápido' });
-  await sheet.getByRole('button', { name: /Humor/ }).click();
-  await sheet.getByRole('button', { name: 'Bem', exact: true }).click();
-  await page.getByRole('button', { name: 'Adicionar detalhes' }).click();
+  await page.goto('/falar');
+  await page.getByRole('button', { name: 'Humor' }).click();
+  await page.getByRole('button', { name: 'Bem', exact: true }).click();
+  await page.getByRole('link', { name: 'Adicionar detalhes' }).click();
   const form = page.getByRole('dialog');
 
   await form.getByRole('button', { name: /Ditar/i }).click();
@@ -100,12 +98,10 @@ test('when the live link is refused, dictation falls back to uploading the recor
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: { id: 'v1', status: 'ready', transcript: 'Veio do arquivo.' } }) }),
   );
 
-  await page.goto('/logs');
-  await page.getByRole('button', { name: 'Novo registro' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Registro rápido' });
-  await sheet.getByRole('button', { name: /Humor/ }).click();
-  await sheet.getByRole('button', { name: 'Bem', exact: true }).click();
-  await page.getByRole('button', { name: 'Adicionar detalhes' }).click();
+  await page.goto('/falar');
+  await page.getByRole('button', { name: 'Humor' }).click();
+  await page.getByRole('button', { name: 'Bem', exact: true }).click();
+  await page.getByRole('link', { name: 'Adicionar detalhes' }).click();
   const form = page.getByRole('dialog');
 
   await form.getByRole('button', { name: /Ditar/i }).click();

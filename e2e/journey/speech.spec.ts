@@ -69,10 +69,10 @@ test('talk, check, save: each thing said goes to its place', async ({ page, api 
   api.logs.push({ id: 'old', childId: CHILD.id, logType: 'sleep', occurredAt: now, data: { quality: 3 }, notes: null, createdAt: now, updatedAt: now, attachments: [] });
 
   await page.goto('/dashboard');
-  await page.getByRole('link', { name: 'Conta pra Vela' }).waitFor();
+  await page.getByRole('link', { name: 'Contar' }).first().waitFor();
   if (SHOTS) await page.waitForTimeout(1500);
   await shot('0-inicio');
-  await page.getByRole('link', { name: 'Conta pra Vela' }).click();
+  await page.getByRole('navigation', { name: 'Navegação inferior' }).getByRole('link', { name: 'Contar' }).click();
   await page.getByRole('button', { name: 'Toque e fale' }).waitFor();
   if (SHOTS) await page.waitForTimeout(700);
   await shot('1-falar');

@@ -24,8 +24,7 @@
     "loadError": "Não deu para carregar suas garrafas.",
     "quick": {
       "label": "Atalhos",
-      "crisis": "Crise agora",
-      "keep": "Guardar um momento"
+      "crisis": "Crise agora"
     },
     "calmLink": "Tem uma garrafa sua na praia",
     "ashore": {

@@ -24,7 +24,15 @@ export interface ChildProfile {
     achievedMilestoneCount: number;
     educationPlanCount: number;
   };
+  /** Quanto existe em cada lugar, desde sempre. Falta em servidores antigos. */
+  shelf?: ChildShelf;
 }
+
+export type ChildShelf = Record<
+  | 'logs' | 'assessments' | 'medications' | 'conditions' | 'appointments' | 'therapySessions' | 'educationPlans'
+  | 'schoolMessages' | 'goals' | 'learnings' | 'milestones' | 'documents' | 'forms',
+  number
+>;
 
 export interface PaginatedTimeline {
   data: TimelineEvent[];

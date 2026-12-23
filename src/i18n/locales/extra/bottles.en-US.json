@@ -24,8 +24,7 @@
     "loadError": "Could not load your bottles.",
     "quick": {
       "label": "Shortcuts",
-      "crisis": "Crisis now",
-      "keep": "Keep a moment"
+      "crisis": "Crisis now"
     },
     "calmLink": "One of your bottles is on the beach",
     "ashore": {

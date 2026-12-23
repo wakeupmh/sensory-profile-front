@@ -248,14 +248,6 @@ export default function CrisePage() {
                   onInteract={() => setFrozen((f) => f ?? ranked)}
                 />
               </>
-            ) : strategies.length === 0 ? (
-              <section aria-labelledby="crise-calm-title" className="crise-stack">
-                <h2 id="crise-calm-title" className="crise-h2">{t('papeis.crise.strategiesTitle')}</h2>
-                <p className="crise-body">{t('papeis.crise.emptyStrategies')}</p>
-                <Link to={`/children/${encodeURIComponent(child.id)}`} className="crise-btn">
-                  {t('papeis.crise.profileLink')}
-                </Link>
-              </section>
             ) : null}
 
             {triggers.length > 0 && (
@@ -283,6 +275,11 @@ export default function CrisePage() {
               <button type="button" className="crise-btn" onClick={() => setBreathing(true)}>
                 {t('papeis.crise.breathe')}
               </button>
+            )}
+
+            {/* Sem nada anotado, nada a fazer agora: o "Acabou" pergunta o que ajudou e guarda. */}
+            {stage === 'live' && strategies.length === 0 && (
+              <p className="crise-muted">{t('papeis.crise.emptyStrategies')}</p>
             )}
 
             {stage === 'live' && <SafetyPanel />}

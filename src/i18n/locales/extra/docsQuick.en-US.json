@@ -43,7 +43,7 @@
         "eyebrow": "Assisted reading",
         "title": "Progress reports & reviews",
         "subtitle": "Upload therapy, school, or medical reports — Vela reads the PDF, summarizes it in plain language, and helps update the profile in 1 tap.",
-        "cta": "Upload report"
+        "cta": "Upload file"
       },
       "filters": {
         "ariaLabel": "Filter reports by specialty",

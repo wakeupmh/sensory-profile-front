@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { PRIMARY_ITEMS, MORE_GROUPS, isNavItemActive } from './navConfig';
 
-const all = [...PRIMARY_ITEMS, ...MORE_GROUPS.flatMap((g) => g.items)];
-const activeFor = (pathname: string) => all.filter((i) => isNavItemActive(pathname, i)).map((i) => i.path);
+const tabFor = (pathname: string) => PRIMARY_ITEMS.filter((i) => isNavItemActive(pathname, i)).map((i) => i.path);
+const activeFor = (pathname: string) => MORE_GROUPS.flatMap((g) => g.items).filter((i) => isNavItemActive(pathname, i)).map((i) => i.path);
 const moreItems = () => MORE_GROUPS.flatMap((g) => g.items);
 
 describe('navConfig', () => {
-  it('marca apenas um item por rota', () => {
+  it('marca apenas um item do menu por rota', () => {
     for (const p of [
-      '/dashboard', '/shared', '/shared/children', '/shared/children/1', '/assessments', '/assessment/new',
-      '/assessment/1/report', '/anamneses', '/anamnese/new', '/diario', '/papeis', '/papeis/pacote', '/evolucao',
+      '/shared', '/shared/children', '/shared/children/1', '/assessments', '/assessment/new',
+      '/assessment/1/report', '/anamneses', '/anamnese/new', '/papeis', '/papeis/pacote', '/evolucao',
     ]) {
       expect(activeFor(p)).toHaveLength(1);
     }
@@ -26,18 +26,25 @@ describe('navConfig', () => {
     expect(activeFor('/assessment/new')).toEqual(['/assessments']);
   });
   it('início só na rota exata', () => {
-    expect(activeFor('/dashboard')).toEqual(['/dashboard']);
-    expect(activeFor('/dashboardx')).toEqual([]);
+    expect(tabFor('/dashboard')).toEqual(['/dashboard']);
+    expect(tabFor('/dashboardx')).toEqual([]);
   });
-  it('abas primárias: Início, Criança, Registrar, Papéis', () => {
-    expect(PRIMARY_ITEMS.map((i) => i.path)).toEqual(['/dashboard', '/children', '/diario', '/papeis']);
+  it('três abas: Início, Contar e a criança', () => {
+    expect(PRIMARY_ITEMS.map((i) => i.path)).toEqual(['/dashboard', '/falar', '/children']);
   });
-  it('Registrar cobre diário, registros e relato do dia', () => {
-    expect(activeFor('/diario')).toEqual(['/diario']);
-    expect(activeFor('/logs')).toEqual(['/diario']);
-    expect(activeFor('/logs/12')).toEqual(['/diario']);
-    expect(activeFor('/relato-do-dia')).toEqual(['/diario']);
-    expect(activeFor('/diarios')).toEqual([]);
+  it('tudo que é da criança acende a aba dela, e só ela', () => {
+    for (const p of ['/children', '/children/1', '/children/1/turno', '/consolidated/1', '/medical', '/therapy', '/education', '/evolucao', '/goals/3', '/assessments', '/assessment/new', '/anamneses', '/papeis/pacote', '/documents', '/forms/new', '/direitos']) {
+      expect(tabFor(p)).toEqual(['/children']);
+    }
+    for (const p of ['/settings', '/shared/children', '/professionals', '/monthly-recap']) expect(tabFor(p)).toEqual([]);
+  });
+  it('Contar cobre a fala, o diário, registros e relato do dia', () => {
+    expect(tabFor('/falar')).toEqual(['/falar']);
+    expect(tabFor('/diario')).toEqual(['/falar']);
+    expect(tabFor('/logs')).toEqual(['/falar']);
+    expect(tabFor('/logs/12')).toEqual(['/falar']);
+    expect(tabFor('/relato-do-dia')).toEqual(['/falar']);
+    expect(tabFor('/diarios')).toEqual([]);
   });
   it('Papéis cobre documentos, formulários, mensagens e direitos', () => {
     expect(activeFor('/papeis')).toEqual(['/papeis']);
@@ -48,7 +55,7 @@ describe('navConfig', () => {
     expect(activeFor('/direitos')).toEqual(['/papeis']);
     expect(activeFor('/direitosx')).toEqual([]);
   });
-  it('documentos, formulários, mensagens e direitos saem do menu Mais', () => {
+  it('documentos, formulários, mensagens e direitos ficam dentro de Papéis', () => {
     const paths = moreItems().map((i) => i.path);
     for (const p of ['/documents', '/forms', '/mensagens', '/direitos', '/relato-do-dia']) {
       expect(paths).not.toContain(p);
@@ -71,7 +78,7 @@ describe('navConfig', () => {
       expect(paths).toContain(p);
     }
   });
-  it('tem no máximo 4 abas primárias', () => {
-    expect(PRIMARY_ITEMS.length).toBeLessThanOrEqual(4);
+  it('tem no máximo 3 abas primárias', () => {
+    expect(PRIMARY_ITEMS.length).toBeLessThanOrEqual(3);
   });
 });

@@ -1,19 +1,13 @@
 {
   "diario": {
     "title": "Diário",
-    "subtitle": "Anote como foi, do jeito que der agora.",
-    "register": "Registrar agora",
-    "registerHint": "Um toque para humor, sono, alimentação ou uma crise.",
-    "modesTitle": "Ou escolha outro jeito de anotar",
+    "subtitle": "O que você já contou, do mais novo ao mais antigo.",
+    "modesTitle": "Mais do diário",
     "needChild": "Escolha uma criança para usar esta opção.",
     "modes": {
       "talk": {
-        "title": "Falar como foi",
-        "hint": "Conte o dia em frases, do seu jeito."
-      },
-      "closeDay": {
-        "title": "Fechar o dia",
-        "hint": "Algumas perguntas rápidas para o fim do dia."
+        "title": "Relatos falados",
+        "hint": "Os áudios e textos que você já gravou."
       },
       "handoff": {
         "title": "Passar o turno",

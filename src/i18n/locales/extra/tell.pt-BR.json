@@ -1,0 +1,53 @@
+{
+  "tell": {
+    "nav": "Contar",
+    "more": "Mais",
+    "write": "Prefiro escrever",
+    "tapTitle": "Ou toque no que aconteceu",
+    "diary": "Ver o que já contei",
+    "bottles": "Suas garrafas",
+    "ask": {
+      "sleep": "Como foi a noite?",
+      "mood": "Como está agora?",
+      "food": "Como comeu?"
+    },
+    "kinds": {
+      "sleep": "Sono",
+      "mood": "Humor",
+      "food": "Comida",
+      "toileting": "Banheiro",
+      "crisis": "Crise"
+    },
+    "reply": {
+      "food": "{{food}}: hoje aceitou. Da última vez tinha recusado.",
+      "nights": "{{nights}} noites boas seguidas.",
+      "lighter": "Ontem foi difícil. Hoje está mais leve.",
+      "betterNight": "Esta noite foi melhor que a anterior.",
+      "foodAndSleep": "Da última vez que recusou comida, a noite também tinha sido ruim.",
+      "afterHard": "O último dia difícil foi {{day}}. No dia seguinte já estava melhor.",
+      "ateAgain": "Da última vez tinha recusado. Agora comeu bem."
+    },
+    "today": {
+      "title": "Para hoje",
+      "yesterday": "Ficou de ontem",
+      "done": "Feito",
+      "doneAria": "Feito: {{title}}",
+      "error": "Não deu para marcar. Tente de novo.",
+      "all": "Ver os lembretes"
+    },
+    "amount": {
+      "1": "Recusou",
+      "2": "Comeu pouco",
+      "3": "Comeu bem"
+    },
+    "dose": {
+      "last": "Última dose anotada: {{when}}. Confira antes de guardar outra.",
+      "unknown": "Não deu para ver se já há uma dose anotada.",
+      "needTime": "Diga a hora da dose. Só dá para anotar até 24 horas depois."
+    },
+    "days": {
+      "today": "Hoje",
+      "yesterday": "Ontem"
+    }
+  }
+}

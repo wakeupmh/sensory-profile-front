@@ -1,0 +1,12 @@
+{
+  "reminderTime": {
+    "on": "This device will alert you on time.",
+    "off": "This device does not alert you yet.",
+    "blocked": "Vela alerts are blocked on this device. Allow them in your phone settings. Until then, the alert goes by email, if you left it on.",
+    "email": "This device cannot show alerts here. On iPhone, open Vela from its Home Screen icon. Until then, the alert goes by email, if you left it on.",
+    "turnOn": "Turn on alerts",
+    "turningOn": "Turning on…",
+    "failed": "Could not turn it on now. Try again.",
+    "time": "Time (optional)"
+  }
+}

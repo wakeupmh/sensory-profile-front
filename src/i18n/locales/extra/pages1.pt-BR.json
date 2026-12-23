@@ -37,7 +37,6 @@
     "deleteConfirm": "Excluir {{name}}? Esta ação não pode ser desfeita."
   },
   "p1Profile": {
-    "days": "{{count}} dias",
     "exportReady": "Exportação pronta",
     "exportReadyDesc": "O download foi aberto em uma nova aba",
     "exportFail": "Não foi possível gerar a exportação. Tente de novo.",
@@ -45,7 +44,6 @@
     "errSave": "Não foi possível salvar a criança. Tente de novo.",
     "discard": "Descartar alterações?",
     "discardConfirm": "Descartar",
-    "back": "Voltar",
     "birth": "Nascimento: {{date}}",
     "share": "Compartilhar",
     "caregivers": "Cuidadores",
@@ -56,19 +54,7 @@
     "save": "Salvar",
     "saving": "Salvando…",
     "cancel": "Cancelar",
-    "periodLabel": "Período das estatísticas",
-    "summary": "Resumo",
-    "assessments": "Avaliações",
-    "logs": "Registros",
-    "sessions": "Sessões",
-    "medications": "Medicamentos",
-    "milestones": "Marcos alcançados",
-    "eduPlans": "Planos educacionais",
-    "consolidated": "Ver relatório consolidado",
-    "goals": "Metas",
-    "documents": "Documentos",
     "prepConsult": "Preparar consulta",
-    "exporting": "Gerando exportação…",
     "export": "Exportar meus dados",
     "timeline": "Linha do tempo",
     "notFound": "Criança não encontrada.",
@@ -164,9 +150,7 @@
     "syncNow": "Sincronizar agora",
     "emptyTitle": "Nenhum registro ainda",
     "emptyBody": "Um toque anota como foi: comportamento, humor, sono ou alimentação.",
-    "logNow": "Registrar agora",
-    "photoAlt": "Foto do registro",
-    "newLog": "Novo registro"
+    "photoAlt": "Foto do registro"
   },
   "p1Daily": {
     "statusDraft": "Aguardando áudio",

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BellIcon } from '@radix-ui/react-icons';
 import GumroadModal from '../../design-system/GumroadModal';
+import NotifyHere from '../../reminders/NotifyHere';
 import GumroadButton from '../../design-system/GumroadButton';
 import { useToast } from '../../../context/ToastContext';
 
@@ -66,6 +67,7 @@ export default function PauseSheet({ open, onClose, formTitle, remaining, minute
           >
             <BellIcon aria-hidden /> {t('formHelp.pause.remindTomorrow')}
           </GumroadButton>
+          <NotifyHere />
           <button type="button" className="vela-text-action" disabled={busy} onClick={onLeave}>
             {t('formHelp.pause.noReminder')}
           </button>

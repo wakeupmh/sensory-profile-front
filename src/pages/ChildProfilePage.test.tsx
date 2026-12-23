@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, Link } from 'react-router-dom';
 import { Theme } from '@radix-ui/themes';
@@ -83,60 +83,60 @@ describe('ChildProfilePage', () => {
       ['Histórico de acesso', '/children/a/access-log'],
       ['Ficha da criança', '/children/a/ficha'],
       ['Quem eu sou', '/children/a/about'],
+      ['Exportar meus dados', null],
+      ['Todas as crianças', '/children'],
     ]);
     for (const item of items) expect(item.style.minHeight).toBe('44px');
   });
 
-  it('renders crisp SVG icons on quick-action buttons instead of OS emojis', async () => {
+  const open = (id = 'a') =>
     render(
       <Theme>
-      <MemoryRouter initialEntries={['/children/a']}>
-        <Routes>
-          <Route path="/children/:childId" element={<ChildProfilePage />} />
-        </Routes>
-      </MemoryRouter>
-      </Theme>,
-    );
-    await screen.findByRole('heading', { name: 'Ana' });
-
-    const quickActionPaths = [
-      '/consolidated/a',
-      '/evolucao?aba=metas&childId=a',
-      '/documents?childId=a',
-      '/children/a/turno',
-    ];
-    const links = screen.getAllByRole('link');
-    for (const href of quickActionPaths) {
-      const link = links.find((el) => el.getAttribute('href') === href);
-      expect(link, `missing link ${href}; found ${links.map((el) => el.getAttribute('href')).join(', ')}`).toBeDefined();
-      expect(link!.querySelector('svg')).not.toBeNull();
-      expect(link!.textContent).not.toMatch(/📊|🎯|🗂|🤝/);
-    }
-  });
-
-  it('cancela a requisição anterior ao trocar o período', async () => {
-    const getProfileMock = vi.mocked(childApi.getProfile);
-    getProfileMock.mockClear();
-    const user = userEvent.setup();
-    render(
-      <Theme>
-        <MemoryRouter initialEntries={['/children/a']}>
+        <MemoryRouter initialEntries={[`/children/${id}`]}>
           <Routes>
             <Route path="/children/:childId" element={<ChildProfilePage />} />
           </Routes>
         </MemoryRouter>
       </Theme>,
     );
+  const shelf = {
+    logs: 0, assessments: 0, medications: 0, conditions: 0, appointments: 0, therapySessions: 0, educationPlans: 0,
+    schoolMessages: 0, goals: 0, learnings: 0, milestones: 0, documents: 0, forms: 0,
+  };
 
+  it('mostra só as seções com conteúdo; as outras esperam em Adicionar', async () => {
+    vi.mocked(childApi.getProfile).mockResolvedValueOnce({ ...profile('a', 'Ana'), shelf: { ...shelf, medications: 2, appointments: 1, documents: 1 } } as never);
+    const user = userEvent.setup();
+    open();
     await screen.findByRole('heading', { name: 'Ana' });
-    const firstSignal = getProfileMock.mock.calls[0]?.[3];
-    expect(firstSignal).toBeInstanceOf(AbortSignal);
-    expect(firstSignal?.aborted).toBe(false);
+    expect(screen.getByRole('link', { name: 'Saúde 2 remédios · 1 consulta' })).toHaveAttribute('href', '/medical?childId=a');
+    expect(screen.getByRole('link', { name: 'Papéis 1 documento' })).toHaveAttribute('href', '/papeis');
+    expect(screen.queryByText('Terapia')).not.toBeInTheDocument();
+    expect(screen.queryByText('Escola')).not.toBeInTheDocument();
+    // Sem registros não há padrão a mostrar.
+    expect(screen.queryByText('Padrões')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /60/ }));
-    await waitFor(() => expect(getProfileMock).toHaveBeenCalledTimes(2));
-    expect(firstSignal?.aborted).toBe(true);
-    expect(getProfileMock.mock.calls[1]?.[2]).toBe(60);
-    expect(getProfileMock.mock.calls[1]?.[3]).toBeInstanceOf(AbortSignal);
+    await user.click(screen.getByRole('button', { name: 'Adicionar' }));
+    const dialog = await screen.findByRole('dialog', { name: 'O que você quer adicionar?' });
+    expect(within(dialog).getByRole('link', { name: 'Sessão de terapia' })).toHaveAttribute('href', '/therapy?childId=a');
+  });
+
+  it('sem nada guardado, convida a contar', async () => {
+    vi.mocked(childApi.getProfile).mockResolvedValueOnce({ ...profile('a', 'Ana'), shelf } as never);
+    open();
+    expect(await screen.findByText(/O que tiver conteúdo aparece aqui/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Contar' })).toHaveAttribute('href', '/falar');
+    expect(screen.getByRole('link', { name: /Relatório completo/ })).toHaveAttribute('href', '/consolidated/a');
+  });
+
+  it('cancela a busca ao sair da tela', async () => {
+    const getProfileMock = vi.mocked(childApi.getProfile);
+    getProfileMock.mockClear();
+    const { unmount } = open();
+    await screen.findByRole('heading', { name: 'Ana' });
+    const signal = getProfileMock.mock.calls[0]?.[3];
+    expect(signal?.aborted).toBe(false);
+    unmount();
+    expect(signal?.aborted).toBe(true);
   });
 });

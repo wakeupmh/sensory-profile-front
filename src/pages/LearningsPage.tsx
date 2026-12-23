@@ -389,15 +389,18 @@ export default function LearningsPage({ embedded = false }: { embedded?: boolean
             {extracting ? t('learnings.suggesting') : t('learnings.suggestFromLogs')}
           </GumroadButton>
 
-          <GumroadButton
-            variant="primary"
-            size="md"
-            onClick={handleOpenCreate}
-            disabled={!effectiveChildId}
-          >
-            <PlusIcon aria-hidden="true" />
-            {t('learnings.newLearning')}
-          </GumroadButton>
+          {/* Vazia, a página já convida a criar logo abaixo. */}
+          {(learnings.length > 0 || hasFilters) && (
+            <GumroadButton
+              variant="primary"
+              size="md"
+              onClick={handleOpenCreate}
+              disabled={!effectiveChildId}
+            >
+              <PlusIcon aria-hidden="true" />
+              {t('learnings.newLearning')}
+            </GumroadButton>
+          )}
         </Flex>
       </Flex>
       <SectionHint id="learnings">{t('hints.learnings')}</SectionHint>

@@ -1104,10 +1104,6 @@
       "rough": "rough"
     }
   },
-  "nightTone": {
-    "showMore": "Show more",
-    "showLess": "Show less"
-  },
   "goalVoyage": {
     "title": "Goals",
     "subtitleOne": "What {{name}} is learning, one step at a time",
@@ -1233,12 +1229,12 @@
         "body": "Drag the sail to how things feel right now. It is noted at once, and undo is one tap."
       },
       "children": {
-        "title": "The children",
-        "body": "Each child has a profile with everything you and the team record."
+        "title": "The child's screen",
+        "body": "Everything in one place: health, school, papers and what you have told. Only what has something in it shows."
       },
       "logs": {
-        "title": "Log",
-        "body": "Sleep, food, meltdowns and whatever matters: one tap, by voice or as a shift handoff. Over time the records show patterns."
+        "title": "Tell",
+        "body": "Speak, write or tap what happened. Vela sorts sleep, food, crises and reminders, and you check before anything is saved."
       },
       "more": {
         "title": "What you need now",

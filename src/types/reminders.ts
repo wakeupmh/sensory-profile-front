@@ -8,6 +8,8 @@ export interface UpcomingReminder {
   childId: string;
   title: string;
   dueAt: string;
+  /** `dueAt` é um instante (avisa na hora), e não só um dia. */
+  hasTime?: boolean;
   notes?: string | null;
   origin: ReminderOrigin;
   status: ReminderStatus;
@@ -21,6 +23,8 @@ export interface Reminder {
   childId: string;
   title: string;
   dueAt: string;
+  /** `dueAt` é um instante (avisa na hora), e não só um dia. */
+  hasTime?: boolean;
   notes: string | null;
   status: ReminderStatus;
   assigneeUserId: string | null;
@@ -47,6 +51,8 @@ export interface CreateReminderPayload {
   childId: string;
   title: string;
   dueAt: string;
+  /** `dueAt` é um instante (avisa na hora), e não só um dia. */
+  hasTime?: boolean;
   notes?: string | null;
   assigneeUserId?: string | null;
   assigneeName?: string | null;
@@ -55,6 +61,8 @@ export interface CreateReminderPayload {
 export interface UpdateReminderPayload {
   title?: string;
   dueAt?: string;
+  /** `dueAt` é um instante (avisa na hora), e não só um dia. */
+  hasTime?: boolean;
   notes?: string | null;
   status?: ReminderStatus;
   assigneeUserId?: string | null;

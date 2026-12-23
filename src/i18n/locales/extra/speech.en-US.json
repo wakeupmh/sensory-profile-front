@@ -5,7 +5,6 @@
     "start": "Tap and talk",
     "stop": "Tap to finish",
     "hearing": "Catching the end…",
-    "typeInstead": "Or write it",
     "type": "Write it your way",
     "placeholder": "E.g. slept badly, refused lunch, and school wants the report by Friday",
     "privacy": "The text goes through AI only to be sorted. Nothing is saved until you confirm.",
@@ -16,10 +15,11 @@
     "reviewTitle": "Here is what I got",
     "reviewLead": "Untick what you do not want. You can adjust any of them.",
     "nothingTitle": "I found nothing to save",
-    "nothingLead": "Go back and tell it with a bit more detail, or use the Diary.",
+    "nothingLead": "Go back and tell a little more, or tap what happened.",
     "kind": {
       "reminder": "Reminder",
-      "moment": "Good moment, goes in your bottle"
+      "moment": "Good moment, goes in your bottle",
+      "dose": "Medicine given"
     },
     "today": "today",
     "forWho": "For",
@@ -44,7 +44,7 @@
     "doneHint": "You can put the phone down.",
     "doneQueued": "Some of it is only on this device and will go when you are back online.",
     "home": "Go to Home",
-    "again": "Say more",
+    "again": "Tell more",
     "existing": "This day already has: {{what}}. If you save, both stay. If it is the same, untick it."
   }
 }
