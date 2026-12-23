@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import {
+  A4_HEIGHT_PT,
+  A4_WIDTH_PT,
+  evaluateOverlayQuality,
+  fitImageToA4Points,
   generateFilledPdf,
   inspectPdfBytes,
   normalizeWinAnsiText,
@@ -8,6 +12,18 @@ import {
   wrapTextToWidth,
 } from './pdfExport';
 import type { SmartFormSchema } from '../../types/smartForms';
+
+// Minimal valid 1x1 PNG data URL for signature tests
+const TINY_PNG_DATA_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+function dataUrlToBytes(dataUrl: string): Uint8Array {
+  const b64 = dataUrl.split(',')[1];
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
 
 async function buildAcroformPdf(): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
@@ -24,9 +40,11 @@ async function buildAcroformPdf(): Promise<Uint8Array> {
   return Uint8Array.from(await doc.save());
 }
 
-async function buildFlatPdf(): Promise<Uint8Array> {
+async function buildFlatPdf(pageCount = 1): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.addPage([600, 800]);
+  for (let i = 0; i < pageCount; i += 1) {
+    doc.addPage([600, 800]);
+  }
   return Uint8Array.from(await doc.save());
 }
 
@@ -49,6 +67,16 @@ describe('pdfExport', () => {
     expect(flatMeta.acroformFields).toEqual([]);
   });
 
+  it('normalizes phone photo dimensions to A4 points while preserving aspect ratio', () => {
+    const portrait = fitImageToA4Points(1400, 1980);
+    expect(portrait.width).toBeCloseTo(A4_WIDTH_PT, 0);
+    expect(portrait.height).toBeLessThanOrEqual(A4_HEIGHT_PT + 0.1);
+
+    const landscape = fitImageToA4Points(2000, 1000);
+    expect(landscape.width).toBeCloseTo(A4_HEIGHT_PT, 0);
+    expect(landscape.height).toBeCloseTo(A4_HEIGHT_PT / 2, 0);
+  });
+
   it('converts top-left normalized boxes to bottom-left PDF coordinates with nudge offsets', () => {
     const rect = normalizedBoxToPdfRect(
       { x: 0.1, y: 0.2, w: 0.5, h: 0.1 },
@@ -66,7 +94,7 @@ describe('pdfExport', () => {
     expect(normalizeWinAnsiText('João — Atenção 🌟 “Calmo”')).toBe('João - Atenção  "Calmo"');
   });
 
-  it('wraps text cleanly within target box width', async () => {
+  it('wraps text and unbroken long tokens cleanly within target box width', async () => {
     const doc = await PDFDocument.create();
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const lines = wrapTextToWidth('Acompanhamento terapêutico semanal com fonoaudiologia', font, 10, 120);
@@ -74,9 +102,15 @@ describe('pdfExport', () => {
     for (const line of lines) {
       expect(font.widthOfTextAtSize(line, 10)).toBeLessThanOrEqual(120);
     }
+
+    const longTokenLines = wrapTextToWidth('SUPERLONGUNBROKENCODE0123456789ABCDEF', font, 10, 60);
+    expect(longTokenLines.length).toBeGreaterThan(2);
+    for (const line of longTokenLines) {
+      expect(font.widthOfTextAtSize(line, 10)).toBeLessThanOrEqual(60);
+    }
   });
 
-  it('fills Tier 1 AcroForm fields natively and flattens', async () => {
+  it('fills clean native AcroForm fields in auto mode without duplicating or corrupting form', async () => {
     const acroBytes = await buildAcroformPdf();
     const schema: SmartFormSchema = {
       formTitle: 'Ficha Escolar',
@@ -100,16 +134,141 @@ describe('pdfExport', () => {
         f1: 'Lucas Silva',
         f2: true,
       },
-      flatten: false,
+      flatten: true,
     });
 
-    expect(result.stats).toEqual({ acroformFilled: 2, overlayDrawn: 0, skipped: 0 });
+    expect(result.effectiveMode).toBe('overlay');
+    expect(result.quality.passed).toBe(true);
+    expect(result.stats).toMatchObject({
+      acroformFilled: 2,
+      acroformOverwritesPrevented: 0,
+      overlayDrawn: 0,
+      skipped: 0,
+    });
     const reloaded = await PDFDocument.load(result.bytes);
     expect(reloaded.getForm().getTextField('child_name').getText()).toBe('Lucas Silva');
+    expect(reloaded.getForm().getTextField('child_name').isReadOnly()).toBe(true);
     expect(reloaded.getForm().getCheckBox('consent_ok').isChecked()).toBe(true);
   });
 
-  it('draws Tier 2 coordinate overlays and option checkmarks on flat PDFs', async () => {
+  it('prevents duplicate AcroForm overwrites when overlay mode is forced', async () => {
+    const acroBytes = await buildAcroformPdf();
+    const schema: SmartFormSchema = {
+      formTitle: 'Copass',
+      sections: [
+        {
+          id: 's1',
+          title: 'Dados',
+          fields: [
+            { id: 'f1', label: 'Nome p1', type: 'text', acroformFieldName: 'child_name' },
+            { id: 'f2', label: 'Nome duplicado p4', type: 'text', acroformFieldName: 'child_name' },
+          ],
+        },
+      ],
+    };
+
+    const result = await generateFilledPdf({
+      sourceBytes: acroBytes,
+      sourceMime: 'application/pdf',
+      schema,
+      answers: {
+        f1: 'Valor Correto',
+        f2: 'Valor Errado Pagina 4',
+      },
+      exportMode: 'overlay',
+      flatten: false,
+    });
+
+    expect(result.quality.passed).toBe(false);
+    expect(result.quality.reasons).toContain('acroform_duplicates');
+    expect(result.stats.acroformFilled).toBe(1);
+    expect(result.stats.acroformOverwritesPrevented).toBe(1);
+    const reloaded = await PDFDocument.load(result.bytes);
+    expect(reloaded.getForm().getTextField('child_name').getText()).toBe('Valor Correto');
+  });
+
+  it('defaults to safe_packet (original intact + clean A4 Q&A sheet) when overlay fails quality gate', async () => {
+    const flatBytes = await buildFlatPdf(3);
+    const schema: SmartFormSchema = {
+      formTitle: 'Ficha Escolar Arujá',
+      failedPages: [{ page: 3, reason: 'parse_error' }],
+      sections: [
+        {
+          id: 's1',
+          title: 'Identificação',
+          pageStart: 1,
+          fields: [
+            { id: 'f1', label: 'Nome', originalLabel: 'Nome:', type: 'text', target: { page: 1, box: { x: 0.05, y: 0.1, w: 0.6, h: 0.03 } } },
+            { id: 'f2', label: 'Endereço', originalLabel: 'Endereço:', type: 'text', target: { page: 1, box: { x: 0.05, y: 0.11, w: 0.6, h: 0.03 } } },
+            { id: 'f3', label: 'Cidade', originalLabel: 'Cidade:', type: 'text', target: { page: 1, box: { x: 0.05, y: 0.18, w: 0.6, h: 0.03 } } },
+            { id: 'f4', label: 'Conduta clínica', originalLabel: 'CONDUTA:', audience: 'professional', type: 'textarea', target: { page: 2, box: { x: 0.05, y: 0.25, w: 0.7, h: 0.08 } } },
+            { id: 'f5', label: 'Assinatura', originalLabel: 'Assinatura:', type: 'signature', target: { page: 2, box: { x: 0.1, y: 0.8, w: 0.5, h: 0.01 } } },
+          ],
+        },
+      ],
+    };
+
+    const result = await generateFilledPdf({
+      sourceBytes: flatBytes,
+      sourceMime: 'application/pdf',
+      schema,
+      answers: {
+        f1: 'Lucas Oliveira Teste',
+        f2: 'Rua das Flores, 123',
+        f3: 'São Paulo',
+        f4: 'Acompanhamento fonoaudiológico 2x por semana.',
+        f5: TINY_PNG_DATA_URL,
+      },
+      childName: 'Lucas Oliveira Teste',
+    });
+
+    expect(result.effectiveMode).toBe('safe_packet');
+    expect(result.quality.passed).toBe(false);
+    expect(result.quality.reasons).toContain('failed_pages');
+    expect(result.quality.reasons).toContain('overlapping_boxes');
+    expect(result.quality.reasons).toContain('left_margin_label_collision');
+    expect(result.stats.summaryFieldsWritten).toBe(5);
+    expect(result.stats.overlayDrawn).toBe(0);
+    expect(result.stats.failedPagesCount).toBe(1);
+
+    // Original 3 pages intact + at least 1 clean A4 summary sheet appended
+    const reloaded = await PDFDocument.load(result.bytes);
+    expect(reloaded.getPageCount()).toBeGreaterThanOrEqual(4);
+    const appendedSize = reloaded.getPage(3).getSize();
+    expect(appendedSize.width).toBeCloseTo(A4_WIDTH_PT, 1);
+    expect(appendedSize.height).toBeCloseTo(A4_HEIGHT_PT, 1);
+  });
+
+  it('normalizes photo uploads to A4 and defaults them to safe_packet', async () => {
+    const pngBytes = dataUrlToBytes(TINY_PNG_DATA_URL);
+    const schema: SmartFormSchema = {
+      formTitle: 'Foto de formulário',
+      sections: [
+        {
+          id: 's1',
+          title: 'Dados',
+          fields: [
+            { id: 'f1', label: 'Nome', type: 'text', target: { page: 1, box: { x: 0.25, y: 0.2, w: 0.5, h: 0.04 } } },
+          ],
+        },
+      ],
+    };
+
+    const result = await generateFilledPdf({
+      sourceMime: 'image/png',
+      pageImages: [{ bytes: pngBytes, mimeType: 'image/png' }],
+      schema,
+      answers: { f1: 'Lucas Oliveira Teste' },
+    });
+
+    expect(result.effectiveMode).toBe('safe_packet');
+    expect(result.quality.reasons).toContain('unrectified_photo');
+    const reloaded = await PDFDocument.load(result.bytes);
+    expect(reloaded.getPageCount()).toBe(2);
+    expect(reloaded.getPage(0).getSize().width).toBeCloseTo(A4_WIDTH_PT, 0);
+  });
+
+  it('draws Tier 2 coordinate overlays and option checkmarks on clean flat PDFs', async () => {
     const flatBytes = await buildFlatPdf();
     const schema: SmartFormSchema = {
       formTitle: 'Anamnese clínica',
@@ -122,16 +281,22 @@ describe('pdfExport', () => {
               id: 'f1',
               label: 'Observações',
               type: 'textarea',
-              target: { page: 1, box: { x: 0.1, y: 0.15, w: 0.7, h: 0.12 } },
+              target: { page: 1, box: { x: 0.25, y: 0.15, w: 0.65, h: 0.12 } },
             },
             {
               id: 'f2',
               label: 'Usa medicação?',
               type: 'single_choice',
               options: [
-                { value: 'yes', label: 'Sim', box: { x: 0.1, y: 0.35, w: 0.03, h: 0.025 } },
-                { value: 'no', label: 'Não', box: { x: 0.25, y: 0.35, w: 0.03, h: 0.025 } },
+                { value: 'yes', label: 'Sim', box: { x: 0.2, y: 0.35, w: 0.03, h: 0.025 } },
+                { value: 'no', label: 'Não', box: { x: 0.35, y: 0.35, w: 0.03, h: 0.025 } },
               ],
+            },
+            {
+              id: 'f3',
+              label: 'Alergia?',
+              type: 'boolean',
+              target: { page: 1, box: { x: 0.2, y: 0.45, w: 0.03, h: 0.025 } },
             },
           ],
         },
@@ -145,10 +310,49 @@ describe('pdfExport', () => {
       answers: {
         f1: 'Sensibilidade auditiva moderada, usa abafador na escola.',
         f2: 'yes',
+        f3: false,
       },
     });
 
-    expect(result.stats).toEqual({ acroformFilled: 0, overlayDrawn: 2, skipped: 0 });
+    expect(result.effectiveMode).toBe('overlay');
+    expect(result.quality.passed).toBe(true);
+    expect(result.stats).toMatchObject({
+      acroformFilled: 0,
+      overlayDrawn: 3,
+      clippedFields: 0,
+      skipped: 0,
+    });
     expect(result.bytes.byteLength).toBeGreaterThan(flatBytes.byteLength);
+  });
+
+  it('detects wide checkbox boxes and incomplete AcroForm coverage in quality gate', () => {
+    const schema: SmartFormSchema = {
+      formTitle: 'Humana',
+      acroformFields: [{ name: 'Text1', type: 'text' }],
+      sections: [
+        {
+          id: 's1',
+          title: 'Planos',
+          fields: [
+            {
+              id: 'f1',
+              label: 'Planos',
+              type: 'multi_choice',
+              options: [
+                { value: 'p1', label: 'MARINGA COM OBS', box: { x: 0.1, y: 0.2, w: 0.32, h: 0.02 } },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const q = evaluateOverlayQuality({
+      sourceMime: 'application/pdf',
+      schema,
+      answers: { f1: ['p1'] },
+    });
+    expect(q.passed).toBe(false);
+    expect(q.reasons).toContain('wide_checkbox_boxes');
+    expect(q.reasons).toContain('acroform_incomplete');
   });
 });

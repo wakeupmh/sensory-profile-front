@@ -22,7 +22,12 @@ import { useToast } from '../../context/ToastContext';
 import GumroadButton from '../design-system/GumroadButton';
 import GumroadModal from '../design-system/GumroadModal';
 import GumroadHeading, { GumroadText } from '../design-system/GumroadHeading';
-import { clamp01, formatSmartFormAnswer, generateFilledPdf } from './pdfExport';
+import {
+  clamp01,
+  evaluateOverlayQuality,
+  formatSmartFormAnswer,
+  generateFilledPdf,
+} from './pdfExport';
 
 interface PrintNudgeModalProps {
   open: boolean;
@@ -58,7 +63,24 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
   const { t } = useTranslation();
   const toast = useToast();
   const hasVisualPages = pageUrls.length > 0;
-  const [mode, setMode] = useState<'overlay' | 'summary'>(hasVisualPages ? 'overlay' : 'summary');
+  const overlayQuality = useMemo(
+    () =>
+      evaluateOverlayQuality({
+        sourceMime,
+        schema,
+        answers,
+        layoutOverrides,
+        totalPages: pageUrls.length,
+      }),
+    [sourceMime, schema, answers, layoutOverrides, pageUrls.length],
+  );
+  const [mode, setMode] = useState<'safe_packet' | 'overlay' | 'summary'>(() =>
+    hasVisualPages
+      ? overlayQuality.passed
+        ? 'overlay'
+        : 'safe_packet'
+      : 'summary',
+  );
   const [page, setPage] = useState(1);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -146,6 +168,10 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
       schema,
       answers,
       layoutOverrides,
+      exportMode: mode === 'overlay' ? 'overlay' : 'safe_packet',
+      title,
+      childName,
+      pageCount: pageUrls.length || undefined,
       flatten: true,
     });
     return res.blob;
@@ -227,6 +253,16 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
         <Flex gap="2" wrap="wrap">
           {hasVisualPages && (
             <GumroadButton
+              variant={mode === 'safe_packet' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setMode('safe_packet')}
+            >
+              <FileTextIcon aria-hidden="true" />
+              {t('smartForms.print.tabSafePacket')}
+            </GumroadButton>
+          )}
+          {hasVisualPages && (
+            <GumroadButton
               variant={mode === 'overlay' ? 'primary' : 'secondary'}
               size="sm"
               onClick={() => setMode('overlay')}
@@ -261,6 +297,62 @@ const PrintNudgeModal: React.FC<PrintNudgeModalProps> = ({
           </GumroadButton>
         </Flex>
       </Flex>
+
+      {overlayQuality.failedPages.length > 0 && (
+        <Box
+          role="alert"
+          mb="3"
+          className="screen-only"
+          style={{
+            padding: spacing.sm,
+            borderRadius: radii.md,
+            backgroundColor: '#FFF3E8',
+            border: '1px solid #C25414',
+            color: '#7C2D12',
+          }}
+        >
+          <GumroadText level="body-sm" as="p" color="#7C2D12" style={{ fontWeight: 700 }}>
+            {t('smartForms.print.failedPagesTitle', { pages: overlayQuality.failedPages.join(', ') })}
+          </GumroadText>
+          <GumroadText level="caption" as="p" color="#7C2D12">
+            {t('smartForms.print.failedPagesBody')}
+          </GumroadText>
+        </Box>
+      )}
+
+      {overlayQuality.unreadPages.length > 0 && (
+        <Box
+          mb="3"
+          className="screen-only"
+          style={{
+            padding: spacing.sm,
+            borderRadius: radii.md,
+            backgroundColor: colors['surface-cream'],
+            border: borders.hairline,
+          }}
+        >
+          <GumroadText level="caption" as="p" color={colors['ink-muted']}>
+            {t('smartForms.print.unreadPagesNotice', { pages: overlayQuality.unreadPages.join(', ') })}
+          </GumroadText>
+        </Box>
+      )}
+
+      {mode === 'safe_packet' && hasVisualPages && (
+        <Box
+          mb="3"
+          className="screen-only"
+          style={{
+            padding: spacing.sm,
+            borderRadius: radii.md,
+            backgroundColor: colors['surface-cream'],
+            border: borders.hairline,
+          }}
+        >
+          <GumroadText level="caption" as="p" color={colors['ink-muted']}>
+            {t('smartForms.print.safePacketNotice')}
+          </GumroadText>
+        </Box>
+      )}
 
       {mode === 'overlay' && hasVisualPages ? (
         <Box>

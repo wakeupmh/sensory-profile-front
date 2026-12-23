@@ -16,13 +16,17 @@ import type {
   SmartFormAnswerValue,
   SmartFormField,
   SmartFormLayoutOverride,
+  SmartFormPageFailure,
   SmartFormSchema,
 } from '../../types/smartForms';
 
 export const SMART_FORM_MAX_BYTES = 25 * 1024 * 1024;
 export const SMART_FORM_MAX_PAGES = 15;
+export const A4_WIDTH_PT = 595.28;
+export const A4_HEIGHT_PT = 841.89;
 const RENDER_MAX_WIDTH_PX = 1400;
 const JPEG_QUALITY = 0.86;
+const MIN_SIGNATURE_HEIGHT_PT = 24;
 
 export interface RasterizedPage {
   pageNumber: number;
@@ -41,6 +45,39 @@ export interface InspectedUpload {
   pages: RasterizedPage[];
 }
 
+export type PdfExportMode = 'auto' | 'safe_packet' | 'overlay';
+
+export type OverlayQualityReason =
+  | 'unrectified_photo'
+  | 'failed_pages'
+  | 'acroform_duplicates'
+  | 'acroform_hallucinated'
+  | 'acroform_incomplete'
+  | 'left_margin_label_collision'
+  | 'overlapping_boxes'
+  | 'missing_boxes'
+  | 'wide_checkbox_boxes';
+
+export interface OverlayQualityReport {
+  passed: boolean;
+  recommendedMode: 'overlay' | 'safe_packet';
+  reasons: OverlayQualityReason[];
+  failedPages: number[];
+  unreadPages: number[];
+  metrics: {
+    answeredCount: number;
+    acroformAvailableCount: number;
+    acroformValidUniqueCount: number;
+    acroformDuplicateCount: number;
+    acroformHallucinatedCount: number;
+    overlayCandidateCount: number;
+    leftMarginRiskCount: number;
+    overlappingPairs: number;
+    missingBoxCount: number;
+    wideCheckboxCount: number;
+  };
+}
+
 export interface GenerateFilledPdfInput {
   sourceBytes?: Uint8Array | null;
   sourceMime: string;
@@ -48,16 +85,40 @@ export interface GenerateFilledPdfInput {
   schema: SmartFormSchema;
   answers: Record<string, SmartFormAnswerValue>;
   layoutOverrides?: Record<string, SmartFormLayoutOverride>;
+  /**
+   * 'auto' (default): uses 'overlay' only when the deterministic quality gate
+   * passes; otherwise keeps the original document intact and appends a clean
+   * A4 Question & Answer sheet ('safe_packet').
+   */
+  exportMode?: PdfExportMode;
+  /** Document title shown on the clean Q&A sheet. */
+  title?: string;
+  /** Optional child name shown in the clean Q&A sheet header. */
+  childName?: string;
+  /** Optional total page count override (when known before loading source). */
+  pageCount?: number;
+  /** Explicit pages that failed extraction (merged with schema.failedPages). */
+  failedPages?: Array<number | SmartFormPageFailure>;
+  /**
+   * Locks filled AcroForm fields as read-only instead of calling pdf-lib's
+   * form.flatten(), which corrupts compressed XRef tables on real forms.
+   */
   flatten?: boolean;
 }
 
 export interface GenerateFilledPdfResult {
   bytes: Uint8Array;
   blob: Blob;
+  effectiveMode: 'overlay' | 'safe_packet';
+  quality: OverlayQualityReport;
   stats: {
     acroformFilled: number;
+    acroformOverwritesPrevented: number;
     overlayDrawn: number;
+    summaryFieldsWritten: number;
+    clippedFields: number;
     skipped: number;
+    failedPagesCount: number;
   };
 }
 
@@ -84,6 +145,27 @@ function canvasToJpegBlob(canvas: HTMLCanvasElement): Promise<Blob> {
       JPEG_QUALITY,
     );
   });
+}
+
+/**
+ * Normalizes an image's pixel dimensions into physical A4 PDF points while
+ * preserving aspect ratio (portrait or landscape), preventing microscopic
+ * fonts on high-resolution phone photos.
+ */
+export function fitImageToA4Points(
+  imgWidth: number,
+  imgHeight: number,
+): { width: number; height: number } {
+  const safeW = Math.max(1, imgWidth);
+  const safeH = Math.max(1, imgHeight);
+  const landscape = safeW > safeH;
+  const maxW = landscape ? A4_HEIGHT_PT : A4_WIDTH_PT;
+  const maxH = landscape ? A4_WIDTH_PT : A4_HEIGHT_PT;
+  const scale = Math.min(maxW / safeW, maxH / safeH);
+  return {
+    width: Number((safeW * scale).toFixed(2)),
+    height: Number((safeH * scale).toFixed(2)),
+  };
 }
 
 export async function inspectPdfBytes(bytes: Uint8Array): Promise<{
@@ -121,9 +203,6 @@ async function rasterizePdfPages(bytes: Uint8Array, pageCount: number): Promise<
   const total = Math.min(pageCount, pdf.numPages, SMART_FORM_MAX_PAGES);
   const pages: RasterizedPage[] = [];
 
-  // iOS Safari caps the memory all canvases may hold together; a 10-page PDF
-  // kept ten full-size canvases alive until GC and could fail mid-way. Each
-  // canvas is released as soon as its JPEG exists, and pdf.js frees its pages.
   try {
     for (let i = 1; i <= total; i += 1) {
       pages.push(await rasterizePdfPage(pdf, i));
@@ -138,25 +217,23 @@ async function rasterizePdfPages(bytes: Uint8Array, pageCount: number): Promise<
 type PdfDoc = Awaited<ReturnType<Awaited<ReturnType<typeof getPdfJs>>['getDocument']>['promise']>;
 
 async function rasterizePdfPage(pdf: PdfDoc, i: number): Promise<RasterizedPage> {
-  {
-    const page = await pdf.getPage(i);
-    const unscaled = page.getViewport({ scale: 1 });
-    const scale = Math.min(2, RENDER_MAX_WIDTH_PX / Math.max(1, unscaled.width));
-    const viewport = page.getViewport({ scale });
+  const page = await pdf.getPage(i);
+  const unscaled = page.getViewport({ scale: 1 });
+  const scale = Math.min(2, RENDER_MAX_WIDTH_PX / Math.max(1, unscaled.width));
+  const viewport = page.getViewport({ scale });
 
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(viewport.width));
-    canvas.height = Math.max(1, Math.round(viewport.height));
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Canvas 2D context unavailable');
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(viewport.width));
+  canvas.height = Math.max(1, Math.round(viewport.height));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-    await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-    const blob = await canvasToJpegBlob(canvas);
-    const { width, height } = canvas;
-    releaseCanvas(canvas);
-    page.cleanup();
-    return { pageNumber: i, blob, previewUrl: URL.createObjectURL(blob), width, height };
-  }
+  await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+  const blob = await canvasToJpegBlob(canvas);
+  const { width, height } = canvas;
+  releaseCanvas(canvas);
+  page.cleanup();
+  return { pageNumber: i, blob, previewUrl: URL.createObjectURL(blob), width, height };
 }
 
 function releaseCanvas(canvas: HTMLCanvasElement): void {
@@ -269,8 +346,9 @@ export async function inspectAndRasterizeFiles(files: File[]): Promise<Inspected
     for (const page of pages) {
       const jpgBytes = new Uint8Array(await page.blob.arrayBuffer());
       const img = await assembled.embedJpg(jpgBytes);
-      const pdfPage = assembled.addPage([img.width, img.height]);
-      pdfPage.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+      const dims = fitImageToA4Points(img.width, img.height);
+      const pdfPage = assembled.addPage([dims.width, dims.height]);
+      pdfPage.drawImage(img, { x: 0, y: 0, width: dims.width, height: dims.height });
     }
     const pdfBytes = await assembled.save();
     sourceFile = new File([Uint8Array.from(pdfBytes)], 'smart-form-photos.pdf', { type: 'application/pdf' });
@@ -287,7 +365,7 @@ export async function inspectAndRasterizeFiles(files: File[]): Promise<Inspected
   };
 }
 
-// ─── Coordinate & WinAnsi helpers ────────────────────────────────────
+// ─── Coordinate, quality gate & WinAnsi helpers ──────────────────────
 
 export function clamp01(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -317,13 +395,38 @@ export function normalizeWinAnsiText(input: string): string {
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/[\u2013\u2014]/g, '-')
-    .replace(/\u2026/g, '...');
+    .replace(/\u2026/g, '...')
+    .replace(/\u2022/g, '-');
   return Array.from(normalized)
     .filter((ch) => {
       const code = ch.charCodeAt(0);
       return code === 10 || (code >= 32 && code <= 126) || (code >= 160 && code <= 255);
     })
     .join('');
+}
+
+function splitOverlongToken(
+  token: string,
+  font: PDFFont,
+  fontSize: number,
+  maxWidth: number,
+): string[] {
+  if (maxWidth <= 0 || font.widthOfTextAtSize(token, fontSize) <= maxWidth) {
+    return [token];
+  }
+  const chunks: string[] = [];
+  let buf = '';
+  for (const ch of token) {
+    const next = buf + ch;
+    if (buf.length > 0 && font.widthOfTextAtSize(next, fontSize) > maxWidth) {
+      chunks.push(buf);
+      buf = ch;
+    } else {
+      buf = next;
+    }
+  }
+  if (buf.length > 0) chunks.push(buf);
+  return chunks;
 }
 
 export function wrapTextToWidth(
@@ -333,19 +436,21 @@ export function wrapTextToWidth(
   maxWidth: number,
 ): string[] {
   const safe = normalizeWinAnsiText(text);
+  const safeMaxWidth = Math.max(12, maxWidth);
   const paragraphs = safe.split(/\r?\n/);
   const lines: string[] = [];
 
   for (const para of paragraphs) {
-    const words = para.trim().split(/\s+/).filter(Boolean);
-    if (words.length === 0) {
+    const rawWords = para.trim().split(/\s+/).filter(Boolean);
+    if (rawWords.length === 0) {
       lines.push('');
       continue;
     }
+    const words = rawWords.flatMap((w) => splitOverlongToken(w, font, fontSize, safeMaxWidth));
     let current = words[0];
     for (let i = 1; i < words.length; i += 1) {
       const candidate = `${current} ${words[i]}`;
-      if (font.widthOfTextAtSize(candidate, fontSize) <= maxWidth) {
+      if (font.widthOfTextAtSize(candidate, fontSize) <= safeMaxWidth) {
         current = candidate;
       } else {
         lines.push(current);
@@ -361,7 +466,7 @@ export function formatSmartFormAnswer(field: SmartFormField, rawValue: SmartForm
   if (rawValue === null || rawValue === undefined || rawValue === '') return '';
   if (rawValue === true) return 'Sim';
   if (rawValue === false) return 'Não';
-  if (rawValue === 'na') return 'N/A';
+  if (rawValue === 'na') return 'Não se aplica';
   if (Array.isArray(rawValue)) {
     const labels = rawValue.map((item) => field.options?.find((o) => o.value === item)?.label ?? item);
     return labels.join(', ');
@@ -372,9 +477,220 @@ export function formatSmartFormAnswer(field: SmartFormField, rawValue: SmartForm
   return String(rawValue);
 }
 
+export function extractFailedPageNumbers(
+  schema: SmartFormSchema,
+  extraFailedPages?: Array<number | SmartFormPageFailure>,
+): number[] {
+  const nums = new Set<number>();
+  for (const item of schema.failedPages ?? []) {
+    if (Number.isFinite(item?.page) && item.page >= 1) nums.add(Math.floor(item.page));
+  }
+  for (const item of extraFailedPages ?? []) {
+    const pg = typeof item === 'number' ? item : item?.page;
+    if (Number.isFinite(pg) && pg >= 1) nums.add(Math.floor(pg));
+  }
+  return Array.from(nums).sort((a, b) => a - b);
+}
+
+export function findUnreadPages(schema: SmartFormSchema, totalPages: number, failedPages: number[] = []): number[] {
+  if (totalPages <= 1) return [];
+  const covered = new Set<number>();
+  for (const sec of schema.sections) {
+    for (const f of sec.fields) {
+      const pg = f.target?.page ?? sec.pageStart;
+      if (Number.isFinite(pg) && pg && pg >= 1) covered.add(Math.floor(pg));
+    }
+  }
+  const failedSet = new Set(failedPages);
+  const unread: number[] = [];
+  for (let p = 1; p <= totalPages; p += 1) {
+    if (!covered.has(p) && !failedSet.has(p)) unread.push(p);
+  }
+  return unread;
+}
+
+function boxOverlapRatio(a: NormalizedBox, b: NormalizedBox): number {
+  const xOverlap = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+  const yOverlap = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  const inter = xOverlap * yOverlap;
+  if (inter <= 0) return 0;
+  const minArea = Math.min(Math.max(1e-6, a.w * a.h), Math.max(1e-6, b.w * b.h));
+  return inter / minArea;
+}
+
+export function evaluateOverlayQuality(params: {
+  sourceMime: string;
+  schema: SmartFormSchema;
+  answers: Record<string, SmartFormAnswerValue>;
+  layoutOverrides?: Record<string, SmartFormLayoutOverride>;
+  actualAcroformNames?: Set<string>;
+  totalPages?: number;
+  failedPages?: Array<number | SmartFormPageFailure>;
+}): OverlayQualityReport {
+  const {
+    sourceMime,
+    schema,
+    answers,
+    layoutOverrides = {},
+    actualAcroformNames,
+    totalPages = 0,
+    failedPages: extraFailed,
+  } = params;
+
+  const failedPages = extractFailedPageNumbers(schema, extraFailed);
+  const unreadPages = findUnreadPages(schema, totalPages, failedPages);
+  const reasons: OverlayQualityReason[] = [];
+
+  const isPdf = sourceMime === 'application/pdf';
+  if (!isPdf) {
+    reasons.push('unrectified_photo');
+  }
+  if (failedPages.length > 0) {
+    reasons.push('failed_pages');
+  }
+
+  const knownAcroNames =
+    actualAcroformNames ??
+    new Set((schema.acroformFields ?? []).map((f) => f.name).filter(Boolean));
+  const acroformAvailableCount = knownAcroNames.size;
+
+  const allFields = schema.sections.flatMap((s) => s.fields);
+  const answeredFields = allFields.filter((f) => {
+    const v = answers[f.id];
+    return v !== null && v !== undefined && v !== '';
+  });
+
+  let acroformValidUniqueCount = 0;
+  let acroformDuplicateCount = 0;
+  let acroformHallucinatedCount = 0;
+  const seenAcroNames = new Set<string>();
+
+  const overlayBoxesByPage = new Map<number, Array<{ field: SmartFormField; box: NormalizedBox }>>();
+  let overlayCandidateCount = 0;
+  let leftMarginRiskCount = 0;
+  let missingBoxCount = 0;
+  let wideCheckboxCount = 0;
+
+  for (const field of answeredFields) {
+    if (isPdf && field.acroformFieldName) {
+      if (knownAcroNames.has(field.acroformFieldName)) {
+        if (seenAcroNames.has(field.acroformFieldName)) {
+          acroformDuplicateCount += 1;
+        } else {
+          seenAcroNames.add(field.acroformFieldName);
+          acroformValidUniqueCount += 1;
+        }
+        continue;
+      }
+      // Hallucinated or typo AcroForm field name
+      acroformHallucinatedCount += 1;
+    }
+
+    overlayCandidateCount += 1;
+    const rawValue = answers[field.id];
+    const selectedValues = Array.isArray(rawValue) ? rawValue.map(String) : [String(rawValue)];
+    const matchedOptBoxes = (field.options ?? []).filter(
+      (opt) => opt.box && selectedValues.includes(opt.value),
+    );
+
+    if (matchedOptBoxes.length > 0) {
+      for (const opt of matchedOptBoxes) {
+        if (!opt.box) continue;
+        if (opt.box.w > opt.box.h * 3) wideCheckboxCount += 1;
+      }
+      continue;
+    }
+
+    if (!field.target?.box) {
+      missingBoxCount += 1;
+      continue;
+    }
+
+    const override = layoutOverrides[field.id];
+    const adjBox: NormalizedBox = {
+      x: clamp01(field.target.box.x + (override?.dx ?? 0)),
+      y: clamp01(field.target.box.y + (override?.dy ?? 0)),
+      w: clamp01(field.target.box.w),
+      h: clamp01(field.target.box.h),
+    };
+
+    const isTextLike =
+      field.type === 'text' ||
+      field.type === 'textarea' ||
+      field.type === 'date' ||
+      field.type === 'single_choice' ||
+      field.type === 'multi_choice';
+    // In real Brazilian forms, boxes starting at the left margin (x <= 0.16)
+    // almost always cover the printed label itself unless the user nudged them.
+    if (isTextLike && !override && adjBox.x <= 0.16 && adjBox.h < 0.08) {
+      leftMarginRiskCount += 1;
+    }
+
+    const pg = override?.page ?? field.target.page ?? 1;
+    if (!overlayBoxesByPage.has(pg)) overlayBoxesByPage.set(pg, []);
+    overlayBoxesByPage.get(pg)!.push({ field, box: adjBox });
+  }
+
+  let overlappingPairs = 0;
+  for (const entries of overlayBoxesByPage.values()) {
+    for (let i = 0; i < entries.length; i += 1) {
+      for (let j = i + 1; j < entries.length; j += 1) {
+        if (boxOverlapRatio(entries[i].box, entries[j].box) > 0.15) {
+          overlappingPairs += 1;
+        }
+      }
+    }
+  }
+
+  if (acroformDuplicateCount > 0) reasons.push('acroform_duplicates');
+  if (acroformHallucinatedCount > 0) reasons.push('acroform_hallucinated');
+  if (
+    isPdf &&
+    acroformAvailableCount > 0 &&
+    answeredFields.length > 0 &&
+    acroformValidUniqueCount / answeredFields.length < 0.8
+  ) {
+    reasons.push('acroform_incomplete');
+  }
+  if (overlayCandidateCount >= 3 && leftMarginRiskCount / overlayCandidateCount > 0.3) {
+    reasons.push('left_margin_label_collision');
+  }
+  if (overlappingPairs > 0) reasons.push('overlapping_boxes');
+  if (missingBoxCount > 0) reasons.push('missing_boxes');
+  if (wideCheckboxCount > 0) reasons.push('wide_checkbox_boxes');
+
+  const passed = reasons.length === 0;
+  return {
+    passed,
+    recommendedMode: passed ? 'overlay' : 'safe_packet',
+    reasons,
+    failedPages,
+    unreadPages,
+    metrics: {
+      answeredCount: answeredFields.length,
+      acroformAvailableCount,
+      acroformValidUniqueCount,
+      acroformDuplicateCount,
+      acroformHallucinatedCount,
+      overlayCandidateCount,
+      leftMarginRiskCount,
+      overlappingPairs,
+      missingBoxCount,
+      wideCheckboxCount,
+    },
+  };
+}
+
+// ─── Drawing primitives (fixed Tier 1 + Tier 2) ──────────────────────
+
 function drawCheckmark(page: PDFPage, rect: { x: number; y: number; width: number; height: number }) {
-  const size = Math.min(rect.width, rect.height, 16);
-  const cx = rect.x + rect.width / 2;
+  const size = Math.max(8, Math.min(rect.width, rect.height, 14));
+  // If the AI returned a wide box covering the option text (e.g. w=0.32),
+  // anchor the checkmark near the left checkbox edge instead of the center.
+  const cx =
+    rect.width > rect.height * 2
+      ? rect.x + Math.min(rect.height * 0.55, 10)
+      : rect.x + rect.width / 2;
   const cy = rect.y + rect.height / 2;
   const x1 = cx - size * 0.32;
   const y1 = cy;
@@ -393,9 +709,15 @@ function tryFillAcroformField(
   doc: PDFDocument,
   field: SmartFormField,
   rawValue: SmartFormAnswerValue,
-): boolean {
-  if (!field.acroformFieldName) return false;
-  if (rawValue === null || rawValue === undefined || rawValue === '') return false;
+  usedAcroformNames: Set<string>,
+): { filled: boolean; duplicatePrevented: boolean } {
+  if (!field.acroformFieldName) return { filled: false, duplicatePrevented: false };
+  if (rawValue === null || rawValue === undefined || rawValue === '') {
+    return { filled: false, duplicatePrevented: false };
+  }
+  if (usedAcroformNames.has(field.acroformFieldName)) {
+    return { filled: false, duplicatePrevented: true };
+  }
 
   try {
     const form = doc.getForm();
@@ -403,13 +725,15 @@ function tryFillAcroformField(
 
     if (pdfField instanceof PDFTextField) {
       pdfField.setText(normalizeWinAnsiText(formatSmartFormAnswer(field, rawValue)));
-      return true;
+      usedAcroformNames.add(field.acroformFieldName);
+      return { filled: true, duplicatePrevented: false };
     }
     if (pdfField instanceof PDFCheckBox) {
       const truthy = rawValue === true || rawValue === 'true' || rawValue === 'yes' || rawValue === 'sim';
       if (truthy) pdfField.check();
       else pdfField.uncheck();
-      return true;
+      usedAcroformNames.add(field.acroformFieldName);
+      return { filled: true, duplicatePrevented: false };
     }
     if (pdfField instanceof PDFRadioGroup) {
       const options = pdfField.getOptions();
@@ -420,9 +744,10 @@ function tryFillAcroformField(
       );
       if (match) {
         pdfField.select(match);
-        return true;
+        usedAcroformNames.add(field.acroformFieldName);
+        return { filled: true, duplicatePrevented: false };
       }
-      return false;
+      return { filled: false, duplicatePrevented: false };
     }
     if (pdfField instanceof PDFDropdown || pdfField instanceof PDFOptionList) {
       const options = pdfField.getOptions();
@@ -430,14 +755,15 @@ function tryFillAcroformField(
       const matched = vals.filter((v) => options.includes(v));
       if (matched.length > 0) {
         pdfField.select(matched);
-        return true;
+        usedAcroformNames.add(field.acroformFieldName);
+        return { filled: true, duplicatePrevented: false };
       }
-      return false;
+      return { filled: false, duplicatePrevented: false };
     }
   } catch {
-    return false;
+    return { filled: false, duplicatePrevented: false };
   }
-  return false;
+  return { filled: false, duplicatePrevented: false };
 }
 
 async function drawSignatureImage(
@@ -445,6 +771,7 @@ async function drawSignatureImage(
   page: PDFPage,
   dataUrl: string,
   rect: { x: number; y: number; width: number; height: number },
+  pageHeight: number,
 ): Promise<boolean> {
   const match = /^data:image\/png;base64,(.+)$/.exec(dataUrl);
   if (!match) return false;
@@ -453,12 +780,18 @@ async function drawSignatureImage(
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
     const png = await doc.embedPng(bytes);
-    const scale = Math.min(rect.width / png.width, rect.height / png.height);
+
+    // Ensure signatures are never squashed below readable height.
+    const usableH = Math.max(rect.height, MIN_SIGNATURE_HEIGHT_PT);
+    const centerY = rect.y + rect.height / 2;
+    const adjustedY = Math.max(4, Math.min(pageHeight - usableH - 4, centerY - usableH / 2));
+
+    const scale = Math.min(rect.width / png.width, usableH / png.height);
     const drawW = png.width * scale;
     const drawH = png.height * scale;
     page.drawImage(png, {
-      x: rect.x,
-      y: rect.y + (rect.height - drawH) / 2,
+      x: rect.x + (rect.width - drawW) / 2,
+      y: adjustedY + (usableH - drawH) / 2,
       width: drawW,
       height: drawH,
     });
@@ -468,6 +801,292 @@ async function drawSignatureImage(
   }
 }
 
+// ─── Clean A4 Q&A Summary Sheet (safe_packet mode) ───────────────────
+
+function audienceTag(audience: SmartFormField['audience']): string {
+  if (audience === 'professional') return ' [Profissional]';
+  if (audience === 'office') return ' [Uso interno]';
+  return '';
+}
+
+async function appendCleanSummaryPages(params: {
+  doc: PDFDocument;
+  font: PDFFont;
+  fontBold: PDFFont;
+  schema: SmartFormSchema;
+  answers: Record<string, SmartFormAnswerValue>;
+  title: string;
+  childName?: string;
+  failedPages: number[];
+  unreadPages: number[];
+  originalPageCount: number;
+}): Promise<number> {
+  const {
+    doc,
+    font,
+    fontBold,
+    schema,
+    answers,
+    title,
+    childName,
+    failedPages,
+    unreadPages,
+    originalPageCount,
+  } = params;
+
+  const marginX = 44;
+  const marginTop = 48;
+  const marginBottom = 46;
+  const contentW = A4_WIDTH_PT - marginX * 2;
+  const ink = rgb(0.08, 0.1, 0.16);
+  const muted = rgb(0.36, 0.39, 0.45);
+  const accent = rgb(0.05, 0.38, 0.46);
+  const ruleColor = rgb(0.84, 0.86, 0.9);
+  const cardBg = rgb(0.985, 0.988, 0.992);
+  const warnBg = rgb(1, 0.95, 0.91);
+  const warnBorder = rgb(0.76, 0.33, 0.08);
+  const warnInk = rgb(0.55, 0.2, 0.03);
+  const infoBg = rgb(0.94, 0.97, 0.99);
+  const infoBorder = rgb(0.18, 0.46, 0.62);
+  const infoInk = rgb(0.11, 0.3, 0.44);
+
+  const summaryPages: PDFPage[] = [];
+  let page!: PDFPage;
+  let y = 0;
+
+  const startNewPage = (isFirst: boolean) => {
+    page = doc.addPage([A4_WIDTH_PT, A4_HEIGHT_PT]);
+    summaryPages.push(page);
+    y = A4_HEIGHT_PT - marginTop;
+
+    if (isFirst) {
+      const heading = normalizeWinAnsiText(title || schema.formTitle || 'Formulário preenchido');
+      const headingLines = wrapTextToWidth(heading, fontBold, 15, contentW);
+      for (const line of headingLines) {
+        page.drawText(line, { x: marginX, y: y - 14, size: 15, font: fontBold, color: ink });
+        y -= 19;
+      }
+
+      const dateStr = new Date().toLocaleDateString('pt-BR');
+      const subtitleParts = [
+        'Folha de Perguntas e Respostas (anexa ao formulário original intacto)',
+        childName ? `Criança: ${childName}` : null,
+        `Data: ${dateStr}`,
+      ].filter(Boolean);
+      const subText = normalizeWinAnsiText(subtitleParts.join('  |  '));
+      const subLines = wrapTextToWidth(subText, font, 9, contentW);
+      for (const line of subLines) {
+        page.drawText(line, { x: marginX, y: y - 10, size: 9, font, color: muted });
+        y -= 13;
+      }
+
+      y -= 4;
+      page.drawLine({
+        start: { x: marginX, y },
+        end: { x: marginX + contentW, y },
+        thickness: 1.2,
+        color: accent,
+      });
+      y -= 14;
+    } else {
+      const running = normalizeWinAnsiText(`${title || schema.formTitle || 'Formulário'} — Folha de Respostas (continuação)`);
+      page.drawText(running.slice(0, 95), { x: marginX, y: y - 10, size: 8.5, font: fontBold, color: muted });
+      y -= 18;
+      page.drawLine({
+        start: { x: marginX, y },
+        end: { x: marginX + contentW, y },
+        thickness: 0.6,
+        color: ruleColor,
+      });
+      y -= 14;
+    }
+  };
+
+  const ensureSpace = (needed: number) => {
+    if (y - needed < marginBottom) {
+      startNewPage(false);
+    }
+  };
+
+  const drawCallout = (
+    headingText: string,
+    bodyText: string,
+    bg: ReturnType<typeof rgb>,
+    border: ReturnType<typeof rgb>,
+    textColor: ReturnType<typeof rgb>,
+  ) => {
+    const hLines = wrapTextToWidth(headingText, fontBold, 9.5, contentW - 20);
+    const bLines = wrapTextToWidth(bodyText, font, 9, contentW - 20);
+    const boxH = 14 + hLines.length * 13 + bLines.length * 12.5;
+    ensureSpace(boxH + 10);
+
+    page.drawRectangle({
+      x: marginX,
+      y: y - boxH,
+      width: contentW,
+      height: boxH,
+      color: bg,
+      borderColor: border,
+      borderWidth: 1,
+    });
+    let cy = y - 14;
+    for (const line of hLines) {
+      page.drawText(line, { x: marginX + 10, y: cy, size: 9.5, font: fontBold, color: textColor });
+      cy -= 13;
+    }
+    for (const line of bLines) {
+      page.drawText(line, { x: marginX + 10, y: cy, size: 9, font, color: textColor });
+      cy -= 12.5;
+    }
+    y -= boxH + 12;
+  };
+
+  startNewPage(true);
+
+  if (failedPages.length > 0) {
+    const list = failedPages.join(', ');
+    drawCallout(
+      failedPages.length === 1
+        ? `ATENÇÃO: A página ${list} do original não pôde ser lida automaticamente.`
+        : `ATENÇÃO: As páginas ${list} do original não puderam ser lidas automaticamente.`,
+      'Revise as páginas correspondentes do formulário original anexado acima e preencha à mão qualquer campo faltante antes de entregar.',
+      warnBg,
+      warnBorder,
+      warnInk,
+    );
+  }
+
+  if (unreadPages.length > 0) {
+    const list = unreadPages.join(', ');
+    drawCallout(
+      unreadPages.length === 1
+        ? `Aviso de conferência: nenhum campo foi extraído na página ${list}.`
+        : `Aviso de conferência: nenhum campo foi extraído nas páginas ${list}.`,
+      'Se essa(s) página(s) não forem apenas instruções, confira o original acima e complete manualmente se necessário.',
+      infoBg,
+      infoBorder,
+      infoInk,
+    );
+  }
+
+  let fieldsWritten = 0;
+  let totalFields = 0;
+
+  for (const section of schema.sections) {
+    totalFields += section.fields.length;
+    const answeredInSection = section.fields.filter((f) => {
+      const v = answers[f.id];
+      return v !== null && v !== undefined && v !== '';
+    });
+    if (answeredInSection.length === 0) continue;
+
+    // Section heading
+    const secTitle = normalizeWinAnsiText(section.title || 'Seção');
+    const secLines = wrapTextToWidth(secTitle, fontBold, 11.5, contentW);
+    ensureSpace(secLines.length * 15 + 48);
+    for (const line of secLines) {
+      page.drawText(line, { x: marginX, y: y - 12, size: 11.5, font: fontBold, color: accent });
+      y -= 15;
+    }
+    page.drawLine({
+      start: { x: marginX, y: y + 2 },
+      end: { x: marginX + contentW, y: y + 2 },
+      thickness: 0.7,
+      color: ruleColor,
+    });
+    y -= 10;
+
+    for (const field of answeredInSection) {
+      const rawValue = answers[field.id];
+      const printedLabel = normalizeWinAnsiText(
+        `${field.originalLabel || field.label}${audienceTag(field.audience)}`,
+      );
+      const isSig =
+        field.type === 'signature' &&
+        typeof rawValue === 'string' &&
+        rawValue.startsWith('data:image/png;base64,');
+      const answerText = isSig ? '' : formatSmartFormAnswer(field, rawValue);
+
+      const labelLines = wrapTextToWidth(printedLabel, fontBold, 9.5, contentW - 16);
+      const answerLines = isSig ? [] : wrapTextToWidth(answerText || '-', font, 10.5, contentW - 16);
+      const sigHeight = isSig ? 44 : 0;
+      const blockH =
+        12 + labelLines.length * 12.5 + (isSig ? sigHeight + 6 : answerLines.length * 14);
+
+      ensureSpace(blockH + 8);
+
+      page.drawRectangle({
+        x: marginX,
+        y: y - blockH,
+        width: contentW,
+        height: blockH,
+        color: cardBg,
+        borderColor: ruleColor,
+        borderWidth: 0.5,
+      });
+
+      let cy = y - 13;
+      for (const line of labelLines) {
+        page.drawText(line, { x: marginX + 8, y: cy, size: 9.5, font: fontBold, color: muted });
+        cy -= 12.5;
+      }
+
+      if (isSig) {
+        await drawSignatureImage(
+          doc,
+          page,
+          String(rawValue),
+          { x: marginX + 8, y: cy - sigHeight + 6, width: 180, height: sigHeight },
+          A4_HEIGHT_PT,
+        );
+      } else {
+        cy -= 2;
+        for (const line of answerLines) {
+          page.drawText(line, { x: marginX + 8, y: cy, size: 10.5, font, color: ink });
+          cy -= 14;
+        }
+      }
+
+      y -= blockH + 6;
+      fieldsWritten += 1;
+    }
+
+    y -= 6;
+  }
+
+  if (fieldsWritten === 0) {
+    ensureSpace(32);
+    page.drawText(
+      normalizeWinAnsiText('Nenhuma resposta preenchida até o momento.'),
+      { x: marginX, y: y - 14, size: 10.5, font, color: muted },
+    );
+    y -= 28;
+  }
+
+  // Footnote with coverage counts
+  ensureSpace(22);
+  const footSummary = normalizeWinAnsiText(
+    `Resumo: ${fieldsWritten} resposta(s) registrada(s) de ${totalFields} campo(s) extraído(s) · Formulário original anexado nas ${originalPageCount} primeira(s) página(s).`,
+  );
+  for (const line of wrapTextToWidth(footSummary, font, 8.5, contentW)) {
+    page.drawText(line, { x: marginX, y: y - 10, size: 8.5, font, color: muted });
+    y -= 12;
+  }
+
+  // Page footers on all appended summary sheets
+  const totalSummary = summaryPages.length;
+  summaryPages.forEach((sp, idx) => {
+    const footer = normalizeWinAnsiText(
+      `Vela · Folha de Respostas ${idx + 1} de ${totalSummary}`,
+    );
+    sp.drawText(footer, { x: marginX, y: 22, size: 8, font, color: muted });
+  });
+
+  return fieldsWritten;
+}
+
+// ─── Main entry point ────────────────────────────────────────────────
+
 export async function generateFilledPdf({
   sourceBytes,
   sourceMime,
@@ -475,133 +1094,239 @@ export async function generateFilledPdf({
   schema,
   answers,
   layoutOverrides = {},
+  exportMode = 'auto',
+  title,
+  childName,
+  pageCount,
+  failedPages: extraFailedPages,
   flatten = true,
 }: GenerateFilledPdfInput): Promise<GenerateFilledPdfResult> {
   let doc: PDFDocument;
+  let actualAcroformNames = new Set<string>();
 
   if (sourceBytes && sourceMime === 'application/pdf') {
     doc = await PDFDocument.load(sourceBytes, { ignoreEncryption: true });
+    try {
+      actualAcroformNames = new Set(doc.getForm().getFields().map((f) => f.getName()));
+    } catch {
+      actualAcroformNames = new Set();
+    }
   } else if (pageImages && pageImages.length > 0) {
     doc = await PDFDocument.create();
     for (const imgSpec of pageImages) {
       const embedded = imgSpec.mimeType.includes('png')
         ? await doc.embedPng(imgSpec.bytes)
         : await doc.embedJpg(imgSpec.bytes);
-      const page = doc.addPage([embedded.width, embedded.height]);
-      page.drawImage(embedded, { x: 0, y: 0, width: embedded.width, height: embedded.height });
+      const dims = fitImageToA4Points(embedded.width, embedded.height);
+      const page = doc.addPage([dims.width, dims.height]);
+      page.drawImage(embedded, { x: 0, y: 0, width: dims.width, height: dims.height });
     }
   } else if (sourceBytes) {
     doc = await PDFDocument.create();
     const embedded = sourceMime.includes('png')
       ? await doc.embedPng(sourceBytes)
       : await doc.embedJpg(sourceBytes);
-    const page = doc.addPage([embedded.width, embedded.height]);
-    page.drawImage(embedded, { x: 0, y: 0, width: embedded.width, height: embedded.height });
+    const dims = fitImageToA4Points(embedded.width, embedded.height);
+    const page = doc.addPage([dims.width, dims.height]);
+    page.drawImage(embedded, { x: 0, y: 0, width: dims.width, height: dims.height });
   } else {
     throw new Error('NO_PDF_SOURCE');
   }
 
   const font = await doc.embedFont(StandardFonts.Helvetica);
-  const pages = doc.getPages();
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const originalPages = doc.getPages();
+  const resolvedPageCount = pageCount ?? originalPages.length;
+
+  const quality = evaluateOverlayQuality({
+    sourceMime,
+    schema,
+    answers,
+    layoutOverrides,
+    actualAcroformNames,
+    totalPages: resolvedPageCount,
+    failedPages: extraFailedPages,
+  });
+
+  const effectiveMode: 'overlay' | 'safe_packet' =
+    exportMode === 'safe_packet'
+      ? 'safe_packet'
+      : exportMode === 'overlay'
+        ? 'overlay'
+        : quality.recommendedMode;
+
   let acroformFilled = 0;
+  let acroformOverwritesPrevented = 0;
   let overlayDrawn = 0;
+  let summaryFieldsWritten = 0;
+  let clippedFields = 0;
   let skipped = 0;
 
-  for (const section of schema.sections) {
-    for (const field of section.fields) {
-      const rawValue = answers[field.id];
-      if (rawValue === null || rawValue === undefined || rawValue === '') {
-        continue;
-      }
+  if (effectiveMode === 'safe_packet') {
+    // Keep original document 100% intact and append clean A4 Q&A sheets.
+    summaryFieldsWritten = await appendCleanSummaryPages({
+      doc,
+      font,
+      fontBold,
+      schema,
+      answers,
+      title: title || schema.formTitle || 'Formulário preenchido',
+      childName,
+      failedPages: quality.failedPages,
+      unreadPages: quality.unreadPages,
+      originalPageCount: originalPages.length,
+    });
+  } else {
+    const usedAcroformNames = new Set<string>();
 
-      if (sourceMime === 'application/pdf' && tryFillAcroformField(doc, field, rawValue)) {
-        acroformFilled += 1;
-        continue;
-      }
-
-      const override = layoutOverrides[field.id];
-      const targetPageIndex = (override?.page ?? field.target?.page ?? 1) - 1;
-      const page = pages[targetPageIndex];
-      if (!page) {
-        skipped += 1;
-        continue;
-      }
-
-      const { width: pageWidth, height: pageHeight } = page.getSize();
-      const selectedValues = Array.isArray(rawValue) ? rawValue.map(String) : [String(rawValue)];
-      const matchedOptionBoxes = (field.options ?? []).filter(
-        (opt) => opt.box && selectedValues.includes(opt.value),
-      );
-
-      if (matchedOptionBoxes.length > 0) {
-        for (const opt of matchedOptionBoxes) {
-          if (!opt.box) continue;
-          const rect = normalizedBoxToPdfRect(opt.box, pageWidth, pageHeight, override);
-          drawCheckmark(page, rect);
+    for (const section of schema.sections) {
+      for (const field of section.fields) {
+        const rawValue = answers[field.id];
+        if (rawValue === null || rawValue === undefined || rawValue === '') {
+          continue;
         }
-        overlayDrawn += 1;
-        continue;
-      }
 
-      if (!field.target?.box) {
-        skipped += 1;
-        continue;
-      }
+        if (sourceMime === 'application/pdf' && field.acroformFieldName) {
+          const acroRes = tryFillAcroformField(doc, field, rawValue, usedAcroformNames);
+          if (acroRes.filled) {
+            acroformFilled += 1;
+            continue;
+          }
+          if (acroRes.duplicatePrevented) {
+            acroformOverwritesPrevented += 1;
+            continue;
+          }
+        }
 
-      const rect = normalizedBoxToPdfRect(field.target.box, pageWidth, pageHeight, override);
+        const override = layoutOverrides[field.id];
+        const targetPageIndex = (override?.page ?? field.target?.page ?? 1) - 1;
+        const page = originalPages[targetPageIndex];
+        if (!page) {
+          skipped += 1;
+          continue;
+        }
 
-      if (field.type === 'signature' && typeof rawValue === 'string' && rawValue.startsWith('data:image/png')) {
-        const ok = await drawSignatureImage(doc, page, rawValue, rect);
-        if (ok) {
+        const { width: pageWidth, height: pageHeight } = page.getSize();
+        const selectedValues = Array.isArray(rawValue) ? rawValue.map(String) : [String(rawValue)];
+        const matchedOptionBoxes = (field.options ?? []).filter(
+          (opt) => opt.box && selectedValues.includes(opt.value),
+        );
+
+        if (matchedOptionBoxes.length > 0) {
+          for (const opt of matchedOptionBoxes) {
+            if (!opt.box) continue;
+            const rect = normalizedBoxToPdfRect(opt.box, pageWidth, pageHeight, override);
+            drawCheckmark(page, rect);
+          }
           overlayDrawn += 1;
           continue;
         }
-      }
 
-      if (field.type === 'boolean' && rawValue === true && Math.max(rect.width, rect.height) <= 28) {
-        drawCheckmark(page, rect);
-        overlayDrawn += 1;
-        continue;
-      }
-
-      const text = formatSmartFormAnswer(field, rawValue);
-      if (!text) {
-        skipped += 1;
-        continue;
-      }
-
-      const baseSize = Math.max(8, Math.min(12, rect.height * 0.65)) * (override?.fontScale ?? 1);
-      let fontSize = Math.max(7, Math.min(16, baseSize));
-      let lines = wrapTextToWidth(text, font, fontSize, rect.width - 4);
-      const maxLines = Math.max(1, Math.floor(rect.height / (fontSize * 1.15)));
-      if (lines.length > maxLines && fontSize > 8) {
-        fontSize = Math.max(7.5, fontSize * 0.8);
-        lines = wrapTextToWidth(text, font, fontSize, rect.width - 4);
-      }
-
-      const lineHeight = fontSize * 1.18;
-      const topY = rect.y + rect.height - fontSize - 1;
-      lines.slice(0, Math.max(1, Math.floor(rect.height / lineHeight) + 1)).forEach((line, idx) => {
-        const yPos = topY - idx * lineHeight;
-        if (yPos >= rect.y - 2) {
-          page.drawText(line, {
-            x: rect.x + 2,
-            y: yPos,
-            size: fontSize,
-            font,
-            color: rgb(0.05, 0.1, 0.2),
-          });
+        if (!field.target?.box) {
+          skipped += 1;
+          continue;
         }
-      });
-      overlayDrawn += 1;
-    }
-  }
 
-  if (flatten && acroformFilled > 0) {
-    try {
-      doc.getForm().flatten();
-    } catch {
-      // Ignore unsupported widget appearances during flatten
+        const rect = normalizedBoxToPdfRect(field.target.box, pageWidth, pageHeight, override);
+
+        if (field.type === 'signature' && typeof rawValue === 'string' && rawValue.startsWith('data:image/png')) {
+          const ok = await drawSignatureImage(doc, page, rawValue, rect, pageHeight);
+          if (ok) {
+            overlayDrawn += 1;
+            continue;
+          }
+        }
+
+        if (field.type === 'boolean') {
+          const isSmallBox = Math.max(rect.width, rect.height) <= 32;
+          if (rawValue === true) {
+            drawCheckmark(page, rect);
+            overlayDrawn += 1;
+            continue;
+          }
+          if (rawValue === false && isSmallBox) {
+            // Never stamp "Não" over an empty checkbox square.
+            overlayDrawn += 1;
+            continue;
+          }
+        }
+
+        const text = formatSmartFormAnswer(field, rawValue);
+        if (!text) {
+          skipped += 1;
+          continue;
+        }
+
+        const baseSize = Math.max(8, Math.min(11.5, rect.height * 0.65)) * (override?.fontScale ?? 1);
+        let fontSize = Math.max(6.5, Math.min(16, baseSize));
+        let lines = wrapTextToWidth(text, font, fontSize, rect.width - 4);
+        while (fontSize > 6.5 && lines.length * (fontSize * 1.16) > rect.height + 2) {
+          fontSize = Math.max(6.5, Number((fontSize - 0.5).toFixed(1)));
+          lines = wrapTextToWidth(text, font, fontSize, rect.width - 4);
+        }
+
+        const lineHeight = fontSize * 1.16;
+        const maxVisibleLines = Math.max(1, Math.floor((rect.height + 2) / lineHeight));
+        if (lines.length > maxVisibleLines) {
+          clippedFields += 1;
+        }
+
+        const topY = rect.y + rect.height - fontSize - 1;
+        lines.slice(0, maxVisibleLines).forEach((line, idx) => {
+          const yPos = topY - idx * lineHeight;
+          if (yPos >= rect.y - 2) {
+            page.drawText(line, {
+              x: rect.x + 2,
+              y: yPos,
+              size: fontSize,
+              font,
+              color: rgb(0.05, 0.1, 0.2),
+            });
+          }
+        });
+        overlayDrawn += 1;
+      }
+    }
+
+    // Lock filled AcroForm fields cleanly without calling doc.getForm().flatten(),
+    // which corrupts XRef tables on real insurer PDFs (e.g. Poppler Invalid XRef).
+    if (acroformFilled > 0) {
+      try {
+        const form = doc.getForm();
+        form.updateFieldAppearances(font);
+        if (flatten) {
+          for (const name of usedAcroformNames) {
+            try {
+              form.getField(name).enableReadOnly();
+            } catch {
+              // Ignore widgets that do not support read-only flag
+            }
+          }
+        }
+      } catch {
+        // Ignore unsupported widget appearances
+      }
+    }
+
+    // Even in manual overlay mode, if pages failed extraction, append a clear
+    // warning notice so no blank page is ever handed off silently.
+    if (quality.failedPages.length > 0) {
+      const warnPage = doc.addPage([A4_WIDTH_PT, A4_HEIGHT_PT]);
+      const list = quality.failedPages.join(', ');
+      const titleLine = normalizeWinAnsiText(
+        quality.failedPages.length === 1
+          ? `ATENÇÃO: A página ${list} não pôde ser lida automaticamente.`
+          : `ATENÇÃO: As páginas ${list} não puderam ser lidas automaticamente.`,
+      );
+      const bodyLine = normalizeWinAnsiText(
+        'Revise o formulário original e preencha manualmente qualquer campo faltante nessas páginas antes de entregar.',
+      );
+      warnPage.drawText(titleLine, { x: 48, y: A4_HEIGHT_PT - 72, size: 13, font: fontBold, color: rgb(0.55, 0.2, 0.03) });
+      let wy = A4_HEIGHT_PT - 98;
+      for (const l of wrapTextToWidth(bodyLine, font, 10.5, A4_WIDTH_PT - 96)) {
+        warnPage.drawText(l, { x: 48, y: wy, size: 10.5, font, color: rgb(0.12, 0.14, 0.2) });
+        wy -= 15;
+      }
     }
   }
 
@@ -612,6 +1337,16 @@ export async function generateFilledPdf({
   return {
     bytes: safeBytes,
     blob,
-    stats: { acroformFilled, overlayDrawn, skipped },
+    effectiveMode,
+    quality,
+    stats: {
+      acroformFilled,
+      acroformOverwritesPrevented,
+      overlayDrawn,
+      summaryFieldsWritten,
+      clippedFields,
+      skipped,
+      failedPagesCount: quality.failedPages.length,
+    },
   };
 }

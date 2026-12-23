@@ -13,7 +13,8 @@ import GumroadButton from '../components/design-system/GumroadButton';
 import GumroadHeading, { GumroadText } from '../components/design-system/GumroadHeading';
 import ConversationWithHelpers from '../components/smart-forms/conversation/ConversationWithHelpers';
 import PrintNudgeModal from '../components/smart-forms/PrintNudgeModal';
-import { colors, spacing } from '../theme/tokens';
+import { extractFailedPageNumbers } from '../components/smart-forms/pdfExport';
+import { colors, radii, spacing } from '../theme/tokens';
 import ArrivalScene from '../components/smart-forms/conversation/ArrivalScene';
 import type {
   SmartFormAnswerValue,
@@ -201,6 +202,7 @@ export default function SmartFormFillPage() {
   }
 
   const childName = children.find((c) => c.id === context.submission.childId)?.name ?? '';
+  const failedPages = extractFailedPageNumbers(context.template.schemaJson);
   const effectivePageUrls =
     context.pageDownloadUrls.length > 0
       ? context.pageDownloadUrls
@@ -227,6 +229,27 @@ export default function SmartFormFillPage() {
           </GumroadText>
         )}
       </Box>
+
+      {failedPages.length > 0 && (
+        <Box
+          role="alert"
+          mb="5"
+          style={{
+            padding: spacing.md,
+            borderRadius: radii.md,
+            backgroundColor: '#FFF3E8',
+            border: '1px solid #C25414',
+            color: '#7C2D12',
+          }}
+        >
+          <GumroadText level="body-sm" as="p" color="#7C2D12" style={{ fontWeight: 700 }}>
+            {t('smartForms.print.failedPagesTitle', { pages: failedPages.join(', ') })}
+          </GumroadText>
+          <GumroadText level="caption" as="p" color="#7C2D12">
+            {t('smartForms.print.failedPagesBody')}
+          </GumroadText>
+        </Box>
+      )}
 
       {arrived ? (
         <ArrivalScene childName={childName} onPrint={() => setPrintOpen(true)} onReview={() => setArrived(false)} />

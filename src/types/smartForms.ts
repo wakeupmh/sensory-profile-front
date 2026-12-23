@@ -136,6 +136,12 @@ export interface AcroformFieldDescriptor {
   options?: string[];
 }
 
+export interface SmartFormPageFailure {
+  /** 1-based page number that failed or was cut short during reading. */
+  page: number;
+  reason?: 'parse_error' | 'truncated' | 'unreadable' | string;
+}
+
 export interface SmartFormSchema {
   formTitle?: string;
   language?: 'pt-BR' | 'en-US' | string;
@@ -145,6 +151,8 @@ export interface SmartFormSchema {
   scaleGroups?: SmartFormScaleGroup[];
   compile?: SmartFormCompileState;
   knownInstrument?: 'atec' | null;
+  /** Pages whose automatic reading failed or was cut short and need manual review. */
+  failedPages?: SmartFormPageFailure[];
 }
 
 export interface SmartFormTemplate {
