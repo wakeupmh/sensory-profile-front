@@ -906,6 +906,7 @@
       "skipped": "Skipped",
       "send": "Send",
       "signed": "Signed ✓",
+      "professionalBadge": "For professional",
       "editAnswer": "Change answer",
       "keepAnswer": "Keep it as it was",
       "alreadyKnow": "I already know this one: {{value}}. Is that right?",
