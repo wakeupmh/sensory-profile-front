@@ -399,19 +399,63 @@ export function normalizedBoxToPdfRect(
   return { x, y, width, height };
 }
 
+const NON_WINANSI_TRANSLITERATIONS: Record<string, string> = {
+  '\u0141': 'L', // Ł
+  '\u0142': 'l', // ł
+  '\u0110': 'D', // Đ
+  '\u0111': 'd', // đ
+  '\u00D8': 'O', // Ø
+  '\u00F8': 'o', // ø
+  '\u0152': 'OE', // Œ
+  '\u0153': 'oe', // œ
+  '\u00C6': 'AE', // Æ
+  '\u00E6': 'ae', // æ
+  '\u00DF': 'ss', // ß
+  '\u0131': 'i', // ı (dotless i)
+  '\u0130': 'I', // İ
+  '\u014A': 'N', // Ŋ
+  '\u014B': 'n', // ŋ
+  '\u00DE': 'TH', // Þ
+  '\u00FE': 'th', // þ
+};
+
+function isWinAnsiSafeCode(code: number): boolean {
+  return code === 10 || (code >= 32 && code <= 126) || (code >= 160 && code <= 255);
+}
+
+/**
+ * Normalizes text for PDF StandardFonts (WinAnsi) while NEVER silently dropping
+ * Latin letters like "Ł", "Ć", "Ş", "Ž": native Portuguese diacritics stay
+ * verbatim, special Latin letters transliterate cleanly, and other extended
+ * Latin letters fall back to their NFD base letter.
+ */
 export function normalizeWinAnsiText(input: string): string {
-  const normalized = input
+  const pre = input
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/[\u2013\u2014]/g, '-')
     .replace(/\u2026/g, '...')
     .replace(/\u2022/g, '-');
-  return Array.from(normalized)
-    .filter((ch) => {
-      const code = ch.charCodeAt(0);
-      return code === 10 || (code >= 32 && code <= 126) || (code >= 160 && code <= 255);
-    })
-    .join('');
+
+  let out = '';
+  for (const ch of pre) {
+    const code = ch.charCodeAt(0);
+    if (isWinAnsiSafeCode(code)) {
+      out += ch;
+      continue;
+    }
+    const mapped = NON_WINANSI_TRANSLITERATIONS[ch];
+    if (mapped) {
+      out += mapped;
+      continue;
+    }
+    // Strip combining marks via NFD so e.g. "Ć", "Ş", "Ž", "Ń", "Ğ" keep their base letter.
+    const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (base && Array.from(base).every((b) => isWinAnsiSafeCode(b.charCodeAt(0)))) {
+      out += base;
+    }
+  }
+  return out;
 }
 
 function splitOverlongToken(
@@ -1068,54 +1112,177 @@ async function appendCleanSummaryPages(params: {
 
       const answerText = formatSmartFormAnswer(field, rawValue);
       const answerLines = wrapTextToWidth(answerText || '-', font, 10.5, contentW - 16);
+      const shortLabelForCont =
+        printedLabel.length > 90 ? `${printedLabel.slice(0, 87).trim()}...` : printedLabel;
       const contLabelLines = wrapTextToWidth(
-        `${printedLabel} (continuação)`,
+        `${shortLabelForCont} (continuação)`,
         fontBold,
         9.5,
         contentW - 16,
       );
 
-      // Stream arbitrarily long answers cleanly across multiple A4 pages so
-      // no trailing text is ever clipped below the bottom margin.
-      let lineIdx = 0;
-      while (lineIdx < answerLines.length) {
-        const isContinuation = lineIdx > 0;
-        const activeLabelLines = isContinuation ? contLabelLines : labelLines;
-        const headerH = cardPadTop + activeLabelLines.length * labelLineH + labelGap;
-        const minChunkH = headerH + answerLineH + cardPadBottom;
+      // Stream both label lines (even labels taller than one page) and answer
+      // lines cleanly across A4 pages so nothing is ever clipped below marginBottom.
+      const totalSingleBlockH =
+        cardPadTop +
+        labelLines.length * labelLineH +
+        labelGap +
+        answerLines.length * answerLineH +
+        cardPadBottom;
 
-        if (y - minChunkH < marginBottom) {
+      if (totalSingleBlockH <= A4_HEIGHT_PT - marginTop - marginBottom - 36) {
+        if (y - totalSingleBlockH < marginBottom) {
           startNewPage(false);
         }
-
-        const availForAnswers = y - marginBottom - headerH - cardPadBottom;
-        const maxLinesOnPage = Math.max(1, Math.floor(availForAnswers / answerLineH));
-        const chunkLines = answerLines.slice(lineIdx, lineIdx + maxLinesOnPage);
-        const chunkH = headerH + chunkLines.length * answerLineH + cardPadBottom;
-
         page.drawRectangle({
           x: marginX,
-          y: y - chunkH,
+          y: y - totalSingleBlockH,
           width: contentW,
-          height: chunkH,
+          height: totalSingleBlockH,
           color: cardBg,
           borderColor: ruleColor,
           borderWidth: 0.5,
         });
-
         let cy = y - 13;
-        for (const line of activeLabelLines) {
+        for (const line of labelLines) {
           page.drawText(line, { x: marginX + 8, y: cy, size: 9.5, font: fontBold, color: muted });
           cy -= labelLineH;
         }
         cy -= labelGap;
-        for (const line of chunkLines) {
+        for (const line of answerLines) {
           page.drawText(line, { x: marginX + 8, y: cy, size: 10.5, font, color: ink });
           cy -= answerLineH;
         }
+        y -= totalSingleBlockH + 6;
+      } else {
+        // 1. Stream label lines across pages if the prompt itself is very long.
+        let lblIdx = 0;
+        while (lblIdx < labelLines.length) {
+          const minLblH = cardPadTop + labelLineH + cardPadBottom;
+          if (y - minLblH < marginBottom) startNewPage(false);
 
-        y -= chunkH + 6;
-        lineIdx += chunkLines.length;
+          const avail = y - marginBottom - cardPadTop - cardPadBottom;
+          const maxLblOnPage = Math.max(1, Math.floor(avail / labelLineH));
+          const lblSlice = labelLines.slice(lblIdx, lblIdx + maxLblOnPage);
+          const isLastLabelChunk = lblIdx + lblSlice.length >= labelLines.length;
+
+          if (isLastLabelChunk) {
+            // Try to start the first answer lines right inside the final label card.
+            const usedByLbl = cardPadTop + lblSlice.length * labelLineH + labelGap;
+            const availAns = y - marginBottom - usedByLbl - cardPadBottom;
+            if (availAns >= answerLineH) {
+              const firstAnsCount = Math.max(1, Math.floor(availAns / answerLineH));
+              const ansSlice = answerLines.slice(0, firstAnsCount);
+              const chunkH = usedByLbl + ansSlice.length * answerLineH + cardPadBottom;
+              page.drawRectangle({
+                x: marginX,
+                y: y - chunkH,
+                width: contentW,
+                height: chunkH,
+                color: cardBg,
+                borderColor: ruleColor,
+                borderWidth: 0.5,
+              });
+              let cy = y - 13;
+              for (const line of lblSlice) {
+                page.drawText(line, { x: marginX + 8, y: cy, size: 9.5, font: fontBold, color: muted });
+                cy -= labelLineH;
+              }
+              cy -= labelGap;
+              for (const line of ansSlice) {
+                page.drawText(line, { x: marginX + 8, y: cy, size: 10.5, font, color: ink });
+                cy -= answerLineH;
+              }
+              y -= chunkH + 6;
+              lblIdx = labelLines.length;
+
+              // Stream remaining answer lines across subsequent pages.
+              let ansIdx = ansSlice.length;
+              while (ansIdx < answerLines.length) {
+                const headerH = cardPadTop + contLabelLines.length * labelLineH + labelGap;
+                if (y - (headerH + answerLineH + cardPadBottom) < marginBottom) startNewPage(false);
+                const availMore = y - marginBottom - headerH - cardPadBottom;
+                const maxAns = Math.max(1, Math.floor(availMore / answerLineH));
+                const moreSlice = answerLines.slice(ansIdx, ansIdx + maxAns);
+                const moreH = headerH + moreSlice.length * answerLineH + cardPadBottom;
+                page.drawRectangle({
+                  x: marginX,
+                  y: y - moreH,
+                  width: contentW,
+                  height: moreH,
+                  color: cardBg,
+                  borderColor: ruleColor,
+                  borderWidth: 0.5,
+                });
+                let my = y - 13;
+                for (const line of contLabelLines) {
+                  page.drawText(line, { x: marginX + 8, y: my, size: 9.5, font: fontBold, color: muted });
+                  my -= labelLineH;
+                }
+                my -= labelGap;
+                for (const line of moreSlice) {
+                  page.drawText(line, { x: marginX + 8, y: my, size: 10.5, font, color: ink });
+                  my -= answerLineH;
+                }
+                y -= moreH + 6;
+                ansIdx += moreSlice.length;
+              }
+              break;
+            }
+          }
+
+          const lblChunkH = cardPadTop + lblSlice.length * labelLineH + cardPadBottom;
+          page.drawRectangle({
+            x: marginX,
+            y: y - lblChunkH,
+            width: contentW,
+            height: lblChunkH,
+            color: cardBg,
+            borderColor: ruleColor,
+            borderWidth: 0.5,
+          });
+          let ly = y - 13;
+          for (const line of lblSlice) {
+            page.drawText(line, { x: marginX + 8, y: ly, size: 9.5, font: fontBold, color: muted });
+            ly -= labelLineH;
+          }
+          y -= lblChunkH + 6;
+          lblIdx += lblSlice.length;
+
+          if (isLastLabelChunk) {
+            // Answer didn't fit on the same page as the last label chunk; start streaming answers cleanly.
+            let ansIdx = 0;
+            while (ansIdx < answerLines.length) {
+              const headerH = cardPadTop + contLabelLines.length * labelLineH + labelGap;
+              if (y - (headerH + answerLineH + cardPadBottom) < marginBottom) startNewPage(false);
+              const availMore = y - marginBottom - headerH - cardPadBottom;
+              const maxAns = Math.max(1, Math.floor(availMore / answerLineH));
+              const moreSlice = answerLines.slice(ansIdx, ansIdx + maxAns);
+              const moreH = headerH + moreSlice.length * answerLineH + cardPadBottom;
+              page.drawRectangle({
+                x: marginX,
+                y: y - moreH,
+                width: contentW,
+                height: moreH,
+                color: cardBg,
+                borderColor: ruleColor,
+                borderWidth: 0.5,
+              });
+              let my = y - 13;
+              for (const line of contLabelLines) {
+                page.drawText(line, { x: marginX + 8, y: my, size: 9.5, font: fontBold, color: muted });
+                my -= labelLineH;
+              }
+              my -= labelGap;
+              for (const line of moreSlice) {
+                page.drawText(line, { x: marginX + 8, y: my, size: 10.5, font, color: ink });
+                my -= answerLineH;
+              }
+              y -= moreH + 6;
+              ansIdx += moreSlice.length;
+            }
+          }
+        }
       }
 
       fieldsWritten += 1;
