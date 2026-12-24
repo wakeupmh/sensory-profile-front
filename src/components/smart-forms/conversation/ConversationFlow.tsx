@@ -346,7 +346,13 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
         : f.type === 'boolean'
           ? [words.yes, words.no, words.na]
           : [];
-    return spokenQuestion(guideText(st), f.example ? personalize(f.example, childName, fallbackName) : null, opts, t('smartForms.simple.optionsAre'));
+    return spokenQuestion(
+      guideText(st),
+      f.example ? personalize(f.example, childName, fallbackName) : null,
+      opts,
+      t('smartForms.simple.optionsAre'),
+      simpleHelpText(f, childName, fallbackName),
+    );
   };
 
   useEffect(() => {

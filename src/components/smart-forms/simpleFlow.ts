@@ -214,14 +214,16 @@ export function crossedMilestone(before: number, after: number, total: number): 
   return hit.length ? hit[hit.length - 1] : null;
 }
 
-/** Text read aloud for a question: the question, its example and, for choices, the options. */
+/** Text read aloud for a question: the original question, optional simple help, example and, for choices, options. */
 export function spokenQuestion(
   question: string,
   example: string | null | undefined,
   options: string[],
   optionsIntro: string,
+  simpleHelp?: string | null,
 ): string {
   const parts = [question];
+  if (simpleHelp) parts.push(simpleHelp);
   if (example) parts.push(example.replace(/^Ex\.:\s*/i, ''));
   if (options.length) parts.push(`${optionsIntro} ${options.join('; ')}.`);
   return parts.join(' ');

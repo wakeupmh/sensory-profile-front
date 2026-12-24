@@ -140,6 +140,17 @@ describe('simpleFlow', () => {
     expect(spokenQuestion('Lucas tapa os ouvidos?', 'Ex.: na festa.', ['Sim', 'Não'], 'As opções são:')).toBe(
       'Lucas tapa os ouvidos? na festa. As opções são: Sim; Não.',
     );
+    expect(
+      spokenQuestion(
+        'Reage fortemente a sons inesperados',
+        'Ex.: na festa.',
+        ['Sim', 'Não'],
+        'As opções são:',
+        'Lucas se assusta com barulhos de surpresa?',
+      ),
+    ).toBe(
+      'Reage fortemente a sons inesperados Lucas se assusta com barulhos de surpresa? na festa. As opções são: Sim; Não.',
+    );
   });
 });
 

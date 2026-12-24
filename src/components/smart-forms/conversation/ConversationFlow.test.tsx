@@ -198,6 +198,45 @@ describe('ConversationFlow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Corrigir' }));
     expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveValue('Lucas');
   });
+
+  it('reads both the original paper question and the simple explanation when clicking Ouvir a pergunta', () => {
+    const speakSpy = vi.fn();
+    const cancelSpy = vi.fn();
+    class FakeUtterance {
+      text: string;
+      lang = '';
+      rate = 1;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        speak: speakSpy,
+        cancel: cancelSpy,
+        getVoices: () => [],
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+    });
+
+    try {
+      render(<Harness initialAnswers={{ nome: 'Lucas', exam: 'Dra. Ana' }} initialMeta={{}} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Entendi, vamos lá' }));
+      flush();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Ouvir a pergunta' }));
+      expect(speakSpy).toHaveBeenCalledTimes(1);
+      const spoken = (speakSpy.mock.calls[0][0] as FakeUtterance).text;
+      expect(spoken).toContain('Reage fortemente a sons inesperados');
+      expect(spoken).toContain('Lucas se assusta com barulhos de surpresa?');
+    } finally {
+      vi.unstubAllGlobals();
+      delete (window as unknown as Record<string, unknown>).speechSynthesis;
+    }
+  });
 });
 
 describe('the companion inside the conversation', () => {
