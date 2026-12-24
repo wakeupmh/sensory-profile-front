@@ -44,6 +44,8 @@ export function isAnswered(value: SmartFormAnswerValue | undefined): boolean {
 }
 
 export const isForCaregiver = (f: SmartFormField) => (f.audience ?? 'caregiver') === 'caregiver';
+export const isOfficeOnly = (f: SmartFormField) => f.audience === 'office';
+export const isForProfessional = (f: SmartFormField) => f.audience === 'professional';
 
 /** Seconds a typical caregiver needs per question type (used for the time estimate). */
 const SECONDS_BY_TYPE: Record<SmartFormField['type'], number> = {
@@ -76,9 +78,13 @@ export function buildSimpleFlow(
   for (const section of schema.sections ?? []) {
     for (const field of section.fields ?? []) {
       totalOnPaper += 1;
-      if (!isForCaregiver(field)) {
+      if (isOfficeOnly(field)) {
         professionalFields.push(field);
         continue;
+      }
+      if (isForProfessional(field)) {
+        // Professional fields stay visible and clearly badged in the flow — never hidden.
+        professionalFields.push(field);
       }
       const group = field.scaleGroupId ? groups.get(field.scaleGroupId) : undefined;
       if (group && !introducedGroups.has(group.id)) {
@@ -148,15 +154,38 @@ export function firstPendingStepIndex(
   return idx;
 }
 
-/** Replaces the {crianca} token with the child's first name. */
+/** Replaces the {crianca} / {Criança} token with the child's first name. */
 export function personalize(text: string, childName: string, fallback: string): string {
   const first = childName.trim().split(/\s+/)[0] || fallback;
-  return text.replace(/\{crianca\}/gi, first);
+  return text.replace(/\{crian[cç]a\}/gi, first);
 }
 
-/** The best question text available for a field, personalized. */
+const normForCompare = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+/**
+ * Primary question text shown to the user: preserves the original paper wording
+ * by default (`originalLabel || label`).
+ */
 export function questionText(field: SmartFormField, childName: string, fallback: string): string {
-  return personalize(field.plainQuestion || field.label, childName, fallback);
+  return personalize(field.originalLabel || field.label, childName, fallback);
+}
+
+/**
+ * Optional plain-language explanation shown BELOW the original paper question
+ * as help — returns null when absent or redundant with the original wording.
+ */
+export function simpleHelpText(field: SmartFormField, childName: string, fallback: string): string | null {
+  if (!field.plainQuestion) return null;
+  const orig = questionText(field, childName, fallback);
+  const help = personalize(field.plainQuestion, childName, fallback).trim();
+  if (!help || normForCompare(help) === normForCompare(orig)) return null;
+  return help;
 }
 
 /** Choice options for a field, with plain labels from its scale group when present. */

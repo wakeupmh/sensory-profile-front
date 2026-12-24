@@ -25,8 +25,10 @@ import {
   firstPendingStepIndex,
   hasStarted,
   isAnswered,
+  isForProfessional,
   personalize,
   questionText,
+  simpleHelpText,
   spokenQuestion,
   type SimpleStep,
 } from '../simpleFlow';
@@ -545,7 +547,7 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
         .filter((x): x is { s: Extract<SimpleStep, { kind: 'question' }>; i: number } =>
           x.s.kind === 'question' && !isAnswered(answers[x.s.field.id]),
         );
-      const requiredMissing = skipped.filter((x) => x.s.field.required);
+      const requiredMissing = skipped.filter((x) => x.s.field.required && !isForProfessional(x.s.field));
       return (
         <>
           <GuideBubble mood="happy" emphasis headingRef={liveRef}>
@@ -609,24 +611,50 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
     const value = answers[field.id];
     const meta = prefillMeta[field.id];
     const needsConfirm = Boolean(meta && !meta.verified && isAnswered(value)) && !correcting;
-    const original = field.originalLabel && field.originalLabel !== field.plainQuestion ? field.originalLabel : null;
+    const simpleHelp = simpleHelpText(field, childName, fallbackName);
+    const example = exampleFor(field);
+    const asideHelp = [simpleHelp, example].filter(Boolean).join(' · ') || null;
+    const isProf = isForProfessional(field);
     const assist = helpers !== undefined && !needsConfirm && hasAssist(field, helpers, value);
     const suggestion = needsConfirm ? undefined : suggested(field);
     const suggestionText = suggestion !== undefined ? answerLabel(field, schema, suggestion, words) : null;
     const notes = helpers && !needsConfirm ? helpers.notesFor(field) : [];
     const domain = detectFieldDomain(field, live.sectionTitle);
+    const eyebrowNode =
+      isProf || domain ? (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {isProf && (
+            <span
+              data-testid="professional-field-badge"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '2px 8px',
+                borderRadius: radii.pill,
+                backgroundColor: colors['accent-soft'],
+                border: `1px solid ${colors.accent}`,
+                color: colors.ink,
+                fontSize: '12px',
+                fontWeight: 700,
+              }}
+            >
+              {t('smartForms.chat.professionalBadge')}
+            </span>
+          )}
+          {domain && <DomainEyebrow domain={domain} label={t(`smartChat.domain.${domain}`)} />}
+        </span>
+      ) : undefined;
     return (
       <>
         <GuideBubble
           mood={mood}
           emphasis
           headingRef={liveRef}
-          eyebrow={domain ? <DomainEyebrow domain={domain} label={t(`smartChat.domain.${domain}`)} /> : undefined}
-          aside={exampleFor(field)}
+          eyebrow={eyebrowNode}
+          aside={asideHelp ?? undefined}
           actions={
             <>
               {listen}
-              {original && <HelpToggle original={original} />}
               {assist && (
                 <button type="button" aria-expanded={assistOpen} onClick={() => setAssistOpen(!assistOpen)} style={pillStyle(assistOpen)}>
                   {t('smartChat.assist.open')}
@@ -948,23 +976,5 @@ const ConversationFlow: React.FC<ConversationFlowProps> = ({
 const Dock: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', justifyContent: 'flex-end', paddingLeft: '48px', paddingTop: '4px' }}>{children}</div>
 );
-
-/** "Não entendi": shows the wording printed on the paper. */
-const HelpToggle: React.FC<{ original: string }> = ({ original }) => {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={pillStyle(open)}>
-        {t('smartForms.simple.didntUnderstand')}
-      </button>
-      {open && (
-        <span style={{ flexBasis: '100%', fontSize: '15px', color: colors['ink-muted'] }}>
-          {t('smartForms.simple.onPaperItSays')} “{original}”
-        </span>
-      )}
-    </>
-  );
-};
 
 export default ConversationFlow;

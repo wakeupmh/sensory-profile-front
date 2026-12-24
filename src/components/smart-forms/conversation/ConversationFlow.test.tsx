@@ -135,9 +135,17 @@ describe('ConversationFlow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Vamos lá!' }));
     flush();
 
+    expect(screen.getByText('Nome')).toBeInTheDocument();
     expect(screen.getByText('Qual é o nome de Lucas?')).toBeInTheDocument();
     expect(screen.queryByText(/Que bom te ver de novo/)).toBeNull();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Qual é o nome de Lucas?' }), { target: { value: 'Lucas' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nome' }), { target: { value: 'Lucas' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+    flush();
+
+    // Professional field stays visible with explicit badge and can be skipped or answered.
+    expect(screen.getByTestId('professional-field-badge')).toHaveTextContent('Para o profissional');
+    expect(screen.getByText('Examinador')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Examinador' }), { target: { value: 'Dra. Ana' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
     flush();
 
@@ -155,7 +163,7 @@ describe('ConversationFlow', () => {
     expect(screen.getByText(/Quase lá!/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mudar resposta: Pulei esta' })).toBeInTheDocument();
     // Answer the skipped one from the review chips, inline.
-    fireEvent.click(screen.getByRole('button', { name: 'Lucas tapa os ouvidos?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tapa os ouvidos' }));
     fireEvent.click(screen.getByRole('radio', { name: /Às vezes/ }));
     flush();
     expect(screen.getByRole('button', { name: 'Mudar resposta: Às vezes' })).toBeInTheDocument();
@@ -165,15 +173,16 @@ describe('ConversationFlow', () => {
   });
 
   it('reopens a past answer in place without moving the conversation', () => {
-    render(<Harness initialAnswers={{ nome: 'Lucas', a1: 'o0' }} initialMeta={{}} />);
-    // Resumes at the second scale question.
+    render(<Harness initialAnswers={{ nome: 'Lucas', exam: 'Dra. Ana', a1: 'o0' }} initialMeta={{}} />);
+    // Resumes at the second scale question (original paper text + simple help below).
+    expect(screen.getByText('Tapa os ouvidos')).toBeInTheDocument();
     expect(screen.getByText('Lucas tapa os ouvidos?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mudar resposta: Quase todo dia' }));
     fireEvent.click(screen.getAllByRole('radio', { name: /Muitas vezes/ })[0]);
     flush();
     expect(screen.getByRole('button', { name: 'Mudar resposta: Muitas vezes' })).toBeInTheDocument();
     // Still on the same live question.
-    expect(screen.getByText('Lucas tapa os ouvidos?')).toBeInTheDocument();
+    expect(screen.getByText('Tapa os ouvidos')).toBeInTheDocument();
   });
 
   it('asks the caregiver to confirm what Vela already knows', () => {
@@ -187,7 +196,7 @@ describe('ConversationFlow', () => {
     expect(screen.getByText('Eu já sei esta: Lucas. Está certo?')).toBeInTheDocument();
     expect(screen.getByText('Perfil da criança')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Corrigir' }));
-    expect(screen.getByRole('textbox', { name: 'Qual é o nome de Lucas?' })).toHaveValue('Lucas');
+    expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveValue('Lucas');
   });
 });
 
@@ -214,7 +223,7 @@ describe('the companion inside the conversation', () => {
   });
 
   it('offers help after a quiet while on a tap question, and reassures after several skips', () => {
-    render(<Harness initialAnswers={{ nome: 'Lucas' }} initialMeta={{}} />);
+    render(<Harness initialAnswers={{ nome: 'Lucas', exam: 'Dra. Ana' }} initialMeta={{}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Entendi, vamos lá' }));
     flush();
     act(() => {
@@ -231,8 +240,8 @@ describe('the companion inside the conversation', () => {
   });
 
   it('shows the voyage as the progress bar', () => {
-    render(<Harness initialAnswers={{ nome: 'Lucas', a1: 'o0' }} />);
-    expect(screen.getByRole('progressbar', { name: 'Viagem do formulário: 2 de 3 respondidas' })).toHaveAttribute('aria-valuenow', '67');
+    render(<Harness initialAnswers={{ nome: 'Lucas', exam: 'Dra. Ana', a1: 'o0' }} />);
+    expect(screen.getByRole('progressbar', { name: 'Viagem do formulário: 3 de 4 respondidas' })).toHaveAttribute('aria-valuenow', '75');
   });
 });
 
@@ -300,10 +309,10 @@ describe('content-aware guide', () => {
 
   it('finds block starts, block ends and which way the answers lean', () => {
     const flow = buildSimpleFlow(guided, {}, {});
-    // intro, nome, scaleIntro, a1, a2, a3, review: the sounds block opens at its scale explainer.
-    expect([...sectionStarts(flow).entries()]).toEqual([[1, 'dados'], [2, 'sons']]);
-    expect(endsSection(flow, 4)).toBe(false);
-    expect(endsSection(flow, 5)).toBe(true);
+    // intro, nome, exam (visible professional), scaleIntro, a1, a2, a3, review
+    expect([...sectionStarts(flow).entries()]).toEqual([[1, 'dados'], [3, 'sons']]);
+    expect(endsSection(flow, 5)).toBe(false);
+    expect(endsSection(flow, 6)).toBe(true);
     expect(sectionTilt(guided, 'sons', { a1: 'o0', a2: 'o1', a3: 'o0' })).toBe('high');
     expect(sectionTilt(guided, 'sons', { a1: 'o2', a2: 'o2', a3: 'o2' })).toBe('low');
     expect(sectionTilt(guided, 'sons', { a1: 'o0', a2: 'o2', a3: 'o1' })).toBe('high');
@@ -314,7 +323,7 @@ describe('content-aware guide', () => {
 
   it('opens the block with its own line and reacts to what was marked', () => {
     function GuidedHarness() {
-      const [answers, setAnswers] = useState<Record<string, SmartFormAnswerValue>>({ nome: 'Lucas' });
+      const [answers, setAnswers] = useState<Record<string, SmartFormAnswerValue>>({ nome: 'Lucas', exam: 'Dra. Ana' });
       return (
         <ConversationFlow
           schema={guided}
@@ -437,7 +446,7 @@ describe('the helpers inside the conversation', () => {
 
   it('proposes last time\'s answer as a quick reply, and keeps it on tap', () => {
     const previous: PreviousForm = { title: 'Questionário antigo', completedAt: null, answers: { a1: 'o1' } };
-    render(<Harness initialAnswers={{ nome: 'Lucas' }} helpers={helpersStub({ previous })} />);
+    render(<Harness initialAnswers={{ nome: 'Lucas', exam: 'Dra. Ana' }} helpers={helpersStub({ previous })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Entendi, vamos lá' }));
     flush();
 
@@ -478,7 +487,7 @@ describe('a form without compiler output', () => {
     sessionStorage.clear();
   });
 
-  it('chats through its fields using the labels, and says the professional part is left blank', () => {
+  it('chats through its fields using the labels, keeping the professional field visible and badged', () => {
     render(<Harness guideSchema={bare} helpers={helpersStub()} />);
     expect(screen.getByText(/1 campo é do profissional/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Vamos lá!' }));
@@ -490,6 +499,11 @@ describe('a form without compiler output', () => {
     flush();
 
     expect(screen.getByRole('button', { name: 'Mudar resposta: Lucas' })).toBeInTheDocument();
+    // Professional field is visible and marked, never hidden
+    expect(screen.getByTestId('professional-field-badge')).toHaveTextContent('Para o profissional');
+    expect(screen.getByText('Campo da escola')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Pular' }));
+    flush();
     expect(screen.getByText('Gosta de música?')).toBeInTheDocument();
   });
 
@@ -567,12 +581,14 @@ describe('reply widgets chosen by the compiler', () => {
 
   it('uses the number widget with its unit, then the yes/no widget', () => {
     render(<Harness guideSchema={rotina} initialAnswers={{ dorme: '21:30' }} />);
+    expect(screen.getByText('Horas de sono')).toBeInTheDocument();
     expect(screen.getByText('Quantas horas Lucas dorme?')).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Quantas horas Lucas dorme?' }), { target: { value: '8' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Horas de sono' }), { target: { value: '8' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
     flush();
     expect(screen.getByRole('button', { name: 'Mudar resposta: 8 horas' })).toBeInTheDocument();
 
+    expect(screen.getByText('Mora com irmãos')).toBeInTheDocument();
     expect(screen.getByText('Lucas mora com irmãos?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Sim' }));
     flush();
@@ -581,16 +597,16 @@ describe('reply widgets chosen by the compiler', () => {
 
   it('skips a widget question with the same Pular chip as the default controls', () => {
     render(<Harness guideSchema={rotina} initialAnswers={{ dorme: '21:30', sono: '8' }} />);
-    expect(screen.getByText('Lucas mora com irmãos?')).toBeInTheDocument();
+    expect(screen.getByText('Mora com irmãos')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Pular' }));
     flush();
-    expect(screen.getByText('Qual é a escola?')).toBeInTheDocument();
+    expect(screen.getByText('Escola')).toBeInTheDocument();
   });
 
   it('falls back to the text composer when the widget does not fit the field', () => {
     render(<Harness guideSchema={rotina} initialAnswers={{ dorme: '21:30', sono: '8', mora: true }} />);
-    expect(screen.getByText('Qual é a escola?')).toBeInTheDocument();
-    const box = screen.getByRole('textbox', { name: 'Qual é a escola?' });
+    expect(screen.getByText('Escola')).toBeInTheDocument();
+    const box = screen.getByRole('textbox', { name: 'Escola' });
     fireEvent.change(box, { target: { value: 'Escola Alfa' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
     flush();
@@ -599,8 +615,8 @@ describe('reply widgets chosen by the compiler', () => {
 
   it('uses the default control when no widget is given', () => {
     render(<Harness guideSchema={rotina} initialAnswers={{ dorme: '21:30', sono: '8', mora: true, escola: 'Alfa' }} />);
-    expect(screen.getByText('Algo mais para contar?')).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: 'Algo mais para contar?' })).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Algo mais para contar?' })).toBeNull();
+    expect(screen.getByText('Algo mais')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Algo mais' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Algo mais' })).toBeNull();
   });
 });

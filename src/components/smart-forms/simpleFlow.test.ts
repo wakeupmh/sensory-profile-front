@@ -6,8 +6,10 @@ import {
   choiceOptions,
   crossedMilestone,
   firstPendingStepIndex,
+  personalize,
   pickWidget,
   questionText,
+  simpleHelpText,
   spokenQuestion,
 } from './simpleFlow';
 
@@ -70,10 +72,10 @@ const schema: SmartFormSchema = {
 };
 
 describe('simpleFlow', () => {
-  it('hides professional/office fields, inserts one scale intro, and computes stats', () => {
+  it('keeps professional fields visible and badged, hides office-only boxes, inserts one scale intro, and computes stats', () => {
     const flow = buildSimpleFlow(schema, { nome: 'Lucas' }, { nome: { prefillKey: 'child.name', sourceLabel: 'Perfil', verified: false } });
-    expect(flow.steps.map((s) => s.kind)).toEqual(['intro', 'question', 'scaleIntro', 'question', 'question', 'review']);
-    expect(flow.stats).toMatchObject({ totalOnPaper: 5, questionCount: 3, prefilledCount: 1, professionalCount: 2, remainingCount: 2 });
+    expect(flow.steps.map((s) => s.kind)).toEqual(['intro', 'question', 'question', 'scaleIntro', 'question', 'question', 'review']);
+    expect(flow.stats).toMatchObject({ totalOnPaper: 5, questionCount: 4, prefilledCount: 1, professionalCount: 2, remainingCount: 3 });
     expect(flow.professionalFields.map((f) => f.id)).toEqual(['interno', 'exam']);
   });
 
@@ -84,14 +86,17 @@ describe('simpleFlow', () => {
     expect(firstPendingStepIndex(flow, { nome: 'Lucas' }, meta)).toBe(0);
     expect(firstPendingStepIndex(flow, { nome: 'Lucas', a1: 'o0' }, meta)).toBe(1);
     const verified = { nome: { ...meta.nome, verified: true } };
-    expect(firstPendingStepIndex(flow, { nome: 'Lucas' }, verified)).toBe(2); // the block's scale explainer, before its first question
+    // Professional field 'exam' is visible at step 2; once answered, step 3 is the scale intro.
+    expect(firstPendingStepIndex(flow, { nome: 'Lucas', exam: 'Dra. Ana' }, verified)).toBe(3);
     expect(firstPendingStepIndex(flow, {}, {})).toBe(0);
   });
 
-  it('personalizes with the first name and uses plain option labels', () => {
+  it('shows original paper text by default, puts simple explanation below as help, and handles {Criança} with cedilla', () => {
     const a1 = schema.sections[1].fields[0];
-    expect(questionText(a1, 'Lucas Mendes', 'a criança')).toBe('Lucas se assusta muito com barulhos de surpresa?');
-    expect(questionText(a1, '', 'a criança')).toBe('a criança se assusta muito com barulhos de surpresa?');
+    expect(questionText(a1, 'Lucas Mendes', 'a criança')).toBe('Reage fortemente a sons inesperados');
+    expect(simpleHelpText(a1, 'Lucas Mendes', 'a criança')).toBe('Lucas se assusta muito com barulhos de surpresa?');
+    expect(simpleHelpText(a1, '', 'a criança')).toBe('a criança se assusta muito com barulhos de surpresa?');
+    expect(personalize('Como {Criança} dorme?', 'Lucas Mendes', 'a criança')).toBe('Como Lucas dorme?');
     expect(choiceOptions(a1, schema)[0]).toMatchObject({ label: 'Quase todo dia', hint: '9 de cada 10 vezes', original: 'Quase sempre', level: 5 });
   });
 
