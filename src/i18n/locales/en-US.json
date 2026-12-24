@@ -822,6 +822,8 @@
       "failedPagesBody": "Check those pages on the original form and fill in any missing fields by hand before submitting.",
       "retryFailedPagesAction": "Re-read failed pages",
       "retryFailedPagesDone": "Finished re-reading failed pages!",
+      "retryFailedPagesPartial": "Page(s) {{pages}} still could not be read. Check the original form or try again.",
+      "retryFailedPagesTimeout": "Re-reading took longer than expected. Refresh in a moment to check.",
       "retryFailedPagesError": "Could not re-read the failed pages right now.",
       "unreadPagesNotice": "No fields were detected on page(s) {{pages}}. If those pages are not just instructions, check the original before submitting.",
       "overlayIssuesTitle": "Manual overlay warning: some answers could not fit cleanly on the original.",

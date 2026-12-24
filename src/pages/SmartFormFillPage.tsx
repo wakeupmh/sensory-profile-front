@@ -50,9 +50,15 @@ export default function SmartFormFillPage() {
   const loadedRef = useRef(false);
   const latestAnswersRef = useRef<Record<string, SmartFormAnswerValue>>({});
   const latestPrefillMetaRef = useRef<Record<string, SmartFormPrefillEntry>>({});
+  const latestLayoutOverridesRef = useRef<Record<string, SmartFormLayoutOverride>>({});
+  const retryingRef = useRef(false);
+  const editedAnswersDuringRetryRef = useRef<Set<string>>(new Set());
+  const editedPrefillDuringRetryRef = useRef<Set<string>>(new Set());
+  const editedOverridesDuringRetryRef = useRef<Set<string>>(new Set());
 
   latestAnswersRef.current = answers;
   latestPrefillMetaRef.current = prefillMeta;
+  latestLayoutOverridesRef.current = layoutOverrides;
 
   const loadContext = useCallback(async () => {
     if (!submissionId) return;
@@ -100,6 +106,24 @@ export default function SmartFormFillPage() {
     nextAnswers: Record<string, SmartFormAnswerValue>,
     nextPrefillMeta?: Record<string, SmartFormPrefillEntry>,
   ) => {
+    if (retryingRef.current) {
+      const prevAnswers = latestAnswersRef.current;
+      const allKeys = new Set([...Object.keys(prevAnswers), ...Object.keys(nextAnswers)]);
+      for (const k of allKeys) {
+        if (prevAnswers[k] !== nextAnswers[k]) {
+          editedAnswersDuringRetryRef.current.add(k);
+        }
+      }
+      if (nextPrefillMeta) {
+        const prevMeta = latestPrefillMetaRef.current;
+        const metaKeys = new Set([...Object.keys(prevMeta), ...Object.keys(nextPrefillMeta)]);
+        for (const k of metaKeys) {
+          if (prevMeta[k] !== nextPrefillMeta[k]) {
+            editedPrefillDuringRetryRef.current.add(k);
+          }
+        }
+      }
+    }
     setAnswers(nextAnswers);
     const mergedMeta = nextPrefillMeta ?? prefillMeta;
     if (nextPrefillMeta) setPrefillMeta(nextPrefillMeta);
@@ -146,6 +170,13 @@ export default function SmartFormFillPage() {
   };
 
   const handleChangeLayoutOverrides = (next: Record<string, SmartFormLayoutOverride>) => {
+    if (retryingRef.current) {
+      const prev = latestLayoutOverridesRef.current;
+      const allKeys = new Set([...Object.keys(prev), ...Object.keys(next)]);
+      for (const k of allKeys) {
+        if (prev[k] !== next[k]) editedOverridesDuringRetryRef.current.add(k);
+      }
+    }
     setLayoutOverrides(next);
     void persistPatch({ layoutOverridesJson: next });
   };
@@ -177,21 +208,97 @@ export default function SmartFormFillPage() {
   };
 
   const handleRetryFailedPages = async () => {
-    if (!context) return;
+    if (!context || !submissionId) return;
     setRetryingPages(true);
+    retryingRef.current = true;
+    editedAnswersDuringRetryRef.current = new Set();
+    editedPrefillDuringRetryRef.current = new Set();
+    editedOverridesDuringRetryRef.current = new Set();
     try {
       const token = await getToken();
+      if (debounceRef.current !== null || saveStatus === 'error') {
+        if (debounceRef.current) {
+          clearTimeout(debounceRef.current);
+          debounceRef.current = null;
+        }
+        setSaveStatus('saving');
+        await smartFormApi.updateSubmission(token, submissionId, {
+          answersJson: latestAnswersRef.current,
+          prefillMetaJson: latestPrefillMetaRef.current,
+          layoutOverridesJson: latestLayoutOverridesRef.current,
+        });
+        setSaveStatus('saved');
+      }
+
       let tpl = await smartFormApi.retryFailedPages(token, context.template.id);
       const deadline = Date.now() + 3 * 60_000;
       while (tpl.status === 'parsing' && Date.now() < deadline) {
         await new Promise((r) => setTimeout(r, 1800));
         tpl = await smartFormApi.getTemplate(await getToken(), context.template.id);
       }
-      await loadContext();
-      toast.success(t('smartForms.print.retryFailedPagesDone'));
+      const timedOut = tpl.status === 'parsing';
+
+      const fresh = await smartFormApi.getSubmission(await getToken(), submissionId);
+      setContext(fresh);
+
+      const editedAnswers = editedAnswersDuringRetryRef.current;
+      const editedPrefill = editedPrefillDuringRetryRef.current;
+      const editedOverrides = editedOverridesDuringRetryRef.current;
+
+      setAnswers((prev) => {
+        const merged: Record<string, SmartFormAnswerValue> = { ...(fresh.submission.answersJson ?? {}) };
+        for (const [k, v] of Object.entries(prev)) {
+          if (editedAnswers.has(k) || !(k in merged)) {
+            merged[k] = v;
+          }
+        }
+        for (const k of editedAnswers) {
+          if (!(k in prev)) delete merged[k];
+        }
+        return merged;
+      });
+      setPrefillMeta((prev) => {
+        const merged: Record<string, SmartFormPrefillEntry> = { ...(fresh.submission.prefillMetaJson ?? {}) };
+        for (const [k, v] of Object.entries(prev)) {
+          if (editedPrefill.has(k) || !(k in merged)) {
+            merged[k] = v;
+          }
+        }
+        for (const k of editedPrefill) {
+          if (!(k in prev)) delete merged[k];
+        }
+        return merged;
+      });
+      setLayoutOverrides((prev) => {
+        const merged: Record<string, SmartFormLayoutOverride> = {
+          ...(fresh.submission.layoutOverridesJson ?? {}),
+        };
+        for (const [k, v] of Object.entries(prev)) {
+          if (editedOverrides.has(k) || !(k in merged)) {
+            merged[k] = v;
+          }
+        }
+        for (const k of editedOverrides) {
+          if (!(k in prev)) delete merged[k];
+        }
+        return merged;
+      });
+
+      const schemaAfter = fresh.template.schemaJson ?? tpl.schemaJson;
+      const remainingFailed = schemaAfter ? extractFailedPageNumbers(schemaAfter) : [];
+      if (timedOut) {
+        toast.error(t('smartForms.print.retryFailedPagesTimeout'));
+      } else if (tpl.status === 'failed') {
+        toast.error(t('smartForms.print.retryFailedPagesError'));
+      } else if (remainingFailed.length > 0) {
+        toast.error(t('smartForms.print.retryFailedPagesPartial', { pages: remainingFailed.join(', ') }));
+      } else {
+        toast.success(t('smartForms.print.retryFailedPagesDone'));
+      }
     } catch {
       toast.error(t('smartForms.print.retryFailedPagesError'));
     } finally {
+      retryingRef.current = false;
       setRetryingPages(false);
     }
   };

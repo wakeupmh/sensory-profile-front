@@ -822,6 +822,8 @@
       "failedPagesBody": "Confira essas páginas no formulário original e preencha à mão o que faltar antes de entregar.",
       "retryFailedPagesAction": "Ler de novo páginas com falha",
       "retryFailedPagesDone": "Releitura das páginas com falha concluída!",
+      "retryFailedPagesPartial": "Ainda não foi possível ler a(s) página(s) {{pages}}. Confira no original ou tente novamente.",
+      "retryFailedPagesTimeout": "A releitura demorou mais que o esperado. Recarregue em instantes para conferir.",
       "retryFailedPagesError": "Não foi possível reler as páginas com falha agora.",
       "unreadPagesNotice": "Nenhum campo foi detectado na(s) página(s) {{pages}}. Se não forem só instruções, confira no original antes de entregar.",
       "overlayIssuesTitle": "Aviso no preenchimento sobre o original: alguns campos não couberam perfeitamente.",
