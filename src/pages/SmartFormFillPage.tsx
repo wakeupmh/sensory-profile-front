@@ -42,6 +42,7 @@ export default function SmartFormFillPage() {
   const [layoutOverrides, setLayoutOverrides] = useState<Record<string, SmartFormLayoutOverride>>({});
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [completing, setCompleting] = useState(false);
+  const [retryingPages, setRetryingPages] = useState(false);
   const [printOpen, setPrintOpen] = useState(searchParams.get('print') === '1');
   const [arrived, setArrived] = useState(false);
 
@@ -175,6 +176,26 @@ export default function SmartFormFillPage() {
     }
   };
 
+  const handleRetryFailedPages = async () => {
+    if (!context) return;
+    setRetryingPages(true);
+    try {
+      const token = await getToken();
+      let tpl = await smartFormApi.retryFailedPages(token, context.template.id);
+      const deadline = Date.now() + 3 * 60_000;
+      while (tpl.status === 'parsing' && Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 1800));
+        tpl = await smartFormApi.getTemplate(await getToken(), context.template.id);
+      }
+      await loadContext();
+      toast.success(t('smartForms.print.retryFailedPagesDone'));
+    } catch {
+      toast.error(t('smartForms.print.retryFailedPagesError'));
+    } finally {
+      setRetryingPages(false);
+    }
+  };
+
   const handleSaveToDocuments = async (pdfBlob: Blob) => {
     if (!context) return;
     const token = await getToken();
@@ -242,12 +263,24 @@ export default function SmartFormFillPage() {
             color: '#7C2D12',
           }}
         >
-          <GumroadText level="body-sm" as="p" color="#7C2D12" style={{ fontWeight: 700 }}>
-            {t('smartForms.print.failedPagesTitle', { pages: failedPages.join(', ') })}
-          </GumroadText>
-          <GumroadText level="caption" as="p" color="#7C2D12">
-            {t('smartForms.print.failedPagesBody')}
-          </GumroadText>
+          <Flex justify="between" align="center" wrap="wrap" gap="3">
+            <Box>
+              <GumroadText level="body-sm" as="p" color="#7C2D12" style={{ fontWeight: 700 }}>
+                {t('smartForms.print.failedPagesTitle', { pages: failedPages.join(', ') })}
+              </GumroadText>
+              <GumroadText level="caption" as="p" color="#7C2D12">
+                {t('smartForms.print.failedPagesBody')}
+              </GumroadText>
+            </Box>
+            <GumroadButton
+              variant="secondary"
+              size="sm"
+              loading={retryingPages}
+              onClick={() => void handleRetryFailedPages()}
+            >
+              {t('smartForms.print.retryFailedPagesAction')}
+            </GumroadButton>
+          </Flex>
         </Box>
       )}
 

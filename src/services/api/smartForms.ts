@@ -40,6 +40,9 @@ export const smartFormApi = {
   startParsing: (token: string | null, id: string): Promise<SmartFormTemplate> =>
     requestData<SmartFormTemplate>('post', token, `/api/smart-forms/templates/${id}/parse`),
 
+  retryFailedPages: (token: string | null, id: string): Promise<SmartFormTemplate> =>
+    requestData<SmartFormTemplate>('post', token, `/api/smart-forms/templates/${id}/retry-failed-pages`),
+
   getTemplateSourceUrls: (token: string | null, id: string): Promise<TemplateSourceUrls> =>
     requestData<TemplateSourceUrls>('get', token, `/api/smart-forms/templates/${id}/source-url`),
 

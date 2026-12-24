@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from '../context/ToastContext';
 import SmartFormFillPage from './SmartFormFillPage';
@@ -11,6 +11,8 @@ const api = vi.hoisted(() => ({
     updateSubmission: vi.fn(async () => ({})),
     completeSubmission: vi.fn(async () => ({})),
     listSubmissions: vi.fn(async () => []),
+    retryFailedPages: vi.fn(async () => ({ id: 'tpl-1', status: 'ready' })),
+    getTemplate: vi.fn(async () => ({ id: 'tpl-1', status: 'ready' })),
   },
   smartFormPartApi: { list: vi.fn(async () => []), create: vi.fn(), remove: vi.fn() },
   documentApi: { createUploadUrl: vi.fn(), uploadToPresignedUrl: vi.fn() },
@@ -59,7 +61,7 @@ function context(schemaJson: unknown): SmartFormSubmissionContext {
       updatedAt: '2026-01-01T00:00:00Z',
       completedAt: null,
     },
-    template: { schemaJson, sourceMime: 'application/pdf' },
+    template: { id: 'tpl-1', schemaJson, sourceMime: 'application/pdf' },
     pageDownloadUrls: [],
     sourceDownloadUrl: null,
   } as unknown as SmartFormSubmissionContext;
@@ -126,7 +128,8 @@ describe('SmartFormFillPage', () => {
     );
   });
 
-  it('shows a clear alert banner when one or more pages failed automatic reading', async () => {
+  it('shows a clear alert banner and triggers targeted retry for failed pages', async () => {
+    api.smartFormApi.retryFailedPages.mockClear();
     api.smartFormApi.getSubmission.mockResolvedValue(
       context({
         ...uncompiled,
@@ -136,5 +139,10 @@ describe('SmartFormFillPage', () => {
     renderPage();
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(/página\(s\) 3/i);
+    const retryBtn = screen.getByRole('button', { name: /Ler de novo páginas com falha/i });
+    fireEvent.click(retryBtn);
+    await waitFor(() => {
+      expect(api.smartFormApi.retryFailedPages).toHaveBeenCalledWith('token', 'tpl-1');
+    });
   });
 });

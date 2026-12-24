@@ -125,8 +125,9 @@ describe('pdfExport', () => {
     expect(rect.height).toBeCloseTo(80, 4);
   });
 
-  it('preserves Portuguese diacritics while stripping unsupported WinAnsi symbols', () => {
+  it('preserves Portuguese diacritics and transliterates extended Latin letters like Ł without silent deletion', () => {
     expect(normalizeWinAnsiText('João — Atenção 🌟 “Calmo”')).toBe('João - Atenção  "Calmo"');
+    expect(normalizeWinAnsiText('Łódź · Şahin · Český · Đorđe')).toBe('Lódz · Sahin · Ceský · Dorde');
   });
 
   it('wraps text and unbroken long tokens cleanly within target box width', async () => {
@@ -328,6 +329,42 @@ describe('pdfExport', () => {
     const lastPageIdx = reloaded.getPageCount() - 1;
     const lastText = extractPageText(reloaded, lastPageIdx);
     expect(lastText).toContain('ULTIMAPALAVRA900');
+  });
+
+  it('paginates a label longer than one page without clipping the end of the label or the answer', async () => {
+    const flatBytes = await buildFlatPdf(1);
+    const labelWords = Array.from({ length: 699 }, (_, i) => `enunciado${i + 1}`);
+    labelWords.push('ULTIMAPALAVRAROTULO');
+    const longLabel = labelWords.join(' ');
+
+    const schema: SmartFormSchema = {
+      formTitle: 'Enunciado Extenso',
+      sections: [
+        {
+          id: 's1',
+          title: 'Termo',
+          fields: [
+            { id: 'f1', label: longLabel, originalLabel: longLabel, type: 'text' },
+          ],
+        },
+      ],
+    };
+
+    const result = await generateFilledPdf({
+      sourceBytes: flatBytes,
+      sourceMime: 'application/pdf',
+      schema,
+      answers: { f1: 'RESPOSTAFINALOK' },
+      exportMode: 'safe_packet',
+    });
+
+    const reloaded = await PDFDocument.load(result.bytes);
+    expect(reloaded.getPageCount()).toBeGreaterThanOrEqual(3);
+    const allSummaryText = Array.from({ length: reloaded.getPageCount() - 1 }, (_, i) =>
+      extractPageText(reloaded, i + 1),
+    ).join('\n');
+    expect(allSummaryText).toContain('ULTIMAPALAVRAROTULO');
+    expect(allSummaryText).toContain('RESPOSTAFINALOK');
   });
 
   it('marks bundled multi-photo PDFs as unrectified_photo via sourceOrigin or sourceFilename', () => {
